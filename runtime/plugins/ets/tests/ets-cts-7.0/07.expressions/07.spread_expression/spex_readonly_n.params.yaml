@@ -64,20 +64,18 @@ cases:
       foo(...a, ...b)
     expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
-  # Cannot modify readonly FixedArray
   - use: |-
-      // Mutable FixedArray spread to readonly - cannot modify
+      // Spreading a FixedArray into a readonly array does not allow writes.
       let b: FixedArray<int> = [1, 2, 3]
-      let ro: readonly FixedArray<int> = [...b]
+      let ro: readonly int[] = [...b]
       ro[0] = 25
     expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
   - use: |-
-      // readonly FixedArray spread to readonly - cannot modify
-      let a: readonly FixedArray<number> = [1.0, 2.0, 3.0]
+      // The readonly modifier cannot be applied to FixedArray.
+      let a: FixedArray<number> = [1.0, 2.0, 3.0]
       let ro: readonly FixedArray<number> = [...a]
-      ro[1] = 25.0
-    expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
+    expected: "Semantic error ESE936924: Cannot apply 'readonly' to 'FixedArray<Double>'. Expected a resizable array or tuple type."
 
   # Cannot modify readonly tuple
   - use: |-

@@ -609,13 +609,29 @@ ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &propert
     }
 
     ir::AstNode *result = nullptr;
-    auto delcStartLoc = Lexer()->GetToken().Start();
     const auto &token = Lexer()->GetToken();
+    const auto memberStart = token.Start();
     const auto next = Lexer()->Lookahead();
+    using TT = lexer::TokenType;
+    if (next == lexer::LEX_CHAR_LEFT_PAREN && (token.Type() == TT::KEYW_FOR || token.Type() == TT::KEYW_WHILE ||
+                                               token.Type() == TT::KEYW_IF || token.Type() == TT::KEYW_SWITCH)) {
+        // Recover a misplaced statement as a unit. Keep method-shaped declarations
+        // such as 'if()' and 'if(x: int)' on the reserved-name path.
+        const auto first = PeekToken(2).Type();
+        const auto second = PeekToken(3).Type();
+        if (first != TT::PUNCTUATOR_RIGHT_PARENTHESIS && first != TT::PUNCTUATOR_AT &&
+            first != TT::PUNCTUATOR_PERIOD_PERIOD_PERIOD && second != TT::PUNCTUATOR_COLON &&
+            second != TT::PUNCTUATOR_QUESTION_MARK) {
+            LogUnexpectedToken(token);
+            FunctionContext functionContext(this, ParserStatus::FUNCTION);
+            ParseStatement();
+            return AllocBrokenStatement({memberStart, Lexer()->GetToken().Start()});
+        }
+    }
     if (token.IsKeyword() && (next == lexer::LEX_CHAR_COLON ||
                               (next == lexer::LEX_CHAR_LEFT_PAREN && token.Type() != lexer::TokenType::KEYW_CONSTRUCTOR))) {
         result = ParseInnerRest(properties, memberModifiers, startLoc, isDefault);
-        ApplyAnnotationsToClassElement(result, std::move(annotations), delcStartLoc);
+        ApplyAnnotationsToClassElement(result, std::move(annotations), memberStart);
         return result;
     }
     switch (Lexer()->GetToken().Type()) {
@@ -642,14 +658,14 @@ ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &propert
         case lexer::TokenType::KEYW_PROTECTED: {
             LogError(diagnostic::MISPLACED_ACCESS_MODIFIER);
             Lexer()->NextToken();
-            return AllocBrokenStatement(delcStartLoc);
+            return AllocBrokenStatement(memberStart);
         }
         default: {
             result = ParseInnerRest(properties, memberModifiers, startLoc, isDefault);
             break;
         }
     }
-    ApplyAnnotationsToClassElement(result, std::move(annotations), delcStartLoc);
+    ApplyAnnotationsToClassElement(result, std::move(annotations), memberStart);
     return result;
 }
 

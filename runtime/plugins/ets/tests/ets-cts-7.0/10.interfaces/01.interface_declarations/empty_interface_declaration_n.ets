@@ -13,17 +13,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ---*/
 
-{% for i in identifiers %}
+{% for name in identifiers %}
 /*---
-desc: Empty interface declaration without type parameters
+desc: A keyword cannot name an interface.
 tags: [compile-only, negative]
-expected_out: "{{i.error}}"
-params: interface {{i.id}}
+expected_out: "Syntax error ESY0316: The keyword '{{name}}' cannot be used as an identifier."
+params: interface {{name}}
 ---*/
 
 interface A {}
 
-interface {{i.id}} extends A {
-}
+interface {{name}} extends A {}
 
 {% endfor %}

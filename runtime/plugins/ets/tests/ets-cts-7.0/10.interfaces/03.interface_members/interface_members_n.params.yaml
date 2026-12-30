@@ -30,7 +30,7 @@ interface_members:
       "Semantic error ESE0371: Cannot find type 'f'."
   - decl: "constructor() {}"
     error: |-
-      "Syntax error ESY0224: Expected an identifier, got 'constructor'."
+      "Syntax error ESY0316: The keyword 'constructor' cannot be used as an identifier."
   - decl: "export i: int"
     error: |-
       "Syntax error ESY0224: Expected an identifier, got 'export'."

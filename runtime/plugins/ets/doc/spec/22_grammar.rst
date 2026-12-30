@@ -19,15 +19,22 @@ Grammar Summary
 
     type:
         annotationUsage?
-        ( typeReference
+        ( builtinType
+        | 'null' | 'undefined' | 'this'
+        | typeReference
         | 'readonly'? arrayType
         | 'readonly'? tupleType
         | functionType
         | functionTypeWithReceiver
         | unionType
-        | StringLiteral
         )
         | '(' type ')'
+        ;
+
+    builtinType:
+        'bigint' | 'boolean' | 'byte' | 'char' | 'double' | 'float'
+        | 'int' | 'long' | 'never' | 'number' | 'object' | 'short'
+        | 'string' | 'void'
         ;
 
     typeReference:

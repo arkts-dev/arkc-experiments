@@ -897,6 +897,23 @@ def check_keyword_roles(root):
         output = compile_source(root / "bad_name.ets", source + "\nlet v: Missing = 1")
         assert codes(output) == ["ESY0316", "ESE0371"], (source, output)
 
+    for statement in ("if (1) {}", "while (1) { return }", "for (let i = 0; i < 1; i++) {}", "switch (1) {}"):
+        source = f"class C {{ {statement} field: Missing }}"
+        output = compile_source(root / "misplaced.ets", source)
+        assert codes(output) == ["ESY0227", "ESE0371"], (source, output)
+
+    source = "let f = (...a: string[], b: string) => a[0] + b"
+    output = compile_source(root / "rest.ets", source)
+    assert codes(output) == ["ESY0067"], output
+
+    for kind in ("let", "const"):
+        output = compile_source(root / "bad_name.ets", f"{kind} enum = 0")
+        assert codes(output) == ["ESY0316"], (kind, output)
+
+    source = "type is = () => void\nfunction f() { let is: is = (): void => {} }"
+    output = compile_source(root / "shadowed_alias.ets", source)
+    assert codes(output) == ["ESE936923"], output
+
     for members in ("enum: int; await: int", "get enum(): int; get await(): int"):
         output = compile_source(root / "bad_members.ets", f"interface I {{ {members} }}")
         assert codes(output) == ["ESY0316", "ESY0316"], (members, output)

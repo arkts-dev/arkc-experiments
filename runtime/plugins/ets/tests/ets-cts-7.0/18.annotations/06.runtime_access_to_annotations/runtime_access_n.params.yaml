@@ -20,6 +20,6 @@ cases:
 
 options:
   - decl: |-
-      let a = new Type.from<ClassAnnotation>
+      let a = Type.from<ClassAnnotation>()
   - decl: |-
-      type t = Type.from<ClassAnnotation>
+      type T = ClassAnnotation

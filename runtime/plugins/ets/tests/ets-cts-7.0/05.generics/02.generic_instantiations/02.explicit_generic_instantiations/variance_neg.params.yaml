@@ -23,7 +23,7 @@ cases:
     - use: |-
         let cls = new Cls<fooSubtype>(fooBase)
       stdout: |-
-        "Semantic error ESE0371: Cannot find type 'fooSubtype'."
+        "Semantic error ESE936923: 'fooSubtype' names a value and cannot be used as a type."
     #2
     - use: |-
         let cls = new Cls<[Derived, fooBaseType]>([new Base(), fooBase])

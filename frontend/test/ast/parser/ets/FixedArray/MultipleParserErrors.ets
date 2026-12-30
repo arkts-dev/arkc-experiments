@@ -187,19 +187,7 @@ function main(): void {
 /* @@? 45:6 Error Syntax error ESY0316: The keyword 'this' cannot be used as an identifier. */
 /* @@? 47:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
 /* @@? 49:13 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 51:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 51:35 Error Syntax error ESY0067: A rest element must come last. */
-/* @@? 51:37 Error Syntax error ESY0227: Unexpected token '...'. */
-/* @@? 51:40 Error Syntax error ESY0227: Unexpected token 'p'. */
-/* @@? 51:43 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 51:43 Error Semantic error ESE134683: 'FixedArray' names a type and cannot be used as a value. */
-/* @@? 51:58 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 51:59 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 51:61 Error Syntax error ESY0227: Unexpected token 'int'. */
-/* @@? 51:65 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 52:5 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
-/* @@? 52:12 Error Semantic error ESE0143: Cannot resolve name 'q'. */
-/* @@? 52:23 Error Semantic error ESE0143: Cannot resolve name 'p'. */
 /* @@? 55:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 59:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 63:26 Error Syntax error ESY0194: This parameter requires an explicit type. */

@@ -56,15 +56,15 @@ incorrect_cases:
   - declaration: 'class A { undefined:int = 1 }'
     usage: 'arktest.assertTrue(new A().undefined == 1)'
     exp_out: |-
-      "Syntax error ESY0227: Unexpected token 'undefined'."
+      "Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier."
   - declaration: 'class A { static undefined:int = 1 }'
     usage: 'arktest.assertTrue(A.undefined == 1)'
     exp_out: |-
-      "Syntax error ESY0227: Unexpected token 'undefined'."
+      "Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier."
   - declaration: 'class A { undefined:undefined = undefined }'
     usage: 'arktest.assertTrue(new A().undefined == undefined)'
     exp_out: |-
-      "Syntax error ESY0227: Unexpected token 'undefined'."
+      "Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier."
   - declaration: 'class A { undefined foo() { return 1} }'
     usage: 'arktest.assertTrue(new A().foo() == 1)'
     exp_out: |-

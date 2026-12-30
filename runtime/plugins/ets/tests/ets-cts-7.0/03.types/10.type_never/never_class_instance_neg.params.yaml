@@ -37,12 +37,12 @@ types:
     - use: |-
           let x: never = ((): never => { return never })()
       stdout: |-
-          "Semantic error ESE395839: A class cannot be used as a value."
+          "Syntax error ESY0227: Unexpected token 'never'."
     #5
     - use: |-
           let x: never[] = new never[10](never)
       stdout: |-
-          "Semantic error ESE0122: Cannot pass a type name as an argument."
+          "Syntax error ESY0227: Unexpected token 'never'."
 
     #6
     - use: |-
@@ -107,4 +107,4 @@ types:
       use: |-
         never()
       stdout: |-
-        "Semantic error ESE0350: Class 'never' conflicts with another kind of declaration."
+        "Syntax error ESY0295: 'never' is a predefined type and cannot be used as an identifier."

@@ -26,7 +26,7 @@
 /*---
 desc: Verify CTE for instanceof via reflection in the form 'value instanceof value_other'.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0371: Cannot find type 'value_other'."
+expected_out: "Semantic error ESE936923: 'value_other' names a value and cannot be used as a type."
 test_suffix: "{{type.0}}_{{decl_mod}}"
 ---*/
 
@@ -34,7 +34,7 @@ function main() {
     {{decl_mod}} value: {{type.0}} = {{type.1}}
     {{decl_mod}} value_other: {{type.0}} = {{type.1}}
 
-    arktest.assertTrue(value_let instanceof value_other, "expect CTE here")
+    arktest.assertTrue(value instanceof value_other, "expect CTE here")
 }
 {% endfor %}
 {% endfor %}

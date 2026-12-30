@@ -168,12 +168,7 @@
 03.types/21.utility_types/06.record_utility_type/rec_n_6.ets
 03.types/21.utility_types/06.record_utility_type/rec_n_8.ets
 03.types/21.utility_types/06.record_utility_type/rec_n_9.ets
-03.types/21.utility_types/incorrect_utility_type_usage_0_n_5.ets
-03.types/21.utility_types/incorrect_utility_type_usage_1_n_5.ets
-03.types/21.utility_types/incorrect_utility_type_usage_2_n_5.ets
-03.types/21.utility_types/incorrect_utility_type_usage_3_n_5.ets
 03.types/22.default_values_for_types/default_value_for_reference_types2_n.ets
-04.names_declarations_and_scopes/02.declarations/spec_decl9_n.ets
 04.names_declarations_and_scopes/05.type_declarations/01.type_alias_declaration/alias_gen_26.ets
 04.names_declarations_and_scopes/05.type_declarations/01.type_alias_declaration/alias_gen_recursive_11.ets
 04.names_declarations_and_scopes/07.function_declarations/05.rest_parameter/record_to_rest_n.ets

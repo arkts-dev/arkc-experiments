@@ -1,5 +1,5 @@
 /*---
-Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+Copyright (c) 2025-2026 Huawei Device Co., Ltd.
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
@@ -13,19 +13,13 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ---*/
 
-{% for c in cases %}
+{% for kwd in keywords %}
 /*---
-desc: The following hard keywords are reserved in any context, and cannot be used as identifiers
+desc: A reserved word cannot name a variable.
 tags: [negative, compile-only]
-params: '{{c.keyword}}'
-expected_out: |-
-    {% if c.specific_error %}
-        {{c.specific_error}}
-    {% else %}
-        Syntax error ESY0316: The keyword '{{c.keyword}}' cannot be used as an identifier.
-    {%- endif %}
+params: '{{kwd}}'
+expected_out: "Syntax error ESY0316: The keyword '{{kwd}}' cannot be used as an identifier."
 ---*/
 
-let {{c.keyword}} = 0;
-
-{% endfor %}    
+let {{kwd}} = 0;
+{% endfor %}

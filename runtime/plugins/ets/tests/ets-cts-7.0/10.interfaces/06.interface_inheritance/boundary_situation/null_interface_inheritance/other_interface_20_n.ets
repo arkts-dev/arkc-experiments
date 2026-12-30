@@ -16,7 +16,7 @@
 /*---
 desc: Null interface inherits an interface containing an unknown type.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY102460: ArkTS does not support the types 'any' and 'unknown'."
+expected_out: "Semantic error ESE0371: Cannot find type 'unknown'."
 ---*/
 
 interface ParentInterface {

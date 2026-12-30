@@ -2227,7 +2227,9 @@ A base type must resolve to an extensible class. If `C` is such a class,
 `extends ReturnType<() => C>` and an alias for that type have the same
 meaning as `extends C`. The usual access and cycle checks apply.
 
-This differs from the inherited [lexical specification](runtime/plugins/ets/doc/spec/2_lexical.rst).
+The [lexical rules](runtime/plugins/ets/doc/spec/2_lexical.rst#keywords) and
+[predefined types](runtime/plugins/ets/doc/spec/3_types.rst#predefined-types)
+use the same distinction between keywords and ordinary names.
 `any`, `unknown`, `eval` and `arguments` are ordinary identifiers.
 Contextual keywords act as syntax only where the grammar calls for it.
 For example, `readonly x: int` declares a read-only field and

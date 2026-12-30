@@ -14,12 +14,9 @@ limitations under the License.
 ---*/
 
 /*---
-desc: ->
-    The following identifiers are also treated as soft keywords reserved for the future use,
-    or currently used in TypeScript
+desc: A var declaration is rejected even though var is a valid identifier.
 expected_out: "Syntax error ESY0297: Use 'let' instead of 'var'."
 tags: [negative, compile-only]
 ---*/
 
-let var = 0
-var = 1
+var value = 0

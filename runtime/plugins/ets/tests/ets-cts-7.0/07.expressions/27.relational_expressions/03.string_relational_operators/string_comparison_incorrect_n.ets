@@ -16,17 +16,17 @@ limitations under the License.
 {% for str in string_comparison %}
 
 /*---
-desc: String comparison {{str.left}} {{str.op}} {{str.right}}
+desc: Reversing the characters of a comparison operator does not compare two strings.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0144: Type 'string' cannot be used here."
+expected_out: "{{str.error}}"
 ---*/
 
 function main(): void {
-  let x: string = {{str.left}}
-  let y: string = {{str.right}}
+  let x: string = "{{str.left}}"
+  let y: string = "{{str.right}}"
   let z: String = new String("{{str.right}}")
-  arktest.assertEQ((x {{str.op}} y), {{str.result}})
-  arktest.assertEQ((x {{str.op}} z), {{str.result}})
+  let a = (x {{str.op}} y)
+  let b = (x {{str.op}} z)
 }
 
 {% endfor %}

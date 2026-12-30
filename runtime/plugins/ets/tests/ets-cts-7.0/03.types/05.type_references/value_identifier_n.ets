@@ -16,7 +16,7 @@
 /*---
  desc: Value identifier used as type reference
  tags: [negative, compile-only]
- expected_out: "Semantic error ESE0371: Cannot find type 'A'."
+ expected_out: "Semantic error ESE936923: 'A' names a value and cannot be used as a type."
 ---*/
 
 let A = 1

@@ -14,11 +14,9 @@ limitations under the License.
 ---*/
 
 /*---
-desc: Utility type Readonly check
+desc: The name readonly in a generic application requires a declaration.
 tags: [compile-only, negative]
-expected_out:
-    - "Syntax error ESY0138: Expected a type."
-    - "Syntax error ESY178094: Use 'value as T' instead of '<T>value'."
+expected_out: "Semantic error ESE0371: Cannot find type 'readonly'."
 ---*/
 
 class A {

@@ -36,19 +36,19 @@ generic_types:
   #5
   - case: {decl: "function OneGeneric<T>(): void {}", bad_param: "OneGeneric"}
     stdout: |-
-      "Semantic error ESE0371: Cannot find type 'OneGeneric'."
+      "Semantic error ESE936923: 'OneGeneric' names a value and cannot be used as a type."
   #6
   - case: {decl: "function OneGeneric<T>(): void {}", bad_param: "OneGeneric<Object, String>"}
     stdout: |-
-      "Semantic error ESE0371: Cannot find type 'OneGeneric'."
+      "Semantic error ESE936923: 'OneGeneric' names a value and cannot be used as a type."
   #7
   - case: {decl: "function TwoGenerics<T,U>(): void {}", bad_param: "TwoGenerics"}
     stdout: |-
-      "Semantic error ESE0371: Cannot find type 'TwoGenerics'."
+      "Semantic error ESE936923: 'TwoGenerics' names a value and cannot be used as a type."
   #8
   - case: {decl: "function TwoGenerics<T,U>(): void {}", bad_param: "TwoGenerics<Object>"}
     stdout: |-
-      "Semantic error ESE0371: Cannot find type 'TwoGenerics'."
+      "Semantic error ESE936923: 'TwoGenerics' names a value and cannot be used as a type."
   #9
   - case: {decl: "function TwoGenerics<T,U>(): void {}", bad_param: "TwoGenerics<String, Object, String>"}
   #10

@@ -46,33 +46,12 @@ cases:
 
     - expr: never
       types:
-          - expected_out: |-
-                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
-            type: Any
-
-          - expected_out: |-
-                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
-                Warning W1001506: the value of the instanceof expression is known at compile-time as false
-            type: 'null'
-
-          - expected_out: |-
-                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
-                Warning W1001506: the value of the instanceof expression is known at compile-time as false
-            type: undefined
-
-          - expected_out: |-
-                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
-                Warning W1001506: the value of the instanceof expression is known at compile-time as true
-            type: Object
-
-          - expected_out: |-
-                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
-            type: never
-
-          - expected_out: |-
-                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
-                Warning W1001506: the value of the instanceof expression is known at compile-time as false
-            type: void
+          - { type: Any, expected_out: &never_expr "Syntax error ESY0227: Unexpected token 'never'." }
+          - { type: 'null', expected_out: *never_expr }
+          - { type: undefined, expected_out: *never_expr }
+          - { type: Object, expected_out: *never_expr }
+          - { type: never, expected_out: *never_expr }
+          - { type: void, expected_out: *never_expr }
 
     - expr: Object
       types:

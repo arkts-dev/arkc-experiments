@@ -43,13 +43,6 @@ cases:
       let f = (...a: string[], b: string) => a[0] + b
     output:
       - "Syntax error ESY0067: A rest element must come last."
-      - "Syntax error ESY0230: Expected '=>', got 'identifier'."
-      - "Semantic error ESE0143: Cannot resolve name 'b'."
-      - "Syntax error ESY0227: Unexpected token ':'."
-      - "Syntax error ESY0227: Unexpected token 'string'."
-      - "Semantic error ESE0144: Type 'string' cannot be used here."
-      - "Syntax error ESY0227: Unexpected token ')'."
-      - "Syntax error ESY0227: Unexpected token '=>'."
 
   - desc: A rest parameter is neither array nor tuple.
     impl: |-

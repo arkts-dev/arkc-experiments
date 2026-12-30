@@ -13,18 +13,16 @@
  * limitations under the License.
  */
 
-{% for c in cases %}
 /*---
-desc: >-
-    If the parameter type is prefixed with readonly, then the type must be of array type T[] (see Array Types) or tuple
-    type [T1, T2, ..., Tn] (see Tuple Types). Otherwise, a compile-time error occurs.
-    Explicitly limits the type annotation to be array or tuple.
-    'Readonly' type modifier is only permitted on resizable array and tuple types
-tags: [compile-only, negative]
-expected_out: >-
-    Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type.
+desc: A local class named Object can implement an interface.
 ---*/
 
-{{c.decl}}
+interface MyInterface {}
 
-{% endfor %}
+class Object implements MyInterface {}
+
+function main(): void {
+    let local: object = new Object()
+    arktest.assertTrue(local instanceof MyInterface)
+    arktest.assertFalse(new object() instanceof MyInterface)
+}

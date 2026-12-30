@@ -13,16 +13,17 @@
  * limitations under the License.
  */
 
-{% for p in primitives %}
+{% for word in keywords %}
 /*---
-desc: >-
-    The predefined value types are called primitive types. Primitive type names are reserved, i.e., they cannot be used for
-    user-defined type names.
+desc: A reserved word cannot be a type alias name.
 tags: [negative, compile-only]
-expected_out: "{{p.expected}}"
+{% if word in ["null", "undefined"] %}
+expected_out: "Syntax error ESY0316: The keyword '{{word}}' cannot be used as an identifier."
+{% else %}
+expected_out: "Syntax error ESY0295: '{{word}}' is a predefined type and cannot be used as an identifier."
+{% endif %}
 ---*/
 
-type {{p.type}} = Object;
+type {{word}} = Object;
 
-function main() {}
 {%- endfor %}

@@ -90,7 +90,7 @@ cases:
         f: string = "str"
       }
     use: |-
-      type T = Type.from<I>
+      type T = I
       class C implements T {}
     error: |-
       Semantic error ESE0159: An annotation cannot be used as a type.
@@ -100,7 +100,7 @@ cases:
         f: string = "str"
       }
     use: |-
-      type T = Type.from<I>
+      type T = I
       class C extends T {}
     error: |-
       Semantic error ESE0159: An annotation cannot be used as a type.

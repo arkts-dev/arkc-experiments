@@ -15,7 +15,7 @@ limitations under the License.
 
 {% for kwd in keywords %}
 /*---
-desc: Names and aliases of predefined types are hard keywords, and cannot be used as identifiers
+desc: A reserved type keyword cannot name a variable.
 tags: [negative, compile-only]
 params: '{{kwd}}'
 expected_out: "Syntax error ESY0295: '{{kwd}}' is a predefined type and cannot be used as an identifier."

@@ -11,19 +11,27 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
---- # List of soft keywords
+--- # Contextual words and names formerly treated as keywords
 keywords:
     - catch
+    - declare
     - finally
     - from
     - get
-    - keyof
+    - initModule
+    - is
     - namespace
     - of
     - out
+    - part
     - readonly
     - set
+    - struct
     - type
+    - var
+    - with
     - internal
-    - declare
-    - module
+    - keyof
+    - memo
+    - overload
+    - yield

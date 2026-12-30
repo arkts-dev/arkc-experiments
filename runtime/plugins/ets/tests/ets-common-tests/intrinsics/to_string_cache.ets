@@ -58,47 +58,47 @@ function parseLong(s: String): long|null {
     return result;
 }
 
-function isEqual<T>(s: String, number: T): boolean {
-    if (number instanceof Long) {
+function isEqual<T>(s: String, value: T): boolean {
+    if (value instanceof Long) {
         let parsed = parseLong(s);
-        return number.equals(parsed);
+        return value.equals(parsed);
     }
-    if (number instanceof Double) {
-        if (Double.isNaN(number)) {
+    if (value instanceof Double) {
+        if (Double.isNaN(value)) {
             return s == 'NaN';
         }
-        let eps = Math.abs(number.toDouble()) * 2 * Double.EPSILON;
+        let eps = Math.abs(value.toDouble()) * 2 * Double.EPSILON;
         if (eps < 1e-307) {
             // parsing of small doubles is inaccurate by now
-            eps = Math.abs(number.toDouble()) * (1e4 * Double.EPSILON);
+            eps = Math.abs(value.toDouble()) * (1e4 * Double.EPSILON);
 
             if (eps == 0) {
                 eps = 4.9e-308;
             }
         }
         let parsed = Double.parseFloat(s);
-        if (Math.abs(parsed - number) > eps) {
-            console.println(`double parsed: ${parsed}, bitCastToLong: ${Double.bitCastToLong(parsed)}, eps: ${eps}, delta: ${parsed - number}`)
-            console.println(`number: ${number.toDouble()}, bitCastToLong: ${Double.bitCastToLong(number.toDouble())}`)
+        if (Math.abs(parsed - value) > eps) {
+            console.println(`double parsed: ${parsed}, bitCastToLong: ${Double.bitCastToLong(parsed)}, eps: ${eps}, delta: ${parsed - value}`)
+            console.println(`number: ${value.toDouble()}, bitCastToLong: ${Double.bitCastToLong(value.toDouble())}`)
             return false;
         }
         return true;
     }
-    if (number instanceof Float) {
-        if (Float.isNaN(number)) {
+    if (value instanceof Float) {
+        if (Float.isNaN(value)) {
             return s == 'NaN';
         }
-        let eps: float = (Math.abs(number.toFloat()) * 2 * Float.EPSILON).toFloat();
+        let eps: float = (Math.abs(value.toFloat()) * 2 * Float.EPSILON).toFloat();
         let parsed = Double.parseFloat(s).toFloat();
-        let delta: float = parsed - number.toFloat();
+        let delta: float = parsed - value.toFloat();
         if (Math.abs(delta) > eps) {
             console.println(`float parsed: ${parsed}, bitCastToInt: ${Float.bitCastToInt(parsed as float)} eps: ${eps} delta: ${delta}`)
-            console.println(`number: ${number.toFloat()}, bitCastToInt: ${Float.bitCastToInt(number.toFloat())}`)
+            console.println(`number: ${value.toFloat()}, bitCastToInt: ${Float.bitCastToInt(value.toFloat())}`)
             return false;
         }
         return true;
     }
-    throw new Error('Unknown type: ' + number);
+    throw new Error('Unknown type: ' + value);
 }
 
 class Worker<T> {

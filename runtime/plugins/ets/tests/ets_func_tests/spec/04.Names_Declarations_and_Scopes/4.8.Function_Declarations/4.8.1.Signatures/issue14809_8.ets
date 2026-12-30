@@ -23,13 +23,18 @@ let callRef: int = 0;
 
 type is = () => void
 
+function invoke(is: is): void {
+    is();
+}
+
 function main(): void {
     callRef = 0;
 
-    let is: is = (): void => {
+    let is = (): void => {
         callRef++;
     }
 
     is();
-    arktest.assertEQ( callRef, 1)
+    invoke(is);
+    arktest.assertEQ(callRef, 2)
 }

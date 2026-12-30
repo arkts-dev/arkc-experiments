@@ -1054,7 +1054,8 @@ ir::Statement *Parser::ParseVariableDeclaration(VariableParsingFlags flags)
 
     ReportIfVarDeclaration(flags);
 
-    if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_ENUM) {
+    if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_ENUM &&
+        PeekToken().Type() == lexer::TokenType::LITERAL_IDENT) {
         return ParsePotentialConstEnum(flags);
     }
 

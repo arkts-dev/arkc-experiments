@@ -22,7 +22,7 @@ default_value:
   - { type: double, expected: "Syntax error ESY0295: 'double' is a predefined type and cannot be used as an identifier." }
   - { type: char, expected: "Syntax error ESY0295: 'char' is a predefined type and cannot be used as an identifier." }
   - { type: boolean, expected: "Syntax error ESY0295: 'boolean' is a predefined type and cannot be used as an identifier." }
-  - { type: "null", expected: "Syntax error ESY0224: Expected an identifier, got 'null'." }
+  - { type: "null", expected: "Syntax error ESY0316: The keyword 'null' cannot be used as an identifier." }
   - { type: void, expected: "Syntax error ESY0295: 'void' is a predefined type and cannot be used as an identifier." }
   - { type: undefined, expected: "Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier." }
   - { type: bigint, expected: "Syntax error ESY0295: 'bigint' is a predefined type and cannot be used as an identifier." }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,19 @@
  * limitations under the License.
  */
 
+{% for modifier in ["", "final "] %}
 /*---
-desc: Declarations must be distinguishable in a declaration space.
-tags: [compile-only, negative]
-expected_out: "Syntax error ESY0295: 'String' is a predefined type and cannot be used as an identifier."
+test_suffix: "{{loop.index}}"
+desc: A local class named Object can extend another class.
 ---*/
 
-// CTE: Name of the declaration clashes with the predefined type or standard library entity name.
+class A {}
+{{modifier}}class Object extends A {}
 
-class String {}
+function main(): void {
+    let local: object = new Object()
+    arktest.assertTrue(local instanceof A)
+    arktest.assertFalse(new object() instanceof A)
+}
+
+{% endfor %}

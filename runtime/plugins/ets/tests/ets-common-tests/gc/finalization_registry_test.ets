@@ -33,16 +33,16 @@ function doFullGC() {
     }
 }
 
-function callback(string: String): void {
-    if (string.equals('First object removed')) {
+function callback(message: String): void {
+    if (message.equals('First object removed')) {
         removedObjectCallbacks[0] = true;
-    } else if (string.equals('Third object removed')) {
+    } else if (message.equals('Third object removed')) {
         removedObjectCallbacks[2] = true;
-    } else if (string.equals('Fifth object removed')) {
+    } else if (message.equals('Fifth object removed')) {
         removedObjectCallbacks[4] = true;
     } else {
         // Must be unreachable
-        arktest.assertTrue(false, 'Calling unexpected callback: ' + string);
+        arktest.assertTrue(false, 'Calling unexpected callback: ' + message);
     }
 }
 
@@ -164,7 +164,7 @@ function finalizationEmptyCtorTestHelper(): void {
 function finalizationRegistryConstructorTestParamsHelper(): void { // void {
     let o1: Object = {};
 
-    registryParams = new FinalizationRegistry<String>((string: String) => {
+    registryParams = new FinalizationRegistry<String>((message: String) => {
         isParam = true;
     });
     registryParams!.register(o1, 'RegisterObject', o1);
@@ -185,7 +185,7 @@ function ctorTests() {
 
 function getSizeTests(): void {
 
-    let finreg = new FinalizationRegistry<String>((string: String): void => { });
+    let finreg = new FinalizationRegistry<String>((message: String): void => { });
     arktest.assertEQ(0, finreg!.getSize(), 'Start size of finreg is not empty');
 
     let o1: Object = {};
@@ -219,7 +219,7 @@ let tokenUnuse1: Object | null = null;
 let tokenUnuse2: Object | null = null;
 let counterUnreg = 0;
 
-function callBackUnreg(string: String): void {
+function callBackUnreg(message: String): void {
     counterUnreg = counterUnreg + 1;
 }
 
@@ -266,10 +266,10 @@ let regUnreg: FinalizationRegistry<string> | null = null;
 
 function unregisterTests() {
 
-    regUnreg = new FinalizationRegistry<String>((string: String) => {
-        if (string.equals('first')) {
+    regUnreg = new FinalizationRegistry<String>((message: String) => {
+        if (message.equals('first')) {
             doneCallbacks[0] = true;
-        } else if (string.equals('second')) {
+        } else if (message.equals('second')) {
             doneCallbacks[1] = true;
         } else {
             arktest.assertTrue(false, 'This code not must be called ');
@@ -287,7 +287,7 @@ function unregisterTests() {
     tokenUnuse1 = {};
     tokenUnuse2 = {};
 
-    registryUnreg = new FinalizationRegistry<String>((string: String) => {
+    registryUnreg = new FinalizationRegistry<String>((message: String) => {
         counterUnreg++;
     });
 

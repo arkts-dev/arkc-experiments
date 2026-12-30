@@ -698,25 +698,24 @@ ir::TSTypeAliasDeclaration *Parser::ParseTypeAliasDeclaration()
 
 void Parser::ValidateRestParameter(ir::Expression *param)
 {
-    if (!param->IsParameterExpression()) {
-        return;
-    }
-    if (!param->AsParameterExpression()->IsRestParameter()) {
+    if (!param->IsParameterExpression() || !param->AsParameterExpression()->IsRestParameter()) {
         return;
     }
     GetContext().Status() |= ParserStatus::HAS_COMPLEX_PARAM;
-    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-        // rest_parameter_04.ets
-        LogError(diagnostic::REST_ELEMENT_NOT_LAST);
-        const auto pos = Lexer()->Save();
+    using TT = lexer::TokenType;
+    const auto kind = Lexer()->GetToken().Type();
+    if (kind == TT::PUNCTUATOR_RIGHT_PARENTHESIS) {
+        return;
+    }
+    LogError(diagnostic::REST_ELEMENT_NOT_LAST);
+    // ParseList owns the comma and the rest of the signature.
+    if (kind == TT::PUNCTUATOR_COMMA) {
+        return;
+    }
+    if (PeekToken().Type() == TT::PUNCTUATOR_RIGHT_PARENTHESIS) {
         Lexer()->NextToken();
-        if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-            // ...a: int, b: int)
-            Lexer()->Rewind(pos);
-            Lexer()->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-        }
-        // typo happened, just skip the token
-        // ...a: int,)
+    } else {
+        Lexer()->GetToken().SetTokenType(TT::PUNCTUATOR_RIGHT_PARENTHESIS);
     }
 }
 

@@ -24,4 +24,4 @@ non_generics:
   - decl:
       "function NonGeneric(): void {}"
     stdout: |-
-      "Semantic error ESE0371: Cannot find type 'NonGeneric'."
+      "Semantic error ESE936923: 'NonGeneric' names a value and cannot be used as a type."

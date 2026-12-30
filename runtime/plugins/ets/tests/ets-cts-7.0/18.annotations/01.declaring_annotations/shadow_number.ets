@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,17 +14,14 @@
  */
 
 /*---
-desc: Extend Object class.
-assert: >-
-    The extends clause must not appear in the definition of the class Object, or a compile-time error occurs,
-    because it is the primordial class and has no direct superclass.
-tags: [compile-only, negative]
-expected_out: "Syntax error ESY0295: 'Object' is a predefined type and cannot be used as an identifier."
+desc: An annotation named Number shadows the standard name without changing the number type.
 ---*/
 
-class A {
-
+@interface Number {}
+@Number class C {
+    value: number = 1.5
 }
 
-final class Object extends A {
+function main(): void {
+    arktest.assertEQ(new C().value, 1.5)
 }

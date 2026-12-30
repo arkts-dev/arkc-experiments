@@ -15,194 +15,93 @@
 
 
 /*---
-desc: >-
-    The following soft keywords have special meaning in certain contexts but are valid identifiers elsewhere
-    keywords: 
-    {%- for kwd in keywords %}
-    {{kwd}} 
-    {% endfor %}
-    Three forms: original, uppercase, capitalized (i.e. out, OUT, Out)
+desc: Contextual words are ordinary names outside their grammar productions.
 ---*/
 
-{%- for kwd in keywords %}
-let {{kwd}} = 0;
-{{kwd}} = 1
-let {{kwd | upper}} = 0;
-{{kwd | upper}} = 2
-{%- if kwd not in ['readonly', 'set', 'type'] %}
-let {{kwd | capitalize}} = 0;
-{{kwd | capitalize}} = 3
-{%- endif %}
+{% for word in keywords %}
+{% set n = loop.index %}
+{% set forms = [word, word | upper, word | capitalize] %}
+{% for name in forms %}
+let {{name}} = 0
+{{name}} = {{loop.index}}
+{% endfor %}
 
-class A{{loop.index}} {
-    {{kwd}} = 1
-    {{kwd | upper}} = 2
-    {%- if kwd not in ['readonly', 'set', 'type'] %}
-    {{kwd | capitalize}} = 3
-    {%- endif %}
+class Mutable{{n}} {
+    {% for name in forms %}
+    {{name}} = {{loop.index}}
+    {% endfor %}
 }
 
-class B{{loop.index}} {
-    readonly {{kwd}} = 1
-    readonly {{kwd | upper}} = 2
-    {%- if kwd not in ['readonly', 'set', 'type'] %}
-    readonly {{kwd | capitalize}} = 3
-    {%- endif %}
+class ReadOnly{{n}} {
+    {% for name in forms %}
+    readonly {{name}} = {{loop.index}}
+    {% endfor %}
 }
 
-interface I{{loop.index}} {
-    test({{kwd}}: String): String;
-    test2({{kwd | upper}}: String): String;
-    {%- if kwd not in ['readonly', 'set', 'type'] %}
-    test3({{kwd | capitalize}}: String): String;
-    {%- endif %}
+interface I{{n}} {
+    {% for name in forms %}
+    test{{loop.index}}({{name}}: string): string
+    {% endfor %}
 }
 
-class C{{loop.index}} implements I{{loop.index}} {
-    test({{kwd}}: String): String {
-        return {{kwd}};
-    }
-    test2({{kwd | upper}}: String): String {
-        return {{kwd | upper}};
-    }
-    {%- if kwd not in ['readonly', 'set', 'type'] %}
-    test3({{kwd | capitalize}}: String): String {
-        return {{kwd | capitalize}};
-    }
-    {%- endif %}
+class Impl{{n}} implements I{{n}} {
+    {% for name in forms %}
+    test{{loop.index}}({{name}}: string): string { return {{name}} }
+    {% endfor %}
 }
 
-abstract class AD{{loop.index}} {
-    readonly {{kwd}} = 1
-    abstract test({{kwd}}: String): String;
-    readonly {{kwd | upper}} = 2
-    abstract test2({{kwd | upper}}: String): String;
-    {%- if kwd not in ['readonly', 'set', 'type'] %}
-    readonly {{kwd | capitalize}} = 3
-    abstract test3({{kwd | capitalize}}: String): String;
-    {%- endif %}
+abstract class Base{{n}} {
+    {% for name in forms %}
+    readonly {{name}} = {{loop.index}}
+    abstract test{{loop.index}}({{name}}: string): string
+    {% endfor %}
 }
 
-class D{{loop.index}} extends AD{{loop.index}} {
-    test({{kwd}}: String): String {
-        return {{kwd}};
-    }
-    test2({{kwd | upper}}: String): String {
-        return {{kwd | upper}};
-    }
-    {%- if kwd not in ['readonly', 'set', 'type'] %}
-    test3({{kwd | capitalize}}: String): String {
-        return {{kwd | capitalize}};
-    }
-    {%- endif %}
+class Derived{{n}} extends Base{{n}} {
+    {% for name in forms %}
+    test{{loop.index}}({{name}}: string): string { return {{name}} }
+    {% endfor %}
 }
 
-function forCall{{loop.index}}() {
-    for(let {{kwd}}: number = 1; {{kwd}} < 2 ; {{kwd}}++ ) {
-        let l1 = {{kwd}}
+function locals{{n}}(): void {
+    {% for name in forms %}
+    let {{name}}: boolean = true
+    let count{{loop.index}}: number = 0
+    for (let {{name}}: number = 1; {{name}} < 2; {{name}}++) {
+        count{{loop.index}} += {{name}}
     }
-    for(let {{kwd | upper}}: number = 1; {{kwd | upper}} < 2 ; {{kwd | upper}}++) {
-        let l2 = {{kwd | upper}}
+    arktest.assertEQ(count{{loop.index}}, 1)
+    let first{{loop.index}} = ""
+    for (let {{name}} of "Test") {
+        first{{loop.index}} += {{name}}
+        break
     }
-    {%- if kwd not in ['readonly', 'set', 'type'] %}
-    for(let {{kwd | capitalize}}: number = 1; {{kwd | capitalize}} < 2 ; {{kwd | capitalize}}++) {
-        let l3 = {{kwd | capitalize}}
-    }
-    {%- endif %}
-    return 12;
+    arktest.assertEQ(first{{loop.index}}, "T")
+    arktest.assertTrue({{name}})
+    {% endfor %}
 }
-
-function forOfCall{{loop.index}}() {
-    let x: string = 'The quick brown fox jumps over the lazy dog'
-    let letter = ''
-
-    for(let {{kwd}} of x) {
-        letter += {{kwd}}
-        break;
-    }
-    for(let {{kwd | upper}} of x) {
-        letter += {{kwd | upper}}
-        break;
-    }
-    {%- if kwd not in ['readonly', 'set', 'type'] %}
-    for(let {{kwd | capitalize}} of x) {
-        letter += {{kwd | capitalize}}
-        break;
-    }
-    return letter == 'TTT' ? 12 : 0
-    {% else %}
-    return letter == 'TT' ? 12 : 0
-    {%- endif %}
-    
-}
-
-function localDef{{loop.index}}() {
-    let {{kwd}}: boolean = true;
-    let {{kwd | upper}}: boolean = false;
-    {%- if kwd not in ['readonly', 'set', 'type'] %}
-    let {{kwd | capitalize}}: boolean = true;
-    return {{kwd}} || {{kwd | upper}} && {{kwd | capitalize}}
-    {%else %}
-    return {{kwd}} || {{kwd | upper}}
-    {%- endif %}
-}
-{%- endfor %}
+{% endfor %}
 
 function main(): int {
-
-    let testSuite = new arktest.ArkTestsuite("Soft_keywords");
-
-    {%- for kwd in keywords %}
-    testSuite.addTest("Soft_keyword_{{kwd}}_and_cycles", () => {
-        arktest.assertEQ({{kwd}}, 1)
-        let ca = new A{{loop.index}}()
-        ca.{{kwd}} = 2
-        arktest.assertEQ(ca.{{kwd}}, 2)
-        let cb = new B{{loop.index}}() 
-        arktest.assertEQ(cb.{{kwd}}, 1)
-        let cc = new C{{loop.index}}()
-        arktest.assertEQ(cc.test("test"), "test")
-        let cd = new D{{loop.index}}()
-        arktest.assertEQ(cd.test("test"), "test")
-        arktest.assertEQ(cd.{{kwd}}, 1)
-
-        arktest.assertEQ(12, forCall{{loop.index}}())
-        arktest.assertEQ(12, forOfCall{{loop.index}}())
-        arktest.assertTrue(localDef{{loop.index}}())
-    });
-
-    //uppercase keyword test case (var -> VAR)
-    testSuite.addTest("Soft_keyword_{{kwd | upper }}", () => {
-        arktest.assertEQ({{kwd | upper }}, 2)
-        let ca = new A{{loop.index}}()
-        ca.{{kwd | upper }} = 2
-        arktest.assertEQ(ca.{{kwd | upper }}, 2)
-        let cb = new B{{loop.index}}() 
-        arktest.assertEQ(cb.{{kwd | upper }}, 2)
-        let cc = new C{{loop.index}}()
-        arktest.assertEQ(cc.test("test"), "test")
-        let cd = new D{{loop.index}}()
-        arktest.assertEQ(cd.test("test"), "test")
-        arktest.assertEQ(cd.{{kwd | upper }}, 2)
-    });
-    
-    {%- if kwd not in ['readonly', 'set', 'type'] %} //Readonly, Set, Type are 'hard' - defined classes
-    //capitalized keyword test case (var -> Var)
-    testSuite.addTest("Soft_keyword_{{kwd | capitalize}}", () => {
-        arktest.assertEQ({{kwd | capitalize}}, 3)
-        let ca = new A{{loop.index}}()
-        ca.{{kwd | capitalize}} = 2
-        arktest.assertEQ(ca.{{kwd | capitalize}}, 2)
-        let cb = new B{{loop.index}}() 
-        arktest.assertEQ(cb.{{kwd | capitalize}}, 3)
-        let cc = new C{{loop.index}}()
-        arktest.assertEQ(cc.test("test"), "test")
-        let cd = new D{{loop.index}}()
-        arktest.assertEQ(cd.test("test"), "test")
-        arktest.assertEQ(cd.{{kwd | capitalize}}, 3)
-    });
-    {%- endif %}
-    {%- endfor %}
-
-    return testSuite.run();
+    let suite = new arktest.ArkTestsuite("Contextual names")
+    {% for word in keywords %}
+    {% set n = loop.index %}
+    suite.addTest("{{word}}", () => {
+        let mutable = new Mutable{{n}}()
+        let fixed = new ReadOnly{{n}}()
+        let impl: I{{n}} = new Impl{{n}}()
+        let derived = new Derived{{n}}()
+        {% for name in [word, word | upper, word | capitalize] %}
+        arktest.assertEQ({{name}}, {{loop.index}})
+        mutable.{{name}} = 4
+        arktest.assertEQ(mutable.{{name}}, 4)
+        arktest.assertEQ(fixed.{{name}}, {{loop.index}})
+        arktest.assertEQ(impl.test{{loop.index}}("test"), "test")
+        arktest.assertEQ(derived.test{{loop.index}}("test"), "test")
+        arktest.assertEQ(derived.{{name}}, {{loop.index}})
+        {% endfor %}
+        locals{{n}}()
+    })
+    {% endfor %}
+    return suite.run()
 }

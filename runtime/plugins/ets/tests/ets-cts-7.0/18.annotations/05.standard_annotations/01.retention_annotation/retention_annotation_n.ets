@@ -21,8 +21,6 @@ tags: [compile-only, negative]
 expected_out: "{{case.error}}"
 ---*/
 
-import { Type } from "arkruntime";
-
 {{ case.decl }}
 {{ case.use }}
 

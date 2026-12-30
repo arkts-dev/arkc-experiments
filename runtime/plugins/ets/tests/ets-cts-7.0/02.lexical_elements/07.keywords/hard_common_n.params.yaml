@@ -11,51 +11,53 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
---- # List of hard keywords
-cases:
-    - {keyword: abstract}
-    - {keyword: as}
-    - {keyword: async}
-    - {keyword: await}
-    - {keyword: break}
-    - {keyword: case}
-    - {keyword: class}
-    - {keyword: const}
-    - {keyword: constructor}
-    - {keyword: continue}
-    - {keyword: default}
-    - {keyword: do}
-    - {keyword: else}
-    - {keyword: enum, specific_error: 'Syntax error ESY0126: Expected a variable declaration.'}
-    - {keyword: export}
-    - {keyword: extends}
-    - {keyword: 'false', specific_error: 'Syntax error ESY0224: Expected an identifier, got ''false''.'}
-    - {keyword: final}
-    - {keyword: for}
-    - {keyword: function}
-    - {keyword: if}
-    - {keyword: implements}
-    - {keyword: import}
-    - {keyword: in}
-    - {keyword: instanceof}
-    - {keyword: interface}
-    - {keyword: let}
-    - {keyword: native}
-    - {keyword: new}
-    - {keyword: 'null', specific_error: 'Syntax error ESY0224: Expected an identifier, got ''null''.'}
-    - {keyword: overload}
-    - {keyword: override}
-    - {keyword: private}
-    - {keyword: protected}
-    - {keyword: public}
-    - {keyword: return}
-    - {keyword: static}
-    - {keyword: super}
-    - {keyword: switch}
-    - {keyword: this}
-    - {keyword: throw}
-    - {keyword: 'true', specific_error: '[hard_n_41.ets:35:5] Syntax error ESY0224: Expected an identifier, got ''true''.'}
-    - {keyword: try}
-    - {keyword: typeof}
-    - {keyword: undefined}
-    - {keyword: while}
+--- # Reserved words other than type keywords
+keywords:
+    - abstract
+    - as
+    - async
+    - await
+    - break
+    - case
+    - class
+    - const
+    - constructor
+    - continue
+    - default
+    - do
+    - else
+    - enum
+    - export
+    - extends
+    - 'false'
+    - final
+    - for
+    - function
+    - if
+    - implements
+    - import
+    - in
+    - instanceof
+    - interface
+    - let
+    - native
+    - new
+    - 'null'
+    - module
+    - override
+    - private
+    - protected
+    - public
+    - return
+    - static
+    - super
+    - switch
+    - this
+    - throw
+    - 'true'
+    - try
+    - typeof
+    - undefined
+    - while
+    - debugger
+    - package

@@ -6,11 +6,6 @@
 03.types/19.union_types/united_switch_ext_5.ets
 03.types/19.union_types/united_switch_ext_8.ets
 
-#34603
-04.names_declarations_and_scopes/05.type_declarations/01.type_alias_declaration/alias_n_46.ets
-04.names_declarations_and_scopes/05.type_declarations/01.type_alias_declaration/alias_n_47.ets
-04.names_declarations_and_scopes/05.type_declarations/01.type_alias_declaration/alias_n_48.ets
-
 #34809
 05.generics/01.type_parameters/02.type_parameter_default/generic_type_alias/type_alias_self_referential_default.ets
 
@@ -2551,18 +2546,6 @@
 03.types/21.utility_types/08.utility_type_private_field/utpf_typed.ets
 03.types/21.utility_types/09.nesting_utility_type/PartialWithGeneric.ets
 03.types/21.utility_types/09.nesting_utility_type/long_chain_0.ets
-03.types/21.utility_types/incorrect_utility_type_usage_0_n_0.ets
-03.types/21.utility_types/incorrect_utility_type_usage_0_n_1.ets
-03.types/21.utility_types/incorrect_utility_type_usage_0_n_2.ets
-03.types/21.utility_types/incorrect_utility_type_usage_1_n_0.ets
-03.types/21.utility_types/incorrect_utility_type_usage_1_n_1.ets
-03.types/21.utility_types/incorrect_utility_type_usage_1_n_2.ets
-03.types/21.utility_types/incorrect_utility_type_usage_2_n_0.ets
-03.types/21.utility_types/incorrect_utility_type_usage_2_n_1.ets
-03.types/21.utility_types/incorrect_utility_type_usage_2_n_2.ets
-03.types/21.utility_types/incorrect_utility_type_usage_3_n_0.ets
-03.types/21.utility_types/incorrect_utility_type_usage_3_n_1.ets
-03.types/21.utility_types/incorrect_utility_type_usage_3_n_2.ets
 07.expressions/16.instanceof_expression/instanceof_pass_through_19.ets
 07.expressions/16.instanceof_expression/instanceof_pass_through_20.ets
 07.expressions/27.relational_expressions/01.numeric_relational_operators/comparison_utility_types.ets
@@ -3548,12 +3531,6 @@
 17.experimental_features/09.explicit_overload_declarations/04.explicit_overload_name_same_as_method_name/derived_override.ets
 17.experimental_features/13.adding_functionality_to_existing_types/01.functions_with_receiver/functions_with_receiver_24.ets
 17.experimental_features/13.adding_functionality_to_existing_types/01.functions_with_receiver/functions_with_receiver_25.ets
-
-# The soft-keyword test uses the reserved word 'module' as an identifier.
-02.lexical_elements/07.keywords/soft.ets
-
-# 'overload' is an ordinary identifier.
-02.lexical_elements/07.keywords/hard_common_n_30.ets
 
 # String literal type syntax was removed.
 03.types/03.using_types/types_declaration_0.ets

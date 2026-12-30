@@ -27,7 +27,7 @@ error_type_param:
   - desc: A compilation error occurs when type parameters are added to the non-generic array declaration.
     logic: "let error: string<number> = \"invalid\""
     stdout: |-
-      "Semantic error ESE0156: This type alias does not accept type arguments."
+      "Semantic error ESE0169: Type 'string' is not generic."
   #3
   - desc: When the array T[] is instantiated with the tuple type, the type does not match, and compilation error occurs.
     logic: "let numArray: [number, string, boolean][] = [[0, 1, false]]"

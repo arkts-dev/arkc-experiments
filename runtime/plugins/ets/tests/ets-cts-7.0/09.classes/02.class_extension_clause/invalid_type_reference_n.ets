@@ -21,10 +21,12 @@ assert: The typeReference must name an accessible class type (link to access con
 tags: [compile-only, negative]
 {% if typeref == "NoSuchObject" %}
 expected_out: "Semantic error ESE0371: Cannot find type 'NoSuchObject'."
-{% elif typeref == "never" %}
+{% elif typeref in ["never", "void"] %}
 expected_out: "Semantic error ESE0176: The base type of 'A' cannot be extended."
-{% else %}
+{% elif typeref == "undefined" %}
 expected_out: "Syntax error ESY0122: Expected a type name."
+{% else %}
+expected_out: "Semantic error ESE0178: Cannot extend a final class."
 {% endif %}
 ---*/
 

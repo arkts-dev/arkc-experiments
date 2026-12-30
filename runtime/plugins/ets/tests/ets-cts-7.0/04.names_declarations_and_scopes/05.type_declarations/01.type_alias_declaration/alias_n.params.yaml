@@ -23,15 +23,15 @@ cases:
 
     - defs: |-
           type null = byte;
-      expected_out: "Syntax error ESY0227: Unexpected token 'null'."
+      expected_out: "Syntax error ESY0316: The keyword 'null' cannot be used as an identifier."
 
     - defs: |-
           type this = Object;
-      expected_out: "Syntax error ESY0227: Unexpected token 'this'."
+      expected_out: "Syntax error ESY0316: The keyword 'this' cannot be used as an identifier."
 
     - defs: |-
           type int = Int;
-      expected_out: "Syntax error ESY0227: Unexpected token 'int'."
+      expected_out: "Syntax error ESY0295: 'int' is a predefined type and cannot be used as an identifier."
 
     - defs: |-
           interface Weight {}
@@ -292,12 +292,12 @@ cases:
           let k = 4
           let b: k = k
         }
-      expected_out: "Semantic error ESE0371: Cannot find type 'k'."
+      expected_out: "Semantic error ESE936923: 'k' names a value and cannot be used as a type."
 
     - defs: |- 
         type k = int
         function foo(k: string) { let b: k = 5 }
-      expected_out: "Semantic error ESE0371: Cannot find type 'k'."
+      expected_out: "Semantic error ESE936923: 'k' names a value and cannot be used as a type."
 
     - defs: |- 
         type k = int
@@ -306,4 +306,4 @@ cases:
           const k = "test"
           let b: k = 5
         }
-      expected_out: "Semantic error ESE0371: Cannot find type 'k'."
+      expected_out: "Semantic error ESE936923: 'k' names a value and cannot be used as a type."

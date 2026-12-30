@@ -37,9 +37,3 @@ cases:
     name: |-
       EnumName
     expected: "Semantic error ESE0369: Identifier 'EnumName' has already been declared."
-#4
-  - type: |-
-      predefined type
-    name: |-
-      Number
-    expected: "Syntax error ESY0329: Invalid annotation name."

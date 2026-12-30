@@ -36,16 +36,17 @@ cases:
         }
         let ok = new K instanceof int
     
-    #2 type alias resolved before variable enters scope in nested block
+    #2 An alias remains accessible outside a block that declares a same-named local.
     - defs: |- 
         type k = int
+        type Outer = k
         function foo(k: Any) {
             arktest.assertTrue(k instanceof int)
             arktest.assertEQ(k, 4)
         }
       use: |-
         {
-            let k: k = 4
+            let k: Outer = 4
             arktest.assertEQ(k, 4)
             foo(k)
         }

@@ -288,157 +288,58 @@ Keywords
 .. meta:
     frontend_status: Done
 
-*Keywords* are reserved words with meanings permanently predefined in |LANG|.
-Keywords are case-sensitive. The exact spelling of keywords grouped by types
-is presented in the four tables below.
-
-1. *Hard keywords* are reserved in any context. Hard keywords cannot be used as
-identifiers:
+Keywords are case-sensitive. A *reserved word* cannot be an identifier.
+The same rule applies to declarations, type parameters, local names,
+import aliases, fields, methods and names after a dot. A Unicode escape
+in a reserved word is an error.
 
 .. index::
    keyword
    reserved word
-   hard keyword
-   soft keyword
-   identifier
-   context
-
-+--------------------+-------------------+------------------+------------------+
-|                    |                   |                  |                  |
-+====================+===================+==================+==================+
-|   ``abstract``     |   ``enum``        |   ``let``        |   ``this``       |
-+--------------------+-------------------+------------------+------------------+
-|   ``as``           |   ``export``      |   ``native``     |   ``throw``      |
-+--------------------+-------------------+------------------+------------------+
-|   ``async``        |   ``extends``     |   ``new``        |   ``true``       |
-+--------------------+-------------------+------------------+------------------+
-|   ``await``        |   ``false``       |   ``null``       |   ``try``        |
-+--------------------+-------------------+------------------+------------------+
-|   ``break``        |   ``final``       |   ``overload``   |   ``typeof``     |
-+--------------------+-------------------+------------------+------------------+
-|   ``case``         |   ``for``         |   ``override``   |   ``undefined``  |
-+--------------------+-------------------+------------------+------------------+
-|   ``class``        |   ``function``    |   ``private``    |   ``while``      |
-+--------------------+-------------------+------------------+------------------+
-|   ``const``        |   ``if``          |   ``protected``  |                  |
-+--------------------+-------------------+------------------+------------------+
-|   ``constructor``  |   ``implements``  |   ``public``     |                  |
-+--------------------+-------------------+------------------+------------------+
-|   ``continue``     |   ``import``      |   ``return``     |                  |
-+--------------------+-------------------+------------------+------------------+
-|   ``default``      |   ``in``          |   ``static``     |                  |
-+--------------------+-------------------+------------------+------------------+
-|   ``do``           |   ``instanceof``  |   ``switch``     |                  |
-+--------------------+-------------------+------------------+------------------+
-|   ``else``         |   ``interface``   |   ``super``      |                  |
-+--------------------+-------------------+------------------+------------------+
-
-
-.. +--------------------+-------------------+------------------+------------------+
-   |                    |                   |                  |                  |
-   +====================+===================+==================+==================+
-   |   ``abstract``     |   ``enum``        |   ``let``        |   ``super``      |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``as``           |   ``export``      |   ``native``     |   ``this``       |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``async``        |   ``extends``     |   ``new``        |   ``throw``      |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``await``        |   ``false``       |   ``null``       |   ``true``       |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``break``        |   ``final``       |   ``overload``   |   ``try``        |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``case``         |   ``for``         |   ``override``   |   ``typeof``     |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``class``        |   ``function``    |   ``private``    |   ``undefined``  |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``const``        |   ``if``          |   ``protected``  |   ``while``      |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``constructor``  |   ``implements``  |   ``public``     |                  |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``continue``     |   ``import``      |   ``return``     |                  |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``default``      |   ``in``          |   ``sealed``     |                  |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``do``           |   ``instanceof``  |   ``static``     |                  |
-   +--------------------+-------------------+------------------+------------------+
-   |   ``else``         |   ``interface``   |   ``switch``     |                  |
-   +--------------------+-------------------+------------------+------------------+
-
-
-2. Names and aliases of the following :ref:`Predefined Types` are also
-*hard keywords*. They cannot be used as identifiers:
-
-+---------------+---------------+
-| Primary Name  | Alias         |
-+===============+===============+
-| ``Any``       |               |
-+---------------+---------------+
-| ``bigint``    | ``BigInt``    |
-+---------------+---------------+
-| ``boolean``   | ``Boolean``   |
-+---------------+---------------+
-| ``byte``      | ``Byte``      |
-+---------------+---------------+
-| ``char``      | ``Char``      |
-+---------------+---------------+
-| ``double``    | ``Double``    |
-+---------------+---------------+
-| ``float``     | ``Float``     |
-+---------------+---------------+
-| ``int``       | ``Int``       |
-+---------------+---------------+
-| ``long``      | ``Long``      |
-+---------------+---------------+
-| ``never``     |               |
-+---------------+---------------+
-| ``number``    | ``Number``    |
-+---------------+---------------+
-| ``Object``    | ``object``    |
-+---------------+---------------+
-| ``short``     | ``Short``     |
-+---------------+---------------+
-| ``string``    | ``String``    |
-+---------------+---------------+
-| ``void``      |               |
-+---------------+---------------+
-
-3. *Soft keywords* have special meanings reserved in certain contexts. However,
-soft keywords are valid identifiers elsewhere:
-
-.. index::
-   keyword
-   soft keyword
+   contextual keyword
    identifier
 
-+--------------------+--------------------+
-|                    |                    |
-+====================+====================+
-|      ``catch``     |     ``namespace``  |
-+--------------------+--------------------+
-|      ``declare``   |     ``of``         |
-+--------------------+--------------------+
-|      ``finally``   |     ``out``        |
-+--------------------+--------------------+
-|      ``from``      |    ``readonly``    |
-+--------------------+--------------------+
-|      ``get``       |    ``set``         |
-+--------------------+--------------------+
-|      ``module``    |    ``type``        |
-+--------------------+--------------------+
+The following words are reserved::
 
-4. The following identifiers are also considered *soft keywords* reserved for
-the future use in |LANG|, or currently used as soft keywords in |TS|:
+    abstract  as           async       await       break       case
+    class     const        constructor continue    debugger    default
+    do        else         enum        export      extends     false
+    final     for          function    if          implements  import
+    in        instanceof   interface   let         module      native
+    new       null         override    package     private     protected
+    public    return       static      super       switch      this
+    throw     true         try         typeof      undefined   while
 
-.. index::
-   identifier
-   soft keyword
+The following :ref:`type keywords <Predefined Types>` are also reserved::
 
-+---------------+---------------+---------------+---------------+----------------+
-|               |               |               |               |                |
-+===============+===============+===============+===============+================+
-|    ``is``     |   ``memo``    |   ``struct``  |    ``var``    |  ``yield``     |
-+---------------+---------------+---------------+---------------+----------------+
+    bigint    boolean      byte        char        double      float
+    int       long         never       number      object      short
+    string    void
 
+A *contextual keyword* has a grammatical meaning only where the
+corresponding production requires it. Elsewhere it is an identifier.
+The same rule applies after decoding Unicode escapes::
+
+    catch     declare      finally     from        get         initModule
+    is        namespace    of          out         part        readonly
+    set       struct       type        var         with
+
+For example, in the declaration below, the first ``readonly`` is a
+modifier and the second is a field name. The method is named ``get``.
+In ``get size()`` the same word introduces an accessor.
+
+.. code-block:: typescript
+
+    class Buffer {
+        readonly readonly: int = 1
+        get(): int { return this.readonly }
+        get size(): int { return this.get() }
+    }
+
+Ordinary names such as ``String``, ``Int``, ``Any``, ``Array`` and
+``FixedArray`` follow lexical lookup, even when the standard scope
+supplies them. A declaration named ``String`` cannot change the
+meaning of ``string``.
 
 |
 
@@ -729,7 +630,7 @@ Floating-point literals are of floating-point types that match literals as
 follows:
 
 - If *float type suffix* is present, then ``float``;
-- Otherwise, ``double`` (type ``number`` is an alias to ``double``).
+- Otherwise, ``double`` (also spelled ``number``).
 
 If a floating-point literal is too large for its type, then a
 :index:`compile-time error` occurs:

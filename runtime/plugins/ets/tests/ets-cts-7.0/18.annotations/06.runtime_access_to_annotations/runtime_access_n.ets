@@ -18,7 +18,7 @@
 
 /*---
 desc: >-
-    An abstract class is not declared for annotations with the "SOURCE" retention policy
+    An annotation with SOURCE retention cannot be used as a type argument or an alias target.
 tags: [compile-only, negative]
 expected_out: "Semantic error ESE0159: An annotation cannot be used as a type."
 ---*/

@@ -11,10 +11,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
---- # List of reserved keywords
+--- # Names available in the standard scope
 keywords:
-    - is
-    - yield
-    - memo
-    - struct
-    - var
+    - Any
+    - BigInt
+    - Boolean
+    - Byte
+    - Char
+    - Double
+    - Float
+    - Int
+    - Long
+    - Number
+    - Object
+    - Short
+    - String
+    - FixedArray
+    - ValueArray
+    - Awaited
+    - ReturnType
+    - NonNullable

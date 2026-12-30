@@ -79,7 +79,7 @@ source code in |LANG|.
    ========================= =========================
 
 .. note::
-   Type ``number`` is an alias to ``double``.
+   The keywords ``number`` and ``double`` denote the same type.
 
 .. index::
    user-defined type
@@ -134,43 +134,32 @@ Predefined types include the following:
    bigint
    array
 
-Some *predefined types* have aliases to improve |TS| compatibility as follows:
+The type keywords ``string``, ``bigint`` and ``object`` denote the
+standard classes ``std.core.String``, ``std.core.BigInt`` and
+``std.core.Object`` directly. Both ``number`` and ``double`` denote
+the same floating-point type. None of these lowercase spellings
+introduces a library declaration that can be imported or shadowed.
 
-+--------------+---------------+
-| Primary Name | Alias         |
-+==============+===============+
-| ``bigint``   |   ``BigInt``  |
-+--------------+---------------+
-| ``boolean``  |   ``Boolean`` |
-+--------------+---------------+
-| ``byte``     |   ``Byte``    |
-+--------------+---------------+
-| ``char``     |   ``Char``    |
-+--------------+---------------+
-| ``double``   |   ``Double``  |
-+--------------+---------------+
-| ``float``    |   ``Float``   |
-+--------------+---------------+
-| ``int``      |   ``Int``     |
-+--------------+---------------+
-| ``long``     |   ``Long``    |
-+--------------+---------------+
-| ``number``   |   ``Number``  |
-+--------------+---------------+
-| ``Object``   |   ``object``  |
-+--------------+---------------+
-| ``short``    |   ``Short``   |
-+--------------+---------------+
-| ``string``   |   ``String``  |
-+--------------+---------------+
+The capitalized names of standard declarations follow ordinary name
+resolution. For example, the standard library declares ``Int`` as a
+class and ``Number`` as an alias of ``Double``. A nearer declaration
+can hide either name. The compiler also supplies ``Any``, ``FixedArray``,
+``ValueArray``, ``Awaited``, ``ReturnType`` and ``NonNullable`` in the
+implicit standard scope. Their predefined meanings apply only when
+lookup selects the corresponding binding.
 
-Using primary names of *predefined types* is recommended in all cases.
+.. code-block:: typescript
 
-.. index::
-   predefined type
-   primary name
-   alias
-   compatibility
+    function first<String>(value: String, label: string): String {
+        return value
+    }
+
+    let result: int = first<int>(42, "answer")
+
+Here ``String`` denotes the type parameter. The parameter ``label``
+still has the standard string type. Similarly, ``T[]`` always denotes
+the language array type, while ``Array<T>`` uses the visible binding of
+``Array``.
 
 |
 
@@ -247,15 +236,22 @@ The syntax of *type* is presented below:
 
     type:
         annotationUsageWithParentheses?
-        ( typeReference
+        ( builtinType
+        | 'null' | 'undefined' | 'this'
+        | typeReference
         | 'readonly'? arrayType
         | 'readonly'? tupleType
         | functionType
         | functionTypeWithReceiver
         | unionType
-        | StringLiteral
         )
         | '(' type ')'
+        ;
+
+    builtinType:
+        'bigint' | 'boolean' | 'byte' | 'char' | 'double' | 'float'
+        | 'int' | 'long' | 'never' | 'number' | 'object' | 'short'
+        | 'string' | 'void'
         ;
 
 The usage of annotations is discussed in :ref:`Using Annotations`.
@@ -268,13 +264,12 @@ The usage of types is represented by the example below:
 .. code-block:: typescript
    :linenos:
 
-    let n: number   // Using identifier as a predefined value type name
-    let o: Object   // Using identifier as a predefined class type name
+    let n: number   // A type keyword
+    let o: Object   // An ordinary name from the standard scope
     let a: number[] // Using array type
     let t: [number, number] // Using tuple type
     let f: ()=>number      // Using function type
     let u: number|string    // Using union type
-    let l: "xyz"            // Using string literal type
 
 
 .. let f1: ()=>number      // Using function type

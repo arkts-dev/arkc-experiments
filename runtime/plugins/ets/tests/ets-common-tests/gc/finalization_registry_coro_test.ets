@@ -146,7 +146,7 @@ function onCtorCleanup(): void {
 
 
 function createCoro(idx: int): FinalizationRegistry<String> {
-	let finreg = new FinalizationRegistry<String>((string: String): void => { cntr++ });
+	let finreg = new FinalizationRegistry<String>((message: String): void => { cntr++ });
 	let o = new Object();
 	finreg.register(o, "<<< :: >>> " + idx, o);
 	return finreg;
@@ -190,7 +190,7 @@ async function ctorTests() {
 }
 
 async function runAllTests() {
-    registry = new FinalizationRegistry<String>((string: String): void => { });
+    registry = new FinalizationRegistry<String>((message: String): void => { });
 	await getSizeTests(registry!);
 	await unregisterTests(registry!);
 

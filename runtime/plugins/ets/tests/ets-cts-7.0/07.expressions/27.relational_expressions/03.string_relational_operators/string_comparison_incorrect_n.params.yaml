@@ -13,7 +13,7 @@
 
 --- # List of string comparison conditions
 string_comparison:
-  - {left: "", right: "", op: "=>", result: "false"}
-  - {left: "", right: "", op: "= >", result: "false"}
-  - {left: " ", right: "", op: "=<", result: "false"}
-  - {left: " ", right: "", op: "= <", result: "false"}
+  - {left: "", right: "", op: "=>", error: "Semantic error ESE0132: Cannot infer the type of parameter 'x'."}
+  - {left: "", right: "", op: "= >", error: "Syntax error ESY0227: Unexpected token '>'."}
+  - {left: " ", right: "", op: "=<", error: "Syntax error ESY0228: Expected '>'."}
+  - {left: " ", right: "", op: "= <", error: "Syntax error ESY0228: Expected '>'."}

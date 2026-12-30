@@ -1,5 +1,5 @@
 /*---
-Copyright (c) 2024-2026 Huawei Device Co., Ltd.
+Copyright (c) 2025-2026 Huawei Device Co., Ltd.
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
@@ -13,16 +13,25 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ---*/
 
-{% for c in cases %}
-{% set def = "Syntax error ESY0242: ''" ~ c.type ~ "'' is reserved and cannot be used as a variable or type name." %}
-{% set response = c.out|default(def) %}
-
+{% for name in keywords %}
 /*---
-desc: Cannot use Required, Readonly, Partial, Awaited, NonNullable, Record and ReturnType as class type name.
-tags: [compile-only, negative]
-expected_out: '{{response}}'
+desc: Standard type names can name values, fields and type parameters.
+params: '{{name}}'
 ---*/
+class Box {
+    {{name}}: int = 1
+}
 
-class {{c.type}} { }
+function identity<{{name}}>(value: {{name}}): {{name}} {
+    return value
+}
 
+function main(): void {
+    let {{name}} = 2
+    let box = new Box()
+    arktest.assertEQ(box.{{name}}, 1)
+    box.{{name}} = {{name}}
+    arktest.assertEQ(box.{{name}}, 2)
+    arktest.assertEQ(identity<string>("ok"), "ok")
+}
 {% endfor %}
