@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 
 // The Job class holds the helper methods that return various prameters of the current job (e.g. its worker thread ID)   
 export final class Job {

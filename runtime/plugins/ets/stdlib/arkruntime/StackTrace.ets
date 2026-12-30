@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 
 // synchronize with mirror class in runtime
 /**

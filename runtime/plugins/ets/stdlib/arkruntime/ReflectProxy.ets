@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 
-import { AtomicLong } from "std/concurrency";
 
 /**
  * A namespace that provides reflection and proxy functionality.

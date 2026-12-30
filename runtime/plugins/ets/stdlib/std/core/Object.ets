@@ -14,9 +14,8 @@
  */
 
 
-module std.core
+module std.core part
 
-import { Runtime, Type } from "arkruntime";
 
 /**
  * `object` is an alias for type `Object`

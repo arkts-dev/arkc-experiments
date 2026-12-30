@@ -33,7 +33,8 @@ Context::~Context() = default;
 // An incremental compilation checks every input but emits each module separately.
 bool Context::IsCompilationInput(const parser::Program *program) const
 {
-    return program == parserProgram || program->IsBuiltSimultaneously() || options->IsGenStdlib();
+    const auto *root = program->ModuleRoot();
+    return root == parserProgram || root->IsBuiltSimultaneously() || options->IsGenStdlib();
 }
 
 bool Context::ShouldEmit(const ir::ScriptFunction *function) const

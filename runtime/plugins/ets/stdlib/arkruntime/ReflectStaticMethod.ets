@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 /**
  * A namespace that provides reflection related functionality, primarily used for manipulating static methods of classes.
  */

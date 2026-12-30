@@ -18,9 +18,7 @@
 #include "checker/constantOperations.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "generated/diagnostic.h"
-#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
-#include "ir/base/classStaticBlock.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -31,7 +29,6 @@
 #include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/expressionStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsAsExpression.h"
 #include "libarkbase/utils/small_vector.h"
@@ -509,36 +506,7 @@ private:
     std::unordered_map<const ir::Expression *, constant::Value> values_;
 };
 
-template <typename Read>
-static void CheckModuleInitialization(Checker *checker, parser::Program *program, const Read &read)
-{
-    const parser::Program *owner = nullptr;
-    for (auto *element : program->GlobalClass()->Body()) {
-        if (!element->IsClassStaticBlock()) {
-            continue;
-        }
-        auto *body = element->AsClassStaticBlock()->Function()->Body()->AsBlockStatement();
-        for (auto *stmt : body->Statements()) {
-            if (stmt->IsExpressionStatement()) {
-                auto *expr = stmt->AsExpressionStatement()->GetExpression();
-                if (expr->IsAssignmentExpression()) {
-                    auto *assignment = expr->AsAssignmentExpression();
-                    if (assignment->IsIgnoreConstAssign() && read(assignment->Right())) {
-                        continue;
-                    }
-                }
-            }
-            auto *source = stmt->Start().Program();
-            if (owner != nullptr && owner != source) {
-                checker->LogError(diagnostic::MULTIPLE_MODULE_INITIALIZERS, {program->ModuleName()}, stmt->Start());
-                return;
-            }
-            owner = source;
-        }
-    }
-}
-
-void Checker::ValidateConstants(parser::Program *program, bool checked)
+void Checker::ValidateDependencyConstants(parser::Program *program)
 {
     auto pending = constantChecks_.extract(program);
     if (pending.empty()) {
@@ -548,12 +516,6 @@ void Checker::ValidateConstants(parser::Program *program, bool checked)
     DependencyConstants dependency(this);
     for (auto *expr : checks.expressions) {
         dependency.Check(expr);
-    }
-    auto read = [this, checked, &dependency](const ir::Expression *expr) {
-        return checked ? ConstantValue(expr) : dependency.Read(expr);
-    };
-    if (program->HasModuleDeclaration() && !program->IsDeclarationModule()) {
-        CheckModuleInitialization(this, program, read);
     }
 }
 

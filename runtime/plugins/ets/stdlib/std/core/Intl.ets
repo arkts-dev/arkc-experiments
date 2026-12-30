@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
 export namespace Intl {
     export type BCP47LanguageTag = string

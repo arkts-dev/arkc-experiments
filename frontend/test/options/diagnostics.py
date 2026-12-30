@@ -753,9 +753,9 @@ def check_diagnostic_wording(root):
     reject("bad_native.ets", "native class Bad {}", "ESY0203",
            "At the top level, 'native' applies only to functions, getters and setters.")
     reject("self_export.ets", 'export { x } from "./self_export"',
-           "ESY175127", "A module cannot import or re-export itself.")
+           "ESY175127", "A module cannot import, re-export or explicitly initialize itself.")
     reject("self_import.ets", 'import { x } from "./self_import"',
-           "ESY175127", "A module cannot import or re-export itself.")
+           "ESY175127", "A module cannot import, re-export or explicitly initialize itself.")
     reject("static.ets", "class A<T> { static { let x: A<T> = new A<T>() } }",
            "ESE170021", "A static member cannot use the enclosing type parameter 'T'.")
     reject("object.ets", "let x: Object = { a: 1 }",

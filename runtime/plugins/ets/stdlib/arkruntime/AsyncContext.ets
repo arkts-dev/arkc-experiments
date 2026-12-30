@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 
 /**
  * Class implements ets representation of context of async function/method

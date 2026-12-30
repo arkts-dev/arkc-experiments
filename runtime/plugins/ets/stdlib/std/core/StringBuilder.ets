@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { stub } from "arkruntime";
 
 /**
  * Performance-oriented class for string construction

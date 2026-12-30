@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { Runtime, stub } from "arkruntime";
 /**
  * `bigint` is an alias for type `BigInt`
  *

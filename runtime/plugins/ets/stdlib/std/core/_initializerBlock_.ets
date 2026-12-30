@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { Runtime, Type } from "arkruntime";
 // Note: This file initialize all the `const` property that non-immediately initialized(spec-issue 217).
 static {
     FROM_BUFFER = new FromBuffer()

@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import {PI, E, LN10, LN2, LOG2E, LOG10E, SQRT1_2, SQRT2} from "std/math/consts";
 
 /**
  * The Math class contains static properties and methods for mathematical constants and functions.

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 
 // The owner serializes queue access with its state changes. A waiter is
 // visible before the owner releases the lock, so a signal cannot be lost.

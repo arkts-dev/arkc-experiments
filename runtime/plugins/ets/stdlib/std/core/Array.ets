@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
 // Historically generated; maintained here. genlib.sh does not generate this file.
 
-import { Type } from "arkruntime";
 
 class ArrayKeysIterator<T> implements IterableIterator<int> {
     private parent: Array<T>

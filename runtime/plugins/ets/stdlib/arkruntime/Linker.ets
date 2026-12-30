@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 
 /**
  * Base class for VM class loading. The loading operations are final:

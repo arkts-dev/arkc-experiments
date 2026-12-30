@@ -47,7 +47,7 @@ bool Lexer::IsStaticDirective() const
 }
 
 // Discovery precedes program creation. Only the full parse owns source diagnostics and suppressions.
-std::string Lexer::ReadModuleName(std::string_view source)
+ModuleHeader Lexer::ReadModuleHeader(std::string_view source)
 {
     auto allocator = EHeap::CreateAllocator();
     Lexer lexer(&allocator, source, nullptr, nullptr);
@@ -56,7 +56,18 @@ std::string Lexer::ReadModuleName(std::string_view source)
         lexer.NextToken();
         lexer.TryEatTokenType(TokenType::PUNCTUATOR_SEMI_COLON);
     }
-    return lexer.TryEatTokenType(TokenType::KEYW_MODULE) ? lexer.ScanModuleName() : std::string {};
+    return lexer.TryEatTokenType(TokenType::KEYW_MODULE) ? lexer.ScanModuleHeader() : ModuleHeader {};
+}
+
+ModuleHeader Lexer::ScanModuleHeader()
+{
+    auto name = ScanModuleName();
+    // A word on the next line may begin an ordinary statement.
+    bool part = !GetToken().NewLine() && GetToken().Type() == TokenType::LITERAL_IDENT && GetToken().Ident().Is("part");
+    if (part) {
+        NextToken();
+    }
+    return {std::move(name), part};
 }
 
 std::string Lexer::ScanModuleName()

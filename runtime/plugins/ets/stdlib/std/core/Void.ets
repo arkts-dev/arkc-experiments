@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 /**
  * Represents a singleton class for the void type.
  */

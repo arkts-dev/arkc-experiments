@@ -14,7 +14,7 @@
  */
 
 
-module std.core
+module std.core part
 
 /**
  * Can be implemented by any type that supports comparison.

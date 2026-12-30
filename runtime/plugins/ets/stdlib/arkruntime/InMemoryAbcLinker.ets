@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 /**
  * @class Linker backed by in-memory ABC files.
  */

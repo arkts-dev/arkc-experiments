@@ -256,9 +256,9 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
 {
     const bool module = program->Is<util::ModuleKind::MODULE>();
     const bool source = module || program->Is<util::ModuleKind::SOURCE_DECL>();
-    auto &checks = Context()->GetChecker()->ConstantChecks(program);
-    bool const dependency = source && !Context()->IsCompilationInput(program);
-    auto lower = [ctx = Context(), module, source, dependency, &checks](ir::AstNode *node) -> ir::AstNode * {
+    auto *checks =
+        source && !Context()->IsCompilationInput(program) ? &Context()->GetChecker()->ConstantChecks(program) : nullptr;
+    auto lower = [ctx = Context(), module, source, checks](ir::AstNode *node) -> ir::AstNode * {
         if (node->IsTSArrayType() && !node->AsTSArrayType()->IsAnnotationField()) {
             return ArrayReference(ctx, node->AsTSArrayType());
         }
@@ -272,8 +272,8 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
         if (!source) {
             return node;
         }
-        if (dependency) {
-            checks.ObserveDependency(node);
+        if (checks != nullptr) {
+            checks->ObserveDependency(node);
         }
         if (node->IsNewArrayInstanceExpression()) {
             return LowerArrayCreation(ctx, node->AsNewArrayInstanceExpression());

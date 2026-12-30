@@ -805,10 +805,6 @@ semantic:
   id: 374
   message: "A module can have only one default export."
 
-- name: MULTIPLE_MODULE_INITIALIZERS
-  id: 1351145
-  message: "Only one file in module '{}' may execute top-level code."
-
 - name: MULTIPLE_REQUIRED_ANNOTATION_FIELDS
   id: 43
   message: "Annotation '{}' requires values for multiple fields."
@@ -1518,5 +1514,6 @@ graveyard:
 - 1024594
 - 1097099
 - 1195013
+- 1351145
 - 1365480
 # See frontend/util/diagnostic/README.md before contributing.

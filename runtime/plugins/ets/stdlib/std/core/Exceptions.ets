@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
 /**
  * Represents an error thrown when data is expected but not provided.

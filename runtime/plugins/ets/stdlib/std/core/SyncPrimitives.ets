@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { SyncWaitersList } from "arkruntime";
 
 export interface Lock {
     /**

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-module std.core
+module std.core part
 
 /**
  * Represents boxed short value and related operations

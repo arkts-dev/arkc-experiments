@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.containers
+module std.containers part
 
-import { SyncCondVar } from "arkruntime";
 
 export namespace containers {
     

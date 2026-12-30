@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.concurrency
+module std.concurrency part
 
 /**
  * Class enables atomic operations on a reference to an object of type T.

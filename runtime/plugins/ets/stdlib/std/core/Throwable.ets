@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { StackTrace, StackTraceElement } from "arkruntime"
 
 /** Common base for values that can be thrown. */
 export class Throwable {

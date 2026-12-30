@@ -12,9 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-module std.core
+module std.core part
 
-import { Runtime } from "arkruntime";
 
 const MAX_CODE_POINT = 0x10FFFF // Unicode maximum allowed code points
 const MAX_CODE_UNIT = 0xFFFF

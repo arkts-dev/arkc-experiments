@@ -2049,11 +2049,11 @@ locations, observable effects and published signatures must result.
 Renaming a file and updating its locator, or reversing discovery order,
 cannot change behavior. Reordering the list is a source edit.
 
-**Status.** Accepted design, pending implementation. The existing
-[compilation unit rules](frontend/docs/import_export.md#compilation-units)
-group selected files by header and use path order. The
-[existing module tests](frontend/test/options/modules.py) also exercise
-imports of individual members. Both behaviors change.
+**Implementation.** The [compilation unit rules](frontend/docs/import_export.md#compilation-units)
+now use explicit parts. The [module tests](frontend/test/options/modules.py)
+compare split and inline bodies, exercise both source orders and compile
+consumers after removing the producer's sources. The unquoted module
+request in the example belongs to decision 96.
 
 ## 96. What does an import bind?
 

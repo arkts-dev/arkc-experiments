@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { SyncEvent } from "arkruntime";
 
 /**
  * PromiseWithResolvers class instance allows developer to explicitly resolve or reject promise.

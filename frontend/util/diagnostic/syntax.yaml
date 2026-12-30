@@ -186,6 +186,10 @@ syntax:
   id: 115
   message: "Duplicate modifier '{}'."
 
+- name: DUPLICATE_MODULE_PART
+  id: 1024120
+  message: "Module part '{}' is listed more than once."
+
 - name: DUPLICATE_PROTO_FIELD
   id: 119997
   message: "An object literal cannot have more than one '__proto__' field."
@@ -406,6 +410,10 @@ syntax:
   id: 130
   message: "Expected a type after 'instanceof'."
 
+- name: INVALID_MODULE_PART_PATH
+  id: 1024126
+  message: "Expected a relative source path for module part '{}'."
+
 - name: INVALID_NUMERIC_LITERAL
   id: 251
   message: "Invalid numeric literal."
@@ -571,6 +579,10 @@ syntax:
   id: 301
   message: "Expected a condition for '{}'."
 
+- name: MISSING_MODULE_PART
+  id: 1024121
+  message: "Cannot find module part '{}'."
+
 - name: MISSING_PARAMETER_INITIALIZER
   id: 128
   message: "Expected a default value after '='."
@@ -595,6 +607,22 @@ syntax:
 - name: MODULE_OUTSIDE_PROJECT
   id: 1024116
   message: "This file declares module '{}' outside its project source set."
+
+- name: MODULE_PART_AS_ROOT
+  id: 1024122
+  message: "This file is a part of module '{}'. Use the module root."
+
+- name: MODULE_PART_HEADER
+  id: 1024123
+  message: "Expected 'module {} part' at the start of this file."
+
+- name: MODULE_PART_IMPORT
+  id: 1024124
+  message: "Only the module root may import or re-export from another module."
+
+- name: MODULE_PART_KIND
+  id: 1024125
+  message: "Module part '{}' and its root must both be implementations or both be declaration files."
 
 - name: MULTIPLE_ARRAY_DIMENSIONS
   id: 97506
@@ -790,7 +818,7 @@ syntax:
 
 - name: SELF_IMPORT
   id: 175127
-  message: "A module cannot import or re-export itself."
+  message: "A module cannot import, re-export or explicitly initialize itself."
 
 - name: SEPARATOR_AFTER_LEADING_ZERO
   id: 252

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
 /**
  * Concurrent LRU (Least Recently Used) cache with fixed capacity.

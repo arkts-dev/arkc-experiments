@@ -240,7 +240,9 @@ public:
     }
 
     parser::Program *GatherImportInfo(parser::Program *importer, ir::StringLiteral *importPath);
-    parser::Program *LoadModuleFile(std::string_view path);
+    std::string ResolveModulePart(const parser::Program &root, StringView locator,
+                                  const lexer::SourcePosition &pos) const;
+    parser::Program *LoadModulePart(std::string_view path);
     // API version for resolving paths. Kept only for API compatibility. Doesn't support 'dependencies'.
     util::StringView ResolvePathAPI(parser::Program *importer, ir::StringLiteral *importPath) const;
 
@@ -248,7 +250,7 @@ public:
 
     bool IsStdLibSource(std::string_view path) const
     {
-        return sourceLibrary_.ModuleForFile(path) != nullptr;
+        return sourceLibrary_.ModuleForFile(path) != nullptr || sourceLibrary_.IsPart(path);
     }
 
     const ProjectSources &Sources() const;

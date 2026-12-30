@@ -14,9 +14,8 @@
  */
 
 
-module std.core
+module std.core part
 
-import { CoroutineExtras } from "arkruntime/debug";
 
 /**
  * Defines NaN

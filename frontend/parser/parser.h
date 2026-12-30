@@ -535,7 +535,9 @@ private:
 private:
     void ParseGlobalImpl();
     [[nodiscard]] std::unique_ptr<lexer::Lexer> InitLexer();
-    void ParseModuleFile(Program *program);
+    void ParseModuleParts();
+    void ParseModulePart(Program *part, ArenaVector<ir::Statement *> &statements);
+    void ConsumeHeaderTerminator();
     void ParseModuleHeader();
     ArenaVector<ir::Statement *> ParseTopLevelStatements();
     ir::AstNode *HandleAmbientDeclaration(ir::ModifierFlags &memberModifiers,

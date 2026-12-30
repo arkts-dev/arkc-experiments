@@ -14,7 +14,7 @@
  */
 
 
-module std.containers
+module std.containers part
 
 /**
  * Container namespace providing implementations of various container classes

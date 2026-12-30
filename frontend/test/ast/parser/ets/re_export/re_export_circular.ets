@@ -16,4 +16,4 @@
 export {foo} from "./re_export_circular.ets"
 
 
-/* @@? 16:19 Error Syntax error ESY175127: A module cannot import or re-export itself. */
+/* @@? 16:19 Error Syntax error ESY175127: A module cannot import, re-export or explicitly initialize itself. */

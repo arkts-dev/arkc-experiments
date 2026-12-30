@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
 /**
  * Define the alias UTF_16_CodePoint for int.

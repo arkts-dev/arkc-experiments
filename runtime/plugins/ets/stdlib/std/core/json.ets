@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { Type, reflect, stub } from "arkruntime";
 
 const BigIntType: Type;
 

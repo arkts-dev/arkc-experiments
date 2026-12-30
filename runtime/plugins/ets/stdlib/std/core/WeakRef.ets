@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { annotation } from "arkruntime"
 
 // The VM shares this base between weak references and finalization nodes.
 // Existing bytecode calls deref on its original declaring class.

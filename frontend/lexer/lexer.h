@@ -23,6 +23,7 @@
 #include "util/enumbitops.h"
 
 #include <limits>
+#include <string>
 #include <type_traits>
 
 namespace ark::es2panda::lexer {
@@ -113,6 +114,11 @@ public:
 
 class TemplateLiteralParserContext;
 
+struct ModuleHeader {
+    std::string name;
+    bool part {};
+};
+
 class Lexer final {
 public:
     Lexer(const parser::ParserContext *parserContext, util::DiagnosticEngine &diagnosticEngine)
@@ -174,7 +180,8 @@ public:
         return false;
     }
 
-    static std::string ReadModuleName(std::string_view source);
+    static ModuleHeader ReadModuleHeader(std::string_view source);
+    ModuleHeader ScanModuleHeader();
     bool IsStaticDirective() const;
     std::string ScanModuleName();
 

@@ -14,7 +14,7 @@
  */
 
 
-module std.containers
+module std.containers part
 
 /**
  * A WeakSet is a collection of garbage-collectable values. A value

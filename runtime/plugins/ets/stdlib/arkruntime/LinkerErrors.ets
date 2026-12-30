@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 
 export class LinkerError extends Error {
     constructor(name: String, message: String | undefined, options: ErrorOptions | undefined) {

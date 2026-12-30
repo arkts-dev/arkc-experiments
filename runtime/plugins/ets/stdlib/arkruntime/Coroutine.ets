@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module arkruntime
+module arkruntime part
 
 export final class Coroutine {
     // suspends current coroutine and schedules the next ready one for execution

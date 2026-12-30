@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.containers
+module std.containers part
 
 export namespace containers {
 

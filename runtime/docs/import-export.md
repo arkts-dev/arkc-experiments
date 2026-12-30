@@ -21,45 +21,46 @@ names from paths can use `--warn-implicit-module-name=false`.
 
 ## 2. Source files and imports
 
-The project selects source files with the usual `files`, `include` and
-`exclude` settings. The compiler reads their headers to determine membership.
-For example, the following configuration selects two source trees.
-
-```json
-{
-  "compilerOptions": { "outDir": "out" },
-  "include": ["src/**/*.ets", "views/**/*.ets"]
-}
-```
-
-If `src/button.ets` and `views/render.ets` both declare `module my.component`,
-a project build produces one `out/my/component.abc`. Passing either file to
-the compiler with the project configuration compiles both. A file selected
-by several patterns participates once. A directory import such as `"./views"` resolves
-through an index file such as `views/index.ets`. Its header determines the
-module. Other files in that directory join it only if the project selects
-them and they declare the same name.
-
-A standalone source can declare its own name. The compiler does not search
-arbitrary sibling directories for additional members. Pass the project's
-configuration to use its source set, or pass all inputs together in
-simultaneous mode.
-
-Each file resolves relative imports from its own directory. All imports and
-declarations then share a scope, including names without `export`. Other
-modules can see only exports. Both imports below refer to the same module
-when written in a file beside the configuration.
+A module has one root. To split its body, list the parts in the root header.
+Resolve each path relative to the root file. Each part must declare the
+same name followed by `part`. Only the root may list parts, import names
+or re-export from another module.
 
 ```typescript
-import { Button } from "my.component";
-import { render } from "./views/render";
+// src/component.ets
+module my.component with "./button.ets", "../views/render.ets";
+import { caption } from "./labels";
+export function open(): Button { return render(); }
 ```
 
-Only one member may contain executable top-level statements or initializers.
-A `const` initializer that folds to a literal can appear in any member.
-For example, one file can declare `const size = 2 * 4;` while another calls
-`start();`. Replacing the initializer with `readSize()` requires moving both
-operations into one file.
+```typescript
+// src/button.ets
+module my.component part
+export class Button { text: string = caption(); }
+```
+
+```typescript
+// views/render.ets
+module my.component part
+function render(): Button { return new Button(); }
+```
+
+All three files share one scope. The imported `caption` is visible in
+`button.ets`, and the root can call the private `render`. Other modules can
+import `Button` and `open` through the root. Parts have no independent
+binary identity and cannot be imported or passed to `initModule`.
+
+Read the root imports first, then the listed bodies in order, then the
+root body. This order controls overload selection and top-level execution.
+Static blocks run after immediate initializers, as in one file. An
+`initModule` statement keeps its position and resolves its path relative
+to the file containing the statement.
+
+Project settings (`files`, `include`, `exclude`) select module roots.
+The compiler also reads explicitly listed parts outside those patterns.
+Selecting a part does not select its root or add the part to any module.
+Two roots cannot declare the same implementation. A directory import
+resolves through an index file such as `views/index.ets`.
 
 ## 3. Binary identity
 
@@ -71,8 +72,8 @@ top-level functions. Launch `my.component` to initialize the class and call
 
 A declaration file can specify the same module name as its implementation.
 For a declaration-only dependency, select its `.d.ets` files in the project
-or use an external dependency mapping. Declarations with a common name form
-one contract and produce no ABC. A named import prefers the implementation
+or use an external dependency mapping. A declaration root can list
+`.d.ets` parts. It produces no ABC. A named import prefers the implementation
 when both sources and declarations are selected.
 The consumer resolves references to the implementation's binary names even
 when the declaration filenames differ.
@@ -149,9 +150,9 @@ Import directive use the following form:
 ## 5.1. Resolving importPath
 
 The import path is a string literal. `ImportPathManager` resolves file paths,
-declared module names and dependency aliases. It registers a single program
-for each group of sources before parsing its imports. Every member path
-resolves to this same program, including during cyclic imports.
+declared module names and dependency aliases. It registers the root
+before parsing its imports. Imports by module name and by the path of the
+root resolve to the same program, including during cyclic imports.
 
 ## 5.2. Handle binding forms (allBinding|selectiveBindings|defaultBinding|typeBinding)
 

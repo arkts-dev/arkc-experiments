@@ -14,7 +14,7 @@
  */
 
 
-module std.annotations
+module std.annotations part
 
 /**
  * Defines Retention annotation

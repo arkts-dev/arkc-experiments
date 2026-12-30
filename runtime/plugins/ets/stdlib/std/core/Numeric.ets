@@ -14,7 +14,7 @@
  */
 
 
-module std.core
+module std.core part
 
 /**
  * The abstract interface for numeric types, which can be implemented by any type representing a numeric value.

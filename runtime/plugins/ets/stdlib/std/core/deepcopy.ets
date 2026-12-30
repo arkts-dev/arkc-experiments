@@ -14,9 +14,8 @@
  */
 
 
-module std.core
+module std.core part
 
-import { Type, reflect, stub } from "arkruntime";
 
 /**
  * Defines Cloneable interface

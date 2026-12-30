@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.concurrency
+module std.concurrency part
 
 /** Schedule work on a shared worker. The result follows returned promises and thenables. */
 export function launch<R>(task: () => PromiseLike<R> | R): Promise<Awaited<R>> {

@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { Type, stub } from "arkruntime";
 
 // Historically generated; maintained here. genlib.sh does not generate this file.
 

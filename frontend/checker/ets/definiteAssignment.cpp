@@ -38,6 +38,7 @@
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/variableDeclarator.h"
+#include "parser/program/program.h"
 #include "util/helpers.h"
 #include "varbinder/declaration.h"
 #include "varbinder/scope.h"
@@ -462,12 +463,28 @@ static bool IsTopLevelBinding(ir::AstNode const *node)
     return node != nullptr && node->IsClassProperty() && node->AsClassProperty()->IsTopLevelLexicalDecl();
 }
 
-static bool IsForwardReference(ir::AstNode const *decl, ir::AstNode const *initializer, ir::AstNode const *use)
+static bool PrecedesDeclaration(ir::AstNode const *use, ir::AstNode const *declaration, ir::AstNode const *moduleBody)
 {
-    // A package can initialize bindings from several files in one static block.
-    // Only positions within a single source file define a lexical order.
-    return IsTopLevelBinding(decl) && initializer != nullptr &&
-           decl->Start().Program() == use->Start().Program() && decl->Start().index >= use->Start().index;
+    auto *source = use->Program();
+    auto *target = declaration->Program();
+    if (source == target) {
+        if (use->Start().index >= declaration->Start().index) {
+            return false;
+        }
+    } else if (source == nullptr || target == nullptr || source->ModuleRoot() != target->ModuleRoot() ||
+               source->ModuleBodyIndex() >= target->ModuleBodyIndex()) {
+        return false;
+    }
+
+    // Only syntactically early uses need this walk. User static blocks execute
+    // after immediate initializers, even when written before a declaration.
+    for (auto *child = use; child != nullptr && child != moduleBody; child = child->Parent()) {
+        if (child->Parent() == moduleBody) {
+            auto *origin = child->OriginalNode();
+            return origin == nullptr || !origin->IsClassStaticBlock();
+        }
+    }
+    return true;
 }
 
 // Only a write to the current receiver establishes field initialization. An indirect
@@ -507,38 +524,32 @@ static bool MayInitializeFields(ControlFlowGraph::Node const &node, ir::ClassDef
 class AssignmentAnalysis final {
 public:
     AssignmentAnalysis(Checker *checker, ControlFlowGraphs *graphs) : checker_(checker), graphs_(graphs) {}
-    void Analyze(ir::AstNode const *node, ir::AstNode const *initializer = nullptr);
+    void Analyze(ir::AstNode const *node, ir::AstNode const *moduleBody = nullptr);
 
 private:
-    void AnalyzeNode(ir::AstNode const *node, ir::AstNode const *initializer = nullptr);
-    void AnalyzeGraph(ir::AstNode const *root, ir::AstNode const *initializer = nullptr);
-    void AnalyzeNestedFunction(ir::AstNode const *source, ir::AstNode const *initializer = nullptr);
-    ir::AstNode const *EnclosingInitializer(ir::AstNode const *source, ir::AstNode const *root,
-                                            ir::AstNode const *fallback);
+    void AnalyzeNode(ir::AstNode const *node, ir::AstNode const *moduleBody = nullptr);
+    void AnalyzeGraph(ir::AstNode const *root, ir::AstNode const *moduleBody = nullptr);
+    void AnalyzeNestedFunction(ir::AstNode const *source, ir::AstNode const *moduleBody = nullptr);
     void AnalyzeClassDef(ir::ClassDefinition const *definition);
     // A definite omission in any constructor takes precedence over a possible omission.
     using MissingFields = std::map<InitializationSlot, bool>;
     void ProcessClassDefStaticFields(ir::ClassDefinition const *definition, MissingFields &missing);
     void CollectMissingFields(MissingFields &missing, bool isStatic);
     void AnalyzeMethodDef(ir::MethodDefinition const *method, MissingFields &missing);
-    void AnalyzeId(ir::Identifier const *identifier, ir::AstNode const *initializer = nullptr);
+    void AnalyzeId(ir::Identifier const *identifier, ir::AstNode const *moduleBody);
     void Warning(diagnostic::DiagnosticKind const &kind, util::DiagnosticMessageParams const &params,
                  lexer::SourcePosition const &position);
     bool Trackable(ir::AstNode const *node) const;
     void NewVar(ir::AstNode const *node);
     void LetInit(ir::AstNode const *node);
-    void CheckInit(ir::AstNode const *node, ir::AstNode const *initializer = nullptr);
+    void CheckInit(ir::AstNode const *node, ir::AstNode const *moduleBody);
     InitializationSlot GetSlot(ir::AstNode const *node) const;
     util::StringView GetVariableType(ir::AstNode const *node) const;
     util::StringView GetVariableName(ir::AstNode const *node) const;
     lexer::SourcePosition GetVariablePosition(ir::AstNode const *node) const;
     ir::AstNode const *GetDeclaringNode(ir::AstNode const *node);
     bool VariableHasDefaultValue(ir::AstNode const *node);
-    bool IsTopLevelDeclInitAssignment(ir::AssignmentExpression const *assignment, ir::AstNode const *declaration) const;
-    bool ReportTopLevelDeclInitViolationIfNeeded(ir::AstNode const *node, ir::AstNode const *declaration,
-                                                 ir::AstNode const *initializer, InitializationSlot slot);
-    bool ShouldSkipRegularInitCheck(ir::AstNode const *node, ir::AstNode const *declaration, InitializationSlot slot,
-                                    ir::AstNode const *initializer);
+    bool ShouldSkipRegularInitCheck(ir::AstNode const *node, ir::AstNode const *declaration);
     bool ShouldReportRegularUseBeforeInit(InitializationSlot slot) const;
     void ReportUseBeforeInit(ir::AstNode const *node, ir::AstNode const *declaration);
 
@@ -556,57 +567,31 @@ private:
     bool inStaticFieldInit_ {false};
 };
 
-void AssignmentAnalysis::Analyze(ir::AstNode const *node, ir::AstNode const *initializer)
+void AssignmentAnalysis::Analyze(ir::AstNode const *node, ir::AstNode const *moduleBody)
 {
-    node->Iterate([&](auto *child) { AnalyzeNode(child, initializer); });
+    node->Iterate([&](auto *child) { AnalyzeNode(child, moduleBody); });
 }
 
-void AssignmentAnalysis::AnalyzeNode(ir::AstNode const *node, ir::AstNode const *initializer)
+void AssignmentAnalysis::AnalyzeNode(ir::AstNode const *node, ir::AstNode const *moduleBody)
 {
     if (node->IsClassDefinition()) {
-        // A package shares its global class across files. Visit it at its
-        // declaration so that each body is analyzed once, in its owning AST.
         auto savedInits = inits_;
         auto savedUninits = uninits_;
         AnalyzeClassDef(node->AsClassDefinition());
         inits_ = std::move(savedInits);
         uninits_ = std::move(savedUninits);
     } else if (node->IsClassDeclaration() || node->IsStructDeclaration()) {
-        Analyze(node, initializer);
+        Analyze(node, moduleBody);
     } else if (node->IsScriptFunction() || node->IsArrowFunctionExpression()) {
-        AnalyzeNestedFunction(node, initializer);
+        AnalyzeNestedFunction(node, moduleBody);
     } else if (node->IsExpression() || node->IsStatement()) {
-        AnalyzeGraph(node, initializer);
+        AnalyzeGraph(node, moduleBody);
     } else {
-        Analyze(node, initializer);
+        Analyze(node, moduleBody);
     }
 }
 
-ir::AstNode const *AssignmentAnalysis::EnclosingInitializer(ir::AstNode const *source, ir::AstNode const *root,
-                                                            ir::AstNode const *fallback)
-{
-    for (auto *child = source; child != root && child->Parent() != nullptr; child = child->Parent()) {
-        auto *parent = child->Parent();
-        // Destructuring evaluates the shared initializer in a local declaration
-        // directly in the module initializer, before writing the individual fields.
-        if (parent->IsVariableDeclaration() && parent->Parent() == root && classDef_ != nullptr &&
-            classDef_->IsModule() && root->Parent() != nullptr && root->Parent()->IsScriptFunction() &&
-            root->Parent()->AsScriptFunction()->IsStaticBlock()) {
-            return parent;
-        }
-        if (!parent->IsAssignmentExpression() || parent->AsAssignmentExpression()->Right() != child) {
-            continue;
-        }
-        auto *assignment = parent->AsAssignmentExpression();
-        auto *declaration = GetDeclaringNode(assignment->Left());
-        if (IsTopLevelDeclInitAssignment(assignment, declaration)) {
-            return declaration;
-        }
-    }
-    return fallback;
-}
-
-void AssignmentAnalysis::AnalyzeNestedFunction(ir::AstNode const *source, ir::AstNode const *initializer)
+void AssignmentAnalysis::AnalyzeNestedFunction(ir::AstNode const *source, ir::AstNode const *moduleBody)
 {
     auto *function = source->IsArrowFunctionExpression() ? source->AsArrowFunctionExpression()->Function()
                      : source->IsMethodDefinition()      ? source->AsMethodDefinition()->Function()
@@ -631,7 +616,7 @@ void AssignmentAnalysis::AnalyzeNestedFunction(ir::AstNode const *source, ir::As
             }
         }
     }
-    AnalyzeGraph(function->Body(), initializer);
+    AnalyzeGraph(function->Body(), moduleBody);
     inits_ = std::move(savedInits);
     uninits_ = std::move(savedUninits);
 }
@@ -712,7 +697,7 @@ void AssignmentAnalysis::ProcessClassDefStaticFields(const ir::ClassDefinition *
             inStaticFieldInit_ = true;
             auto *body = it->IsClassStaticBlock() ? it->AsClassStaticBlock()->Function()->Body()
                                                   : it->AsMethodDefinition()->Function()->Body();
-            AnalyzeGraph(body);
+            AnalyzeGraph(body, classDef->IsModule() ? body : nullptr);
             continue;
         }
         if (!IsStaticClassProperty(it)) {
@@ -734,7 +719,7 @@ void AssignmentAnalysis::ProcessClassDefStaticFields(const ir::ClassDefinition *
             if (IsStaticInitNode(it)) {
                 auto *body = it->IsClassStaticBlock() ? it->AsClassStaticBlock()->Function()->Body()
                                                       : it->AsMethodDefinition()->Function()->Body();
-                AnalyzeGraph(body);
+                AnalyzeGraph(body, body);
             }
         }
     }
@@ -789,7 +774,7 @@ void AssignmentAnalysis::AnalyzeMethodDef(const ir::MethodDefinition *methodDef,
     uninits_ = std::move(uninitsPrev);
 }
 
-void AssignmentAnalysis::AnalyzeId(const ir::Identifier *id, const ir::AstNode *currentTopLevelDecl)
+void AssignmentAnalysis::AnalyzeId(const ir::Identifier *id, const ir::AstNode *moduleBody)
 {
     if (id->Parent()->IsProperty() && id->Parent()->AsProperty()->Key() == id &&
         id->Parent()->Parent()->IsObjectExpression()) {
@@ -804,7 +789,7 @@ void AssignmentAnalysis::AnalyzeId(const ir::Identifier *id, const ir::AstNode *
         }
     }
 
-    CheckInit(id, currentTopLevelDecl);
+    CheckInit(id, moduleBody);
 }
 
 util::StringView AssignmentAnalysis::GetVariableType(const ir::AstNode *node) const
@@ -1006,48 +991,7 @@ void AssignmentAnalysis::LetInit(const ir::AstNode *node)
     inits_.Incl(adr);
 }
 
-bool AssignmentAnalysis::IsTopLevelDeclInitAssignment(const ir::AssignmentExpression *assignExpr,
-                                                      const ir::AstNode *declNode) const
-{
-    if (assignExpr->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION || declNode == nullptr ||
-        !declNode->IsClassProperty()) {
-        return false;
-    }
-
-    const auto *declProp = declNode->AsClassProperty();
-    if (!declProp->IsTopLevelLexicalDecl()) {
-        return false;
-    }
-
-    const auto *exprStmt = assignExpr->Parent();
-    if (exprStmt == nullptr || !exprStmt->IsExpressionStatement()) {
-        return false;
-    }
-
-    return exprStmt->Start().Program() == declNode->Start().Program() &&
-           exprStmt->Start().index == declNode->Start().index &&
-           exprStmt->End().Program() == declNode->End().Program() && exprStmt->End().index == declNode->End().index;
-}
-
-bool AssignmentAnalysis::ReportTopLevelDeclInitViolationIfNeeded(const ir::AstNode *node, const ir::AstNode *declNode,
-                                                                 const ir::AstNode *currentTopLevelDecl,
-                                                                 InitializationSlot adr)
-{
-    if (!IsTopLevelBinding(declNode) || currentTopLevelDecl == nullptr ||
-        declNode->Start().Program() != currentTopLevelDecl->Start().Program()) {
-        return false;
-    }
-
-    if (!inits_.IsMember(adr)) {
-        ReportUseBeforeInit(node, declNode);
-        return true;
-    }
-
-    return false;
-}
-
-bool AssignmentAnalysis::ShouldSkipRegularInitCheck(const ir::AstNode *node, const ir::AstNode *declNode,
-                                                    InitializationSlot adr, const ir::AstNode *currentTopLevelDecl)
+bool AssignmentAnalysis::ShouldSkipRegularInitCheck(const ir::AstNode *node, const ir::AstNode *declNode)
 {
     if (inStaticFieldInit_ && node->IsMemberExpression() && IsStaticClassProperty(declNode) &&
         declNode->Parent() == classDef_) {
@@ -1059,12 +1003,7 @@ bool AssignmentAnalysis::ShouldSkipRegularInitCheck(const ir::AstNode *node, con
     // Field defaults retain their legacy constructor/storage policy. A local
     // default is an execution event in the graph, never a type-based exemption
     // from definite initialization: another switch entry can skip its declaration.
-    if (declNode->IsClassProperty() && VariableHasDefaultValue(declNode) &&
-        declNode != currentTopLevelDecl && !IsForwardReference(declNode, currentTopLevelDecl, node)) {
-        return true;
-    }
-
-    if (ReportTopLevelDeclInitViolationIfNeeded(node, declNode, currentTopLevelDecl, adr)) {
+    if (declNode->IsClassProperty() && VariableHasDefaultValue(declNode)) {
         return true;
     }
 
@@ -1098,7 +1037,7 @@ void AssignmentAnalysis::ReportUseBeforeInit(const ir::AstNode *node, const ir::
     }
 }
 
-void AssignmentAnalysis::CheckInit(const ir::AstNode *node, const ir::AstNode *currentTopLevelDecl)
+void AssignmentAnalysis::CheckInit(const ir::AstNode *node, const ir::AstNode *moduleBody)
 {
     const ir::AstNode *declNode = GetDeclaringNode(node);
     if (declNode == nullptr || declNode->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
@@ -1110,7 +1049,18 @@ void AssignmentAnalysis::CheckInit(const ir::AstNode *node, const ir::AstNode *c
         return;
     }
 
-    if (ShouldSkipRegularInitCheck(node, declNode, adr, currentTopLevelDecl)) {
+    if (moduleBody != nullptr && IsTopLevelBinding(declNode) && declNode->Parent() == classDef_) {
+        // An explicit initializer takes effect at its store. An implicit default
+        // is readable from the declaration, never from the start of the file.
+        if (!inits_.IsMember(adr) &&
+            (declNode->AsClassProperty()->IsImmediateInit() || !VariableHasDefaultValue(declNode) ||
+             PrecedesDeclaration(node, declNode, moduleBody))) {
+            ReportUseBeforeInit(node, declNode);
+        }
+        return;
+    }
+
+    if (ShouldSkipRegularInitCheck(node, declNode)) {
         return;
     }
 
@@ -1124,7 +1074,7 @@ void AssignmentAnalysis::CheckInit(const ir::AstNode *node, const ir::AstNode *c
 // Iterative DFS avoids a native stack proportional to the number of points in
 // a flat source body. Reverse successor visitation retains source branch order
 // in the resulting reverse postorder, including loop bodies before exits.
-void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const *currentTopLevelDecl)
+void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const *moduleBody)
 {
     if (root == nullptr) {
         return;
@@ -1227,24 +1177,24 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
         inits_ = entry->second.initialized;
         uninits_ = entry->second.unassigned;
         indirectInit_ = entry->second.indirect;
-        auto *initializer = EnclosingInitializer(source, root, currentTopLevelDecl);
         if (operation == FlowOperation::READ) {
             if (source->IsIdentifier()) {
-                AnalyzeId(source->AsIdentifier(), initializer);
+                AnalyzeId(source->AsIdentifier(), moduleBody);
             } else if (inStaticFieldInit_ ||
                        (source->IsMemberExpression() && IsInstanceThis(source->AsMemberExpression()->Object()))) {
-                CheckInit(source, initializer);
+                CheckInit(source, moduleBody);
             }
         } else if (operation == FlowOperation::WRITE) {
             auto *declaration = GetDeclaringNode(source);
-            if (IsForwardReference(declaration, initializer, source)) {
+            if (moduleBody != nullptr && IsTopLevelBinding(declaration) && declaration->Parent() == classDef_ &&
+                PrecedesDeclaration(source, declaration, moduleBody)) {
                 ReportUseBeforeInit(source, declaration);
             }
             LetInit(source);
         } else if (operation == FlowOperation::FUNCTION) {
-            AnalyzeNestedFunction(source, initializer);
+            AnalyzeNestedFunction(source, moduleBody);
         } else {
-            AnalyzeNode(source, initializer);
+            AnalyzeNode(source, moduleBody);
         }
     }
     // Dead enclosing syntax still contains independent function entries. Its

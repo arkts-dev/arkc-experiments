@@ -12,10 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-module std.concurrency
+module std.concurrency part
 
-import { Coroutine, SyncEvent, SyncQueueSpinlock } from "arkruntime";
-import { CoroutineExtras } from "arkruntime/debug";
 
 type TimerId = int;
 type Callback = () => void;

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
 export class IteratorResult<out T> {
     done: boolean

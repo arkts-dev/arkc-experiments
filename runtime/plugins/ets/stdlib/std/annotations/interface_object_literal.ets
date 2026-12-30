@@ -17,7 +17,7 @@
  */
 
 
-module std.annotations
+module std.annotations part
 
 /**
  * Defines InterfaceObjectLiteral annotation

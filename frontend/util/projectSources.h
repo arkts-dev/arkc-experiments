@@ -26,7 +26,7 @@ class ArkTsConfig;
 
 // A snapshot of one build's inputs. Paths and module names are separate namespaces.
 class ProjectSources final {
-    using Modules = std::map<std::string, std::vector<std::string>, std::less<>>;
+    using Modules = std::map<std::string, std::string, std::less<>>;
 
 public:
     using Module = Modules::value_type;
@@ -38,6 +38,7 @@ public:
                  std::string_view input = {});
     const Module *Find(std::string_view name) const;
     const Module *ModuleForFile(std::string_view path) const;
+    bool IsPart(std::string_view path) const;
     std::vector<std::string> Implementations() const;
     std::string Destination(const ArkTsConfig &config, const std::string &file) const;
     static std::string OutputPath(std::string_view name, std::string_view directory);
@@ -45,7 +46,11 @@ public:
 private:
     Modules implementations_;
     Modules declarations_;
-    std::map<std::string, const Module *, std::less<>> files_;
+    struct File {
+        const Module *root {};
+        bool part {};
+    };
+    std::map<std::string, File, std::less<>> files_;
 };
 }  // namespace ark::es2panda
 

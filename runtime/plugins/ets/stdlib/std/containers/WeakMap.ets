@@ -14,7 +14,7 @@
  */
 
 
-module std.containers
+module std.containers part
 
 /**
  * A WeakMap is a collection of key/value pairs whose keys must be objects,
@@ -23,7 +23,6 @@ module std.containers
  * Once an object used as a key has been collected,
  * its corresponding values in any WeakMap become candidates for garbage collection as well
  */
-import { Runtime } from "arkruntime";
 
 export final class WeakMap<K extends Object, V> {
     private readonly keyRefToEntry = new Map<WeakRef<K>, WeakMapEntry<V>>

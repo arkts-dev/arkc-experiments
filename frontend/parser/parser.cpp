@@ -77,6 +77,7 @@
 #include "varbinder/binder.h"
 
 #include <string_view>
+#include <unordered_set>
 
 namespace ark::es2panda::parser {
 class FunctionContext;
@@ -150,6 +151,10 @@ ir::ExpressionStatement *Parser::ParseFileHeaderFlag()
 ir::Module *Parser::ParseGlobalScript(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements)
 {
     ParseImportDeclarations(statements);
+    for (auto *part : GetProgram()->ModuleSources()) {
+        ES2PANDA_ASSERT(part->HasModuleDeclaration() && part->ModuleName() == GetProgram()->ModuleName());
+        ParseModulePart(part, statements);
+    }
 
     auto topLevelStatements = ParseTopLevelDeclaration();
     statements.insert(statements.end(), topLevelStatements.begin(), topLevelStatements.end());
@@ -221,6 +226,29 @@ void Parser::ParseNotParsed(util::ImportPathManager::ParseInfo *notParsedElement
     ParseSource(notParsedElement->program);
 }
 
+void Parser::ParseModuleParts()
+{
+    auto *root = GetProgram();
+    auto *imports = GetImportPathManager();
+    std::unordered_set<std::string> seen;
+    do {
+        auto const &token = Lexer()->GetToken();
+        if (token.Type() != lexer::TokenType::LITERAL_STRING) {
+            LogExpectedToken(lexer::TokenType::LITERAL_STRING);
+            return;
+        }
+        auto path = imports->ResolveModulePart(*root, token.String(), token.Start());
+        if (!path.empty()) {
+            if (!seen.insert(path).second) {
+                LogError(diagnostic::DUPLICATE_MODULE_PART, {token.String()}, token.Start());
+            } else if (auto *part = imports->LoadModulePart(path)) {
+                root->AddModuleSource(part);
+            }
+        }
+        Lexer()->NextToken();
+    } while (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COMMA));
+}
+
 void Parser::ParseModuleHeader()
 {
     auto *program = GetProgram();
@@ -231,61 +259,77 @@ void Parser::ParseModuleHeader()
         Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
         return;
     }
-    if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_MODULE)) {
-        auto name = Lexer()->ScanModuleName();
-        if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON) && !Lexer()->GetToken().NewLine() &&
-            Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
-            LogUnexpectedToken(Lexer()->GetToken());
+    if (!Lexer()->TryEatTokenType(lexer::TokenType::KEYW_MODULE)) {
+        if ((program == GetGlobalProgram() || program->IsBuiltSimultaneously()) && !GetOptions().IsGenStdlib() &&
+            GetOptions().IsWarnImplicitModuleName()) {
+            LogError(diagnostic::IMPLICIT_MODULE_NAME, {program->ModuleName(), program->FileNameWithExtension()},
+                     start);
         }
-        if (!name.empty()) {
-            program->SetDeclaredModuleName(name);
+        return;
+    }
+
+    auto header = Lexer()->ScanModuleHeader();
+    if (header.part) {
+        LogError(diagnostic::MODULE_PART_AS_ROOT, {header.name}, start);
+    } else if (!header.name.empty()) {
+        program->SetDeclaredModuleName(header.name);
+        if (!Lexer()->GetToken().NewLine() && Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_WITH)) {
+            ParseModuleParts();
         }
-    } else if ((program == GetGlobalProgram() || program->IsBuiltSimultaneously()) &&
-               !GetOptions().IsGenStdlib() && GetOptions().IsWarnImplicitModuleName()) {
-        LogError(diagnostic::IMPLICIT_MODULE_NAME, {program->ModuleName(), program->FileNameWithExtension()}, start);
+    }
+    ConsumeHeaderTerminator();
+}
+
+void Parser::ConsumeHeaderTerminator()
+{
+    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON) && !Lexer()->GetToken().NewLine() &&
+        Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
+        LogUnexpectedToken(Lexer()->GetToken());
     }
 }
 
-void Parser::ParseModuleFile(Program *program)
+void Parser::ParseModulePart(Program *part, ArenaVector<ir::Statement *> &statements)
 {
-    auto esp = ExternalSourceParser(this, program);
+    auto source = ExternalSourceParser(this, part);
     auto lexer = InitLexer();
-    auto start = Lexer()->GetToken().Start();
     Lexer()->NextToken();
-    ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
-    auto *header = ParseFileHeaderFlag();
-    ParseModuleHeader();
-    if (header != nullptr && !program->HasModuleDeclaration()) {
-        statements.push_back(header);
+    ParseFileHeaderFlag();
+    const auto start = Lexer()->GetToken().Start();
+    auto header =
+        Lexer()->TryEatTokenType(lexer::TokenType::KEYW_MODULE) ? Lexer()->ScanModuleHeader() : lexer::ModuleHeader {};
+    if (!header.part || header.name != part->ModuleName()) {
+        LogError(diagnostic::MODULE_PART_HEADER, {part->ModuleName()}, start);
+        return;
     }
-    program->SetAst(ParseGlobalScript(start, statements));
+    ConsumeHeaderTerminator();
+    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_IMPORT) {
+        LogError(diagnostic::MODULE_PART_IMPORT, {}, Lexer()->GetToken().Start());
+        return;
+    }
+    auto body = ParseTopLevelDeclaration();
+    statements.insert(statements.end(), body.begin(), body.end());
 }
 
 void Parser::ParseSource(Program *program)
 {
+    auto source = ExternalSourceParser(this, program);
+    auto lexer = InitLexer();
+    auto start = Lexer()->GetToken().Start();
+    Lexer()->NextToken();
+
+    ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
+    auto *directive = ParseFileHeaderFlag();
+    ParseModuleHeader();
+    if (directive != nullptr && !program->HasModuleDeclaration()) {
+        statements.push_back(directive);
+    }
+    program->SetAst(ParseGlobalScript(start, statements));
+
     auto *imports = GetImportPathManager();
-    const auto path = program->GetImportInfo().ResolvedSource();
-    auto *module = imports->ModuleForFile(path);
-    if (module == nullptr) {
-        ParseModuleFile(program);
-        if (program->HasModuleDeclaration() && !program->IsDeclarationModule() &&
-            imports->FindModule(program->ModuleName()) != nullptr) {
-            LogError(diagnostic::MODULE_OUTSIDE_PROJECT, {program->ModuleName()}, program->Ast()->Start());
-        }
-    } else {
-        // Resolve imports relative to each source, then bind all declarations in one scope.
-        ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
-        for (const auto &file : module->second) {
-            auto *part = file == path ? program : imports->LoadModuleFile(file);
-            if (part != program) {
-                program->AddModuleSource(part);
-            }
-            ParseModuleFile(part);
-            ES2PANDA_ASSERT(part->HasModuleDeclaration() && part->ModuleName() == module->first);
-            const auto &body = part->Ast()->Statements();
-            statements.insert(statements.end(), body.begin(), body.end());
-        }
-        program->Ast()->SetStatements(std::move(statements));
+    if (program->HasModuleDeclaration() && !program->IsDeclarationModule() &&
+        imports->ModuleForFile(program->GetImportInfo().ResolvedSource()) == nullptr &&
+        imports->FindModule(program->ModuleName()) != nullptr) {
+        LogError(diagnostic::MODULE_OUTSIDE_PROJECT, {program->ModuleName()}, program->Ast()->Start());
     }
     imports->RegisterModule(program);
 }
@@ -866,6 +910,11 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
     }
     if ((modifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0) {
         LogError(diagnostic::DEFAULT_IN_REEXPORT);
+    }
+    if (GetProgram()->IsModulePart()) {
+        LogError(diagnostic::MODULE_PART_IMPORT, {}, startLoc);
+        SkipInvalidImport();
+        return AllocBrokenStatement(startLoc);
     }
     auto *source = ParseImportPathBuildImport(std::move(specifiers), true, startLoc, ir::ImportKinds::ALL);
     auto *reExport = AllocNode<ir::ReExportDeclaration>(source);

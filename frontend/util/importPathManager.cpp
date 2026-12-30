@@ -110,8 +110,8 @@ parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, 
     LOG(DEBUG, ES2PANDA) << "[" << importer->ModuleName() << "] " << "Import " << importPath->ToString()
                          << " resolved to " << importInfo.ResolvedSource();
     auto *importedProgram = LookupImportDataAndIntroduceProgram(&importInfo);
-    if (importedProgram != nullptr && importedProgram == SearchResolved(importer->GetImportInfo()) &&
-        !ctx_.options->IsGenStdlib()) {
+    if (importedProgram != nullptr && !ctx_.options->IsGenStdlib() &&
+        importedProgram == SearchResolved(importer->ModuleRoot()->GetImportInfo())) {
         DE()->LogDiagnostic(diagnostic::SELF_IMPORT, DiagnosticMessageParams {}, srcPos_);
         return nullptr;
     }
@@ -241,7 +241,7 @@ ImportInfo ImportPathManager::ResolveMappedImport(std::string_view name) const
 ImportInfo ImportPathManager::ResolveNamedImport(std::string_view name) const
 {
     if (const auto *module = FindModule(name)) {
-        return {*this, module->second.front()};
+        return {*this, module->second};
     }
 
     const auto &config = ArkTSConfig();
@@ -472,6 +472,10 @@ void ImportPathManager::CollectProjectSources()
     }
     if (all) {
         ctx_.sourceFileNames = sources_.Implementations();
+    } else {
+        auto &inputs = ctx_.sourceFileNames;
+        auto isPart = [this](const auto &path) { return sources_.IsPart(path); };
+        inputs.erase(std::remove_if(inputs.begin(), inputs.end(), isPart), inputs.end());
     }
     if (ctx_.sourceFileNames.empty()) {
         DE()->LogDiagnostic(diagnostic::NO_INPUT_FILES, DiagnosticMessageParams {});
@@ -674,7 +678,7 @@ public:
 
     void RegisterPath(parser::Program *program)
     {
-        ArenaString key {ModuleKey(program->GetImportInfo())};
+        ArenaString key {program->GetImportInfo().Key()};
         ES2PANDA_ASSERT(progsByResolvedPath_.find(key) == progsByResolvedPath_.end());
         progsByResolvedPath_[key] = program;
     }
@@ -690,7 +694,7 @@ public:
             ES2PANDA_ASSERT(std::find(declProgs.begin(), declProgs.end(), program) == declProgs.end());
             declProgs.push_back(program);
             if (modulePrograms.implProg != nullptr) {
-                progsByResolvedPath_.at(ArenaString {ModuleKey(program->GetImportInfo())}) = modulePrograms.implProg;
+                progsByResolvedPath_.at(ArenaString {program->GetImportInfo().Key()}) = modulePrograms.implProg;
                 auto &decls = ipm_->GetGlobalProgram()->GetExternalDecls()->Get<ModuleKind::SOURCE_DECL>();
                 decls.erase(std::remove(decls.begin(), decls.end(), program), decls.end());
             }
@@ -710,7 +714,7 @@ public:
             auto &extProgramsDecls = ipm_->GetGlobalProgram()->GetExternalDecls()->Get<ModuleKind::SOURCE_DECL>();
             auto extProgramsDeclsNewEnd = extProgramsDecls.end();
             for (auto *declProg : modulePrograms.declProgs) {
-                progsByResolvedPath_.at(ArenaString {ModuleKey(declProg->GetImportInfo())}) = program;
+                progsByResolvedPath_.at(ArenaString {declProg->GetImportInfo().Key()}) = program;
                 extProgramsDeclsNewEnd = std::remove(extProgramsDecls.begin(), extProgramsDeclsNewEnd, declProg);
             }
             extProgramsDecls.erase(extProgramsDeclsNewEnd, extProgramsDecls.end());
@@ -719,7 +723,7 @@ public:
 
     parser::Program *SearchResolved(const ImportInfo &importInfo) const
     {
-        if (auto it = progsByResolvedPath_.find(ModuleKey(importInfo)); it != progsByResolvedPath_.end()) {
+        if (auto it = progsByResolvedPath_.find(importInfo.Key()); it != progsByResolvedPath_.end()) {
             ES2PANDA_ASSERT(it->second != nullptr);
             return it->second;
         }
@@ -768,15 +772,6 @@ public:
     }
 
 private:
-    // Share program identity without sharing source text, locations or relative import roots.
-    std::string_view ModuleKey(const ImportInfo &info) const
-    {
-        if (auto *module = ipm_->ModuleForFile(info.Key())) {
-            return module->second.front();
-        }
-        return info.Key();
-    }
-
     ImportPathManager *ipm_ {};
     ArenaMap<ArenaString, parser::Program *, CompareByLength> progsByResolvedPath_;
     struct Module final {
@@ -800,7 +795,7 @@ void ImportPathManager::InitParseQueueForSimult()
         if (Helpers::EndsWith(sourceName, D_SUFFIX)) {
             continue;
         }
-        util::ImportInfo importInfo {*this, ark::os::GetAbsolutePath(sourceName)};
+        util::ImportInfo importInfo {*this, sourceName};
         if (SearchResolved(importInfo) != nullptr) {
             continue;
         }
@@ -854,10 +849,42 @@ parser::Program *ImportPathManager::FindOrIntroduceProgram(std::string_view abso
     return LookupImportDataAndIntroduceProgram<ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>(&importInfo);
 }
 
-parser::Program *ImportPathManager::LoadModuleFile(std::string_view path)
+std::string ImportPathManager::ResolveModulePart(const parser::Program &root, StringView locator,
+                                                 const lexer::SourcePosition &pos) const
+{
+    auto name = locator.Utf8();
+    if (root.GetImportInfo().ReferencesABC() || name.empty() || name.front() == '/' || name.front() == '\\' ||
+        name.find(':') != std::string_view::npos || name.find('\0') != std::string_view::npos) {
+        DE()->LogDiagnostic(diagnostic::INVALID_MODULE_PART_PATH, DiagnosticMessageParams {locator}, pos);
+        return {};
+    }
+    auto source = root.AbsoluteName().Utf8();
+    std::string path(source.substr(0, source.find_last_of("/\\") + 1));
+    path += name;
+    std::replace(path.begin(), path.end(), PATH_DELIMITER == '/' ? '\\' : '/', PATH_DELIMITER);
+    path = ark::os::GetAbsolutePath(path);
+    if (path.empty() || !ark::os::file::File::IsRegularFile(path)) {
+        DE()->LogDiagnostic(diagnostic::MISSING_MODULE_PART, DiagnosticMessageParams {locator}, pos);
+        return {};
+    }
+    if (!Helpers::EndsWith(path, SUFFIX) || Helpers::EndsWith(path, D_SUFFIX) != root.IsDeclarationModule()) {
+        DE()->LogDiagnostic(diagnostic::MODULE_PART_KIND, DiagnosticMessageParams {locator}, pos);
+        return {};
+    }
+    return path;
+}
+
+parser::Program *ImportPathManager::LoadModulePart(std::string_view path)
 {
     ImportInfo info {*this, path};
     LookupSourceFile(&info);
+    if (info.Data().Kind() == ModuleKind::UNKNOWN) {
+        ES2PANDA_ASSERT(DE()->IsAnyError());
+        return nullptr;
+    }
+    if (ctx_.outputs != nullptr) {
+        ctx_.outputs->RegisterInput(info.TextSource());
+    }
     if (info.Data().Kind() == ModuleKind::SOURCE_DECL) {
         return parser::Program::New<ModuleKind::SOURCE_DECL>(info, Context());
     }

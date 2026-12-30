@@ -11,7 +11,7 @@
 # limitations under the License.
 
 
-"""Compile a module through its members, its project and its declaration file."""
+"""Compile ordered modules through roots, project inputs and declaration files."""
 
 import json
 from pathlib import Path
@@ -166,6 +166,213 @@ function main(): void { console.log(left() + right()) }
     execute(abc, expected="18")
 
 
+# Listing parts is a source edit. Filenames, configuration order and
+# discovery of unlisted parts cannot change a reference or initializer.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, abc = root / "app.ets", root / "app.abc"
+    provider = root / "provider.ets"
+    provider.write_text("module provider\nexport function amount(): int { return 7 }\n")
+    first = root / "z.ets"
+    second = root / "a.ets"
+    extra = root / "unlisted.ets"
+    extra.write_text('module app part\nfunction hidden(): int { return 100 }\nconsole.log("wrong")')
+    head = 'module app part\n'
+    left = '''let state = amount()
+console.log("first", state)
+function choose(x: Object): int { return 1 }
+function hidden(): int { return amount() }
+'''
+    right = '''function choose(x: string): int { return 2 }
+console.log("second", hidden())
+function snapshot(): () => int { return (): int => hidden() }
+'''
+    imports = 'import { amount } from "./provider"\n'
+    body = '''console.log("root", choose("x"))
+function main(): void { console.log(snapshot()(), state) }
+'''
+    cfg = root / "arktsconfig.json"
+    files = [source, first, provider, second, extra]
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": [p.name for p in files]}))
+    args = [compiler, "--extension=ets", f"--arktsconfig={cfg}", f"--output={abc}"]
+    first.write_text(head + left)
+    second.write_text(head + right)
+    for a, b, order, expected in [
+        (first, second, left + right, "first 7\nsecond 7\nroot 1\n7 7"),
+        (second, first, right + left, "second 7\nfirst 7\nroot 2\n7 7")
+    ]:
+        source.write_text("module app\n" + imports + order + body)
+        run(*args, "--simultaneous")
+        execute(abc, expected=expected)
+        source.write_text(f'module app with "./{a.name}", "./{b.name}";\n' + imports + body)
+        for selection in (files, files[::-1], [provider, source]):
+            cfg.write_text(json.dumps({"extends": str(base_config), "files": [p.name for p in selection]}))
+            run(*args, "--simultaneous")
+            execute(abc, expected=expected)
+
+    # Paths in the header identify actual files, independent of source globbing.
+    depfile = root / "app.d"
+    run(*args, source, f"--source-depfile={depfile}")
+    deps = depfile.read_text()
+    assert all(str(p) in deps for p in (first, second, provider)) and str(extra) not in deps, deps
+    renamed = root / "renamed.ets"
+    first.rename(renamed)
+    source.write_text(source.read_text().replace(first.name, renamed.name))
+    run(*args, "--simultaneous")
+    execute(abc, expected=expected)
+
+    bad = root / "bad.ets"
+    for directive in ('import { item } from "./bad"', 'export * from "./bad"', 'initModule("./bad")'):
+        bad.write_text('module bad part\nexport const item = 9\n')
+        source.write_text("module app\n" + directive + "\n")
+        run(*args, source, error="ESY1024122")
+    for header, error in [
+        ('with "./missing.ets"', "ESY1024121"),
+        ('with "./bad.ets", "././bad.ets"', "ESY1024120"),
+        ('with "/outside.ets"', "ESY1024126"),
+        ('with "./contract.d.ets"', "ESY1024125"),
+        ('with "./app.ets"', "ESY1024123")
+    ]:
+        (root / "contract.d.ets").write_text("module app part\n")
+        bad.write_text("module app part\n")
+        source.write_text(f"module app {header}\n")
+        run(*args, source, error=error)
+    source.write_text('module app with "./bad.ets"\n')
+    for invalid in ("module app", "module other part", "export const x = 1"):
+        bad.write_text(invalid + "\n")
+        run(*args, source, error="ESY1024123")
+    for directive in ('import { amount } from "./provider"', 'export * from "./provider"',
+                      'export { amount as value } from "./provider"'):
+        bad.write_text(head + directive + "\n")
+        run(*args, source, error="ESY1024124")
+
+    # Multiple roots can never stand in for an explicit list of parts.
+    bad.write_text("module app\n")
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": [source.name, bad.name]}))
+    run(*args, "--simultaneous", error="same runtime name 'app'")
+
+
+# The lexical order is shared. Each diagnostic and relative locator still
+# belongs to the source file that contains the reference.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, abc = root / "entry.ets", root / "app.abc"
+    folder = root / "parts"
+    folder.mkdir()
+    part, dep = folder / "first.ets", folder / "dep.ets"
+    cfg = root / "arktsconfig.json"
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": ["entry.ets", "parts/dep.ets"]}))
+    dep.write_text('''module dep
+export class Item {}
+export function value(this: Item): int { return 7 }
+console.log("dep")
+''')
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}", f"--output={abc}"]
+    header = 'module app with "./parts/first.ets"\n'
+    part.write_text('''module app part
+static { console.log("part block", later) }
+console.log("part")
+initModule("./dep")
+function read(): int { return new Item().value() }
+''')
+    source.write_text(header + '''import { Item, value } from "./parts/dep"
+let later = 42
+static { console.log("root block") }
+console.log("root", read())
+''')
+    for paths in ([source, dep], [part, dep, source], [source, dep, part]):
+        run(*args, "--simultaneous", "--", *paths)
+        execute(abc, expected="part\ndep\nroot 7\npart block 42\nroot block")
+
+    source.write_text(header)
+    part.write_text('module app part\ninitModule("../entry")\n')
+    errors = run(*args, source, error="ESY175127")
+    assert "first.ets:2:" in errors and errors.count("error E") == 1, errors
+    for use in ("const x = later", "const x = (later = 7)", "let x = 0\nx = later",
+                "const x = (): int => later", "const [x] = [later]"):
+        declaration = "let later = 2\n"
+        for split in (False, True):
+            part.write_text("module app part\n" + use + "\n")
+            source.write_text((header if split else "module app\n" + use + "\n") + declaration)
+            errors = run(*args, source, error="ESE0375: Variable 'later' is used before being assigned.")
+            filename = part.name if split else source.name
+            assert filename + ":" in errors and errors.count("error E") == 1, errors
+
+    # Access restrictions apply to a caller in a different module, even
+    # when the implementation and the restricted member share a directory.
+    source.write_text(header + '''import { annotation } from "arkruntime"
+@annotation.AccessRestriction(["company.allowed"])
+@Retention("SOURCE")
+export @interface Team {}
+function main(): void { console.log(secret()) }
+''')
+    part.write_text('module app part\n@Team\nexport function secret(): int { return 7 }\n')
+    run(*args, source, "--ast-verifier:phases=each")
+    execute(abc, expected="7")
+    caller = root / "caller.ets"
+    caller.write_text('module caller\nimport { secret } from "./entry"\nconsole.log(secret())\n')
+    run(*args, caller, error="ESE154780")
+
+    # A type-only fragment cannot schedule the namespace initializer.
+    part.write_text('module app part\nnamespace N { export class Empty {} }\nconsole.log("part")\n')
+    source.write_text(header + '''console.log("before")
+namespace N { export let n = 1; static { console.log("init") } }
+console.log(N.n)
+''')
+    run(*args, source)
+    execute(abc, expected="part\nbefore\ninit\n1")
+
+
+# A consumer can discard the source tree. Public names, overload order
+# and the owning record must agree in all four forms of the library.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, part = root / "library.ets", root / "part.ets"
+    entry, app = root / "app.ets", root / "app.abc"
+    lib, decl, index = root / "library.abc", root / "api.d.ets", root / "library.etsd"
+    cfg = root / "arktsconfig.json"
+    source.write_text('''module library with "./part.ets"
+export function choose(x: string): int { return 2 }
+function hidden(): int { return 19 }
+''')
+    part.write_text('''module library part
+export class Item { read(): int { return hidden() } }
+export function choose(x: Object): int { return 1 }
+''')
+    entry.write_text('''module app
+import { Item, choose } from "library"
+function main(): void { console.log(new Item().read(), choose("x")) }
+''')
+    args = [compiler, "--extension=ets", "--thread=0"]
+    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
+        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={decl}")
+    contract, fragment = root / "contract.d.ets", root / "fragment.d.ets"
+    assert "part.ets" not in decl.read_text() and "hidden" not in decl.read_text()
+    contract.write_text('module library with "./fragment.d.ets"\n')
+    fragment.write_text(decl.read_text().replace("module library\n", "module library part\n"))
+    for inputs, options in [
+        (["library.ets"], {}),
+        (["api.d.ets"], {}),
+        (["contract.d.ets"], {}),
+        ([], {"dependencies": {"library": {"path": str(lib)}}}),
+        ([], {"dependencies": {"library": {"path": str(lib), "declarations": str(index)}}})
+    ]:
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *inputs],
+                                   "compilerOptions": options}))
+        deps = root / "app.d"
+        run(*args, f"--arktsconfig={cfg}", entry, f"--output={app}", f"--source-depfile={deps}")
+        execute(app, lib, expected="19 1")
+        if inputs:
+            assert str(root / inputs[0]) in deps.read_text()
+            (root / inputs[0]).unlink()
+        if inputs == [source.name]:
+            assert str(part) in deps.read_text()
+            part.unlink()
+        if inputs == [contract.name]:
+            assert str(fragment) in deps.read_text()
+            fragment.unlink()
+
+
 def check_component_owner(abc, external):
     listing = abc.with_suffix(".pa")
     run(runtime.with_name("ark_disasm"), abc, listing)
@@ -243,19 +450,19 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     second.parent.mkdir()
     first.write_text("""/* header */
 'use static'
-module my.component
+module my.component with "../api/view.ets"
 function hidden(): int { return 12; }
 export function render(): int { return hidden() + second(); }
 console.log("ready");
 """)
-    second.write_text("""module my.component
+    second.write_text("""module my.component part
 const one = 2 - 1;
 function second(): int { return hidden() + one; }
 export function greet(): int { return second(); }
 """)
     entry.write_text("""module app
 import {render} from "my.component";
-import {greet} from "./api/view";
+import {greet} from "./ui/view";
 function main(): void { console.log(render(), greet()); }
 """)
     config = root / "arktsconfig.json"
@@ -269,11 +476,12 @@ function main(): void { console.log(render(), greet()); }
     app = root / "app.abc"
     run(*args, entry, "--output=" + str(app))
     declaration = root / "contract.d.ets"
-    for source in [first, second]:
-        run(*args, source, "--output=" + str(lib), "--generate-decl:enabled",
-            "--generate-decl:path=" + str(declaration))
-        assert "module my.component\n" in declaration.read_text()
-        execute(app, lib)
+    run(*args, first, "--output=" + str(lib), "--generate-decl:enabled",
+        "--generate-decl:path=" + str(declaration))
+    assert "module my.component\n" in declaration.read_text()
+    assert "view.ets" not in declaration.read_text()
+    execute(app, lib)
+    run(*args, second, "--output=" + str(lib), error="ESY1024122")
 
     # Implicit imports are visible in every module, but cannot leak through
     # another module's exports or be replaced by a conflicting declaration.
@@ -325,15 +533,18 @@ function main(): void { console.log(render(), greet()); }
     check_component_owner(incremental / "app.abc", external=True)
     check_component_owner(incremental / "my/component.abc", external=False)
 
-    # Adding a member changes both name and path imports without a config edit.
+    # A new source contributes only after the root lists it.
     third = root / "third.ets"
-    third.write_text("module my.component\nfunction answer(): int { return 12; }")
+    third.write_text("module my.component part\nfunction answer(): int { return 12; }")
     original = first.read_text()
-    first.write_text(original.replace("return 12;", "return answer();"))
+    needs_answer = original.replace("return 12;", "return answer();")
+    first.write_text(needs_answer)
+    run(*incremental_args, error="ESE0143: Cannot resolve name 'answer'.")
+    first.write_text(needs_answer.replace('with "../api/view.ets"', 'with "../api/view.ets", "../third.ets"'))
     run(*incremental_args)
     execute(incremental / "app.abc", incremental / "my/component.abc")
     third.unlink()
-    run(*incremental_args, error="ESE0143: Cannot resolve name 'answer'.")
+    run(*incremental_args, error="ESY1024121")
     first.write_text(original)
     del project["include"], project["exclude"]
     project["files"] = ["entry.ets", *reversed(members)]
@@ -351,7 +562,7 @@ function main(): void { console.log(render(), greet()); }
     run(*args, extra, error="ESE0369")
     body = second.read_text()
     second.write_text(body + "export const missing: int;")
-    for mode in ([first], [second], ["--simultaneous"]):
+    for mode in ([first], ["--simultaneous"]):
         errors = run(*args, *mode, error="ESY0100")
         assert errors.count("error E") == 1, errors
     unused = '// @SuppressWarnings("unchecked-cast")\n'
@@ -360,19 +571,13 @@ function main(): void { console.log(render(), greet()); }
     second.write_text(body)
     first_body = first.read_text()
     first.write_text(unused + first_body)
-    assert "W326047" in run(*args, second)
+    assert "W326047" in run(*args, first)
     first.write_text(first_body)
     second.write_text(body + "function hidden(): int { return 7; }")
     run(*args, first, error="ESE0130")
     for statement in ["console.log(1);", "let n = 1;", "const n = hidden();", "static { console.log(2); }"]:
         second.write_text(body + statement)
-        run(*args, first, error="ESE1351145")
-    second.write_text(body.replace("my.component", "other"))
-    run(*args, first, error="ESE0143: Cannot resolve name 'second'.")
-    second.write_text(body.replace("module my.component", ""))
-    run(*args, first, error="ESE0143: Cannot resolve name 'second'.")
-    second.write_text(body.replace("module my.component", 'module my.component; import {render} from "../ui/view";'))
-    run(*args, first, error="itself")
+        run(*args, first)
     second.write_text(body)
     consumer = entry.read_text()
     for path in ["./ui", "./api"]:
@@ -386,8 +591,9 @@ function main(): void { console.log(render(), greet()); }
     entry.write_text(consumer)
     helper = second.with_name("helper.ets")
     helper.write_text("module helper; export function value(): int { return 12; }")
-    second.write_text(body.replace("const one", 'import {value} from "./helper"; const one'))
-    first.write_text(first.read_text().replace("return 12;", "return value();"))
+    first.write_text(first_body.replace("return 12;", "return value();").replace(
+        "function hidden", 'import {value} from "../api/helper";\nfunction hidden'))
+    second.write_text(body.replace("2 - 1", "value() - 11"))
     run(*args, first)
     second.unlink()
     run(*args, first, error="api/view.ets")
@@ -395,7 +601,7 @@ function main(): void { console.log(render(), greet()); }
     args.pop()
     project["files"] = ["entry.ets", "contract.d.ets"]
     config.write_text(json.dumps(project))
-    entry.write_text(entry.read_text().replace("./api/view", "./contract"))
+    entry.write_text(entry.read_text().replace("./ui/view", "./contract"))
     run(*args, entry, "--output=" + str(app))
     execute(app, lib)
 
@@ -430,14 +636,14 @@ function main(): void { console.log(render(), greet()); }
     run(*args, error="EAC1024117")
     assert not (root / "collision/ui/view.abc").exists()
 
-    # The default include pattern also applies when a member is compiled directly.
+    # The default include pattern must select only the root.
     local = root / "local"
     local.mkdir()
     config = local / "arktsconfig.json"
     config.write_text(json.dumps({"extends": str(base_config)}))
     a, b = local / "one.ets", local / "two.ets"
-    a.write_text("module shared\nexport function read(): int { return localValue(); }")
-    b.write_text("module shared\nfunction localValue(): int { return 1; }")
+    a.write_text('module shared with "./two.ets"\nexport function read(): int { return localValue(); }')
+    b.write_text("module shared part\nfunction localValue(): int { return 1; }")
     run(compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={lib}", a)
 
     # A relative import reads the selected file even if an unrelated binary
@@ -552,15 +758,13 @@ function main(): void { console.log(render(), greet()); }
     right.write_text('module right\nexport { X as Y } from "./left";')
     run(*args, error="ESE0361")
 
-    # The AST suite compiles these imports in isolation. Selecting the full
-    # source set also checks the rules that need more than one member.
-    fixtures = Path(__file__).resolve().parents[1] / "ast/compiler/ets"
-    for folder, diagnostic in [("package_static_block_multi_files", "ESE1351145"),
-                               ("package_namespace_static_block_multi", "ESY0034")]:
-        directory = fixtures / folder
-        project = {"extends": str(base_config), "files": sorted(str(p) for p in directory.rglob("*.ets"))}
-        standalone.write_text(json.dumps(project))
-        run(*args[:-1], directory / "main_test.ets", error=diagnostic)
+    # Reopening a namespace in another part does not create another
+    # namespace scope or permit a second static block.
+    part = root / "ns.ets"
+    part.write_text('module app part\nexport namespace N { export let n: int; static { n = 1 } }')
+    entry.write_text('module app with "./ns.ets"\nexport namespace N { static { n = 2 } }')
+    run(*args, error="ESY0034")
+    part.unlink()
 
     # An ABC can contain multiple declarations that import each other by path.
     # A default method in a cached interface uses declaration-only syntax.
@@ -1153,7 +1357,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     app = root / "app.abc"
     args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
     config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
-    entry.write_text("""module app
+    entry.write_text("""module app with "./second.ets"
 import {Type} from "arkruntime";
 export namespace Outer {
     export namespace Empty {}
@@ -1169,7 +1373,7 @@ const linker = cls.getLinker();
 console.log(linker.loadClass("app").isNamespace(), linker.loadClass("app.Outer.Empty").isNamespace(),
             linker.loadClass("app.Outer.Inner").isNamespace(), cls.isNamespace());
 """)
-    (root / "second.ets").write_text("""module app
+    (root / "second.ets").write_text("""module app part
 export namespace Outer {
     export namespace Inner {
         export class Item {}
@@ -1295,19 +1499,19 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     config = root / "arktsconfig.json"
     config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
     args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
-    (root / "a.ets").write_text("""module lib.api
+    (root / "a.ets").write_text("""module lib.api with "./b.ets"
 function make(): int { return used(); }
 export {make as call};
 export class Item {}
 """)
-    (root / "b.ets").write_text("module lib.api\nfunction used(): int { return 73; }")
-    (root / "direct.ets").write_text('module direct\nexport {call as answer, Item as View} from "./b";')
+    (root / "b.ets").write_text("module lib.api part\nfunction used(): int { return 73; }")
+    (root / "direct.ets").write_text('module direct\nexport {call as answer, Item as View} from "./a";')
     (root / "local.ets").write_text("""module local
 import {call as task, Item} from "lib.api";
 export {task as answer, Item as View};
 """)
     entry.write_text("""module app
-import * as Api from "./b";
+import * as Api from "./a";
 import * as Direct from "direct";
 import * as Local from "local";
 const item: Api.Item = new Local.View();

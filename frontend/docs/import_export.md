@@ -6,16 +6,26 @@ A module has one top-level scope. A file can declare a stable binary name
 with `module my.component`. See [module configuration](../../runtime/docs/import-export.md)
 for the source list, import forms and binary descriptors.
 
-`ProjectSources` groups the selected files by their declared names before
-import resolution. A declared name and the relative paths of its members
-resolve to one program. Each member keeps its own source locations and base
-directory for relative imports. Binding and lowering see the combined
-statements in canonical path order.
+Each named module has one root. The root can list ordered parts with
+`module my.component with "./view.ets", "./render.ets";`. Both files
+start with `module my.component part`. To migrate a module that relied
+on automatic grouping, move its imports and external re-exports to the
+root and list the parts in the intended source order.
 
-A relative import resolves to a file. A directory needs an index file and
-never supplies a module name or a list of members.
+`ProjectSources` indexes roots by declared name. It excludes parts from
+the compiler's output list, including when a source pattern selects them.
+The parser reads the root's imports, the listed bodies, then the root body
+into one AST. Each item retains its physical source for diagnostics and
+relative paths. Overload order and initialization follow that sequence.
+The dependency file includes the parts even if the build lists only the root.
 
-A declaration-only module follows the same naming and scope rules.
+A relative import resolves to a root file. A directory needs an index file.
+A part cannot serve as an import target, a re-export source or an
+`initModule` target. Declaration modules follow the same rules.
+
+This replaces the previous grouping of files with a common header in path
+order. It extends the preview grammar with explicit part lists. See
+[decision 95](../../OPEN_LANGUAGE_QUESTIONS.md#95-what-does-it-mean-to-split-a-module-into-files).
 
 ## Implicit imports
 
@@ -96,7 +106,7 @@ Import directive use the following form:
 ## 5.1. Resolving importPath
 
 The import path can be a declared module name, a dependency alias or a path.
-The resolver maps imports of different members of one module to the same program.
+The resolver maps a module name and the path of its root to the same program.
 
 ## 5.2. Handle binding forms (allBinding|selectiveBindings|defaultBinding|typeBinding)
 

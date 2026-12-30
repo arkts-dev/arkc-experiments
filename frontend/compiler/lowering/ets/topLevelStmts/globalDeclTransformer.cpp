@@ -87,6 +87,7 @@ GlobalDeclTransformer::Result GlobalDeclTransformer::Transform()
     for (auto *initializer : blocks_) {
         auto *block = initializer->Function()->Body()->AsBlockStatement();
         if (!block->Statements().empty()) {
+            block->SetOriginalNode(initializer);
             result_.initializers.emplace_back(block);
         }
     }

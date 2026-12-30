@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { Type, getBootLinker, stub } from "arkruntime";
 
 /**
  * Interface representing a view of an ArrayBuffer.

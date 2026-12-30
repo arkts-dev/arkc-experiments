@@ -422,7 +422,6 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         Analyzer().CheckNode(Program()->Ast());
         ES2PANDA_ASSERT(root_.bodyCheck_ == nullptr);
         diagnostics.Drain();
-        ValidateConstants(program, true);
         if (!IsAnyError()) {
             CheckAccessRestrictions(program);
             program->Ast()->IterateRecursively([this](ir::AstNode *node) {
@@ -437,7 +436,7 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
             CheckDefiniteAssignment(this, &graphs, Program()->Ast());
         }
     } else {
-        ValidateConstants(program, false);
+        ValidateDependencyConstants(program);
     }
 
     // Source imports still need signature checks when their bodies are skipped.

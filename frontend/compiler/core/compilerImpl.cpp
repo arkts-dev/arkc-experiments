@@ -246,15 +246,20 @@ static void WriteSourceDependencies(public_lib::Context *context)
     if (path.empty()) {
         return;
     }
-    // The build graph owns the binary inputs. Only source dependencies discovered
-    // while resolving imports need additional edges.
+    // Explicit inputs and binaries are already known to the driver. Source
+    // parts are dependencies even when the root is itself an explicit input.
     std::set<std::string_view> sources;
-    using Kind = util::ModuleKind;
-    context->parserProgram->GetExternalDecls()->Visit<false, Kind::MODULE, Kind::SOURCE_DECL>([&](auto *program) {
+    auto collect = [&](const parser::Program *program) {
         if (!context->IsCompilationInput(program)) {
             sources.insert(program->AbsoluteName().Utf8());
         }
-    });
+        for (auto *part : program->ModuleSources()) {
+            sources.insert(part->AbsoluteName().Utf8());
+        }
+    };
+    using Kind = util::ModuleKind;
+    collect(context->parserProgram);
+    context->parserProgram->GetExternalDecls()->Visit<false, Kind::MODULE, Kind::SOURCE_DECL>(collect);
     std::string line;
     AppendDepfilePath(line, context->options->GetOutput());
     line += ':';

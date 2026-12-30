@@ -98,16 +98,16 @@ static std::pair<lexer::SourcePosition, lexer::SourcePosition> GetBoundInBody(pa
 {
     auto minBound = lexer::SourcePosition(program);
     auto maxBound = lexer::SourcePosition(program);
-    if (!body->Statements().empty()) {
-        minBound = body->Statements().front()->Start();
-        maxBound = body->Statements().front()->End();
-        for (const auto &stmt : body->Statements()) {
-            if (stmt->Start().index < minBound.index) {
-                minBound = stmt->Start();
-            }
-            if (stmt->End().index > maxBound.index) {
-                maxBound = stmt->End();
-            }
+    // A range has one physical source. Never combine offsets from different parts.
+    for (const auto *stmt : body->Statements()) {
+        if (stmt->Program() != program) {
+            continue;
+        }
+        if (maxBound.index == 0 || stmt->Start().index < minBound.index) {
+            minBound = stmt->Start();
+        }
+        if (stmt->End().index > maxBound.index) {
+            maxBound = stmt->End();
         }
     }
     return std::make_pair(minBound, maxBound);

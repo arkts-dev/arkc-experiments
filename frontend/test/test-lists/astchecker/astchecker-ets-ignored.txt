@@ -80,8 +80,7 @@ ast/compiler/ets/namespace_tests/src01.ets
 ast/parser/ets/typenode_clone_comprehensive.ets
 ast/parser/ets/import_tests/import_name_conflict_2.ets
 
-# Missing diagnostics for module initialization and generic field initialization.
-ast/compiler/ets/init_module_tests/module_statement_forward_read.ets
+# Missing diagnostic for generic field initialization.
 ast/compiler/ets/not_initialized_variable/uninitialized_type_parameter_field.ets
 
 # Missing checks for numeric literal arguments, nested readonly arrays and this returns.

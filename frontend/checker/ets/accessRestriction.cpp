@@ -313,8 +313,12 @@ private:
             return;
         }
         auto *annotations = GetAnnotations(declaration);
-        if (annotations == nullptr || annotations->empty() ||
-            (declaration->Program() == use->Program() && declaration->Start().Program() == use->Start().Program())) {
+        if (annotations == nullptr || annotations->empty()) {
+            return;
+        }
+        const auto *owner = declaration->Program();
+        const auto *caller = use->Program();
+        if (owner == caller || (owner != nullptr && caller != nullptr && owner->ModuleRoot() == caller->ModuleRoot())) {
             return;
         }
         for (auto *annotation : *annotations) {

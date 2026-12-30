@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { Runtime } from "arkruntime";
 
 final class FinRegNode<T> extends BaseWeakRef<Any> {
     constructor(obj: Any, arg: T, token: WeakRef<Object> | undefined, finReg: FinalizationRegistry<T>) {

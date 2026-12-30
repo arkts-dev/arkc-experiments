@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { Type } from "arkruntime";
 
 export namespace StdProcess {
     const SIGNAL_MAP: Map<string, int> = {

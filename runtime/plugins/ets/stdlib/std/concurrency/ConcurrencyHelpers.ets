@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.concurrency
+module std.concurrency part
 
 class NativeAsyncWorkHelper {
     static queue(executeCb: long, completeCb: long, data: long): void {

@@ -35,7 +35,7 @@ static bool IsDeclaration(std::string_view file)
 
 // The lexer normally needs just the first page. Map the source so that long
 // comments before the header do not require a separate prefix grammar.
-static std::optional<std::string> ReadHeader(const std::string &path)
+static std::optional<lexer::ModuleHeader> ReadHeader(const std::string &path)
 {
     auto file = os::file::Open(path, os::file::Mode::READONLY);
     if (!file.IsValid()) {
@@ -47,13 +47,13 @@ static std::optional<std::string> ReadHeader(const std::string &path)
         return std::nullopt;
     }
     if (size.Value() == 0) {
-        return std::string {};
+        return lexer::ModuleHeader {};
     }
     auto data = os::mem::MapFile(file, os::mem::MMAP_PROT_READ, os::mem::MMAP_FLAG_PRIVATE, size.Value());
     if (data.Get() == nullptr) {
         return std::nullopt;
     }
-    return lexer::Lexer::ReadModuleName({reinterpret_cast<const char *>(data.Get()), size.Value()});
+    return lexer::Lexer::ReadModuleHeader({reinterpret_cast<const char *>(data.Get()), size.Value()});
 }
 
 bool ProjectSources::Collect(const ArkTsConfig &config, const std::vector<std::string> &files,
@@ -66,27 +66,31 @@ bool ProjectSources::Collect(const ArkTsConfig &config, const std::vector<std::s
                           {file})) {
             return false;
         }
-        files_.emplace(std::move(path), nullptr);
+        files_.try_emplace(std::move(path));
     }
 
     EHeap::Scope scope;
-    for (auto &[path, module] : files_) {
-        auto name = path == inputPath ? lexer::Lexer::ReadModuleName(input) : ReadHeader(path);
-        if (!config.Check(name.has_value(), diagnostic::CONFIG_FILE_OPEN_FAILED, {path})) {
+    for (auto &[path, file] : files_) {
+        auto header = path == inputPath ? lexer::Lexer::ReadModuleHeader(input) : ReadHeader(path);
+        if (!config.Check(header.has_value(), diagnostic::CONFIG_FILE_OPEN_FAILED, {path})) {
             return false;
         }
-        if (name->empty()) {
+        file.part = header->part;
+        if (file.part || header->name.empty()) {
             continue;
         }
-        auto dependency = config.Dependencies().find(*name);
+        const auto &name = header->name;
+        auto dependency = config.Dependencies().find(name);
         if (dependency != config.Dependencies().end()) {
             return config.Check(false, diagnostic::DUPLICATE_RUNTIME_FILE_NAME,
-                                {path, dependency->second.Path(), *name});
+                                {path, dependency->second.Path(), name});
         }
         auto &group = IsDeclaration(path) ? declarations_ : implementations_;
-        auto item = group.try_emplace(std::move(*name)).first;
-        item->second.push_back(path);
-        module = &*item;
+        auto [item, added] = group.try_emplace(name, path);
+        if (!added) {
+            return config.Check(false, diagnostic::DUPLICATE_RUNTIME_FILE_NAME, {path, item->second, name});
+        }
+        file.root = &*item;
     }
     return true;
 }
@@ -103,15 +107,21 @@ const ProjectSources::Module *ProjectSources::Find(std::string_view name) const
 const ProjectSources::Module *ProjectSources::ModuleForFile(std::string_view path) const
 {
     auto it = files_.find(path);
-    return it == files_.end() ? nullptr : it->second;
+    return it == files_.end() ? nullptr : it->second.root;
+}
+
+bool ProjectSources::IsPart(std::string_view path) const
+{
+    auto it = files_.find(path);
+    return it != files_.end() && it->second.part;
 }
 
 std::vector<std::string> ProjectSources::Implementations() const
 {
     std::vector<std::string> roots;
-    for (const auto &[file, module] : files_) {
-        if (!IsDeclaration(file) && (module == nullptr || file == module->second.front())) {
-            roots.push_back(file);
+    for (const auto &[path, file] : files_) {
+        if (!file.part && !IsDeclaration(path)) {
+            roots.push_back(path);
         }
     }
     return roots;

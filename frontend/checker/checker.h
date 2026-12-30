@@ -200,7 +200,7 @@ public:
 private:
     parser::Program *Program() const;
     void SetProgram(parser::Program *program);
-    void ValidateConstants(parser::Program *program, bool checked);
+    void ValidateDependencyConstants(parser::Program *program);
 
     using UtilityType = TypeCheckRootContext::UtilityType;
 

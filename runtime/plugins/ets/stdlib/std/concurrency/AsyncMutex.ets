@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.concurrency
+module std.concurrency part
 
-import { AsyncWaitQueue } from "arkruntime";
 
 /** Non-reentrant mutex. Contended acquisitions suspend in FIFO order. */
 export final class AsyncMutex {

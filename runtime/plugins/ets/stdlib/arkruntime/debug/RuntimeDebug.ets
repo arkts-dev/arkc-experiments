@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module arkruntime.debug
+module arkruntime.debug part
 
-import { Type } from "arkruntime";
 
 export final class RuntimeDebug {
     /**

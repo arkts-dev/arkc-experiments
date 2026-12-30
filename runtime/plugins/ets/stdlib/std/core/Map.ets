@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { Runtime } from "arkruntime";
 
 export interface ReadonlyMap<K, V> extends Iterable<[K, V]> {
     /**

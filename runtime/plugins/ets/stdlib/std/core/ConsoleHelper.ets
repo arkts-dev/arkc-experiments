@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { Type, reflect } from "arkruntime";
 
 export class Formatter {
     private static objectToString(obj: Object, full: boolean = false): string {

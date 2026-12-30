@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-module std.core
+module std.core part
 
 /**
  * Error handler class for uncaught exceptions. It calls registered listeners when an unhandled exception occurs.

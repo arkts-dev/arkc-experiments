@@ -14,7 +14,7 @@
  */
 
 
-module arkruntime
+module arkruntime part
 
 class Attributes {
     public static readonly STATIC: int      = 1 << 0  // Field, Method

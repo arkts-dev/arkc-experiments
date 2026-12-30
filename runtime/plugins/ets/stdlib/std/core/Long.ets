@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
 // initialized in _initializerBlock_.ets
 /** Lookup table used to convert integer numbers to strings with radix */

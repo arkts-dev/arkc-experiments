@@ -335,18 +335,43 @@ public:
 
     void AddModuleSource(Program *source)
     {
+        ES2PANDA_ASSERT(HasModuleDeclaration() && !IsModulePart());
+        source->moduleRoot_ = this;
+        source->partIndex_ = moduleSources_.size();
+        source->importInfo_.moduleName_ = ModuleName();
         moduleSources_.push_back(source);
+    }
+
+    const ArenaVector<Program *> &ModuleSources() const
+    {
+        return moduleSources_;
+    }
+
+    const Program *ModuleRoot() const
+    {
+        return moduleRoot_ != nullptr ? moduleRoot_ : this;
+    }
+
+    bool IsModulePart() const
+    {
+        return ModuleRoot() != this;
+    }
+
+    // The root body follows the listed parts, regardless of file discovery order.
+    size_t ModuleBodyIndex() const
+    {
+        return IsModulePart() ? partIndex_ : moduleSources_.size();
     }
 
     void SetDeclaredModuleName(std::string_view name)
     {
         importInfo_.moduleName_ = name;
-        hasModuleDeclaration_ = true;
+        moduleRoot_ = this;
     }
 
     bool HasModuleDeclaration() const
     {
-        return hasModuleDeclaration_;
+        return moduleRoot_ != nullptr;
     }
 
     std::string_view ModuleName() const
@@ -463,7 +488,9 @@ private:
 
     // Additional files share this program's AST but retain their own source positions and suppressions.
     ArenaVector<Program *> moduleSources_ {allocator_->Adapter()};
-    bool hasModuleDeclaration_ {false};
+    // Null for a source without a module header. Only the root owns an AST.
+    const Program *moduleRoot_ {};
+    size_t partIndex_ {};
 
     // NOTE(dkofanov): externalSources_ are stored only in main program. This field should be moved to
     // 'public_lib::Context'.

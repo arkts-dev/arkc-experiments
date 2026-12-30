@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
-import { StackTrace, Type, reflect } from "arkruntime";
 
 /**
  * The maximum depth of printing nested objects

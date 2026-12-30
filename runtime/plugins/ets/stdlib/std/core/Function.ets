@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-module std.core
+module std.core part
 
 export interface Function {
     unsafeCall(...args: FixedArray<Any>): Any;
