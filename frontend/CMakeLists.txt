@@ -393,7 +393,7 @@ set(ES2PANDA_LIB_SRC
   ir/ets/newArrayInstanceExpression.cpp
   ir/ets/newClassInstanceExpression.cpp
   ir/ets/parameterExpression.cpp
-  ir/ets/primitiveType.cpp
+  ir/ets/builtinType.cpp
   ir/ets/nonNullishTypeNode.cpp
   ir/ets/nullishTypes.cpp
   ir/ets/module.cpp

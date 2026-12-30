@@ -427,7 +427,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 21,
@@ -487,23 +488,8 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "string",
-                                "loc": {
-                                  "start": {
-                                    "line": 22,
-                                    "column": 9,
-                                    "program": "generics_type_param_constraint_10.ets"
-                                  },
-                                  "end": {
-                                    "line": 22,
-                                    "column": 15,
-                                    "program": "generics_type_param_constraint_10.ets"
-                                  }
-                                }
-                              },
+                              "type": "BuiltinType",
+                              "name": "string",
                               "loc": {
                                 "start": {
                                   "line": 22,

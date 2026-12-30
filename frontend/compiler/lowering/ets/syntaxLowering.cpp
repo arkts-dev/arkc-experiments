@@ -25,7 +25,7 @@
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/primitiveType.h"
+#include "ir/ets/builtinType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -90,8 +90,8 @@ static void LowerArrowBody(public_lib::Context *ctx, ir::ScriptFunction *functio
     auto *value = function->Body()->AsExpression();
     auto *annotation = function->ReturnTypeAnnotation();
     ArenaVector<ir::Statement *> statements(ctx->Allocator()->Adapter());
-    if (annotation != nullptr && annotation->IsPrimitiveType() &&
-        annotation->AsPrimitiveType()->GetPrimitiveType() == ir::PrimitiveKind::VOID) {
+    if (annotation != nullptr && annotation->IsBuiltinType() &&
+        annotation->AsBuiltinType()->Keyword() == lexer::TokenType::KEYW_VOID) {
         statements.push_back(ctx->AllocNode<ir::ExpressionStatement>(value));
     } else {
         statements.push_back(ctx->AllocNode<ir::ReturnStatement>(value));
@@ -169,7 +169,7 @@ static ir::MethodDefinition *IndexMethod(public_lib::Context *ctx, ir::IndexSign
     ir::TypeNode *result;
     if (setter) {
         parameter(key.Is("value") ? "item" : "value", index->ValueType());
-        result = ctx->AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::VOID, allocator);
+        result = ctx->AllocNode<ir::BuiltinType>(lexer::TokenType::KEYW_VOID, allocator);
     } else {
         result = index->ValueType()->Clone(allocator, nullptr);
     }

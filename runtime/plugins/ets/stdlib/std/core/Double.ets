@@ -637,10 +637,3 @@ export final class Double extends Floating implements Comparable<Double> {
  * @typedef { Double } Number
  */
 export type Number = Double;
-
-/**
- Number is a synonym for type number
- *
- * @typedef { double } number
- */
-export type number = double;

@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-type var = number[] 
+type var = number[]
+function first(values: var): number { return values[0] }
+type /* @@ duplicate */var = string
 
-
-/* @@? 16:6 Error Syntax error ESY0225: A type alias cannot be named 'var'. */
+/* @@@ duplicate Error Semantic error ESE0351: The name 'var' is already declared in this scope. */

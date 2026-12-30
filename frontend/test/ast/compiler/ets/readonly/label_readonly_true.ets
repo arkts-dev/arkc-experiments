@@ -20,4 +20,4 @@ let: readonly;
 /* @@? 16:5 Error Semantic error ESE0143: Cannot resolve name 'readonly'. */
 /* @@? 16:14 Error Syntax error ESY0227: Unexpected token 'true'. */
 /* @@? 17:4 Error Syntax error ESY0224: Expected an identifier, got ':'. */
-/* @@? 17:14 Error Syntax error ESY0138: Expected a type. */
+/* @@? 17:6 Error Semantic error ESE0371: Cannot find type 'readonly'. */

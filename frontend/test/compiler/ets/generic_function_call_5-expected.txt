@@ -198,7 +198,8 @@
                                   }
                                 ],
                                 "returnType": {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "void",
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -253,7 +254,8 @@
                           }
                         ],
                         "returnType": {
-                          "type": "PrimitiveType",
+                          "type": "BuiltinType",
+                          "name": "void",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -822,7 +824,8 @@
                                         }
                                       ],
                                       "returnType": {
-                                        "type": "PrimitiveType",
+                                        "type": "BuiltinType",
+                                        "name": "void",
                                         "loc": {
                                           "start": {
                                             "line": 24,
@@ -877,7 +880,8 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "PrimitiveType",
+                                "type": "BuiltinType",
+                                "name": "void",
                                 "loc": {
                                   "start": {
                                     "line": 24,

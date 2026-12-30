@@ -39,9 +39,9 @@ function pack(item: Item): int {
 
 function failAfterBox(first: Object, second: Item): never { throw new Error(); }
 
-function callBoxingBeforeStore(number: int, item: Item): Item {
+function callBoxingBeforeStore(input: int, item: Item): Item {
     let saved: Item;
-    try { failAfterBox(number, saved = item); }
+    try { failAfterBox(input, saved = item); }
     catch (error) { return /* @@ argument_conversion */saved; }
 }
 

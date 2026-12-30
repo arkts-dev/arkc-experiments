@@ -1133,23 +1133,8 @@
                 }
               },
               "default": {
-                "type": "TypeReference",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "loc": {
-                    "start": {
-                      "line": 30,
-                      "column": 20,
-                      "program": "genericDefaultParam_1.ets"
-                    },
-                    "end": {
-                      "line": 30,
-                      "column": 26,
-                      "program": "genericDefaultParam_1.ets"
-                    }
-                  }
-                },
+                "type": "BuiltinType",
+                "name": "number",
                 "loc": {
                   "start": {
                     "line": 30,
@@ -1195,23 +1180,8 @@
                 }
               },
               "default": {
-                "type": "TypeReference",
-                "name": {
-                  "type": "Identifier",
-                  "name": "string",
-                  "loc": {
-                    "start": {
-                      "line": 30,
-                      "column": 33,
-                      "program": "genericDefaultParam_1.ets"
-                    },
-                    "end": {
-                      "line": 30,
-                      "column": 39,
-                      "program": "genericDefaultParam_1.ets"
-                    }
-                  }
-                },
+                "type": "BuiltinType",
+                "name": "string",
                 "loc": {
                   "start": {
                     "line": 30,
@@ -1569,23 +1539,8 @@
                         }
                       },
                       "default": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "number",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 19,
-                              "program": "genericDefaultParam_1.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 25,
-                              "program": "genericDefaultParam_1.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -1756,23 +1711,8 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "TypeReference",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "number",
-                        "loc": {
-                          "start": {
-                            "line": 31,
-                            "column": 17,
-                            "program": "genericDefaultParam_1.ets"
-                          },
-                          "end": {
-                            "line": 31,
-                            "column": 23,
-                            "program": "genericDefaultParam_1.ets"
-                          }
-                        }
-                      },
+                      "type": "BuiltinType",
+                      "name": "number",
                       "loc": {
                         "start": {
                           "line": 31,
@@ -1889,23 +1829,8 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "TypeReference",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "number",
-                        "loc": {
-                          "start": {
-                            "line": 32,
-                            "column": 17,
-                            "program": "genericDefaultParam_1.ets"
-                          },
-                          "end": {
-                            "line": 32,
-                            "column": 23,
-                            "program": "genericDefaultParam_1.ets"
-                          }
-                        }
-                      },
+                      "type": "BuiltinType",
+                      "name": "number",
                       "loc": {
                         "start": {
                           "line": 32,
@@ -1920,23 +1845,8 @@
                       }
                     },
                     {
-                      "type": "TypeReference",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 32,
-                            "column": 25,
-                            "program": "genericDefaultParam_1.ets"
-                          },
-                          "end": {
-                            "line": 32,
-                            "column": 31,
-                            "program": "genericDefaultParam_1.ets"
-                          }
-                        }
-                      },
+                      "type": "BuiltinType",
+                      "name": "string",
                       "loc": {
                         "start": {
                           "line": 32,
@@ -2053,23 +1963,8 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "TypeReference",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "number",
-                        "loc": {
-                          "start": {
-                            "line": 33,
-                            "column": 17,
-                            "program": "genericDefaultParam_1.ets"
-                          },
-                          "end": {
-                            "line": 33,
-                            "column": 23,
-                            "program": "genericDefaultParam_1.ets"
-                          }
-                        }
-                      },
+                      "type": "BuiltinType",
+                      "name": "number",
                       "loc": {
                         "start": {
                           "line": 33,
@@ -2115,23 +2010,8 @@
                       }
                     },
                     {
-                      "type": "TypeReference",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "number",
-                        "loc": {
-                          "start": {
-                            "line": 33,
-                            "column": 33,
-                            "program": "genericDefaultParam_1.ets"
-                          },
-                          "end": {
-                            "line": 33,
-                            "column": 39,
-                            "program": "genericDefaultParam_1.ets"
-                          }
-                        }
-                      },
+                      "type": "BuiltinType",
+                      "name": "number",
                       "loc": {
                         "start": {
                           "line": 33,

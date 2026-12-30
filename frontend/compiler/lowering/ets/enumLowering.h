@@ -18,21 +18,19 @@
 
 #include "checker/types/ets/enumType.h"
 #include "compiler/lowering/phase.h"
-#include "ir/ets/primitiveType.h"
+#include "ir/ets/builtinType.h"
 
 namespace ark::es2panda::compiler {
 
 class EnumLoweringPhase final : public PhaseForAllPrograms {
 public:
     static constexpr std::string_view STRING_REFERENCE_TYPE {"String"};
-    static constexpr std::string_view STRING_TYPE {"string"};
-    static constexpr std::string_view NUMBER_TYPE {"number"};
     static constexpr std::string_view PARAM_NAME {"name"};
     static constexpr std::string_view PARAM_VALUE {"value"};
     static constexpr std::string_view PARAM_ORDINAL {"ordinal"};
     static constexpr std::string_view ITEMS_ARRAY_NAME {checker::EnumType::ITEMS_ARRAY_NAME};
     static constexpr std::string_view BASE_CLASS_NAME {"Enum"};
-    static constexpr auto ORDINAL_TYPE {ir::PrimitiveKind::INT};
+    static constexpr auto ORDINAL_TYPE {lexer::TokenType::KEYW_INT};
 
     enum EnumType { NOT_SPECIFIED = 0, INT = 1, LONG = 2, DOUBLE = 3, FLOAT = 4, BYTE = 5, SHORT = 6, STRING = 7 };
 
@@ -105,9 +103,8 @@ private:
                                                 ir::TSEnumDeclaration const *const enumDecl);
     ir::AstNode *LowerEnum(ir::TSEnumDeclaration *decl);
     ir::AstNode *LowerInferredEnum(ir::TSEnumDeclaration *enumDecl, const DeclarationFlags &flags);
-    ir::ClassDeclaration *CreateEnumClassByPrimitiveType(ir::TSEnumDeclaration *const enumDecl,
-                                                         const DeclarationFlags &flags, bool &hasLoggedError,
-                                                         ir::TypeNode *typeAnnotation);
+    template <EnumType TYPE>
+    ir::AstNode *LowerEnumAs(ir::TSEnumDeclaration *decl, const DeclarationFlags &flags);
     ir::AstNode *LowerAnnotatedEnum(ir::TSEnumDeclaration *enumDecl, const DeclarationFlags &flags);
     void LowerDeclarations(ir::AstNode *owner);
     ArenaAllocator *Allocator();

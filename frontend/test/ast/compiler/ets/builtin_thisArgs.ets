@@ -25,9 +25,11 @@ Class MyClass {
 /* @@? 17:17 Error Syntax error ESY0228: Expected ')'. */
 /* @@? 17:19 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 17:11 Error Semantic error ESE0143: Cannot resolve name 'value'. */
-/* @@? 17:27 Error Semantic error ESE0143: Cannot resolve name 'index'. */
-/* @@? 17:32 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 17:33 Error Semantic error ESE0144: Type 'number' cannot be used here. */
+/* @@? 17:19 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 17:25 Error Syntax error ESY0227: Unexpected token ','. */
+/* @@? 17:27 Error Syntax error ESY0227: Unexpected token 'index'. */
+/* @@? 17:33 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 17:33 Error Syntax error ESY0227: Unexpected token 'number'. */
 /* @@? 17:39 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 17:41 Error Syntax error ESY0227: Unexpected token 'arr'. */
 /* @@? 17:46 Error Semantic error ESE395839: A class cannot be used as a value. */

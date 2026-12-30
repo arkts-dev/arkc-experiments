@@ -71,7 +71,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 17,
@@ -363,23 +364,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "number",
-                "loc": {
-                  "start": {
-                    "line": 21,
-                    "column": 7,
-                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                  },
-                  "end": {
-                    "line": 21,
-                    "column": 13,
-                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                  }
-                }
-              },
+              "type": "BuiltinType",
+              "name": "number",
               "loc": {
                 "start": {
                   "line": 21,
@@ -606,7 +592,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 24,

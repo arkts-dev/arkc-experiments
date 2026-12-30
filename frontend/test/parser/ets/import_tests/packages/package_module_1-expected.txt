@@ -64,7 +64,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "BuiltinType",
+              "name": "double",
               "loc": {
                 "start": {
                   "line": 16,
@@ -145,7 +146,8 @@
                       "type": "Identifier",
                       "name": "v",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "float",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -187,7 +189,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "float",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -329,7 +332,8 @@
                           "type": "Identifier",
                           "name": "v",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "double",
                             "loc": {
                               "start": {
                                 "line": 22,
@@ -371,7 +375,8 @@
                       }
                     ],
                     "returnType": {
-                      "type": "PrimitiveType",
+                      "type": "BuiltinType",
+                      "name": "double",
                       "loc": {
                         "start": {
                           "line": 22,

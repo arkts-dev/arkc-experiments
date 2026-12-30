@@ -75,7 +75,7 @@
 #include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/primitiveType.h"
+#include "ir/ets/builtinType.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
@@ -1022,9 +1022,10 @@ checker::Type *NodeChecker::Check(ir::ParameterExpression *expr)
     return expr->TsType();
 }
 
-checker::Type *NodeChecker::Check([[maybe_unused]] ir::PrimitiveType *node)
+checker::Type *NodeChecker::Check(ir::BuiltinType *node)
 {
     Checker *checker = GetChecker();
+    checker->CheckAnnotations(node);
     return checker::TypeResolver(checker).Resolve(node);
 }
 
@@ -5928,12 +5929,28 @@ checker::Type *NodeChecker::Check(ir::TSArrayType *node)
 
 static bool ValueFitsTargetType(lexer::Number number, const ir::TypeNode *target)
 {
-    if (!target->IsPrimitiveType() || !std::isfinite(number.GetDouble())) {
+    if (!target->IsBuiltinType() || !std::isfinite(number.GetDouble())) {
         return true;
     }
 
-    auto primitiveType = target->AsPrimitiveType()->GetPrimitiveType();
-    if (number.IsReal() && primitiveType != ir::PrimitiveKind::FLOAT && primitiveType != ir::PrimitiveKind::DOUBLE) {
+    using TT = lexer::TokenType;
+    const auto keyword = target->AsBuiltinType()->Keyword();
+    switch (keyword) {
+        case TT::KEYW_FLOAT:
+            return number.CanGetValue<float>();
+        case TT::KEYW_DOUBLE:
+        case TT::KEYW_NUMBER:
+            return number.CanGetValue<double>();
+        case TT::KEYW_BYTE:
+        case TT::KEYW_SHORT:
+        case TT::KEYW_INT:
+        case TT::KEYW_LONG:
+            break;
+        default:
+            return true;
+    }
+
+    if (number.IsReal()) {
         auto val = number.GetDouble();
         val = val < 0 ? std::floor(val) : std::ceil(val);
         if (val < -0x1p63 || val >= 0x1p63) {
@@ -5941,25 +5958,18 @@ static bool ValueFitsTargetType(lexer::Number number, const ir::TypeNode *target
         }
         number.SetValue(static_cast<int64_t>(val));
     }
-
-    switch (primitiveType) {
-        case ir::PrimitiveKind::BYTE:
+    switch (keyword) {
+        case TT::KEYW_BYTE:
             return number.CanGetValue<int8_t>();
-        case ir::PrimitiveKind::SHORT:
+        case TT::KEYW_SHORT:
             return number.CanGetValue<int16_t>();
-        case ir::PrimitiveKind::INT:
+        case TT::KEYW_INT:
             return number.CanGetValue<int32_t>();
-        case ir::PrimitiveKind::LONG:
+        case TT::KEYW_LONG:
             return number.CanGetValue<int64_t>();
-        case ir::PrimitiveKind::FLOAT:
-            return number.CanGetValue<float>();
-        case ir::PrimitiveKind::DOUBLE:
-            return number.CanGetValue<double>();
         default:
-            break;
+            ES2PANDA_UNREACHABLE();
     }
-
-    return true;
 }
 
 // A plugin can replace an authored operand with a source-less expression.

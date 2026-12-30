@@ -71,7 +71,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "int",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -97,7 +98,8 @@
                             "type": "Identifier",
                             "name": "s",
                             "typeAnnotation": {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "byte",
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -225,7 +227,8 @@
                             "type": "Identifier",
                             "name": "d",
                             "typeAnnotation": {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "char",
                               "loc": {
                                 "start": {
                                   "line": 18,

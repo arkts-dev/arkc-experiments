@@ -307,11 +307,11 @@ export function TimelineSlide(
     milestones: Array<Milestone>,
     subtitle: string = "",
     section: string = "",
-    number: string = "",
+    slideNumber: string = "",
     size: int = 0,
     chipHeight: int = 0,
 ): void {
     DenseSlide(title, (): void => {
         Timeline(milestones, size, chipHeight)
-    }, subtitle, section, number)
+    }, subtitle, section, slideNumber)
 }

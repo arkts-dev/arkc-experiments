@@ -76,7 +76,8 @@
                       "type": "Identifier",
                       "name": "param",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -152,7 +153,8 @@
                       }
                     },
                     {
-                      "type": "PrimitiveType",
+                      "type": "BuiltinType",
+                      "name": "int",
                       "loc": {
                         "start": {
                           "line": 16,

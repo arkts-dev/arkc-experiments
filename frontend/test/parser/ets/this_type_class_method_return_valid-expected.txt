@@ -76,7 +76,8 @@
                       "type": "Identifier",
                       "name": "arg1",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 17,

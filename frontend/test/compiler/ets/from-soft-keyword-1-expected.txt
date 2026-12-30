@@ -140,7 +140,8 @@
                       "type": "Identifier",
                       "name": "from",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -182,7 +183,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -300,7 +302,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -334,7 +337,8 @@
                                     "type": "Identifier",
                                     "name": "from",
                                     "typeAnnotation": {
-                                      "type": "PrimitiveType",
+                                      "type": "BuiltinType",
+                                      "name": "byte",
                                       "loc": {
                                         "start": {
                                           "line": 21,
@@ -376,7 +380,8 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "PrimitiveType",
+                                "type": "BuiltinType",
+                                "name": "void",
                                 "loc": {
                                   "start": {
                                     "line": 21,
@@ -431,7 +436,8 @@
                                     "type": "Identifier",
                                     "name": "from",
                                     "typeAnnotation": {
-                                      "type": "PrimitiveType",
+                                      "type": "BuiltinType",
+                                      "name": "byte",
                                       "loc": {
                                         "start": {
                                           "line": 21,

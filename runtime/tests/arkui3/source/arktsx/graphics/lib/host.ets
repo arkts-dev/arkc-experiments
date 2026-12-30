@@ -176,7 +176,7 @@ export interface HostFunctions {
      *
      * @param string - string to encode
      */
-    encodeToData(string: string): HostBinaryData
+    encodeToData(text: string): HostBinaryData
 
     /**
      * Get current timestamp since some moment in the past in milliseconds.
@@ -276,7 +276,7 @@ class HostFunctionsImpl implements HostFunctions {
         throw new Error("Method not implemented.")
     }
 
-    encodeToData(string: string): HostBinaryData {
+    encodeToData(text: string): HostBinaryData {
         throw new Error("Method not implemented.")
     }
 

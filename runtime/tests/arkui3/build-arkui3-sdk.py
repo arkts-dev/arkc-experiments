@@ -166,11 +166,13 @@ def adapt_pinned_ani_bindings(package, source, dest):
         return
     bindings = pathlib.Path(__file__).resolve().parent / 'bindings'
     inventory = json.loads((bindings / 'arkui3-0.4.13-ani-bindings.json').read_text())
-    entry = inventory.get(package + '/lib/generated/framework.ets')
-    if entry is None:
-        return
-    original = source / 'framework.ets'
-    binding = dest / 'framework.ets'
+    for path, entry in inventory.items():
+        if path.startswith(package + '/lib/generated/'):
+            name = pathlib.Path(path).name
+            adapt_pinned_binding(source / name, dest / name, entry, package, bindings)
+
+
+def adapt_pinned_binding(original, binding, entry, package, bindings):
     if digest(original) != entry['original']:
         raise RuntimeError('Unexpected pinned ANI binding: ' + str(original))
     if not binding.exists():
@@ -182,12 +184,17 @@ def adapt_pinned_ani_bindings(package, source, dest):
         return  # Locally regenerated source belongs to the generator, not this adapter.
     # Audio and device methods that settle promises require a VM context.
     # Preserve the declarations produced with the workspace ForceContext IDLs.
-    local = bindings / (package + '.ets')
-    if local.is_file():
-        text = local.read_bytes()
-    else:
-        text = original.read_bytes().replace(b'\nimport { registerNativeModuleLibraryName,',
-                                             b'\nimport { ani } from "arkruntime";\nimport { registerNativeModuleLibraryName,', 1)
+    text = original.read_bytes()
+    if original.name == 'framework.ets':
+        local = bindings / (package + '.ets')
+        if local.is_file():
+            text = local.read_bytes()
+        else:
+            text = text.replace(b'\nimport { registerNativeModuleLibraryName,',
+                                b'\nimport { ani } from "arkruntime";\nimport { registerNativeModuleLibraryName,', 1)
+    # Match the parameter in the libc and curl IDLs, in both declarations and forwarding calls.
+    if package in ('arktsx.libc', 'arktsx.curl'):
+        text = text.replace(b'(string: String,', b'(text: String,').replace(b'(string, ', b'(text, ')
     if hashlib.sha256(text).hexdigest() != entry['adapted']:
         raise RuntimeError('Unexpected ANI binding: ' + str(binding))
     binding.write_bytes(text)

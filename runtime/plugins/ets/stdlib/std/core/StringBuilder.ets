@@ -256,16 +256,16 @@ export final class StringBuilder implements CharSequence {
 }
 
 final class DoubleToStringCacheElement {
-    string: string = "";
-    number: double;
+    text: string = "";
+    value: double;
 }
 
 final class FloatToStringCacheElement {
-    string: string = "";
-    number: float;
+    text: string = "";
+    value: float;
 }
 
 final class LongToStringCacheElement {
-    string: string = "";
-    number: long;
+    text: string = "";
+    value: long;
 }

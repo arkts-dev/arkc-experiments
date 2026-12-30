@@ -348,7 +348,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -408,7 +409,8 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "int",
                               "loc": {
                                 "start": {
                                   "line": 21,

@@ -54,23 +54,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "number",
-                    "loc": {
-                      "start": {
-                        "line": 18,
-                        "column": 19,
-                        "program": "getterOverride.ets"
-                      },
-                      "end": {
-                        "line": 18,
-                        "column": 25,
-                        "program": "getterOverride.ets"
-                      }
-                    }
-                  },
+                  "type": "BuiltinType",
+                  "name": "number",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -285,23 +270,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "number",
-                    "loc": {
-                      "start": {
-                        "line": 22,
-                        "column": 28,
-                        "program": "getterOverride.ets"
-                      },
-                      "end": {
-                        "line": 22,
-                        "column": 34,
-                        "program": "getterOverride.ets"
-                      }
-                    }
-                  },
+                  "type": "BuiltinType",
+                  "name": "number",
                   "loc": {
                     "start": {
                       "line": 22,

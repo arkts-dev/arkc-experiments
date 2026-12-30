@@ -19,14 +19,6 @@ namespace ark::es2panda::lexer {
 
 #include "generated/token.inl"
 
-bool Token::IsAccessability() const
-{
-    return (type_ == TokenType::LITERAL_IDENT &&
-            (keywordType_ == TokenType::KEYW_PUBLIC || keywordType_ == TokenType::KEYW_PROTECTED ||
-             keywordType_ == TokenType::KEYW_PRIVATE) &&
-            ((flags_ & TokenFlags::HAS_ESCAPE) == 0));
-}
-
 bool Token::IsAsyncModifier() const
 {
     return (type_ == TokenType::LITERAL_IDENT && keywordType_ == TokenType::KEYW_ASYNC &&
@@ -38,21 +30,9 @@ bool Token::IsForInOf() const
     return (keywordType_ == TokenType::KEYW_IN || keywordType_ == TokenType::KEYW_OF);
 }
 
-bool Token::IsStaticModifier() const
-{
-    return (type_ == TokenType::LITERAL_IDENT && keywordType_ == TokenType::KEYW_STATIC &&
-            (flags_ & TokenFlags::HAS_ESCAPE) == 0);
-}
-
 bool Token::IsDeclareModifier() const
 {
     return (type_ == TokenType::LITERAL_IDENT && keywordType_ == TokenType::KEYW_DECLARE &&
-            (flags_ & TokenFlags::HAS_ESCAPE) == 0);
-}
-
-bool Token::IsReadonlyModifier() const
-{
-    return (type_ == TokenType::LITERAL_IDENT && keywordType_ == TokenType::KEYW_READONLY &&
             (flags_ & TokenFlags::HAS_ESCAPE) == 0);
 }
 

@@ -2197,12 +2197,32 @@ escape are deferred.
 
 ## 99. Which names are intrinsic, and what must survive compilation?
 
-**Decision.** In type positions `string`, `number`, `bigint` and `object`
-are intrinsic spellings for the standard String, double, BigInt and
-Object types respectively. Remove the four library aliases. Preserve
-permitted value and property uses of these words. Capitalized library
-declarations such as `String`, `Number`, `Int`, `Array` and `Object` follow
-ordinary lookup. A qualified suffix alone never denotes an intrinsic.
+**Decision.** The reserved type words are `bigint`, `boolean`, `byte`,
+`char`, `double`, `float`, `int`, `long`, `never`, `number`, `object`,
+`short`, `string` and `void`. They cannot name declarations, parameters,
+members, import aliases or selectors. Unicode escapes do not quote a
+keyword. This replaces the earlier exception for values and properties.
+
+`string`, `number`, `bigint` and `object` denote the standard String,
+double, BigInt and Object types directly. They have no exported aliases.
+For example, `new object()` constructs the standard Object even inside
+a class named `Object`. The boot library alone declares the runtime
+class `std.core.never` under its existing binary name.
+
+Library declarations such as `String`, `Number`, `Int`, `Array` and
+`Object` follow ordinary lookup, including in type parameter lists.
+This differs from the inherited [lexical specification](runtime/plugins/ets/doc/spec/2_lexical.rst).
+`any`, `unknown`, `eval` and `arguments` are ordinary identifiers.
+Contextual keywords act as syntax only where the grammar calls for it.
+For example, `readonly x: int` declares a read-only field and
+`readonly: int` declares a field named `readonly`. In a type annotation,
+`readonly[]` denotes a read-only empty tuple. Use `(readonly)[]` for an
+array whose element type is named `readonly`.
+
+An explicit [enum base](runtime/plugins/ets/doc/spec/11_enums.rst)
+must use `byte`, `short`, `int`, `long`, `float`, `double`, `number` or
+`string`. A named type such as `String` or `String.Item` cannot select
+the enum representation by spelling.
 
 Written references follow source lookup. Language operations and
 compiler-generated references retain their designated declarations

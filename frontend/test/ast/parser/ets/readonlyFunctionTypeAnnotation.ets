@@ -21,7 +21,8 @@ func: readonly  (Y : object | long [] )  => [  ]
 /* @@? 17:20 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 17:20 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:22 Error Syntax error ESY0227: Unexpected token 'object'. */
-/* @@? 17:22 Error Semantic error ESE0144: Type 'object' cannot be used here. */
+/* @@? 17:18 Error Semantic error ESE0143: Cannot resolve name 'Y'. */
+/* @@? 17:39 Error Semantic error ESE0395: Expected a parameter name, an optional parameter or a rest parameter. */
 /* @@? 17:31 Error Syntax error ESY0227: Unexpected token 'long'. */
 /* @@? 17:39 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 17:42 Error Syntax error ESY0227: Unexpected token '=>'. */

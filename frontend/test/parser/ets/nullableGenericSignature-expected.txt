@@ -190,7 +190,8 @@
                           }
                         ],
                         "returnType": {
-                          "type": "PrimitiveType",
+                          "type": "BuiltinType",
+                          "name": "boolean",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -245,7 +246,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "boolean",
                   "loc": {
                     "start": {
                       "line": 17,
@@ -934,7 +936,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "boolean",
                   "loc": {
                     "start": {
                       "line": 26,
@@ -1078,7 +1081,8 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "PrimitiveType",
+                                "type": "BuiltinType",
+                                "name": "boolean",
                                 "loc": {
                                   "start": {
                                     "line": 27,

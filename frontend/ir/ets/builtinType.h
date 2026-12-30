@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,25 +13,26 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_IR_PRIMITIVE_TYPE_H
-#define ES2PANDA_IR_PRIMITIVE_TYPE_H
+#ifndef ES2PANDA_IR_BUILTIN_TYPE_H
+#define ES2PANDA_IR_BUILTIN_TYPE_H
 
-#include "ir/base/methodDefinition.h"
 #include "ir/typeNode.h"
+#include "lexer/token/token.h"
 
 namespace ark::es2panda::ir {
-enum class PrimitiveKind { BYTE, INT, LONG, SHORT, FLOAT, DOUBLE, BOOLEAN, CHAR, VOID };
-
-class PrimitiveType final : public TypeNode {
+// A type keyword has a fixed meaning and no identifier to bind.
+// Preserve its spelling even when two keywords denote the same type.
+class BuiltinType final : public TypeNode {
 public:
-    explicit PrimitiveType(PrimitiveKind type, ArenaAllocator *const allocator)
-        : TypeNode(AstNodeType::PRIMITIVE_TYPE, allocator), type_(type)
+    explicit BuiltinType(lexer::TokenType keyword, ArenaAllocator *allocator)
+        : TypeNode(AstNodeType::BUILTIN_TYPE, allocator), keyword_(keyword)
     {
+        ES2PANDA_ASSERT(lexer::Token::IsBuiltinType(keyword));
     }
 
-    PrimitiveKind GetPrimitiveType() const
+    lexer::TokenType Keyword() const
     {
-        return AsMutable<PrimitiveType>()->type_;
+        return keyword_;
     }
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -44,10 +45,10 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] PrimitiveType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] BuiltinType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
-    PrimitiveKind type_;
+    const lexer::TokenType keyword_;
 };
 }  // namespace ark::es2panda::ir
 

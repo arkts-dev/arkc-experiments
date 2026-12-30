@@ -110,7 +110,8 @@
                       "type": "Identifier",
                       "name": "p",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 17,

@@ -39,8 +39,6 @@
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsInterfaceHeritage.h"
-#include "ir/ts/tsModuleBlock.h"
-#include "ir/ts/tsModuleDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeAssertion.h"
 #include "ir/ts/tsTypeParameter.h"
@@ -54,22 +52,27 @@
 
 namespace ark::es2panda::parser {
 
-// NOLINTNEXTLINE(google-default-arguments)
-
-bool Parser::IsNamespaceDecl()
+lexer::Token Parser::PeekToken()
 {
-    if (Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_NAMESPACE) {
+    const auto saved = Lexer()->Save();
+    const auto diagnostics = DiagnosticEngine().Save();
+    Lexer()->NextToken();
+    auto next = Lexer()->GetToken();
+    Lexer()->Rewind(saved);
+    DiagnosticEngine().Rollback(diagnostics);
+    return next;
+}
+
+bool Parser::StartsNamedDeclaration(lexer::TokenType introducer)
+{
+    if (Lexer()->GetToken().KeywordType() != introducer) {
         return false;
     }
-    auto savedPos = Lexer()->Save();
-    Lexer()->NextToken();
-    // namespace is a soft keyword, so it can be used as an identifier outside declarations
-    // If followed by an identifier (literal or keyword), it's treated as a declaration
-    // Using keywords as identifiers is invalid, but that error is handled later during parsing
-    bool isNamespaceDecl =
-        Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT || Lexer()->GetToken().IsKeyword();
-    Lexer()->Rewind(savedPos);
-    return isNamespaceDecl;
+    const auto next = PeekToken();
+    // Diagnose a reserved name in the declaration. Leave operators after
+    // an ordinary identifier to the expression parser, e.g. var as T.
+    return next.Type() == lexer::TokenType::LITERAL_IDENT ||
+           (next.IsKeyword() && next.Type() != lexer::TokenType::KEYW_AS && !lexer::Token::IsBinaryToken(next.Type()));
 }
 
 ir::Statement *Parser::ParsePotentialExpressionStatement(StatementParsingFlags flags)
@@ -97,11 +100,8 @@ ir::Statement *Parser::ParsePotentialExpressionStatement(StatementParsingFlags f
 
             return ParseClassStatement(flags, ir::ClassDefinitionModifiers::NONE, ir::ModifierFlags::ABSTRACT);
         }
-        case lexer::TokenType::KEYW_GLOBAL: {
-            return ParseModuleDeclaration();
-        }
         case lexer::TokenType::KEYW_NAMESPACE: {
-            if (InAmbientContext() || IsNamespaceDecl()) {
+            if (InAmbientContext() || StartsNamedDeclaration(lexer::TokenType::KEYW_NAMESPACE)) {
                 return ParseNamespace(ir::ModifierFlags::NONE);
             }
             [[fallthrough]];
@@ -136,15 +136,6 @@ ir::TSTypeAssertion *Parser::ParseTypeAssertion()
     typeAssertion->SetRange({start, Lexer()->GetToken().End()});
 
     return typeAssertion;
-}
-
-// NOLINTNEXTLINE(google-default-arguments)
-ir::Statement *Parser::ParseModuleDeclaration([[maybe_unused]] StatementParsingFlags flags)
-{
-    lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
-    GetContext().Status() |= ParserStatus::MODULE;
-
-    return ParseAmbientExternalModuleDeclaration(startLoc);
 }
 
 ir::ArrowFunctionExpression *Parser::ParseGenericArrowFunction()
@@ -183,65 +174,6 @@ ir::ArrowFunctionExpression *Parser::ParseGenericArrowFunction()
     ArrowFunctionDescriptor desc(std::move(params), startLoc, arrowStatus);
 
     return ParseArrowFunctionExpressionBody(&arrowFunctionContext, &desc, typeParamDecl, returnTypeAnnotation);
-}
-
-ir::TSModuleDeclaration *Parser::ParseAmbientExternalModuleDeclaration(const lexer::SourcePosition &startLoc)
-{
-    bool isGlobal = false;
-    ir::Expression *name = nullptr;
-
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_GLOBAL) {
-        isGlobal = true;
-        name = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-    } else {
-        ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING);
-
-        if (!InAmbientContext()) {
-            LogError(diagnostic::QUOTED_MODULE_NAME);
-        }
-
-        name = AllocNode<ir::StringLiteral>(Lexer()->GetToken().String());
-    }
-    ES2PANDA_ASSERT(name != nullptr);
-    name->SetRange(Lexer()->GetToken().Loc());
-
-    Lexer()->NextToken();
-
-    ir::Statement *body = nullptr;
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        body = ParseTsModuleBlock();
-    } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-        Lexer()->NextToken();
-    } else {
-        // test exists for ts extension only
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-        Lexer()->NextToken();
-    }
-
-    auto *moduleDecl = AllocNode<ir::TSModuleDeclaration>(Allocator(), name, body,
-                                                          ir::TSModuleDeclaration::ConstructorFlags {isGlobal, true});
-    ES2PANDA_ASSERT(moduleDecl != nullptr);
-    moduleDecl->SetRange({startLoc, Lexer()->GetToken().End()});
-
-    return moduleDecl;
-}
-
-ir::TSModuleBlock *Parser::ParseTsModuleBlock()
-{
-    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
-    }
-
-    lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
-    Lexer()->NextToken();
-    auto statements = ParseStatementList();
-
-    auto *blockNode = AllocNode<ir::TSModuleBlock>(std::move(statements));
-    ES2PANDA_ASSERT(blockNode != nullptr);
-    blockNode->SetRange({startLoc, Lexer()->GetToken().End()});
-
-    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
-    return blockNode;
 }
 
 bool Parser::ParseHeritageSeparator(lexer::SourcePosition const &elementStart)
@@ -595,7 +527,7 @@ ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiation(TypeAn
         }
         auto const &token = Lexer()->GetToken();
         LogError(diagnostic::TOKEN_MISMATCH, {">", token.ToString()});
-        if (!token.NewLine() && (token.IsLiteral() || IsPrimitiveType(token.KeywordType()))) {
+        if (!token.NewLine() && (token.IsLiteral() || lexer::Token::IsBuiltinType(token.KeywordType()))) {
             SkipInvalidTypeTail();
             ParsePunctuatorGreaterThan(false);
         }

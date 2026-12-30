@@ -19,20 +19,14 @@ module Keywords
     @keywords
   end
 
-  def active
-    @active
-  end
-
   def wrap_data(data)
-    @keywords = data.keywords
+    data.contextual.each { |word| word.contextual = true }
+    @keywords = data.keywords + data.contextual
     seen = {}
-    @active = @keywords.select do |word|
+    @keywords.each do |word|
       raise "Duplicate keyword #{word.name}" if seen.key?(word.name)
       seen[word.name] = true
       word.string = word.name
-      roles = Array(word.keyword) + Array(word.keyword_like)
-      raise "Invalid keyword category for #{word.name}" unless roles.empty? || roles == ['ets']
-      !roles.empty?
     end
   end
 end

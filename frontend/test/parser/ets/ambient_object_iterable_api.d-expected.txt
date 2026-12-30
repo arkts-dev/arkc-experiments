@@ -46,23 +46,8 @@
                 "type": "TSTypeParameterInstantiation",
                 "params": [
                   {
-                    "type": "TypeReference",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "string",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 44,
-                          "program": "ambient_object_iterable_api.d.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 50,
-                          "program": "ambient_object_iterable_api.d.ets"
-                        }
-                      }
-                    },
+                    "type": "BuiltinType",
+                    "name": "string",
                     "loc": {
                       "start": {
                         "line": 16,
@@ -143,7 +128,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "BuiltinType",
+              "name": "int",
               "loc": {
                 "start": {
                   "line": 18,
@@ -460,23 +446,8 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 35,
-                              "program": "ambient_object_iterable_api.d.ets"
-                            },
-                            "end": {
-                              "line": 23,
-                              "column": 41,
-                              "program": "ambient_object_iterable_api.d.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 23,
@@ -634,23 +605,8 @@
             "typeAnnotation": {
               "type": "TSArrayType",
               "elementType": {
-                "type": "TypeReference",
-                "name": {
-                  "type": "Identifier",
-                  "name": "string",
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 16,
-                      "program": "ambient_object_iterable_api.d.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 22,
-                      "program": "ambient_object_iterable_api.d.ets"
-                    }
-                  }
-                },
+                "type": "BuiltinType",
+                "name": "string",
                 "loc": {
                   "start": {
                     "line": 27,

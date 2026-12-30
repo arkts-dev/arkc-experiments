@@ -78,7 +78,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "BuiltinType",
+              "name": "int",
               "loc": {
                 "start": {
                   "line": 20,
@@ -262,7 +263,8 @@
                       "type": "Identifier",
                       "name": "ordinal",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -308,7 +310,8 @@
                       "type": "Identifier",
                       "name": "value",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -1467,7 +1470,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "int",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -2499,7 +2503,8 @@
                       "type": "Identifier",
                       "name": "#value",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -4220,7 +4225,8 @@
                       "type": "Identifier",
                       "name": "ordinal",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 26,

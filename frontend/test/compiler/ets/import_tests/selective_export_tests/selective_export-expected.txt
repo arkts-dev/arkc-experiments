@@ -64,23 +64,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "string",
-                "loc": {
-                  "start": {
-                    "line": 23,
-                    "column": 18,
-                    "program": "selective_export.ets"
-                  },
-                  "end": {
-                    "line": 23,
-                    "column": 24,
-                    "program": "selective_export.ets"
-                  }
-                }
-              },
+              "type": "BuiltinType",
+              "name": "string",
               "loc": {
                 "start": {
                   "line": 23,
@@ -156,7 +141,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 25,
@@ -425,7 +411,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 29,
@@ -855,7 +842,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -973,7 +961,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 17,

@@ -708,23 +708,8 @@
                         }
                       },
                       "default": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "never",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 17,
-                              "program": "generic_override_2.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 22,
-                              "program": "generic_override_2.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "never",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -1764,23 +1749,8 @@
                         }
                       },
                       "default": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "never",
-                          "loc": {
-                            "start": {
-                              "line": 22,
-                              "column": 17,
-                              "program": "generic_override_2.ets"
-                            },
-                            "end": {
-                              "line": 22,
-                              "column": 22,
-                              "program": "generic_override_2.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "never",
                         "loc": {
                           "start": {
                             "line": 22,

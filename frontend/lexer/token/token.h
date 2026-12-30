@@ -127,21 +127,16 @@ public:
         return (flags_ & TokenFlags::NEW_LINE) != 0;
     }
 
-    bool IsAccessability() const;
     bool IsAsyncModifier() const;
     bool IsForInOf() const;
-    bool IsStaticModifier() const;
     bool IsDeclareModifier() const;
-    bool IsReadonlyModifier() const;
     bool IsUpdate() const;
     bool IsUnary() const;
     [[nodiscard]] bool IsLiteral() const noexcept;
     [[nodiscard]] bool IsPropNameLiteral() const noexcept;
     [[nodiscard]] std::string_view ToString() const noexcept;
     bool IsKeyword() const;
-    bool IsReservedTypeName() const;
-    bool IsDefinableTypeName() const;
-    bool IsPredefinedType() const;
+    static bool IsBuiltinType(TokenType keyword);
 
     static bool IsBinaryToken(TokenType type);
     static bool IsBitwiseOperator(TokenType type);

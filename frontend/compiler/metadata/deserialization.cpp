@@ -33,7 +33,7 @@
 #include "ir/ets/module.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/primitiveType.h"
+#include "ir/ets/builtinType.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
@@ -52,18 +52,6 @@
 namespace ark::es2panda::compiler {
 
 using namespace flatbuffers;
-
-// NOLINTNEXTLINE(cert-err58-cpp,fuchsia-statically-constructed-objects)
-const std::map<Metadata::BuiltinTypeKind, ir::PrimitiveKind> MetadataDeserializationPhase::BUILTIN_PRIMITIVE_TYPES = {
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_boolean, ir::PrimitiveKind::BOOLEAN},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_byte_, ir::PrimitiveKind::BYTE},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_short_, ir::PrimitiveKind::SHORT},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_char_, ir::PrimitiveKind::CHAR},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_int_, ir::PrimitiveKind::INT},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_long_, ir::PrimitiveKind::LONG},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_float_, ir::PrimitiveKind::FLOAT},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_double_, ir::PrimitiveKind::DOUBLE},
-    {Metadata::BuiltinTypeKind::BuiltinTypeKind_void_, ir::PrimitiveKind::VOID}};
 
 ir::Module *MetadataDeserializationPhase::CreateModule(parser::Program *program) const
 {
@@ -291,18 +279,44 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
 ir::TypeNode *MetadataDeserializationPhase::CreateBuiltinType(const Metadata::BuiltinTypeKind kind) const
 {
     auto *allocator = Context()->Allocator();
-    if (kind == Metadata::BuiltinTypeKind_string_) {
-        auto *id = Context()->AllocNode<ir::Identifier>("string", allocator);
-        return Context()->AllocNode<ir::TypeReference>(id, nullptr, allocator);
+    using TT = lexer::TokenType;
+    auto builtin = [&](TT keyword) { return Context()->AllocNode<ir::BuiltinType>(keyword, allocator); };
+    switch (kind) {
+        case Metadata::BuiltinTypeKind_boolean:
+            return builtin(TT::KEYW_BOOLEAN);
+        case Metadata::BuiltinTypeKind_byte_:
+            return builtin(TT::KEYW_BYTE);
+        case Metadata::BuiltinTypeKind_short_:
+            return builtin(TT::KEYW_SHORT);
+        case Metadata::BuiltinTypeKind_char_:
+            return builtin(TT::KEYW_CHAR);
+        case Metadata::BuiltinTypeKind_int_:
+            return builtin(TT::KEYW_INT);
+        case Metadata::BuiltinTypeKind_long_:
+            return builtin(TT::KEYW_LONG);
+        case Metadata::BuiltinTypeKind_float_:
+            return builtin(TT::KEYW_FLOAT);
+        case Metadata::BuiltinTypeKind_double_:
+            return builtin(TT::KEYW_DOUBLE);
+        case Metadata::BuiltinTypeKind_number:
+            return builtin(TT::KEYW_NUMBER);
+        case Metadata::BuiltinTypeKind_void_:
+            return builtin(TT::KEYW_VOID);
+        case Metadata::BuiltinTypeKind_string_:
+            return builtin(TT::KEYW_STRING);
+        case Metadata::BuiltinTypeKind_bigint:
+            return builtin(TT::KEYW_BIGINT);
+        case Metadata::BuiltinTypeKind_object:
+            return builtin(TT::KEYW_OBJECT);
+        case Metadata::BuiltinTypeKind_never:
+            return builtin(TT::KEYW_NEVER);
+        default:
+            break;
     }
-    auto it = BUILTIN_PRIMITIVE_TYPES.find(kind);
-    if (it == BUILTIN_PRIMITIVE_TYPES.end()) {
-        auto *program = Context()->parserProgram->Binder()->Program();
-        Context()->GetChecker()->LogError(diagnostic::INVALID_BINARY_METADATA, {program->SourceFilePath()},
-                                          lexer::SourcePosition {program});
-        return Context()->AllocNode<ir::BrokenTypeNode>(allocator);
-    }
-    return Context()->AllocNode<ir::PrimitiveType>(it->second, allocator);
+    auto *program = Context()->parserProgram->Binder()->Program();
+    Context()->GetChecker()->LogError(diagnostic::INVALID_BINARY_METADATA, {program->SourceFilePath()},
+                                      lexer::SourcePosition {program});
+    return Context()->AllocNode<ir::BrokenTypeNode>(allocator);
 }
 
 ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadata::Type kind,
@@ -322,9 +336,6 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadat
             switch (builtinTypeKind) {
                 case Metadata::BuiltinTypeKind_any:
                     name = Signatures::ANY_TYPE_NAME;
-                    break;
-                case Metadata::BuiltinTypeKind_never:
-                    name = Signatures::NEVER_TYPE_NAME;
                     break;
                 case Metadata::BuiltinTypeKind_null:
                     name = Signatures::NULL_LITERAL;

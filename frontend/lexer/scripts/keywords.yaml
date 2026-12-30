@@ -11,485 +11,92 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Reserved words cannot be used as identifiers, including after a dot.
 keywords:
-  - name: 'abstract'
-    token: KEYW_ABSTRACT
-    keyword: [ets]
-    keyword_like: []
-
-  - name: 'Any'
-    token: KEYW_BUILTIN_ANY
-    keyword_like: [ets]
-    flags:  [predefined_type]
-
-  - name: 'anyref'
-    token: KEYW_ANYREF
-    keyword_like: []
-
-  - name: 'as'
-    token: KEYW_AS
-    keyword: [ets]
-
-  - name: 'asserts'
-    token: KEYW_ASSERTS
-    keyword_like: []
-
-  - name: 'async'
-    token: KEYW_ASYNC
-    keyword: [ets]
-    keyword_like: []
-
-  - name: 'await'
-    token: KEYW_AWAIT
-    keyword: [ets]
-    flags: [unary]
-
-  - name: 'bigint'
-    token: KEYW_BIGINT
-    keyword_like: [ets]
-    flags: [predefined_type]
-
-  - name: 'boolean'
-    token: KEYW_BOOLEAN
-    keyword: [ets]
-    keyword_like: []
-    flags: [reserved_type_name, predefined_type]
-
-  - name: 'break'
-    token: KEYW_BREAK
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'byte'
-    token: KEYW_BYTE
-    keyword: [ets]
-    flags: [reserved_type_name, predefined_type]
-
-  - name: 'case'
-    token: KEYW_CASE
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'catch'
-    token: KEYW_CATCH
-    keyword: []
-    keyword_like: [ets]
-
-  - name: 'char'
-    token: KEYW_CHAR
-    keyword: [ets]
-    flags: [reserved_type_name, predefined_type]
-
-  - name: 'class'
-    token: KEYW_CLASS
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'const'
-    token: KEYW_CONST
-    keyword: [ets]
-
-  - name: 'constructor'
-    token: KEYW_CONSTRUCTOR
-    keyword: [ets]
-
-  - name: 'continue'
-    token: KEYW_CONTINUE
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'dataref'
-    token: KEYW_DATAREF
-    keyword_like: []
-
-  - name: 'debugger'
-    token: KEYW_DEBUGGER
-    keyword: [ets]
-
-  - name: 'declare'
-    token: KEYW_DECLARE
-    keyword_like: [ets]
-
-  - name: 'default'
-    token: KEYW_DEFAULT
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'delete'
-    token: KEYW_DELETE
-    keyword: []
-    flags: [unary]
-
-  - name: 'do'
-    token: KEYW_DO
-    keyword: [ets]
-
-  - name: 'double'
-    token: KEYW_DOUBLE
-    keyword: [ets]
-    flags: [reserved_type_name, predefined_type]
-
-  - name: 'else'
-    token: KEYW_ELSE
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'enum'
-    token: KEYW_ENUM
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'eqref'
-    token: KEYW_EQREF
-    keyword_like: []
-
-  - name: 'export'
-    token: KEYW_EXPORT
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'extends'
-    token: KEYW_EXTENDS
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'externref'
-    token: KEYW_EXTERNREF
-    keyword_like: []
-
-  - name: 'f32'
-    token: KEYW_F32
-    keyword_like: []
-
-  - name: 'f64'
-    token: KEYW_F64
-    keyword_like: []
-
-  - name: 'false'
-    token: LITERAL_FALSE
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'finally'
-    token: KEYW_FINALLY
-    keyword: []
-    keyword_like: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'float'
-    token: KEYW_FLOAT
-    keyword: [ets]
-    flags: [reserved_type_name, predefined_type]
-
-  - name: 'for'
-    token: KEYW_FOR
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'from'
-    token: KEYW_FROM
-    keyword_like: [ets]
-
-  - name: 'funcref'
-    token: KEYW_FUNCREF
-    keyword_like: []
-
-  - name: 'function'
-    token: KEYW_FUNCTION
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'get'
-    token: KEYW_GET
-    keyword_like: [ets]
-
-  - name: 'global'
-    token: KEYW_GLOBAL
-    keyword_like: []
-
-  - name: 'i8'
-    token: KEYW_I8
-    keyword_like: []
-
-  - name: 'i16'
-    token: KEYW_I16
-    keyword_like: []
-
-  - name: 'i31ref'
-    token: KEYW_I31REF
-    keyword_like: []
-
-  - name: 'i32'
-    token: KEYW_I32
-    keyword_like: []
-
-  - name: 'i64'
-    token: KEYW_I64
-    keyword_like: []
-
-  - name: 'if'
-    token: KEYW_IF
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'implements'
-    token: KEYW_IMPLEMENTS
-    keyword: [ets]
-
-  - name: 'import'
-    token: KEYW_IMPORT
-    keyword: [ets]
-
-  - name: 'in'
-    token: KEYW_IN
-    keyword: [ets]
-    flags: [binary]
-
-  - name: 'infer'
-    token: KEYW_INFER
-    keyword_like: []
-
-  - name: 'initModule'
-    token: KEYW_INIT_MODULE
-    keyword_like: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'instanceof'
-    token: KEYW_INSTANCEOF
-    keyword: [ets]
-    flags: [binary]
-
-  - name: 'int'
-    token: KEYW_INT
-    keyword: [ets]
-    flags: [reserved_type_name, predefined_type]
-
-  - name: 'interface'
-    token: KEYW_INTERFACE
-    keyword: [ets]
-
-  - name: 'is'
-    token: KEYW_IS
-    keyword_like: [ets]
-    flags: [definable_type_name]
-
-  - name: 'isize'
-    token: KEYW_ISIZE
-    keyword_like: []
-
-  - name: 'let'
-    token: KEYW_LET
-    keyword: [ets]
-
-  - name: 'long'
-    token: KEYW_LONG
-    keyword: [ets]
-    flags: [reserved_type_name, predefined_type]
-
-  - name: 'meta'
-    token: KEYW_META
-    keyword_like: []
-
-  - name: 'module'
-    token: KEYW_MODULE
-    keyword: [ets]
-
-  - name: 'namespace'
-    token: KEYW_NAMESPACE
-    keyword_like: [ets]
-    flags: [definable_type_name]
-
-  - name: 'native'
-    token: KEYW_NATIVE
-    keyword: [ets]
-
-  - name: 'never'
-    token: KEYW_NEVER
-    keyword_like: []
-    flags: [reserved_type_name]
-
-  - name: 'new'
-    token: KEYW_NEW
-    keyword: [ets]
-
-  - name: "NonNullable"
-    token: KEYW_NON_NULLABLE
-    keyword_like: [ets]
-    flags: [reserved_type_name, definable_type_name]
-
-  - name: 'null'
-    token: LITERAL_NULL
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'number'
-    token: KEYW_NUMBER
-    keyword_like: [ets]
-    flags: [definable_type_name, predefined_type]
-
-  - name: 'object'
-    token: KEYW_OBJECT
-    keyword_like: [ets]
-    flags: [reserved_type_name, predefined_type]
-
-  - name: 'of'
-    token: KEYW_OF
-    keyword_like: [ets]
-
-  - name: 'final'
-    token: KEYW_FINAL
-    keyword: [ets]
-
-  - name: 'out'
-    token: KEYW_OUT
-    keyword_like: [ets]
-
-  - name: 'override'
-    token: KEYW_OVERRIDE
-    keyword: [ets]
-    keyword_like: []
-
-  - name: 'package'
-    token: KEYW_PACKAGE
-    keyword: [ets]
-
-  - name: 'private'
-    token: KEYW_PRIVATE
-    keyword: [ets]
-
-  - name: 'protected'
-    token: KEYW_PROTECTED
-    keyword: [ets]
-
-  - name: 'public'
-    token: KEYW_PUBLIC
-    keyword: [ets]
-
-  - name: 'readonly'
-    token: KEYW_READONLY
-    keyword_like: [ets]
-
-  - name: 'return'
-    token: KEYW_RETURN
-    keyword: [ets]
-
-  - name: 'require'
-    token: KEYW_REQUIRE
-    keyword_like: []
-
-  - name: 'set'
-    token: KEYW_SET
-    keyword_like: [ets]
-
-  - name: 'short'
-    token: KEYW_SHORT
-    keyword: [ets]
-    flags: [reserved_type_name, predefined_type]
-
-  - name: 'static'
-    token: KEYW_STATIC
-    keyword: [ets]
-
-  - name: 'string'
-    token: KEYW_STRING
-    keyword_like: [ets]
-    flags: [predefined_type]
-
-  - name: 'struct'
-    token: KEYW_STRUCT
-    keyword_like: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'super'
-    token: KEYW_SUPER
-    keyword: [ets]
-
-  - name: 'switch'
-    token: KEYW_SWITCH
-    keyword: [ets]
-
-  - name: 'target'
-    token: KEYW_TARGET
-    keyword_like: []
-
-  - name: 'this'
-    token: KEYW_THIS
-    keyword: [ets]
-
-  - name: 'throw'
-    token: KEYW_THROW
-    keyword: [ets]
-
-  - name: 'true'
-    token: LITERAL_TRUE
-    keyword: [ets]
-    flags: [reserved_type_name]
-
-  - name: 'try'
-    token: KEYW_TRY
-    keyword: [ets]
-
-  - name: 'type'
-    token: KEYW_TYPE
-    keyword_like: [ets]
-
-  - name: 'typeof'
-    token: KEYW_TYPEOF
-    keyword: [ets]
-    keyword_like: []
-    flags: [unary]
-
-  - name: 'u8'
-    token: KEYW_U8
-    keyword_like: []
-
-  - name: 'u16'
-    token: KEYW_U16
-    keyword_like: []
-
-  - name: 'u32'
-    token: KEYW_U32
-    keyword_like: []
-
-  - name: 'u64'
-    token: KEYW_U64
-    keyword_like: []
-
-  - name: 'undefined'
-    token: KEYW_UNDEFINED
-    keyword: [ets]
-    keyword_like: []
-    flags: [reserved_type_name, definable_type_name]
-
-  - name: 'usize'
-    token: KEYW_USIZE
-    keyword_like: []
-
-  - name: 'v128'
-    token: KEYW_V128
-    keyword_like: []
-
-  - name: 'var'
-    token: KEYW_VAR
-    keyword: []
-    keyword_like: [ets]
-    flags: [reserved_type_name, definable_type_name]
-
-  - name: 'void'
-    token: KEYW_VOID
-    keyword: [ets]
-    flags: [unary, reserved_type_name, predefined_type]
-
-  - name: 'while'
-    token: KEYW_WHILE
-    keyword: [ets]
-
-  - name: 'with'
-    token: KEYW_WITH
-    keyword: []
-    keyword_like: [ets]
-
-  - name: 'yield'
-    token: KEYW_YIELD
-    keyword_like: [ets]
-    flags: [definable_type_name]
+  - { name: 'abstract', token: KEYW_ABSTRACT }
+  - { name: 'as', token: KEYW_AS }
+  - { name: 'async', token: KEYW_ASYNC }
+  - { name: 'await', token: KEYW_AWAIT, flags: [unary] }
+  - { name: 'break', token: KEYW_BREAK }
+  - { name: 'case', token: KEYW_CASE }
+  - { name: 'class', token: KEYW_CLASS }
+  - { name: 'const', token: KEYW_CONST }
+  - { name: 'constructor', token: KEYW_CONSTRUCTOR }
+  - { name: 'continue', token: KEYW_CONTINUE }
+  - { name: 'debugger', token: KEYW_DEBUGGER }
+  - { name: 'default', token: KEYW_DEFAULT }
+  - { name: 'do', token: KEYW_DO }
+  - { name: 'else', token: KEYW_ELSE }
+  - { name: 'enum', token: KEYW_ENUM }
+  - { name: 'export', token: KEYW_EXPORT }
+  - { name: 'extends', token: KEYW_EXTENDS }
+  - { name: 'false', token: LITERAL_FALSE }
+  - { name: 'final', token: KEYW_FINAL }
+  - { name: 'for', token: KEYW_FOR }
+  - { name: 'function', token: KEYW_FUNCTION }
+  - { name: 'if', token: KEYW_IF }
+  - { name: 'implements', token: KEYW_IMPLEMENTS }
+  - { name: 'import', token: KEYW_IMPORT }
+  - { name: 'in', token: KEYW_IN, flags: [binary] }
+  - { name: 'instanceof', token: KEYW_INSTANCEOF, flags: [binary] }
+  - { name: 'interface', token: KEYW_INTERFACE }
+  - { name: 'let', token: KEYW_LET }
+  - { name: 'module', token: KEYW_MODULE }
+  - { name: 'native', token: KEYW_NATIVE }
+  - { name: 'new', token: KEYW_NEW }
+  - { name: 'null', token: LITERAL_NULL }
+  - { name: 'override', token: KEYW_OVERRIDE }
+  - { name: 'package', token: KEYW_PACKAGE }
+  - { name: 'private', token: KEYW_PRIVATE }
+  - { name: 'protected', token: KEYW_PROTECTED }
+  - { name: 'public', token: KEYW_PUBLIC }
+  - { name: 'return', token: KEYW_RETURN }
+  - { name: 'static', token: KEYW_STATIC }
+  - { name: 'super', token: KEYW_SUPER }
+  - { name: 'switch', token: KEYW_SWITCH }
+  - { name: 'this', token: KEYW_THIS }
+  - { name: 'throw', token: KEYW_THROW }
+  - { name: 'true', token: LITERAL_TRUE }
+  - { name: 'try', token: KEYW_TRY }
+  - { name: 'typeof', token: KEYW_TYPEOF, flags: [unary] }
+  - { name: 'undefined', token: KEYW_UNDEFINED }
+  - { name: 'while', token: KEYW_WHILE }
+
+  # These type keywords have a fixed meaning even if the corresponding
+  # standard class is hidden.
+  - { name: 'bigint', token: KEYW_BIGINT, flags: [builtin_type] }
+  - { name: 'boolean', token: KEYW_BOOLEAN, flags: [builtin_type] }
+  - { name: 'byte', token: KEYW_BYTE, flags: [builtin_type] }
+  - { name: 'char', token: KEYW_CHAR, flags: [builtin_type] }
+  - { name: 'double', token: KEYW_DOUBLE, flags: [builtin_type] }
+  - { name: 'float', token: KEYW_FLOAT, flags: [builtin_type] }
+  - { name: 'int', token: KEYW_INT, flags: [builtin_type] }
+  - { name: 'long', token: KEYW_LONG, flags: [builtin_type] }
+  - { name: 'never', token: KEYW_NEVER, flags: [builtin_type] }
+  - { name: 'number', token: KEYW_NUMBER, flags: [builtin_type] }
+  - { name: 'object', token: KEYW_OBJECT, flags: [builtin_type] }
+  - { name: 'short', token: KEYW_SHORT, flags: [builtin_type] }
+  - { name: 'string', token: KEYW_STRING, flags: [builtin_type] }
+  - { name: 'void', token: KEYW_VOID, flags: [builtin_type, unary] }
+
+# The lexer returns an identifier. A grammar production can recognize the tag.
+contextual:
+  - { name: 'Any', token: KEYW_BUILTIN_ANY }
+  - { name: 'NonNullable', token: KEYW_NON_NULLABLE }
+  - { name: 'catch', token: KEYW_CATCH }
+  - { name: 'declare', token: KEYW_DECLARE }
+  - { name: 'finally', token: KEYW_FINALLY }
+  - { name: 'from', token: KEYW_FROM }
+  - { name: 'get', token: KEYW_GET }
+  - { name: 'initModule', token: KEYW_INIT_MODULE }
+  - { name: 'is', token: KEYW_IS }
+  - { name: 'namespace', token: KEYW_NAMESPACE }
+  - { name: 'of', token: KEYW_OF }
+  - { name: 'out', token: KEYW_OUT }
+  - { name: 'readonly', token: KEYW_READONLY }
+  - { name: 'set', token: KEYW_SET }
+  - { name: 'struct', token: KEYW_STRUCT }
+  - { name: 'type', token: KEYW_TYPE }
+  - { name: 'var', token: KEYW_VAR }
+  - { name: 'with', token: KEYW_WITH }
+  - { name: 'yield', token: KEYW_YIELD }

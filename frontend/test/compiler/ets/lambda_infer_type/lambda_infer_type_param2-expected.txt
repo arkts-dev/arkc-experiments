@@ -90,7 +90,8 @@
                                     "type": "Identifier",
                                     "name": "value",
                                     "typeAnnotation": {
-                                      "type": "PrimitiveType",
+                                      "type": "BuiltinType",
+                                      "name": "float",
                                       "loc": {
                                         "start": {
                                           "line": 17,
@@ -132,7 +133,8 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "PrimitiveType",
+                                "type": "BuiltinType",
+                                "name": "float",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -237,7 +239,8 @@
                                         }
                                       },
                                       "typeAnnotation": {
-                                        "type": "PrimitiveType",
+                                        "type": "BuiltinType",
+                                        "name": "float",
                                         "loc": {
                                           "start": {
                                             "line": 17,

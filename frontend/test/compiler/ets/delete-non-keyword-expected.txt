@@ -82,7 +82,8 @@
                             "type": "Identifier",
                             "name": "delete",
                             "typeAnnotation": {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "int",
                               "loc": {
                                 "start": {
                                   "line": 18,

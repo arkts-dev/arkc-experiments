@@ -241,6 +241,6 @@ interface Curl {
     static void global_cleanup();
 
     // URL encoding/decoding
-    static String escape(String string, i32 length);
-    static String unescape(String string, i32 length, optional pointer outlength);
+    static String escape(String text, i32 length);
+    static String unescape(String text, i32 length, optional pointer outlength);
 };

@@ -48,7 +48,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "BuiltinType",
+              "name": "int",
               "loc": {
                 "start": {
                   "line": 17,
@@ -124,7 +125,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -245,7 +247,8 @@
                             "type": "Identifier",
                             "name": "i",
                             "typeAnnotation": {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "int",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -642,7 +645,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 29,

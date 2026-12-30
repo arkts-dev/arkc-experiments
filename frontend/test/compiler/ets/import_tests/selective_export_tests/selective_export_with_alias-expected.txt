@@ -71,7 +71,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -166,23 +167,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "string",
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 10,
-                    "program": "selective_export_with_alias.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 16,
-                    "program": "selective_export_with_alias.ets"
-                  }
-                }
-              },
+              "type": "BuiltinType",
+              "name": "string",
               "loc": {
                 "start": {
                   "line": 18,

@@ -71,7 +71,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "int",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -277,7 +278,8 @@
                                       }
                                     },
                                     "typeAnnotation": {
-                                      "type": "PrimitiveType",
+                                      "type": "BuiltinType",
+                                      "name": "long",
                                       "loc": {
                                         "start": {
                                           "line": 18,
@@ -371,7 +373,8 @@
                                       }
                                     },
                                     "typeAnnotation": {
-                                      "type": "PrimitiveType",
+                                      "type": "BuiltinType",
+                                      "name": "long",
                                       "loc": {
                                         "start": {
                                           "line": 18,
@@ -465,7 +468,8 @@
                                       }
                                     },
                                     "typeAnnotation": {
-                                      "type": "PrimitiveType",
+                                      "type": "BuiltinType",
+                                      "name": "long",
                                       "loc": {
                                         "start": {
                                           "line": 18,
@@ -559,7 +563,8 @@
                               "type": "Identifier",
                               "name": "i",
                               "typeAnnotation": {
-                                "type": "PrimitiveType",
+                                "type": "BuiltinType",
+                                "name": "long",
                                 "loc": {
                                   "start": {
                                     "line": 19,

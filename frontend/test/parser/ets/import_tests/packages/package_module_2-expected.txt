@@ -64,7 +64,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "BuiltinType",
+              "name": "float",
               "loc": {
                 "start": {
                   "line": 16,

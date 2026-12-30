@@ -36,7 +36,7 @@
 #include "ir/ets/functionType.h"
 #include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
-#include "ir/ets/primitiveType.h"
+#include "ir/ets/builtinType.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
@@ -95,9 +95,6 @@ static Type *NonGenericBuiltin(Checker *checker, util::StringView name)
     }
     if (name == compiler::Signatures::NULL_LITERAL) {
         return checker->GlobalNullType();
-    }
-    if (name == compiler::Signatures::NEVER_TYPE_NAME) {
-        return checker->GlobalNeverType();
     }
     return nullptr;
 }
@@ -262,48 +259,39 @@ static Type *ResolveNamedType(Checker *checker, ir::TypeReference *reference)
     return base;
 }
 
-static Type *ResolveNode(Checker *checker, ir::PrimitiveType *node)
+static Type *ResolveBuiltin(Checker *checker, lexer::TokenType keyword)
 {
-    switch (node->GetPrimitiveType()) {
-        case ir::PrimitiveKind::BYTE: {
-            node->SetTsType(checker->GlobalByteBuiltinType());
-            return node->TsType();
-        }
-        case ir::PrimitiveKind::SHORT: {
-            node->SetTsType(checker->GlobalShortBuiltinType());
-            return node->TsType();
-        }
-        case ir::PrimitiveKind::INT: {
-            node->SetTsType(checker->GlobalIntBuiltinType());
-            return node->TsType();
-        }
-        case ir::PrimitiveKind::LONG: {
-            node->SetTsType(checker->GlobalLongBuiltinType());
-            return node->TsType();
-        }
-        case ir::PrimitiveKind::FLOAT: {
-            node->SetTsType(checker->GlobalFloatBuiltinType());
-            return node->TsType();
-        }
-        case ir::PrimitiveKind::DOUBLE: {
-            node->SetTsType(checker->GlobalDoubleBuiltinType());
-            return node->TsType();
-        }
-        case ir::PrimitiveKind::BOOLEAN: {
-            node->SetTsType(checker->GlobalBooleanBuiltinType());
-            return node->TsType();
-        }
-        case ir::PrimitiveKind::CHAR: {
-            node->SetTsType(checker->GlobalCharBuiltinType());
-            return node->TsType();
-        }
-        case ir::PrimitiveKind::VOID: {
-            node->SetTsType(checker->GlobalUndefinedType());
-            return node->TsType();
-        }
-        default: {
+    using TT = lexer::TokenType;
+    switch (keyword) {
+        case TT::KEYW_BYTE:
+            return checker->GlobalByteBuiltinType();
+        case TT::KEYW_SHORT:
+            return checker->GlobalShortBuiltinType();
+        case TT::KEYW_INT:
+            return checker->GlobalIntBuiltinType();
+        case TT::KEYW_LONG:
+            return checker->GlobalLongBuiltinType();
+        case TT::KEYW_FLOAT:
+            return checker->GlobalFloatBuiltinType();
+        case TT::KEYW_NUMBER:
+        case TT::KEYW_DOUBLE:
+            return checker->GlobalDoubleBuiltinType();
+        case TT::KEYW_BOOLEAN:
+            return checker->GlobalBooleanBuiltinType();
+        case TT::KEYW_CHAR:
+            return checker->GlobalCharBuiltinType();
+        case TT::KEYW_STRING:
+            return checker->GlobalBuiltinStringType();
+        case TT::KEYW_OBJECT:
+            return checker->GlobalObjectType();
+        case TT::KEYW_BIGINT:
+            return checker->GlobalBuiltinBigIntType();
+        case TT::KEYW_NEVER:
+            return checker->GlobalNeverType();
+        case TT::KEYW_VOID:
+            return checker->GlobalUndefinedType();
+        default:
             ES2PANDA_UNREACHABLE();
-        }
     }
 }
 
@@ -451,8 +439,9 @@ Type *TypeResolver::Resolve(ir::TypeNode *node)
             return ResolveNode(checker, node->AsUnionType());
         case ir::AstNodeType::FUNCTION_TYPE:
             return ResolveNode(checker, node->AsFunctionType());
-        case ir::AstNodeType::PRIMITIVE_TYPE:
-            return ResolveNode(checker, node->AsPrimitiveType());
+        case ir::AstNodeType::BUILTIN_TYPE:
+            node->SetTsType(ResolveBuiltin(checker, node->AsBuiltinType()->Keyword()));
+            return node->TsType();
         case ir::AstNodeType::UNDEFINED_TYPE:
             return ResolveNode(checker, node->AsUndefinedType());
         case ir::AstNodeType::NULL_TYPE:

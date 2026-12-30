@@ -17,6 +17,6 @@ interface A {
     readonly(): void {}
 }
 
+function use(a: A): int { return /* @@ no_result */a.readonly() }
 
-/* @@? 17:5 Error Syntax error ESY0033: An interface method cannot be 'readonly'. */
-/* @@? 17:13 Error Syntax error ESY0230: Expected 'method name', got '('. */
+/* @@@ no_result Error Semantic error ESE0091: Cannot return a value of type 'undefined' where 'Int' is required. */

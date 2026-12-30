@@ -1532,7 +1532,7 @@ export class WindowNode extends WindowFocusable implements WindowContext {
     }
 }
 
-function className(object?: Object): string {
+function className(value?: Object): string {
     // @SuppressWarnings("implicit-truthiness")
-    return object ? Type.of(object).getName() : 'null'
+    return value ? Type.of(value).getName() : 'null'
 }

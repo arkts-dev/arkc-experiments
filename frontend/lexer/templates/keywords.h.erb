@@ -32,10 +32,10 @@ struct IdentifierKind {
 inline IdentifierKind ClassifyIdentifier(std::string_view name)
 {
     switch (name.size()) {
-% Keywords::active.group_by { |word| word.name.size }.sort.each do |length, words|
+% Keywords::keywords.group_by { |word| word.name.size }.sort.each do |length, words|
         case <%= length %>:
 %   words.each do |word|
-%     type = word.keyword&.include?('ets') ? word.token : 'LITERAL_IDENT'
+%     type = word.contextual ? 'LITERAL_IDENT' : word.token
             if (name == "<%= word.name %>") {
                 return {TokenType::<%= type %>, TokenType::<%= word.token %>};
             }

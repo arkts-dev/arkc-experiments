@@ -17,6 +17,4 @@ interface I {
     readonly foo()
 }
 
-/* @@? 17:17 Error Syntax error ESY0119: An interface field requires a type annotation. */
-/* @@? 17:18 Error Syntax error ESY0138: Expected a type. */
-/* @@? 17:18 Error Syntax error ESY0228: Expected ','. */
+/* @@? 17:5 Error Syntax error ESY0033: An interface method cannot be 'readonly'. */

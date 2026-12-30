@@ -48,23 +48,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "string",
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 17,
-                    "program": "A.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 23,
-                    "program": "A.ets"
-                  }
-                }
-              },
+              "type": "BuiltinType",
+              "name": "string",
               "loc": {
                 "start": {
                   "line": 16,

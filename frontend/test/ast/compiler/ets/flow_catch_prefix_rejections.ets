@@ -43,9 +43,9 @@ function overwritten(value: Item | undefined, candidate: Item, error: Error): in
         return /* @@ overwritten */value.read();
     }
 }
-function allocatingConversion(value: Object | undefined, number: int, error: Error): Object {
+function allocatingConversion(value: Object | undefined, input: int, error: Error): Object {
     try {
-        value = number;
+        value = input;
         throw error;
     } catch (caught) {
         return /* @@ conversion */value;

@@ -40,7 +40,6 @@ function mdin() {    let a = new A();
 /* @@? 17:5 Error Semantic error ESE0143: Cannot resolve name 'name'. */
 /* @@? 17:11 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 19:1 Error Syntax error ESY0040: Interface declarations are not allowed here. */
-/* @@? 20:5 Error Syntax error ESY0122: Expected a member name. */
 /* @@? 22:1 Error Semantic error ESE0143: Cannot resolve name 'inter'. */
 /* @@? 24:1 Error Syntax error ESY0040: Class declarations are not allowed here. */
 /* @@? 26:19 Error Syntax error ESY0227: Unexpected token '�ls'. */
@@ -50,7 +49,7 @@ function mdin() {    let a = new A();
 /* @@? 28:5 Error Syntax error ESY0316: The keyword 'constructor' cannot be used as an identifier. */
 /* @@? 29:18 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 31:2 Error Syntax error ESY0227: Unexpected token '*'. */
-/* @@? 60:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
+/* @@? 59:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
 /* @@? 28:5 Error Syntax error ESY125879: Whitespace is not allowed between '@' and the annotation name. */
 /* @@? 28:5 Error Syntax error ESY0329: Invalid annotation name. */
 /* @@? 28:16 Error Syntax error ESY0028: This declaration cannot have annotations. */

@@ -71,7 +71,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -102,23 +103,8 @@
                                 "type": "UnionType",
                                 "types": [
                                   {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "string",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 18,
-                                          "program": "nullable_union_array.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 24,
-                                          "program": "nullable_union_array.ets"
-                                        }
-                                      }
-                                    },
+                                    "type": "BuiltinType",
+                                    "name": "string",
                                     "loc": {
                                       "start": {
                                         "line": 17,

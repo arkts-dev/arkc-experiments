@@ -212,7 +212,7 @@ function TitleBarHeight(title: string, titleSize: int, subtitle: string, caption
 }
 
 @memo
-export function DenseTitleBar(title: string, subtitle: string = "", section: string = "", number: string = ""): void {
+export function DenseTitleBar(title: string, subtitle: string = "", section: string = "", slideNumber: string = ""): void {
     const theme = currentSlideTheme()
     Column({
         contentGap: theme.gap,
@@ -236,11 +236,11 @@ export function DenseTitleBar(title: string, subtitle: string = "", section: str
                     Text(subtitle, { fontSize: theme.captionSize, color: theme.textMuted, letterSpacing: 1, fontFamily: theme.fontFamily })
                 }
             }
-            if (section != "" || number != "") {
+            if (section != "" || slideNumber != "") {
                 // No spacer needed: the Stretched title column already pushes
                 // the section label to the right edge — and a second Stretched
                 // child would halve the title's width (5-line title wraps).
-                Text(`${section} ${number}`.trim(), { fontSize: theme.captionSize, color: theme.textMuted, fontFamily: theme.fontFamily, widthPolicy: SizePolicy.Wrapped })
+                Text(`${section} ${slideNumber}`.trim(), { fontSize: theme.captionSize, color: theme.textMuted, fontFamily: theme.fontFamily, widthPolicy: SizePolicy.Wrapped })
             }
         }
         Container({ widthPolicy: SizePolicy.Stretched, height: 1, backgroundColor: theme.surfaceBorder })
@@ -249,7 +249,7 @@ export function DenseTitleBar(title: string, subtitle: string = "", section: str
 
 /** A dense body: [DenseTitleBar] over a body content lambda. */
 @memo
-export function DenseSlide(title: string, content: @memo()() => void, subtitle: string = "", section: string = "", number: string = ""): void {
+export function DenseSlide(title: string, content: @memo()() => void, subtitle: string = "", section: string = "", slideNumber: string = ""): void {
     const theme = currentSlideTheme()
     Container({
         widthPolicy: SizePolicy.Stretched,
@@ -262,7 +262,7 @@ export function DenseSlide(title: string, content: @memo()() => void, subtitle: 
             widthPolicy: SizePolicy.Stretched,
             heightPolicy: SizePolicy.Stretched,
         }) {
-            DenseTitleBar(title, subtitle, section, number)
+            DenseTitleBar(title, subtitle, section, slideNumber)
             content()
         }
     }
@@ -281,7 +281,7 @@ export function ReportSlide(
     content: @memo()() => void,
     subtitle: string = "",
     section: string = "",
-    number: string = "",
+    slideNumber: string = "",
     canvas: Color | undefined = undefined,
 ): void {
     const theme = currentSlideTheme()
@@ -304,7 +304,7 @@ export function ReportSlide(
                 widthPolicy: SizePolicy.Stretched,
                 heightPolicy: SizePolicy.Stretched,
             }) {
-                DenseTitleBar(title, subtitle, section, number)
+                DenseTitleBar(title, subtitle, section, slideNumber)
                 content()
             }
         }

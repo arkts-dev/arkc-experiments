@@ -157,7 +157,8 @@
                         "type": "FunctionType",
                         "params": [],
                         "returnType": {
-                          "type": "PrimitiveType",
+                          "type": "BuiltinType",
+                          "name": "void",
                           "loc": {
                             "start": {
                               "line": 22,
@@ -642,7 +643,8 @@
                         "type": "FunctionType",
                         "params": [],
                         "returnType": {
-                          "type": "PrimitiveType",
+                          "type": "BuiltinType",
+                          "name": "void",
                           "loc": {
                             "start": {
                               "line": 28,

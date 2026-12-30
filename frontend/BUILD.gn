@@ -207,7 +207,7 @@ libes2panda_sources = [
   "ir/ets/nonNullishTypeNode.cpp",
   "ir/ets/nullishTypes.cpp",
   "ir/ets/parameterExpression.cpp",
-  "ir/ets/primitiveType.cpp",
+  "ir/ets/builtinType.cpp",
   "ir/ets/reExportDeclaration.cpp",
   "ir/ets/structDeclaration.cpp",
   "ir/ets/tuple.cpp",

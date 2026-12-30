@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-class /* @@ label */is{
-  a : string = "15";
-}
+class is { value: int = 42 }
+function read(x: is): int { return x.value }
+class /* @@ duplicate */is {}
 
-
-/* @@@ label Error Syntax error ESY0145: This name is reserved and cannot be used for a user-defined type. */
+/* @@@ duplicate Error Semantic error ESE0369: Identifier 'is' has already been declared. */

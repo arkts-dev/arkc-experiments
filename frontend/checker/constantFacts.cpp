@@ -19,7 +19,7 @@
 #include "checker/semanticAnalyzerHelpers.h"
 #include "generated/diagnostic.h"
 #include "ir/base/classProperty.h"
-#include "ir/ets/primitiveType.h"
+#include "ir/ets/builtinType.h"
 #include "ir/expression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/conditionalExpression.h"
@@ -279,21 +279,23 @@ void Checker::CheckConstant(ir::Expression *expr)
 
 static Rank NumericRank(const ir::TypeNode *type)
 {
-    if (type == nullptr || !type->IsPrimitiveType()) {
+    if (type == nullptr || !type->IsBuiltinType()) {
         return Rank::INVALID;
     }
-    switch (type->AsPrimitiveType()->GetPrimitiveType()) {
-        case ir::PrimitiveKind::BYTE:
+    using TT = lexer::TokenType;
+    switch (type->AsBuiltinType()->Keyword()) {
+        case TT::KEYW_BYTE:
             return Rank::INT8;
-        case ir::PrimitiveKind::SHORT:
+        case TT::KEYW_SHORT:
             return Rank::INT16;
-        case ir::PrimitiveKind::INT:
+        case TT::KEYW_INT:
             return Rank::INT32;
-        case ir::PrimitiveKind::LONG:
+        case TT::KEYW_LONG:
             return Rank::INT64;
-        case ir::PrimitiveKind::FLOAT:
+        case TT::KEYW_FLOAT:
             return Rank::FLOAT;
-        case ir::PrimitiveKind::DOUBLE:
+        case TT::KEYW_DOUBLE:
+        case TT::KEYW_NUMBER:
             return Rank::DOUBLE;
         default:
             return Rank::INVALID;

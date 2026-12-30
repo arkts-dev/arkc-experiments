@@ -526,7 +526,8 @@ ir::Identifier *Parser::ValidateIdentifierAndReportErrors(const lexer::Token &to
                                                           const lexer::SourcePosition &tokenStart)
 {
     bool allowTypeParam = (options & TypeAnnotationParsingOptions::ADD_TYPE_PARAMETER_BINDING) != 0;
-    if (!allowTypeParam && !IsValidIdentifierName(token)) {
+    if (lexer::Token::IsBuiltinType(token.Type()) ||
+        (!allowTypeParam && token.KeywordType() == lexer::TokenType::KEYW_BUILTIN_ANY)) {
         LogError(diagnostic::PREDEFINED_TYPE_AS_IDENTIFIER, {token.Ident()}, tokenStart);
         lexer_->NextToken();
         return AllocBrokenExpression(tokenStart);
@@ -536,7 +537,7 @@ ir::Identifier *Parser::ValidateIdentifierAndReportErrors(const lexer::Token &to
         lexer_->NextToken();
         return AllocBrokenExpression(tokenStart);
     }
-    if (token.IsDefinableTypeName() && isUserDefinedType) {
+    if (isUserDefinedType && token.KeywordType() == lexer::TokenType::KEYW_NON_NULLABLE) {
         LogError(diagnostic::INVALID_USER_DEFINED_TYPE_NAME);
     }
     return nullptr;

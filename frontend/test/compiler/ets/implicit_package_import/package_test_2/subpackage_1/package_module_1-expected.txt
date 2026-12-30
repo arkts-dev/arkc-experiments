@@ -82,23 +82,8 @@
                             "type": "Identifier",
                             "name": "a",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 12,
-                                    "program": "package_module_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 18,
-                                    "program": "package_module_1.ets"
-                                  }
-                                }
-                              },
+                              "type": "BuiltinType",
+                              "name": "number",
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -195,23 +180,8 @@
                             "type": "Identifier",
                             "name": "b",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 12,
-                                    "program": "package_module_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 18,
-                                    "program": "package_module_1.ets"
-                                  }
-                                }
-                              },
+                              "type": "BuiltinType",
+                              "name": "number",
                               "loc": {
                                 "start": {
                                   "line": 20,

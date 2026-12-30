@@ -836,23 +836,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "string",
-                    "loc": {
-                      "start": {
-                        "line": 23,
-                        "column": 21,
-                        "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                      },
-                      "end": {
-                        "line": 23,
-                        "column": 27,
-                        "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                      }
-                    }
-                  },
+                  "type": "BuiltinType",
+                  "name": "string",
                   "loc": {
                     "start": {
                       "line": 23,
@@ -1052,23 +1037,8 @@
                       }
                     ],
                     "returnType": {
-                      "type": "TypeReference",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 26,
-                            "column": 21,
-                            "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                          },
-                          "end": {
-                            "line": 26,
-                            "column": 27,
-                            "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                          }
-                        }
-                      },
+                      "type": "BuiltinType",
+                      "name": "string",
                       "loc": {
                         "start": {
                           "line": 26,
@@ -1281,23 +1251,8 @@
                       }
                     ],
                     "returnType": {
-                      "type": "TypeReference",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 29,
-                            "column": 21,
-                            "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                          },
-                          "end": {
-                            "line": 29,
-                            "column": 27,
-                            "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                          }
-                        }
-                      },
+                      "type": "BuiltinType",
+                      "name": "string",
                       "loc": {
                         "start": {
                           "line": 29,
@@ -1510,23 +1465,8 @@
                       }
                     ],
                     "returnType": {
-                      "type": "TypeReference",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 32,
-                            "column": 21,
-                            "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                          },
-                          "end": {
-                            "line": 32,
-                            "column": 27,
-                            "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                          }
-                        }
-                      },
+                      "type": "BuiltinType",
+                      "name": "string",
                       "loc": {
                         "start": {
                           "line": 32,
@@ -1690,7 +1630,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "int",
                   "loc": {
                     "start": {
                       "line": 36,
@@ -1716,23 +1657,8 @@
                             "type": "Identifier",
                             "name": "b",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "string",
-                                "loc": {
-                                  "start": {
-                                    "line": 37,
-                                    "column": 13,
-                                    "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                  },
-                                  "end": {
-                                    "line": 37,
-                                    "column": 19,
-                                    "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                  }
-                                }
-                              },
+                              "type": "BuiltinType",
+                              "name": "string",
                               "loc": {
                                 "start": {
                                   "line": 37,

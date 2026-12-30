@@ -214,23 +214,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "string",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 12,
-                        "program": "repeat.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 18,
-                        "program": "repeat.ets"
-                      }
-                    }
-                  },
+                  "type": "BuiltinType",
+                  "name": "string",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -324,23 +309,8 @@
                           "type": "Identifier",
                           "name": "name",
                           "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "string",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 12,
-                                  "program": "repeat.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 18,
-                                  "program": "repeat.ets"
-                                }
-                              }
-                            },
+                            "type": "BuiltinType",
+                            "name": "string",
                             "loc": {
                               "start": {
                                 "line": 20,

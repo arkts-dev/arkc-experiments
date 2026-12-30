@@ -76,23 +76,8 @@
                       "type": "Identifier",
                       "name": "t",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 17,
-                              "program": "default_parameter_implicitly_typed_return_void.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 23,
-                              "program": "default_parameter_implicitly_typed_return_void.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -138,23 +123,8 @@
                       "type": "Identifier",
                       "name": "gensym%%_1",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 29,
-                              "program": "default_parameter_implicitly_typed_return_void.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 35,
-                              "program": "default_parameter_implicitly_typed_return_void.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -200,23 +170,8 @@
                       "type": "Identifier",
                       "name": "gensym%%_2",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 52,
-                              "program": "default_parameter_implicitly_typed_return_void.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 58,
-                              "program": "default_parameter_implicitly_typed_return_void.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -650,7 +605,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 20,

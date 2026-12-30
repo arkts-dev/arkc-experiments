@@ -16,9 +16,18 @@
     "original": "6181cb3a8f6b2f56bfaaf33cbade401a551f504be775e820afd0819c3e37792d",
     "adapted": "862b311246a73599874f227100bd1107cce363d81f6a9c689bf512563da98706"
   },
+  "arktsx.curl/lib/generated/Curl.ets": {
+    "original": "786cf503a6cf6c8c8d848b258f3efcf6710c0090f616255ea04a19aabe64160a",
+    "adapted": "ac7aaea4937ebac5e1f4d045bb91db296dd20ba8ad47372b7500fc4993754a5b"
+  },
+  "arktsx.curl/lib/generated/CurlEasy.ets": {
+    "original": "4720d8abb210fde8b0c97a056fb3a3632bac6f84696714044fb565a6f6e1a370",
+    "adapted": "be1e18b4c53d7a2a806bae891d302502b8c49c216bef796b85d7f4af034db7c1"
+  },
   "arktsx.curl/lib/generated/framework.ets": {
     "original": "83f0a22aa3f7571a78bc2976b9343ac1d2291250f0b71cadee49bfd489452efc",
-    "adapted": "d89343ba56a04286c3e5bfbbbe127855dd58838912fe7f8e336dab51d9c9fed8"
+    "previous": "d89343ba56a04286c3e5bfbbbe127855dd58838912fe7f8e336dab51d9c9fed8",
+    "adapted": "9bc62096d7324fc171b542a8cf049b969043a49872ed65c36bdb60cf7b1225e3"
   },
   "arktsx.cv/lib/generated/framework.ets": {
     "original": "0c21127dfcbaf685dfccf0487bd1a058d76cddef6c63d9b141c572494aa1b306",
@@ -37,9 +46,14 @@
     "original": "83d12f1ba2fd570c2f36cf9e58a098184f4f1afc4c83d58c531519f3bdb43521",
     "adapted": "e7b2c02f661bad45e599ac80398f713c0e88165d5351135c9d70a023adec343c"
   },
+  "arktsx.libc/lib/generated/Libc.ets": {
+    "original": "edda15f8d00671d09ad8c591e284c3cdb62dc4078962a4a49a6f957a7bee9e72",
+    "adapted": "65933826e1571cf513c3b01f7802eb860eb201bd22d0d87facd15e9d6fad1936"
+  },
   "arktsx.libc/lib/generated/framework.ets": {
     "original": "a8abf4ca3abd39f290f17d3f3cfdea390ce838f19c9f621877e8ed779bd90ec7",
-    "adapted": "e233b0a35b5d6cd13df20cf986ab2464468d050eed7e049cfee3bc6ab89482a0"
+    "previous": "e233b0a35b5d6cd13df20cf986ab2464468d050eed7e049cfee3bc6ab89482a0",
+    "adapted": "045a0ba806d3151e8954193f60810bf4a1ebc8af7a720c6ea39879b567a74324"
   },
   "arktsx.scene/lib/generated/framework.ets": {
     "original": "7286e1893be77cbe6227bfef6176419680dd3b43722e557c7143f618a5483ca1",

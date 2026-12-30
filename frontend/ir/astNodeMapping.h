@@ -93,7 +93,7 @@
     _(INTRINSIC_NODE_TYPE, IntrinsicNode)                                          \
     _(FUNCTION_TYPE, FunctionType)                                                 \
     _(GENERIC_INSTANTIATED_NODE, GenericInstantiatedNode)                          \
-    _(PRIMITIVE_TYPE, PrimitiveType)                                               \
+    _(BUILTIN_TYPE, BuiltinType)                                                   \
     _(TYPE_REFERENCE, TypeReference)                                               \
     RETIRED(TYPE_REFERENCE_PART, TypeReferencePart)                                \
     _(DESTRUCTURING, Destructuring)                                                \

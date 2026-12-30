@@ -231,7 +231,8 @@
                           "type": "Identifier",
                           "name": "b",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "double",
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -277,7 +278,8 @@
                           "type": "Identifier",
                           "name": "c",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "char",
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -323,7 +325,8 @@
                           "type": "Identifier",
                           "name": "i",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "int",
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -473,7 +476,8 @@
                           "type": "Identifier",
                           "name": "i",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "int",
                             "loc": {
                               "start": {
                                 "line": 24,
@@ -871,7 +875,8 @@
                           "type": "Identifier",
                           "name": "i",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "int",
                             "loc": {
                               "start": {
                                 "line": 34,

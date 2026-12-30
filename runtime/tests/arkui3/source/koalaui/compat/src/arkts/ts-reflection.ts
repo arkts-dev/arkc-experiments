@@ -15,13 +15,13 @@
 
 import { Type } from "arkruntime";
 
-export function className(object?: Object): string {
+export function className(value?: Object): string {
     // @SuppressWarnings("implicit-truthiness")
-    return object ? Type.of(object).getName() : 'null';
+    return value ? Type.of(value).getName() : 'null';
 }
 
-export function isFunction(object?: Object): boolean {
-    return object instanceof Function;
+export function isFunction(value?: Object): boolean {
+    return value instanceof Function;
 }
 
 // Improve: This is an very ad hoc function,

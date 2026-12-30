@@ -871,6 +871,23 @@ def check_distinct_diagnostics(root):
             assert output.rstrip().endswith("W90187: Method 'f' is declared by interfaces 'A', 'B' and 'C'."), output
 
 
+def check_keyword_roles(root):
+    words = "bigint boolean byte char double float int long never number object short string void"
+    declarations = (
+        "class $ {}", "type $ = int", "class C<$> {}", "function f($: int) {}",
+        "let $: int = 1", "class C { $: int = 42 }", "class C { $(): int { return 42 } }",
+        "enum E { $ = 1 }",
+    )
+    for word in words.split():
+        for declaration in declarations:
+            source = declaration.replace("$", word)
+            output = compile_source(root / "reserved.ets", source, "--exit-before-phase=ScopesInitPhase")
+            assert codes(output) == ["ESY0295"], (source, output)
+        escaped = f"\\u{ord(word[0]):04x}{word[1:]}"
+        output = compile_source(root / "escaped.ets", f"class {escaped} {{}}")
+        assert codes(output) == ["ESY0271"], (word, output)
+
+
 def check_parser_recovery(root):
     # The next declaration must still be checked, even if the invalid syntax is nested.
     cases = [
@@ -1177,6 +1194,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_invalid_declarations(root / "declarations")
     check_index_and_fragment_syntax(root / "index")
     check_suggest_final(root / "final")
+    check_keyword_roles(root / "keywords")
     check_parser_recovery(root / "parser")
     check_verifier_diagnostics(root / "verifier")
     check_diagnostic_wording(root / "wording")
@@ -1343,6 +1361,15 @@ function g(a: A): void {
     assert codes(output) == ["ESE0046", "ESE0046", "ESE0046", "ESE0124"], output
     assert output.count("Argument 1 has type") == 2 and output.count("Argument 2 has type") == 1, output
     assert "Expected 1 argument, got 0" in output, output
+
+    for base, declaration in [("String", "class String {}"),
+                              ("String.Other", "namespace String { export class Other {} }")]:
+        output = compile_source(root / "enum_base.ets", f'{declaration}\nenum Label: {base} {{ Value = "x" }}')
+        assert codes(output) == ["ESE769229"], output
+
+    for keyword in ["boolean", "int", "void", "string", "number", "bigint", "object", "never"]:
+        output = compile_source(root / "builtin_argument.ets", f"function f(s: {keyword}<int>) {{}}")
+        assert codes(output) == ["ESE0169"] and f"Type '{keyword}' is not generic." in output, output
 
     compile_source(root / "enum_shadow.ets", "enum Enum { A = 1 }\nconst e: std.core.Enum = Enum.A", succeeds=True)
     output = compile_source(root / "enum_collision.ets", "enum Enum { A = 1 }\nclass Enum {}")

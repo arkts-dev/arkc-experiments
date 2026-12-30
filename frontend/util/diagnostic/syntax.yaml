@@ -435,10 +435,6 @@ syntax:
   id: 44
   message: "The 'this' type is not allowed here."
 
-- name: INVALID_TYPE_ALIAS_NAME
-  id: 225
-  message: "A type alias cannot be named '{}'."
-
 - name: INVALID_UNICODE_ESCAPE
   id: 91
   message: "Invalid Unicode escape."
@@ -744,10 +740,6 @@ syntax:
   id: 32
   message: "A private interface method requires a body."
 
-- name: QUOTED_MODULE_NAME
-  id: 181
-  message: "Only an ambient module can have a quoted name."
-
 - name: READONLY_INTERFACE_METHOD
   id: 33
   message: "An interface method cannot be 'readonly'."
@@ -847,10 +839,6 @@ syntax:
 - name: UNEXPECTED_IDENTIFIER
   id: 45
   message: "Unexpected identifier."
-
-- name: UNEXPECTED_PRIMITIVE_TYPE
-  id: 137
-  message: "A primitive type is not allowed here."
 
 - name: UNEXPECTED_QUESTION_MARK
   id: 172384

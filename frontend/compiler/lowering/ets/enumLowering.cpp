@@ -33,7 +33,6 @@
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/primitiveType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -217,7 +216,7 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ir::TSEnumDeclaration *decl, b
 
 void EnumLoweringPhase::CreateEnumItemFields(const ir::TSEnumDeclaration *enumDecl, ir::ClassDefinition *enumClass)
 {
-    static_assert(ORDINAL_TYPE == ir::PrimitiveKind::INT);
+    static_assert(ORDINAL_TYPE == lexer::TokenType::KEYW_INT);
     const bool ambient = enumDecl->HasAnyModifier(ir::ModifierFlags::DECLARE);
     auto flags = ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC | ir::ModifierFlags::READONLY;
     if (ambient) {
@@ -255,9 +254,9 @@ ir::TypeNode *EnumLoweringPhase::CreateType(EnumLoweringPhase::EnumType enumType
     // Only integer and string enums can omit the underlying type.
     switch (enumType) {
         case EnumType::INT:
-            return AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::INT, Allocator());
+            return AllocNode<ir::BuiltinType>(lexer::TokenType::KEYW_INT, Allocator());
         case EnumType::LONG:
-            return AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::LONG, Allocator());
+            return AllocNode<ir::BuiltinType>(lexer::TokenType::KEYW_LONG, Allocator());
         case EnumType::STRING:
             return PreludeType(context_, STRING_REFERENCE_TYPE);
         default:
@@ -347,7 +346,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
 {
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
 
-    auto *const intTypeAnnotation = AllocNode<ir::PrimitiveType>(ORDINAL_TYPE, Allocator());
+    auto *const intTypeAnnotation = AllocNode<ir::BuiltinType>(ORDINAL_TYPE, Allocator());
     auto *const inputOrdinalParam = MakeFunctionParam(context_, PARAM_ORDINAL, intTypeAnnotation);
     params.push_back(inputOrdinalParam);
 
@@ -496,39 +495,6 @@ static EnumLoweringPhase::DeclarationFlags GetDeclFlags(ir::TSEnumDeclaration *c
                 enumDecl->Parent()->AsClassDefinition()->IsNamespaceTransformed()};
 }
 
-ir::ClassDeclaration *EnumLoweringPhase::CreateEnumClassByPrimitiveType(ir::TSEnumDeclaration *const enumDecl,
-                                                                        const DeclarationFlags &flags,
-                                                                        bool &hasLoggedError,
-                                                                        ir::TypeNode *typeAnnotation)
-{
-    ir::PrimitiveKind primitiveType = typeAnnotation->AsPrimitiveType()->GetPrimitiveType();
-    if ((primitiveType == ir::PrimitiveKind::BYTE) &&
-        CheckEnumMemberType<BYTE>(enumDecl, hasLoggedError)) {
-        return CreateEnumClass<EnumType::BYTE>(enumDecl, flags);
-    }
-    if ((primitiveType == ir::PrimitiveKind::SHORT) &&
-        CheckEnumMemberType<SHORT>(enumDecl, hasLoggedError)) {
-        return CreateEnumClass<EnumType::SHORT>(enumDecl, flags);
-    }
-    if ((primitiveType == ir::PrimitiveKind::FLOAT) &&
-        CheckEnumMemberType<FLOAT>(enumDecl, hasLoggedError)) {
-        return CreateEnumClass<EnumType::FLOAT>(enumDecl, flags);
-    }
-    if ((primitiveType == ir::PrimitiveKind::LONG) &&
-        CheckEnumMemberType<LONG>(enumDecl, hasLoggedError)) {
-        return CreateEnumClass<EnumType::LONG>(enumDecl, flags);
-    }
-    if ((primitiveType == ir::PrimitiveKind::INT) &&
-        CheckEnumMemberType<INT>(enumDecl, hasLoggedError)) {
-        return CreateEnumClass<EnumType::INT>(enumDecl, flags);
-    }
-    if ((primitiveType == ir::PrimitiveKind::DOUBLE) &&
-        CheckEnumMemberType<DOUBLE>(enumDecl, hasLoggedError)) {
-        return CreateEnumClass<EnumType::DOUBLE>(enumDecl, flags);
-    }
-    return nullptr;
-}
-
 static std::optional<lexer::Number> ImplicitValue(const checker::Checker *checker, const ir::TSEnumMember *previous)
 {
     if (previous == nullptr) {
@@ -582,47 +548,45 @@ ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)
     return decl->TypeAnnotation() != nullptr ? LowerAnnotatedEnum(decl, flags) : LowerInferredEnum(decl, flags);
 }
 
-ir::AstNode *EnumLoweringPhase::LowerAnnotatedEnum(ir::TSEnumDeclaration *enumDecl, const DeclarationFlags &flags)
+template <EnumLoweringPhase::EnumType TYPE>
+ir::AstNode *EnumLoweringPhase::LowerEnumAs(ir::TSEnumDeclaration *decl, const DeclarationFlags &flags)
 {
     bool hasLoggedError = false;
-    auto *const typeAnnotation = enumDecl->TypeAnnotation();
-
-    auto isStringEnum = typeAnnotation->IsTypeReference() &&
-                        (typeAnnotation->AsTypeReference()->BaseName()->Name() == STRING_REFERENCE_TYPE ||
-                         typeAnnotation->AsTypeReference()->BaseName()->Name() == STRING_TYPE);
-
-    auto isNumberEnum =
-        typeAnnotation->IsTypeReference() && typeAnnotation->AsTypeReference()->BaseName()->Name() == NUMBER_TYPE;
-    if (!typeAnnotation->IsPrimitiveType() && !isStringEnum && !isNumberEnum) {
-        // # 5524 This will be removed when type aliases are supported.
-        LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, typeAnnotation->Start());
-        return enumDecl;
+    if (!CheckEnumMemberType<TYPE>(decl, hasLoggedError)) {
+        return decl;
     }
+    return CreateEnumClass<TYPE>(decl, flags);
+}
 
-    if (isStringEnum) {
-        if (!CheckEnumMemberType<STRING>(enumDecl, hasLoggedError)) {
-            return enumDecl;
+ir::AstNode *EnumLoweringPhase::LowerAnnotatedEnum(ir::TSEnumDeclaration *decl, const DeclarationFlags &flags)
+{
+    const auto *type = decl->TypeAnnotation();
+    // Enum layout is chosen before name resolution. Only explicit type
+    // keywords can select it, never a spelling inside a named type.
+    using TT = lexer::TokenType;
+    if (type->IsBuiltinType()) {
+        switch (type->AsBuiltinType()->Keyword()) {
+            case TT::KEYW_BYTE:
+                return LowerEnumAs<BYTE>(decl, flags);
+            case TT::KEYW_SHORT:
+                return LowerEnumAs<SHORT>(decl, flags);
+            case TT::KEYW_INT:
+                return LowerEnumAs<INT>(decl, flags);
+            case TT::KEYW_LONG:
+                return LowerEnumAs<LONG>(decl, flags);
+            case TT::KEYW_FLOAT:
+                return LowerEnumAs<FLOAT>(decl, flags);
+            case TT::KEYW_DOUBLE:
+            case TT::KEYW_NUMBER:
+                return LowerEnumAs<DOUBLE>(decl, flags);
+            case TT::KEYW_STRING:
+                return LowerEnumAs<STRING>(decl, flags);
+            default:
+                break;
         }
-        return CreateEnumClass<EnumType::STRING>(enumDecl, flags);
     }
-
-    if (isNumberEnum) {
-        if (!CheckEnumMemberType<DOUBLE>(enumDecl, hasLoggedError)) {
-            return enumDecl;
-        }
-        return CreateEnumClass<EnumType::DOUBLE>(enumDecl, flags);
-    }
-
-    auto *const enumClassDecl = CreateEnumClassByPrimitiveType(enumDecl, flags, hasLoggedError, typeAnnotation);
-    if (enumClassDecl != nullptr) {
-        return enumClassDecl;
-    }
-
-    if (!hasLoggedError) {
-        LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, typeAnnotation->Start());
-    }
-
-    return enumDecl;
+    LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, type->Start());
+    return decl;
 }
 
 ir::AstNode *EnumLoweringPhase::LowerInferredEnum(ir::TSEnumDeclaration *enumDecl, const DeclarationFlags &flags)
@@ -758,7 +722,7 @@ static ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(public_lib:
                                                                      ir::Identifier *const namesArrayIdentifier,
                                                                      ir::Identifier *const loopIdentifier)
 {
-    static_assert(EnumLoweringPhase::ORDINAL_TYPE == ir::PrimitiveKind::INT);
+    static_assert(EnumLoweringPhase::ORDINAL_TYPE == lexer::TokenType::KEYW_INT);
     auto *const lengthIdent = ctx->AllocNode<ir::Identifier>("length", ctx->Allocator());
     auto *const propertyAccessExpr = CreateStaticAccessMemberExpression(ctx, enumClassIdentifier, namesArrayIdentifier);
     auto *const arrayLengthExpr = ctx->AllocNode<ir::MemberExpression>(

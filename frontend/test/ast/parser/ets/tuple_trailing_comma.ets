@@ -22,10 +22,8 @@ let b: [number, /* @@ label */,number, number,] = [1, 2, 3,];
 /* @@? 17:18 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 17:18 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:20 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 17:20 Error Semantic error ESE0144: Type 'number' cannot be used here. */
 /* @@? 17:26 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 17:28 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 17:28 Error Semantic error ESE0144: Type 'number' cannot be used here. */
 /* @@? 17:34 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 17:35 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@@ label Error Syntax error ESY0138: Expected a type. */

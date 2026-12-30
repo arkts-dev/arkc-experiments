@@ -243,7 +243,8 @@
                         }
                       },
                       "default": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -416,7 +417,8 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "void",
                               "loc": {
                                 "start": {
                                   "line": 19,

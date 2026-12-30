@@ -79,7 +79,8 @@
                         "type": "FunctionType",
                         "params": [],
                         "returnType": {
-                          "type": "PrimitiveType",
+                          "type": "BuiltinType",
+                          "name": "boolean",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -155,7 +156,8 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -275,7 +277,8 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "boolean",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -418,7 +421,8 @@
                     "expression": false,
                     "params": [],
                     "returnType": {
-                      "type": "PrimitiveType",
+                      "type": "BuiltinType",
+                      "name": "boolean",
                       "loc": {
                         "start": {
                           "line": 21,
@@ -590,7 +594,8 @@
                         "type": "FunctionType",
                         "params": [],
                         "returnType": {
-                          "type": "PrimitiveType",
+                          "type": "BuiltinType",
+                          "name": "boolean",
                           "loc": {
                             "start": {
                               "line": 25,
@@ -666,7 +671,8 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 25,
@@ -786,7 +792,8 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "boolean",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -929,7 +936,8 @@
                     "expression": false,
                     "params": [],
                     "returnType": {
-                      "type": "PrimitiveType",
+                      "type": "BuiltinType",
+                      "name": "boolean",
                       "loc": {
                         "start": {
                           "line": 29,

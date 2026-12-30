@@ -121,8 +121,8 @@ public:
         PandaVM::GetCurrent()->GetMutatorLock()->WriteLock();
         auto *klass = detail::EtsToStringCacheElement<T>::GetClass(EtsExecutionContext::GetCurrent());
         std::vector<MirrorFieldInfo> members {
-            MirrorFieldInfo("string", detail::EtsToStringCacheElement<T>::GetStringOffset()),
-            MirrorFieldInfo("number", detail::EtsToStringCacheElement<T>::GetNumberOffset())};
+            MirrorFieldInfo("text", detail::EtsToStringCacheElement<T>::GetStringOffset()),
+            MirrorFieldInfo("value", detail::EtsToStringCacheElement<T>::GetNumberOffset())};
         MirrorFieldInfo::CompareMemberOffsets(klass, members);
         PandaVM::GetCurrent()->GetMutatorLock()->Unlock();
     }

@@ -29,7 +29,6 @@
 #include "ir/ets/module.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
@@ -204,6 +203,12 @@ std::tuple<ir::ModifierFlags, bool, bool> Parser::ParseClassMemberAccessModifier
     return {accessFlag, true, false};
 }
 
+static bool FollowsMemberName(char32_t cp)
+{
+    return cp == lexer::LEX_CHAR_EQUALS || cp == lexer::LEX_CHAR_COLON || cp == lexer::LEX_CHAR_LEFT_PAREN ||
+           cp == lexer::LEX_CHAR_LESS_THAN || cp == lexer::LEX_CHAR_QUESTION;
+}
+
 static bool IsClassFieldModifier(lexer::TokenType type)
 {
     return type == lexer::TokenType::KEYW_STATIC || type == lexer::TokenType::KEYW_READONLY;
@@ -212,8 +217,7 @@ static bool IsClassFieldModifier(lexer::TokenType type)
 void Parser::ParseClassFieldModifiers(ir::ModifierFlags &memberModifiers)
 {
     while (IsClassFieldModifier(Lexer()->GetToken().KeywordType())) {
-        char32_t nextCp = Lexer()->Lookahead();
-        if (!(nextCp != lexer::LEX_CHAR_EQUALS && nextCp != lexer::LEX_CHAR_COLON)) {
+        if (FollowsMemberName(Lexer()->Lookahead())) {
             return;
         }
 
@@ -625,9 +629,9 @@ ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &propert
             result = ParseInnerTypeDeclaration(memberModifiers, savedPos, isStepToken, seenStatic);
             break;
         case lexer::TokenType::LITERAL_IDENT: {
-            if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_STRUCT) {
+            if (StartsNamedDeclaration(lexer::TokenType::KEYW_STRUCT)) {
                 result = ParseInnerTypeDeclaration(memberModifiers, savedPos, isStepToken, seenStatic);
-            } else if (IsNamespaceDecl()) {
+            } else if (StartsNamedDeclaration(lexer::TokenType::KEYW_NAMESPACE)) {
                 result = ParseNamespace(flags);
             } else {
                 result = ParseInnerRest(properties, memberModifiers, startLoc, isDefault);
@@ -796,6 +800,13 @@ ir::ClassDefinition *Parser::ParseClassDefinition(ir::ClassDefinitionModifiers m
 {
     Lexer()->NextToken();
 
+    // The boot library supplies the runtime class std.core.never. Its
+    // declaration is the only place where this type keyword names a class.
+    auto &name = Lexer()->GetToken();
+    if (name.Type() == lexer::TokenType::KEYW_NEVER && GetProgram()->ModuleName() == "std.core" &&
+        util::Helpers::IsStdLib(GetProgram())) {
+        name.SetTokenType(lexer::TokenType::LITERAL_IDENT);
+    }
     ir::Identifier *identNode = ParseDeclaredTypeName();
     ir::TSTypeParameterDeclaration *typeParamDecl = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
@@ -1124,9 +1135,9 @@ ir::AstNode *Parser::ParseTypeLiteralOrInterfaceMember()
         return ParseAnnotationsInInterfaceBody();
     }
 
-    if (Lexer()->Lookahead() != lexer::LEX_CHAR_LEFT_PAREN && Lexer()->Lookahead() != lexer::LEX_CHAR_LESS_THAN &&
-        (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_GET ||
-         Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_SET)) {
+    auto keyword = Lexer()->GetToken().KeywordType();
+    if ((keyword == lexer::TokenType::KEYW_GET || keyword == lexer::TokenType::KEYW_SET) &&
+        !FollowsMemberName(Lexer()->Lookahead())) {
         return ParseInterfaceGetterSetterMethod(ir::ModifierFlags::PUBLIC);
     }
 
@@ -1135,10 +1146,12 @@ ir::AstNode *Parser::ParseTypeLiteralOrInterfaceMember()
     if (auto *invalid = RejectOverloadList()) {
         return invalid;
     }
-    char32_t nextCp = Lexer()->Lookahead();
     auto startLoc = Lexer()->GetToken().Start();
-    auto readonlyTok = Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_READONLY);
-    bool isReadonly = readonlyTok.has_value();
+    const bool isReadonly = StartsNamedDeclaration(lexer::TokenType::KEYW_READONLY);
+    if (isReadonly) {
+        Lexer()->NextToken();
+    }
+    char32_t nextCp = Lexer()->Lookahead();
 
     LookForOptionalMethod(nextCp);
 

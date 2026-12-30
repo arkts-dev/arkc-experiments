@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-function foo(param1: readonly/* @@ foo_param1 */, param2: readonly /* @@ foo_param2 */true) {}
+function foo(param1: /* @@ foo_param1 */readonly, param2: readonly /* @@ foo_param2 */true) {}
 
 
-/* @@@ foo_param1 Error Syntax error ESY0138: Expected a type. */
+/* @@@ foo_param1 Error Semantic error ESE0371: Cannot find type 'readonly'. */
 /* @@@ foo_param2 Error Syntax error ESY0138: Expected a type. */

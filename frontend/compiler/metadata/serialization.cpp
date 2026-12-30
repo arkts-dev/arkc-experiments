@@ -26,7 +26,7 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/primitiveType.h"
+#include "ir/ets/builtinType.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
@@ -285,8 +285,8 @@ Offset<Metadata::FunctionDecl> MetadataSerializationPhase::BuildFunctionDecl(Fla
     const auto valueParams = BuildValueParams(builder, func->Signature());
     const auto typeParams = BuildTypeParams(builder, func->Signature()->TypeParams());
     const auto isVoidReturnType =
-        func->ReturnTypeAnnotation() && func->ReturnTypeAnnotation()->IsPrimitiveType() &&
-        func->ReturnTypeAnnotation()->AsPrimitiveType()->GetPrimitiveType() == ir::PrimitiveKind::VOID;
+        func->ReturnTypeAnnotation() && func->ReturnTypeAnnotation()->IsBuiltinType() &&
+        func->ReturnTypeAnnotation()->AsBuiltinType()->Keyword() == lexer::TokenType::KEYW_VOID;
 
     // A temporary fix for the void return type because at the current stage, undefined type set instead, as a return
     // type

@@ -74,7 +74,7 @@ using namespace std::literals::string_literals;
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Statement *Parser::ParseStatementLiteralIdentHelper(StatementParsingFlags flags)
 {
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_STRUCT) {
+    if (StartsNamedDeclaration(lexer::TokenType::KEYW_STRUCT)) {
         return ParseStructStatement(flags, ir::ClassDefinitionModifiers::NONE);
     }
 
@@ -175,8 +175,6 @@ ir::Statement *Parser::ParseStatementBasedOnTokenType(StatementParsingFlags flag
         case lexer::TokenType::KEYW_FINAL:
         case lexer::TokenType::KEYW_CLASS:
             return ParseClassStatement(flags, ir::ClassDefinitionModifiers::NONE);
-        case lexer::TokenType::KEYW_VAR:
-            return ParseVarStatement();
         case lexer::TokenType::KEYW_LET:
             return ParseLetStatement(flags);
         case lexer::TokenType::KEYW_CONST:
@@ -184,7 +182,7 @@ ir::Statement *Parser::ParseStatementBasedOnTokenType(StatementParsingFlags flag
         case lexer::TokenType::KEYW_DEBUGGER:
             return ParseDebuggerStatement();
         case lexer::TokenType::LITERAL_IDENT:
-            if (lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_VAR) {
+            if (StartsNamedDeclaration(lexer::TokenType::KEYW_VAR)) {
                 return ParseVarStatement();
             }
             return ParseStatementLiteralIdentHelper(flags);
@@ -792,9 +790,10 @@ std::tuple<ir::Expression *, ir::Statement *> Parser::ParseForLoopInitializer(bo
     constexpr auto varFlags = VariableParsingFlags::IN_FOR;
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
 
+    if (StartsNamedDeclaration(lexer::TokenType::KEYW_VAR)) {
+        return {nullptr, ParseVariableDeclaration(varFlags | VariableParsingFlags::VAR)};
+    }
     switch (lexer_->GetToken().Type()) {
-        case lexer::TokenType::KEYW_VAR:
-            return {nullptr, ParseVariableDeclaration(varFlags | VariableParsingFlags::VAR)};
         case lexer::TokenType::KEYW_LET:
             return {nullptr, ParseVariableDeclaration(varFlags | VariableParsingFlags::LET)};
         case lexer::TokenType::KEYW_CONST:

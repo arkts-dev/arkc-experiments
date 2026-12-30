@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "checker/typePrinter.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -222,6 +223,15 @@ void SrcDumper::DumpExports(const parser::Program &program)
     }
 }
 
+static const ClassDefinition *EnclosingNamespace(const AstNode *decl)
+{
+    auto *parent = util::Helpers::FindAncestorGivenByType(decl, AstNodeType::CLASS_DEFINITION);
+    if (parent == nullptr || !parent->AsClassDefinition()->IsNamespaceTransformed()) {
+        return nullptr;
+    }
+    return parent->AsClassDefinition();
+}
+
 struct PostDumper final {
     explicit PostDumper(SrcDumper *dumper) : dumper_ {dumper} {}
 
@@ -238,16 +248,8 @@ struct PostDumper final {
     {
         std::vector<const ir::ClassDefinition *> nsChain;
 
-        auto getImmediateNamespace = [](const ir::AstNode *n) {
-            auto classDef = ark::es2panda::util::Helpers::FindAncestorGivenByType(n, ir::AstNodeType::CLASS_DEFINITION);
-            if ((classDef != nullptr) && classDef->AsClassDefinition()->IsNamespaceTransformed()) {
-                return classDef;
-            }
-            return static_cast<const ir::AstNode *>(nullptr);
-        };
-        for (auto classDef = getImmediateNamespace(node); classDef != nullptr;
-             classDef = getImmediateNamespace(classDef)) {
-            ES2PANDA_ASSERT(classDef->AsClassDefinition()->IsNamespaceTransformed());
+        for (auto *classDef = EnclosingNamespace(node); classDef != nullptr; classDef = EnclosingNamespace(classDef)) {
+            nsChain.push_back(classDef);
             nsChain.push_back(classDef->AsClassDefinition());
         }
 
@@ -408,15 +410,6 @@ static bool NamesDeclaration(const varbinder::Variable *binding, const AstNode *
            type->AsObjectType()->TypeArguments().empty() && type->AsObjectType()->GetDeclNode() == decl;
 }
 
-static const ClassDefinition *EnclosingNamespace(const AstNode *decl)
-{
-    auto *parent = util::Helpers::FindAncestorGivenByType(decl, AstNodeType::CLASS_DEFINITION);
-    if (parent == nullptr || !parent->AsClassDefinition()->IsNamespaceTransformed()) {
-        return nullptr;
-    }
-    return parent->AsClassDefinition();
-}
-
 // A qualified spelling must follow public exports of the imported module.
 // The declaration can be published under a different name through a facade.
 static std::string ExportedName(varbinder::Binder *binder, parser::Program *module, const AstNode *decl)
@@ -452,6 +445,45 @@ static bool HasModulePath(const varbinder::Scope *scope, const parser::Program *
         }
     }
     return false;
+}
+
+// A local declaration can hide both the short name and the root std.
+static const char *BuiltinSpelling(const checker::GlobalTypesHolder *globals, const AstNode *decl)
+{
+    if (!decl->IsClassDefinition()) {
+        return nullptr;
+    }
+    using Id = checker::GlobalTypeId;
+    auto id = globals->NameToId(decl->AsClassDefinition()->InternalName());
+    if (!id) {
+        return nullptr;
+    }
+    switch (*id) {
+        case Id::STRING_BUILTIN:
+            return "string";
+        case Id::OBJECT_BUILTIN:
+            return "object";
+        case Id::BIG_INT_BUILTIN:
+            return "bigint";
+        case Id::BOOLEAN_BUILTIN:
+            return "boolean";
+        case Id::CHAR_BUILTIN:
+            return "char";
+        case Id::BYTE_BUILTIN:
+            return "byte";
+        case Id::SHORT_BUILTIN:
+            return "short";
+        case Id::INT_BUILTIN:
+            return "int";
+        case Id::LONG_BUILTIN:
+            return "long";
+        case Id::FLOAT_BUILTIN:
+            return "float";
+        case Id::DOUBLE_BUILTIN:
+            return "double";
+        default:
+            return nullptr;
+    }
 }
 
 std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstNode *decl, std::string_view name)
@@ -509,6 +541,9 @@ std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstN
         if (ir::IsExported(decl) && HasModulePath(scope, root)) {
             return std::string(path) + suffix;
         }
+    }
+    if (auto *builtin = BuiltinSpelling(ctx_->GetChecker()->GetGlobalTypesHolder(), decl)) {
+        return builtin;
     }
     ctx_->GetChecker()->LogError(diagnostic::UNNAMEABLE_EXPORT_TYPE, {name}, site->Start());
     return std::string(name);

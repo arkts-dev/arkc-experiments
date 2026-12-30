@@ -401,13 +401,13 @@ function toMatchArray(match: RegExpExecArray): RegExpMatchArray {
 
 class PrecomputedMatchAllIterator implements IterableIterator<RegExpMatchArray> {
     private results: RegExpMatchArray[]
-    private string: String
+    private input: String
     private hasIndices: boolean
     private index_: int = 0
 
-    constructor(results: RegExpMatchArray[], string: String, hasIndices: boolean) {
+    constructor(results: RegExpMatchArray[], input: String, hasIndices: boolean) {
         this.results = results
-        this.string = string
+        this.input = input
         this.hasIndices = hasIndices
     }
 
@@ -417,8 +417,8 @@ class PrecomputedMatchAllIterator implements IterableIterator<RegExpMatchArray> 
         }
         let result = this.results[this.index_]
         this.index_++
-        result.input = this.string
-        result.postExecProcessing(result, this.string, result.index!, this.hasIndices)
+        result.input = this.input
+        result.postExecProcessing(result, this.input, result.index!, this.hasIndices)
         return new IteratorResult<RegExpMatchArray>(result)
     }
 
@@ -429,12 +429,12 @@ class PrecomputedMatchAllIterator implements IterableIterator<RegExpMatchArray> 
 
 class RegExpStringIterator implements IterableIterator<RegExpMatchArray> {
     private regexp: RegExp
-    private string: String
+    private input: String
     private returned: boolean
 
-    constructor(regexp: RegExp, string: String) {
+    constructor(regexp: RegExp, input: String) {
         this.regexp = regexp
-        this.string = string
+        this.input = input
         this.returned = false
     }
 
@@ -442,7 +442,7 @@ class RegExpStringIterator implements IterableIterator<RegExpMatchArray> {
         if (this.returned) {
             return new IteratorResult<RegExpMatchArray>()
         }
-        let match = this.regexp.exec(this.string)
+        let match = this.regexp.exec(this.input)
         if (match == null) {
             return new IteratorResult<RegExpMatchArray>()
         }

@@ -54,23 +54,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "string",
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 9,
-                        "program": "declare_iface.d.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 15,
-                        "program": "declare_iface.d.ets"
-                      }
-                    }
-                  },
+                  "type": "BuiltinType",
+                  "name": "string",
                   "loc": {
                     "start": {
                       "line": 17,
@@ -164,23 +149,8 @@
                           "type": "Identifier",
                           "name": "f1",
                           "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "string",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 9,
-                                  "program": "declare_iface.d.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 15,
-                                  "program": "declare_iface.d.ets"
-                                }
-                              }
-                            },
+                            "type": "BuiltinType",
+                            "name": "string",
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -328,23 +298,8 @@
                       "type": "Identifier",
                       "name": "p",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 12,
-                              "program": "declare_iface.d.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 18,
-                              "program": "declare_iface.d.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -386,7 +341,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "double",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -494,7 +450,8 @@
                       "type": "Identifier",
                       "name": "p",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 19,
@@ -536,7 +493,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 19,

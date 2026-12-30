@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-class /* @@ label */yield{
-  a : string = "15";
-}
+class yield { value: int = 42 }
+function read(x: yield): int { return x.value }
+class /* @@ duplicate */yield {}
 
-
-/* @@@ label Error Syntax error ESY0145: This name is reserved and cannot be used for a user-defined type. */
+/* @@@ duplicate Error Semantic error ESE0369: Identifier 'yield' has already been declared. */

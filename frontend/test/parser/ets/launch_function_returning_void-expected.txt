@@ -286,7 +286,8 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "PrimitiveType",
+                                    "type": "BuiltinType",
+                                    "name": "void",
                                     "loc": {
                                       "start": {
                                         "line": 21,

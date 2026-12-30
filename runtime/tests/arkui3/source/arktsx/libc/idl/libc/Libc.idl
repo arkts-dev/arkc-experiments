@@ -75,9 +75,9 @@ interface Libc {
     static String bufferToString(buffer data, i32 offset, i32 length, (Out<i32> or undefined) usedBytes);
     static String directBufferToString(pointer data, i32 dataLength, i32 offset, i32 length, (Out<i32> or undefined) usedBytes);
     // Array buffer to string.
-    static void stringToBuffer(String string, buffer data, i32 offset, i32 length);
+    static void stringToBuffer(String text, buffer data, i32 offset, i32 length);
     // Array buffer to data.
-    static i32 stringToData(String string, pointer data, i32 offset, i32 length);
+    static i32 stringToData(String text, pointer data, i32 offset, i32 length);
     // Memory copy utility
     static void memoryCopy(pointer destination, i32 destinationLength, pointer source, i32 sourceLength);
     /// Buffer copy

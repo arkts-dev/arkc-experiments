@@ -23,23 +23,8 @@
         "type": "Tuple",
         "types": [
           {
-            "type": "TypeReference",
-            "name": {
-              "type": "Identifier",
-              "name": "number",
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 21,
-                  "program": "tuple_types_13.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 27,
-                  "program": "tuple_types_13.ets"
-                }
-              }
-            },
+            "type": "BuiltinType",
+            "name": "number",
             "loc": {
               "start": {
                 "line": 16,
@@ -54,23 +39,8 @@
             }
           },
           {
-            "type": "TypeReference",
-            "name": {
-              "type": "Identifier",
-              "name": "string",
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 29,
-                  "program": "tuple_types_13.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 35,
-                  "program": "tuple_types_13.ets"
-                }
-              }
-            },
+            "type": "BuiltinType",
+            "name": "string",
             "loc": {
               "start": {
                 "line": 16,
@@ -85,23 +55,8 @@
             }
           },
           {
-            "type": "TypeReference",
-            "name": {
-              "type": "Identifier",
-              "name": "string",
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 37,
-                  "program": "tuple_types_13.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 43,
-                  "program": "tuple_types_13.ets"
-                }
-              }
-            },
+            "type": "BuiltinType",
+            "name": "string",
             "loc": {
               "start": {
                 "line": 16,

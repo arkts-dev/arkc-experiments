@@ -986,11 +986,18 @@ export namespace Inner { export class Item { n: int = 38 } }
          "new arguments<I>(eval())", "M.Bin<M.Item>", "v.value.n", 42),
         ("", '"word"', "std.core.String", "v.length", 4),
         ("", "42", "int", "v", 42),
+        ("", "3n", "bigint", "v.toString()", 3),
+        ("", "2.5", "number", "v * 2", 5),
+        ("", "new object()", "object", "v instanceof object", "true"),
     ]:
         provider.write_text(f"""module shapes.provider
 {imports}
 export class String {{}}
 export class Int {{}}
+export class BigInt {{}}
+export class Double {{}}
+export class Object {{}}
+export class std {{}}
 export class Item {{ n: int = 100 }}
 export class Bin<T> {{}}
 export default ({expression})

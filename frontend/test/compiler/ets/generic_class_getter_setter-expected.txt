@@ -119,23 +119,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "number",
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 17,
-                        "program": "generic_class_getter_setter.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 23,
-                        "program": "generic_class_getter_setter.ets"
-                      }
-                    }
-                  },
+                  "type": "BuiltinType",
+                  "name": "number",
                   "loc": {
                     "start": {
                       "line": 17,
@@ -277,23 +262,8 @@
                           "type": "Identifier",
                           "name": "a0",
                           "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "number",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 18,
-                                  "program": "generic_class_getter_setter.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 24,
-                                  "program": "generic_class_getter_setter.ets"
-                                }
-                              }
-                            },
+                            "type": "BuiltinType",
+                            "name": "number",
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -603,7 +573,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 21,
@@ -629,23 +600,8 @@
                             "type": "Identifier",
                             "name": "memb",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 22,
-                                    "column": 15,
-                                    "program": "generic_class_getter_setter.ets"
-                                  },
-                                  "end": {
-                                    "line": 22,
-                                    "column": 21,
-                                    "program": "generic_class_getter_setter.ets"
-                                  }
-                                }
-                              },
+                              "type": "BuiltinType",
+                              "name": "number",
                               "loc": {
                                 "start": {
                                   "line": 22,

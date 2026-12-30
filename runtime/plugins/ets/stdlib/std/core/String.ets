@@ -82,9 +82,9 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * Constructs String from Any
      *
-     * @param { Any } object initializer
+     * @param { Any } value initializer
      */
-    public native constructor(object: Any)
+    public native constructor(value: Any)
 
     /**
      * Creates a new instance of a String
@@ -2010,9 +2010,3 @@ class StringIterator implements IterableIterator<String> {
         return new IteratorResult<String>(String.fromCharCode(highValue.toInt(), lowValue.toInt()));
     }
 }
-
-/**
- * `string` is an alias for type `String`
- * @typedef String string
- */
-export type string = String;

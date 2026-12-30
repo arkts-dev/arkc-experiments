@@ -52,16 +52,23 @@ class AniAnnotationTest(unittest.TestCase):
             dest.mkdir()
             for path, hashes in INVENTORY.items():
                 package = path.split('/')[0]
-                with self.subTest(package=package):
-                    raw = archive.read('packages/' + path)
-                    original = source / 'framework.ets'
-                    binding = dest / 'framework.ets'
-                    original.write_bytes(raw)
+                with self.subTest(path=path):
+                    for key in INVENTORY:
+                        if key.startswith(package + '/'):
+                            (source / pathlib.Path(key).name).write_bytes(archive.read('packages/' + key))
+                    original = source / pathlib.Path(path).name
+                    binding = dest / original.name
+                    raw = original.read_bytes()
                     binding.write_bytes(raw)
                     ADAPT(package, source, dest)
                     adapted = binding.read_bytes()
                     self.assertEqual(hashlib.sha256(adapted).hexdigest(), hashes['adapted'])
-                    self.assertEqual(adapted.count(b'import { ani } from "arkruntime";'), 1)
+                    self.assertEqual(adapted.count(b'import { ani } from "arkruntime";'), int(original.name == 'framework.ets'))
+                    if package in ('arktsx.libc', 'arktsx.curl'):
+                        self.assertIn(b'(text: String,', adapted)
+                        self.assertNotIn(b'(string', adapted)
+                        if original.name != 'framework.ets':
+                            self.assertIn(b'(text, ', adapted)
                     expected = FORCE_CONTEXT.get(package, set())
                     self.assertEqual(adapted.count(b'@ani.unsafe.Direct'), raw.count(b'@ani.unsafe.Direct') - len(expected))
                     self.assertEqual(set(DIRECT.findall(raw)) - set(DIRECT.findall(adapted)), expected)

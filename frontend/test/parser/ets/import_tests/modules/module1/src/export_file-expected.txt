@@ -20,23 +20,8 @@
         }
       },
       "typeAnnotation": {
-        "type": "TypeReference",
-        "name": {
-          "type": "Identifier",
-          "name": "number",
-          "loc": {
-            "start": {
-              "line": 16,
-              "column": 19,
-              "program": "export_file.ets"
-            },
-            "end": {
-              "line": 16,
-              "column": 25,
-              "program": "export_file.ets"
-            }
-          }
-        },
+        "type": "BuiltinType",
+        "name": "number",
         "loc": {
           "start": {
             "line": 16,

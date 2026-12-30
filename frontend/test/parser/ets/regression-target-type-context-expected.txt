@@ -76,7 +76,8 @@
                       "type": "Identifier",
                       "name": "arg0",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -122,7 +123,8 @@
                       "type": "Identifier",
                       "name": "arg1",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -168,7 +170,8 @@
                       "type": "Identifier",
                       "name": "arg2",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -214,7 +217,8 @@
                       "type": "Identifier",
                       "name": "arg3",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -260,7 +264,8 @@
                       "type": "Identifier",
                       "name": "arg4",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -306,7 +311,8 @@
                       "type": "Identifier",
                       "name": "arg5",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -352,7 +358,8 @@
                       "type": "Identifier",
                       "name": "arg6",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -502,7 +509,8 @@
                       "type": "Identifier",
                       "name": "arg0",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -548,7 +556,8 @@
                       "type": "Identifier",
                       "name": "arg1",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -594,7 +603,8 @@
                       "type": "Identifier",
                       "name": "arg2",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -640,7 +650,8 @@
                       "type": "Identifier",
                       "name": "arg3",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -686,7 +697,8 @@
                       "type": "Identifier",
                       "name": "arg4",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -732,7 +744,8 @@
                       "type": "Identifier",
                       "name": "arg5",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -778,7 +791,8 @@
                       "type": "Identifier",
                       "name": "arg6",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -820,7 +834,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "boolean",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -970,7 +985,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 24,
@@ -996,7 +1012,8 @@
                             "type": "Identifier",
                             "name": "x",
                             "typeAnnotation": {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "boolean",
                               "loc": {
                                 "start": {
                                   "line": 25,
@@ -1331,7 +1348,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "double",
                   "loc": {
                     "start": {
                       "line": 28,
@@ -1840,7 +1858,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "double",
                   "loc": {
                     "start": {
                       "line": 37,
@@ -1866,7 +1885,8 @@
                             "type": "Identifier",
                             "name": "ret",
                             "typeAnnotation": {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "double",
                               "loc": {
                                 "start": {
                                   "line": 38,

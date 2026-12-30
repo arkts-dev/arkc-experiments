@@ -231,7 +231,7 @@ function CoverSlideBody(title: string, subtitle: string, kicker: string, opaque:
 /** Full-bleed section break: big number, title, accent bar, subtitle. */
 @memo
 export function SectionDivider(
-    number: string,
+    sectionNumber: string,
     title: string,
     subtitle: string = "",
     background: PresoBackgroundKind = PresoBackgroundKind.None,
@@ -240,17 +240,17 @@ export function SectionDivider(
 ): void {
     if (background == PresoBackgroundKind.Image) {
         ImageBackground(backgroundImage, (): void => {
-            SectionDividerBody(number, title, subtitle, false, icon)
+            SectionDividerBody(sectionNumber, title, subtitle, false, icon)
         })
     } else {
         SlideBackground(background) {
-            SectionDividerBody(number, title, subtitle, background == PresoBackgroundKind.None, icon)
+            SectionDividerBody(sectionNumber, title, subtitle, background == PresoBackgroundKind.None, icon)
         }
     }
 }
 
 @memo
-function SectionDividerBody(number: string, title: string, subtitle: string, opaque: boolean, icon: string = ""): void {
+function SectionDividerBody(sectionNumber: string, title: string, subtitle: string, opaque: boolean, icon: string = ""): void {
     const theme = currentSlideTheme()
     Container({
         widthPolicy: SizePolicy.Stretched,
@@ -267,7 +267,7 @@ function SectionDividerBody(number: string, title: string, subtitle: string, opa
             if (icon != "") {
                 IconByPathSVG(48, icon, { foreground: theme.accent })
             }
-            Text(number, { fontSize: theme.displaySize, color: theme.accent, fontFamily: theme.fontFamily })
+            Text(sectionNumber, { fontSize: theme.displaySize, color: theme.accent, fontFamily: theme.fontFamily })
             Text(title, { fontSize: theme.titleSize, color: theme.textPrimary, fontFamily: theme.fontFamily })
             Container({
                 width: 120,
@@ -633,7 +633,7 @@ export function AgendaSlide(
 }
 
 @memo
-function AgendaRow(number: string, label: string): void {
+function AgendaRow(itemNumber: string, label: string): void {
     const theme = currentSlideTheme()
     Row({
         contentGap: theme.gap,
@@ -641,7 +641,7 @@ function AgendaRow(number: string, label: string): void {
         widthPolicy: SizePolicy.Stretched,
         heightPolicy: SizePolicy.Wrapped,
     }) {
-        Text(number, { fontSize: theme.subtitleSize, color: theme.accent, fontFamily: theme.fontFamily })
+        Text(itemNumber, { fontSize: theme.subtitleSize, color: theme.accent, fontFamily: theme.fontFamily })
         Text(label, { fontSize: theme.titleSize, color: theme.textPrimary, fontFamily: theme.fontFamily })
     }
 }
@@ -705,7 +705,7 @@ export function StepsSlide(
  * The billboard's `StepsFlow` draws the same idiom; the two must agree or a
  * process renders differently in a deck and on a board.
  */
-function StepItem(index: int, number: string, label: string, detail: string, icon?: string): void {
+function StepItem(index: int, stepNumber: string, label: string, detail: string, icon?: string): void {
     const theme = currentSlideTheme()
     Column({
         contentGap: 12,
@@ -724,7 +724,7 @@ function StepItem(index: int, number: string, label: string, detail: string, ico
                 // @SuppressWarnings("redundant-non-null-assertion")
                 IconByPathSVG(30, icon!, { foreground: theme.onAccentAt(index) })
             } else {
-                Text(number, { fontSize: theme.subtitleSize, color: theme.onAccentAt(index), fontFamily: theme.fontFamily })
+                Text(stepNumber, { fontSize: theme.subtitleSize, color: theme.onAccentAt(index), fontFamily: theme.fontFamily })
             }
         }
         Text(label, { fontSize: theme.bodySize, color: theme.textPrimary, fontFamily: theme.fontFamily })

@@ -76,7 +76,8 @@
                       "type": "Identifier",
                       "name": "x",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -139,7 +140,8 @@
                       "typeAnnotation": {
                         "type": "TSArrayType",
                         "elementType": {
-                          "type": "PrimitiveType",
+                          "type": "BuiltinType",
+                          "name": "int",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -195,7 +197,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "int",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -337,7 +340,8 @@
                           "type": "Identifier",
                           "name": "x",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "int",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -383,7 +387,8 @@
                           "type": "Identifier",
                           "name": "y",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "int",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -429,7 +434,8 @@
                           "type": "Identifier",
                           "name": "gensym%%_1",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "int",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -471,7 +477,8 @@
                       }
                     ],
                     "returnType": {
-                      "type": "PrimitiveType",
+                      "type": "BuiltinType",
+                      "name": "int",
                       "loc": {
                         "start": {
                           "line": 20,

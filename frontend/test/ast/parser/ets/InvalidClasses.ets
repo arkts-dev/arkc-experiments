@@ -105,6 +105,7 @@ interface I1 {
 /* @@? 58:1 Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
 /* @@? 58:9 Error Syntax error ESY0203: At the top level, 'native' applies only to functions, getters and setters. */
 /* @@? 62:9 Error Syntax error ESY0030: Access modifiers are not allowed on local classes, local interfaces or their members. */
+/* @@? 61:5 Error Syntax error ESY0040: Class declarations are not allowed here. */
 /* @@? 65:5 Error Syntax error ESY0040: Interface declarations are not allowed here. */
 /* @@? 66:9 Error Syntax error ESY0030: Access modifiers are not allowed on local classes, local interfaces or their members. */
 /* @@? 66:18 Error Syntax error ESY0032: A private interface method requires a body. */
@@ -114,5 +115,5 @@ interface I1 {
 /* @@? 72:13 Error Syntax error ESY0119: An interface field requires a type annotation. */
 /* @@? 72:14 Error Syntax error ESY0138: Expected a type. */
 /* @@? 78:8 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 78:8 Error Semantic error ESE0144: Type 'number' cannot be used here. */
+/* @@? 78:8 Error Syntax error ESY0227: Unexpected token 'number'. */
 /* @@? 79:1 Error Syntax error ESY0227: Unexpected token '}'. */

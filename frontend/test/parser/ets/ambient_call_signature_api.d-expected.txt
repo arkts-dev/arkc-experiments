@@ -76,23 +76,8 @@
                       "type": "Identifier",
                       "name": "a",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "number",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 8,
-                              "program": "ambient_call_signature_api.d.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 14,
-                              "program": "ambient_call_signature_api.d.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -134,23 +119,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "number",
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 16,
-                        "program": "ambient_call_signature_api.d.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 22,
-                        "program": "ambient_call_signature_api.d.ets"
-                      }
-                    }
-                  },
+                  "type": "BuiltinType",
+                  "name": "number",
                   "loc": {
                     "start": {
                       "line": 17,

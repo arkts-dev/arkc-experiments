@@ -898,10 +898,10 @@ export function DenseOrgSlide(
     root: OrgNode,
     subtitle: string = "",
     section: string = "",
-    number: string = "",
+    slideNumber: string = "",
     options?: OrgChartOptions,
 ): void {
     DenseSlide(title, (): void => {
         OrgChart(root, options)
-    }, subtitle, section, number)
+    }, subtitle, section, slideNumber)
 }

@@ -135,7 +135,8 @@ After phase CheckerPhase:
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "boolean",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -174,7 +175,8 @@ After phase CheckerPhase:
                           }
                         },
                         "right": {
-                          "type": "PrimitiveType",
+                          "type": "BuiltinType",
+                          "name": "long",
                           "loc": {
                             "start": {
                               "line": 21,

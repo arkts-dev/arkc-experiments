@@ -1120,16 +1120,16 @@ class ProxyHandler implements reflect.InvocationHandler {
     }
 }
 
-function createProxy<T extends Object>(object: T): reflect.Proxy {
-    const ifaces = Type.of(object).getInterfaces()
+function createProxy<T extends Object>(target: T): reflect.Proxy {
+    const ifaces = Type.of(target).getInterfaces()
     const linker = Type.current().getLinker()
-    const handler = new ProxyHandler(object)
+    const handler = new ProxyHandler(target)
     return reflect.Proxy.create(linker, ifaces, handler)
 }
 
-function getProxyHandler<T extends Object>(object: T): ProxyHandler | undefined {
-    if (object instanceof reflect.Proxy) {
-        const handler = object.getHandler()
+function getProxyHandler<T extends Object>(target: T): ProxyHandler | undefined {
+    if (target instanceof reflect.Proxy) {
+        const handler = target.getHandler()
         if (handler instanceof ProxyHandler) {
             return handler
         }

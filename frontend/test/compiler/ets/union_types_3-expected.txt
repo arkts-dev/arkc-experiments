@@ -85,7 +85,8 @@
                               "type": "UnionType",
                               "types": [
                                 {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "int",
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -131,7 +132,8 @@
                                   }
                                 },
                                 {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "boolean",
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -292,7 +294,8 @@
                                 }
                               },
                               "typeAnnotation": {
-                                "type": "PrimitiveType",
+                                "type": "BuiltinType",
+                                "name": "int",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -547,7 +550,8 @@
                                 }
                               },
                               "typeAnnotation": {
-                                "type": "PrimitiveType",
+                                "type": "BuiltinType",
+                                "name": "int",
                                 "loc": {
                                   "start": {
                                     "line": 20,
@@ -799,7 +803,8 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "boolean",
                               "loc": {
                                 "start": {
                                   "line": 22,
@@ -1251,7 +1256,8 @@
                                   }
                                 },
                                 {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "boolean",
                                   "loc": {
                                     "start": {
                                       "line": 25,
@@ -1702,7 +1708,8 @@
                                   }
                                 },
                                 {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "boolean",
                                   "loc": {
                                     "start": {
                                       "line": 29,
@@ -1717,7 +1724,8 @@
                                   }
                                 },
                                 {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "int",
                                   "loc": {
                                     "start": {
                                       "line": 29,
@@ -1732,7 +1740,8 @@
                                   }
                                 },
                                 {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "double",
                                   "loc": {
                                     "start": {
                                       "line": 29,
@@ -1890,7 +1899,8 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "PrimitiveType",
+                              "type": "BuiltinType",
+                              "name": "boolean",
                               "loc": {
                                 "start": {
                                   "line": 30,
@@ -2020,7 +2030,8 @@
                                   }
                                 },
                                 {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "boolean",
                                   "loc": {
                                     "start": {
                                       "line": 31,
@@ -2035,7 +2046,8 @@
                                   }
                                 },
                                 {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "int",
                                   "loc": {
                                     "start": {
                                       "line": 31,
@@ -2050,7 +2062,8 @@
                                   }
                                 },
                                 {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "double",
                                   "loc": {
                                     "start": {
                                       "line": 31,

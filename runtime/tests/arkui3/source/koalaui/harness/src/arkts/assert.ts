@@ -32,7 +32,7 @@ export class Assert {
      * Asserts that object is truthy.
      *
      * T   Type of object.
-     * @param object   Object to test.
+     * @param container   Object to test.
      * @param message    Message to display on error.
      */
     static isOk<T>(value: T, message?: string): void {
@@ -758,11 +758,11 @@ export class Assert {
      * of own enumerable string keys.
      *
      * T   Type of object
-     * @param object   Actual value.
+     * @param container   Actual value.
      * @param message   Message to display on error.
      */
-    static isEmpty<T>(object: T, message?: string): void {
-        const size = getContainerSize(object)
+    static isEmpty<T>(container: T, message?: string): void {
+        const size = getContainerSize(container)
         if (size != 0) Assert.fail(message ?? (size < 0 ? "unsupported container" : "container is not empty unexpectedly"))
     }
 
@@ -775,8 +775,8 @@ export class Assert {
      * @param object   Object to test.
      * @param message    Message to display on error.
      */
-    static isNotEmpty<T>(object: T, message?: string): void {
-        const size = getContainerSize(object)
+    static isNotEmpty<T>(container: T, message?: string): void {
+        const size = getContainerSize(container)
         if (size <= 0) Assert.fail(message ?? (size < 0 ? "unsupported container" : "container is empty unexpectedly"))
     }
 }

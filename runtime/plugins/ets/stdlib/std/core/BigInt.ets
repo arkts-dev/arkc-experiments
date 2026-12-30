@@ -16,13 +16,6 @@
 module std.core part
 
 /**
- * `bigint` is an alias for type `BigInt`
- *
- * @typedef { BigInt } bigint
- */
-export type bigint = BigInt
-
-/**
  * Options for BigInt.toLocaleString method.
  */
 export interface BigIntToLocaleStringOptions {

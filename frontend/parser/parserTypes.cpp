@@ -27,7 +27,6 @@
 #include "ir/ets/module.h"
 #include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
-#include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
@@ -84,19 +83,6 @@ ir::TypeNode *Parser::ParseFunctionReturnType([[maybe_unused]] ParserStatus stat
     return ParseTypeAnnotation(&options);
 }
 
-ir::TypeNode *Parser::ParsePrimitiveType(TypeAnnotationParsingOptions *options, ir::PrimitiveKind type)
-{
-    if (((*options) & TypeAnnotationParsingOptions::DISALLOW_PRIMARY_TYPE) != 0) {
-        LogError(diagnostic::UNEXPECTED_PRIMITIVE_TYPE);
-    }
-
-    auto *const typeAnnotation = AllocNode<ir::PrimitiveType>(type, Allocator());
-    ES2PANDA_ASSERT(typeAnnotation != nullptr);
-    typeAnnotation->SetRange(Lexer()->GetToken().Loc());
-    Lexer()->NextToken();
-    return typeAnnotation;
-}
-
 ir::TypeNode *Parser::ParseUnionType(ir::TypeNode *const firstType)
 {
     ArenaVector<ir::TypeNode *> types(Allocator()->Adapter());
@@ -119,45 +105,6 @@ ir::TypeNode *Parser::ParseUnionType(ir::TypeNode *const firstType)
     return unionType;
 }
 
-ir::TypeNode *Parser::GetTypeAnnotationOfPrimitiveType([[maybe_unused]] lexer::TokenType tokenType,
-                                                       TypeAnnotationParsingOptions *options)
-{
-    ir::TypeNode *typeAnnotation = nullptr;
-    switch (tokenType) {
-        case lexer::TokenType::KEYW_BOOLEAN:
-            typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveKind::BOOLEAN);
-            break;
-        case lexer::TokenType::KEYW_DOUBLE:
-            typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveKind::DOUBLE);
-            break;
-        case lexer::TokenType::KEYW_BYTE:
-            typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveKind::BYTE);
-            break;
-        case lexer::TokenType::KEYW_FLOAT:
-            typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveKind::FLOAT);
-            break;
-        case lexer::TokenType::KEYW_SHORT:
-            typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveKind::SHORT);
-            break;
-        case lexer::TokenType::KEYW_INT:
-            typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveKind::INT);
-            break;
-        case lexer::TokenType::KEYW_CHAR:
-            typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveKind::CHAR);
-            break;
-        case lexer::TokenType::KEYW_LONG:
-            typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveKind::LONG);
-            break;
-        case lexer::TokenType::KEYW_VOID:
-            typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveKind::VOID);
-            break;
-        default:
-            typeAnnotation = ParseTypeReference(options);
-            break;
-    }
-    return typeAnnotation;
-}
-
 ir::TypeNode *Parser::ParseFunctionType(TypeAnnotationParsingOptions *options)
 {
     auto startLoc = Lexer()->GetToken().Start();
@@ -175,7 +122,7 @@ ir::TypeNode *Parser::ParseFunctionType(TypeAnnotationParsingOptions *options)
         // Keep the enclosing delimiter or initializer intact. A colon often introduces
         // a return type written as in a function declaration.
         if (token.Type() == lexer::TokenType::PUNCTUATOR_COLON ||
-            (!token.NewLine() && (token.IsLiteral() || IsPrimitiveType(token.KeywordType())))) {
+            (!token.NewLine() && (token.IsLiteral() || lexer::Token::IsBuiltinType(token.KeywordType())))) {
             SkipInvalidTypeTail();
         }
         return AllocBrokenType({startLoc, Lexer()->GetToken().Start()});
@@ -328,9 +275,9 @@ std::pair<ir::TypeNode *, bool> Parser::GetTypeAnnotationFromToken(TypeAnnotatio
         return ParseNonNullableType(options);
     }
 
-    if (IsPrimitiveType(Lexer()->GetToken().KeywordType()) ||
-        Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        return {ParseLiteralIdent(options), true};
+    const auto &token = Lexer()->GetToken();
+    if (lexer::Token::IsBuiltinType(token.KeywordType()) || token.Type() == lexer::TokenType::LITERAL_IDENT) {
+        return {ParseTypeReference(options), true};
     }
 
     ir::TypeNode *typeAnnotation;
@@ -475,7 +422,7 @@ ir::TypeNode *Parser::ParseThisType(TypeAnnotationParsingOptions *options)
 ir::TypeNode *Parser::CreateErrorForWrongArrayType(lexer::SourcePosition &startPos)
 {
     auto const &token = Lexer()->GetToken();
-    if (token.IsLiteral() || IsPrimitiveType(token.KeywordType()) ||
+    if (token.IsLiteral() || lexer::Token::IsBuiltinType(token.KeywordType()) ||
         token.Type() == lexer::TokenType::PUNCTUATOR_MINUS) {
         LogError(diagnostic::UNSUPPORTED_INDEXED_ACCESS_TYPE, {}, startPos);
         SkipInvalidTypeTail();
@@ -575,6 +522,28 @@ static bool IsReadonlyApplicableType(ir::TypeNode *typeNode)
     return typeNode->IsTSArrayType() || typeNode->IsTuple() || typeNode->IsTypeReference();
 }
 
+bool Parser::ConsumeReadonlyTypeModifier(TypeAnnotationParsingOptions options)
+{
+    using TT = lexer::TokenType;
+    if (Lexer()->GetToken().KeywordType() != TT::KEYW_READONLY) {
+        return false;
+    }
+
+    auto next = PeekToken();
+    auto type = next.Type();
+    // In new readonly() the parentheses start the constructor arguments.
+    bool construct = (options & TypeAnnotationParsingOptions::POTENTIAL_NEW_ARRAY) != 0;
+    bool startsType = next.IsLiteral() || lexer::Token::IsBuiltinType(type) || type == TT::KEYW_UNDEFINED ||
+                      type == TT::KEYW_THIS || type == TT::PUNCTUATOR_AT ||
+                      (!construct && (type == TT::PUNCTUATOR_LEFT_PARENTHESIS ||
+                                      type == TT::PUNCTUATOR_LEFT_SQUARE_BRACKET));
+    if (next.NewLine() || !startsType) {
+        return false;
+    }
+    Lexer()->NextToken();
+    return true;
+}
+
 ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)
 {
     const auto startPos = Lexer()->GetToken().Start();
@@ -585,7 +554,7 @@ ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)
         return AllocBrokenType(Lexer()->GetToken().Loc());
     }
 
-    bool hasReadonly = Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_READONLY);
+    const bool hasReadonly = ConsumeReadonlyTypeModifier(*options);
 
     auto typeAnnotation = ParseTypeAnnotationNoPreferParam(options);
     if (hasReadonly && !typeAnnotation->IsBrokenTypeNode()) {
@@ -625,7 +594,8 @@ void Parser::SkipInvalidTypeTail()
         }
         if (token.NewLine() && (kind == TT::KEYW_LET || kind == TT::KEYW_CONST || kind == TT::KEYW_EXPORT ||
                                 kind == TT::KEYW_CLASS || kind == TT::KEYW_FUNCTION || kind == TT::KEYW_INTERFACE ||
-                                kind == TT::KEYW_ENUM || token.KeywordType() == TT::KEYW_TYPE || IsNamespaceDecl())) {
+                                kind == TT::KEYW_ENUM || token.KeywordType() == TT::KEYW_TYPE ||
+                                StartsNamedDeclaration(TT::KEYW_NAMESPACE))) {
             return;
         }
         if (depth == 0) {

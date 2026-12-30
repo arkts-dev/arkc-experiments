@@ -76,7 +76,8 @@
                       "type": "Identifier",
                       "name": "m0",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -122,7 +123,8 @@
                       "type": "Identifier",
                       "name": "m1",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 19,
@@ -168,7 +170,8 @@
                       "type": "Identifier",
                       "name": "m2",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -214,7 +217,8 @@
                       "type": "Identifier",
                       "name": "m3",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 21,
@@ -260,7 +264,8 @@
                       "type": "Identifier",
                       "name": "m4",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 22,
@@ -306,7 +311,8 @@
                       "type": "Identifier",
                       "name": "m5",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 23,
@@ -352,7 +358,8 @@
                       "type": "Identifier",
                       "name": "m6",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 24,
@@ -398,7 +405,8 @@
                       "type": "Identifier",
                       "name": "m7",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 25,
@@ -444,7 +452,8 @@
                       "type": "Identifier",
                       "name": "m8",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 26,
@@ -490,7 +499,8 @@
                       "type": "Identifier",
                       "name": "m9",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 27,
@@ -536,7 +546,8 @@
                       "type": "Identifier",
                       "name": "m10",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 28,
@@ -582,7 +593,8 @@
                       "type": "Identifier",
                       "name": "m11",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 29,
@@ -628,7 +640,8 @@
                       "type": "Identifier",
                       "name": "m12",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 30,
@@ -674,7 +687,8 @@
                       "type": "Identifier",
                       "name": "m13",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 31,
@@ -720,7 +734,8 @@
                       "type": "Identifier",
                       "name": "m14",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 32,
@@ -766,7 +781,8 @@
                       "type": "Identifier",
                       "name": "m15",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 33,
@@ -812,7 +828,8 @@
                       "type": "Identifier",
                       "name": "m16",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 34,
@@ -858,7 +875,8 @@
                       "type": "Identifier",
                       "name": "m17",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 35,
@@ -904,7 +922,8 @@
                       "type": "Identifier",
                       "name": "m18",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 36,
@@ -950,7 +969,8 @@
                       "type": "Identifier",
                       "name": "m19",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 37,
@@ -996,7 +1016,8 @@
                       "type": "Identifier",
                       "name": "m20",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 38,
@@ -1042,7 +1063,8 @@
                       "type": "Identifier",
                       "name": "m21",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 39,
@@ -1088,7 +1110,8 @@
                       "type": "Identifier",
                       "name": "m22",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 40,
@@ -1134,7 +1157,8 @@
                       "type": "Identifier",
                       "name": "m23",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 41,
@@ -1180,7 +1204,8 @@
                       "type": "Identifier",
                       "name": "m24",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 42,
@@ -1226,7 +1251,8 @@
                       "type": "Identifier",
                       "name": "m25",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 43,
@@ -1272,7 +1298,8 @@
                       "type": "Identifier",
                       "name": "m26",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 44,
@@ -1318,7 +1345,8 @@
                       "type": "Identifier",
                       "name": "m27",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 45,
@@ -1364,7 +1392,8 @@
                       "type": "Identifier",
                       "name": "m28",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 46,
@@ -1410,7 +1439,8 @@
                       "type": "Identifier",
                       "name": "m29",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 47,
@@ -1456,7 +1486,8 @@
                       "type": "Identifier",
                       "name": "m30",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 48,
@@ -1502,7 +1533,8 @@
                       "type": "Identifier",
                       "name": "m31",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 49,
@@ -1548,7 +1580,8 @@
                       "type": "Identifier",
                       "name": "m32",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 50,
@@ -1594,7 +1627,8 @@
                       "type": "Identifier",
                       "name": "m33",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 51,
@@ -1640,7 +1674,8 @@
                       "type": "Identifier",
                       "name": "m34",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 52,
@@ -1686,7 +1721,8 @@
                       "type": "Identifier",
                       "name": "m35",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 53,
@@ -1732,7 +1768,8 @@
                       "type": "Identifier",
                       "name": "m36",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 54,
@@ -1778,7 +1815,8 @@
                       "type": "Identifier",
                       "name": "m37",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 55,
@@ -1824,7 +1862,8 @@
                       "type": "Identifier",
                       "name": "m38",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 56,
@@ -1870,7 +1909,8 @@
                       "type": "Identifier",
                       "name": "m39",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 57,
@@ -1916,7 +1956,8 @@
                       "type": "Identifier",
                       "name": "m40",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 58,
@@ -1962,7 +2003,8 @@
                       "type": "Identifier",
                       "name": "m41",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 59,
@@ -2008,7 +2050,8 @@
                       "type": "Identifier",
                       "name": "m42",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 60,
@@ -2054,7 +2097,8 @@
                       "type": "Identifier",
                       "name": "m43",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 61,
@@ -2100,7 +2144,8 @@
                       "type": "Identifier",
                       "name": "m44",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 62,
@@ -2146,7 +2191,8 @@
                       "type": "Identifier",
                       "name": "m45",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 63,
@@ -2192,7 +2238,8 @@
                       "type": "Identifier",
                       "name": "m46",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 64,
@@ -2238,7 +2285,8 @@
                       "type": "Identifier",
                       "name": "m47",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 65,
@@ -2284,7 +2332,8 @@
                       "type": "Identifier",
                       "name": "m48",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 66,
@@ -2330,7 +2379,8 @@
                       "type": "Identifier",
                       "name": "m49",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 67,
@@ -2376,7 +2426,8 @@
                       "type": "Identifier",
                       "name": "m50",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 68,
@@ -2422,7 +2473,8 @@
                       "type": "Identifier",
                       "name": "m51",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 69,
@@ -2468,7 +2520,8 @@
                       "type": "Identifier",
                       "name": "m52",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 70,
@@ -2514,7 +2567,8 @@
                       "type": "Identifier",
                       "name": "m53",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 71,
@@ -2560,7 +2614,8 @@
                       "type": "Identifier",
                       "name": "m54",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 72,
@@ -2606,7 +2661,8 @@
                       "type": "Identifier",
                       "name": "m55",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 73,
@@ -2652,7 +2708,8 @@
                       "type": "Identifier",
                       "name": "m56",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 74,
@@ -2698,7 +2755,8 @@
                       "type": "Identifier",
                       "name": "m57",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 75,
@@ -2744,7 +2802,8 @@
                       "type": "Identifier",
                       "name": "m58",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 76,
@@ -2790,7 +2849,8 @@
                       "type": "Identifier",
                       "name": "m59",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 77,
@@ -2836,7 +2896,8 @@
                       "type": "Identifier",
                       "name": "m60",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 78,
@@ -2882,7 +2943,8 @@
                       "type": "Identifier",
                       "name": "m61",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 79,
@@ -2928,7 +2990,8 @@
                       "type": "Identifier",
                       "name": "m62",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 80,
@@ -2974,7 +3037,8 @@
                       "type": "Identifier",
                       "name": "m63",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 81,
@@ -3020,7 +3084,8 @@
                       "type": "Identifier",
                       "name": "m64",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 82,
@@ -3066,7 +3131,8 @@
                       "type": "Identifier",
                       "name": "m65",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 83,
@@ -3112,7 +3178,8 @@
                       "type": "Identifier",
                       "name": "m66",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 84,
@@ -3158,7 +3225,8 @@
                       "type": "Identifier",
                       "name": "m67",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 85,
@@ -3204,7 +3272,8 @@
                       "type": "Identifier",
                       "name": "m68",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 86,
@@ -3250,7 +3319,8 @@
                       "type": "Identifier",
                       "name": "m69",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 87,
@@ -3296,7 +3366,8 @@
                       "type": "Identifier",
                       "name": "m70",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 88,
@@ -3342,7 +3413,8 @@
                       "type": "Identifier",
                       "name": "m71",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 89,
@@ -3388,7 +3460,8 @@
                       "type": "Identifier",
                       "name": "m72",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 90,
@@ -3434,7 +3507,8 @@
                       "type": "Identifier",
                       "name": "m73",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 91,
@@ -3480,7 +3554,8 @@
                       "type": "Identifier",
                       "name": "m74",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 92,
@@ -3526,7 +3601,8 @@
                       "type": "Identifier",
                       "name": "m75",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 93,
@@ -3572,7 +3648,8 @@
                       "type": "Identifier",
                       "name": "m76",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 94,
@@ -3618,7 +3695,8 @@
                       "type": "Identifier",
                       "name": "m77",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 95,
@@ -3664,7 +3742,8 @@
                       "type": "Identifier",
                       "name": "m78",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 96,
@@ -3710,7 +3789,8 @@
                       "type": "Identifier",
                       "name": "m79",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 97,
@@ -3756,7 +3836,8 @@
                       "type": "Identifier",
                       "name": "m80",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 98,
@@ -3802,7 +3883,8 @@
                       "type": "Identifier",
                       "name": "m81",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 99,
@@ -3848,7 +3930,8 @@
                       "type": "Identifier",
                       "name": "m82",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 100,
@@ -3894,7 +3977,8 @@
                       "type": "Identifier",
                       "name": "m83",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 101,
@@ -3940,7 +4024,8 @@
                       "type": "Identifier",
                       "name": "m84",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 102,
@@ -3986,7 +4071,8 @@
                       "type": "Identifier",
                       "name": "m85",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 103,
@@ -4032,7 +4118,8 @@
                       "type": "Identifier",
                       "name": "m86",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 104,
@@ -4078,7 +4165,8 @@
                       "type": "Identifier",
                       "name": "m87",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 105,
@@ -4124,7 +4212,8 @@
                       "type": "Identifier",
                       "name": "m88",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 106,
@@ -4170,7 +4259,8 @@
                       "type": "Identifier",
                       "name": "m89",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 107,
@@ -4216,7 +4306,8 @@
                       "type": "Identifier",
                       "name": "m90",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 108,
@@ -4262,7 +4353,8 @@
                       "type": "Identifier",
                       "name": "m91",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 109,
@@ -4308,7 +4400,8 @@
                       "type": "Identifier",
                       "name": "m92",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 110,
@@ -4354,7 +4447,8 @@
                       "type": "Identifier",
                       "name": "m93",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 111,
@@ -4400,7 +4494,8 @@
                       "type": "Identifier",
                       "name": "m94",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 112,
@@ -4446,7 +4541,8 @@
                       "type": "Identifier",
                       "name": "m95",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 113,
@@ -4492,7 +4588,8 @@
                       "type": "Identifier",
                       "name": "m96",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 114,
@@ -4538,7 +4635,8 @@
                       "type": "Identifier",
                       "name": "m97",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 115,
@@ -4584,7 +4682,8 @@
                       "type": "Identifier",
                       "name": "m98",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 116,
@@ -4630,7 +4729,8 @@
                       "type": "Identifier",
                       "name": "m99",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 117,
@@ -4676,7 +4776,8 @@
                       "type": "Identifier",
                       "name": "m100",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 118,
@@ -4722,7 +4823,8 @@
                       "type": "Identifier",
                       "name": "m101",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 119,
@@ -4768,7 +4870,8 @@
                       "type": "Identifier",
                       "name": "m102",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 120,
@@ -4814,7 +4917,8 @@
                       "type": "Identifier",
                       "name": "m103",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 121,
@@ -4860,7 +4964,8 @@
                       "type": "Identifier",
                       "name": "m104",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 122,
@@ -4906,7 +5011,8 @@
                       "type": "Identifier",
                       "name": "m105",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 123,
@@ -4952,7 +5058,8 @@
                       "type": "Identifier",
                       "name": "m106",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 124,
@@ -4998,7 +5105,8 @@
                       "type": "Identifier",
                       "name": "m107",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 125,
@@ -5044,7 +5152,8 @@
                       "type": "Identifier",
                       "name": "m108",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 126,
@@ -5090,7 +5199,8 @@
                       "type": "Identifier",
                       "name": "m109",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 127,
@@ -5136,7 +5246,8 @@
                       "type": "Identifier",
                       "name": "m110",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 128,
@@ -5182,7 +5293,8 @@
                       "type": "Identifier",
                       "name": "m111",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 129,
@@ -5228,7 +5340,8 @@
                       "type": "Identifier",
                       "name": "m112",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 130,
@@ -5274,7 +5387,8 @@
                       "type": "Identifier",
                       "name": "m113",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 131,
@@ -5320,7 +5434,8 @@
                       "type": "Identifier",
                       "name": "m114",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 132,
@@ -5366,7 +5481,8 @@
                       "type": "Identifier",
                       "name": "m115",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 133,
@@ -5412,7 +5528,8 @@
                       "type": "Identifier",
                       "name": "m116",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 134,
@@ -5458,7 +5575,8 @@
                       "type": "Identifier",
                       "name": "m117",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 135,
@@ -5504,7 +5622,8 @@
                       "type": "Identifier",
                       "name": "m118",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 136,
@@ -5550,7 +5669,8 @@
                       "type": "Identifier",
                       "name": "m119",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 137,
@@ -5596,7 +5716,8 @@
                       "type": "Identifier",
                       "name": "m120",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 138,
@@ -5642,7 +5763,8 @@
                       "type": "Identifier",
                       "name": "m121",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 139,
@@ -5688,7 +5810,8 @@
                       "type": "Identifier",
                       "name": "m122",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 140,
@@ -5734,7 +5857,8 @@
                       "type": "Identifier",
                       "name": "m123",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 141,
@@ -5780,7 +5904,8 @@
                       "type": "Identifier",
                       "name": "m124",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 142,
@@ -5826,7 +5951,8 @@
                       "type": "Identifier",
                       "name": "m125",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 143,
@@ -5872,7 +5998,8 @@
                       "type": "Identifier",
                       "name": "m126",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 144,
@@ -5918,7 +6045,8 @@
                       "type": "Identifier",
                       "name": "m127",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 145,
@@ -5964,7 +6092,8 @@
                       "type": "Identifier",
                       "name": "m128",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 146,
@@ -6010,7 +6139,8 @@
                       "type": "Identifier",
                       "name": "m129",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 147,
@@ -6056,7 +6186,8 @@
                       "type": "Identifier",
                       "name": "m130",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 148,
@@ -6102,7 +6233,8 @@
                       "type": "Identifier",
                       "name": "m131",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 149,
@@ -6148,7 +6280,8 @@
                       "type": "Identifier",
                       "name": "m132",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 150,
@@ -6194,7 +6327,8 @@
                       "type": "Identifier",
                       "name": "m133",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 151,
@@ -6240,7 +6374,8 @@
                       "type": "Identifier",
                       "name": "m134",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 152,
@@ -6286,7 +6421,8 @@
                       "type": "Identifier",
                       "name": "m135",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 153,
@@ -6332,7 +6468,8 @@
                       "type": "Identifier",
                       "name": "m136",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 154,
@@ -6378,7 +6515,8 @@
                       "type": "Identifier",
                       "name": "m137",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 155,
@@ -6424,7 +6562,8 @@
                       "type": "Identifier",
                       "name": "m138",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 156,
@@ -6470,7 +6609,8 @@
                       "type": "Identifier",
                       "name": "m139",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 157,
@@ -6516,7 +6656,8 @@
                       "type": "Identifier",
                       "name": "m140",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 158,
@@ -6562,7 +6703,8 @@
                       "type": "Identifier",
                       "name": "m141",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 159,
@@ -6608,7 +6750,8 @@
                       "type": "Identifier",
                       "name": "m142",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 160,
@@ -6654,7 +6797,8 @@
                       "type": "Identifier",
                       "name": "m143",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 161,
@@ -6700,7 +6844,8 @@
                       "type": "Identifier",
                       "name": "m144",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 162,
@@ -6746,7 +6891,8 @@
                       "type": "Identifier",
                       "name": "m145",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 163,
@@ -6792,7 +6938,8 @@
                       "type": "Identifier",
                       "name": "m146",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 164,
@@ -6838,7 +6985,8 @@
                       "type": "Identifier",
                       "name": "m147",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 165,
@@ -6884,7 +7032,8 @@
                       "type": "Identifier",
                       "name": "m148",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 166,
@@ -6930,7 +7079,8 @@
                       "type": "Identifier",
                       "name": "m149",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 167,
@@ -6976,7 +7126,8 @@
                       "type": "Identifier",
                       "name": "m150",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 168,
@@ -7022,7 +7173,8 @@
                       "type": "Identifier",
                       "name": "m151",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 169,
@@ -7068,7 +7220,8 @@
                       "type": "Identifier",
                       "name": "m152",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 170,
@@ -7114,7 +7267,8 @@
                       "type": "Identifier",
                       "name": "m153",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 171,
@@ -7160,7 +7314,8 @@
                       "type": "Identifier",
                       "name": "m154",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 172,
@@ -7206,7 +7361,8 @@
                       "type": "Identifier",
                       "name": "m155",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 173,
@@ -7252,7 +7408,8 @@
                       "type": "Identifier",
                       "name": "m156",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 174,
@@ -7298,7 +7455,8 @@
                       "type": "Identifier",
                       "name": "m157",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 175,
@@ -7344,7 +7502,8 @@
                       "type": "Identifier",
                       "name": "m158",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 176,
@@ -7390,7 +7549,8 @@
                       "type": "Identifier",
                       "name": "m159",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 177,
@@ -7436,7 +7596,8 @@
                       "type": "Identifier",
                       "name": "m160",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 178,
@@ -7482,7 +7643,8 @@
                       "type": "Identifier",
                       "name": "m161",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 179,
@@ -7528,7 +7690,8 @@
                       "type": "Identifier",
                       "name": "m162",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 180,
@@ -7574,7 +7737,8 @@
                       "type": "Identifier",
                       "name": "m163",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 181,
@@ -7620,7 +7784,8 @@
                       "type": "Identifier",
                       "name": "m164",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 182,
@@ -7666,7 +7831,8 @@
                       "type": "Identifier",
                       "name": "m165",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 183,
@@ -7712,7 +7878,8 @@
                       "type": "Identifier",
                       "name": "m166",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 184,
@@ -7758,7 +7925,8 @@
                       "type": "Identifier",
                       "name": "m167",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 185,
@@ -7804,7 +7972,8 @@
                       "type": "Identifier",
                       "name": "m168",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 186,
@@ -7850,7 +8019,8 @@
                       "type": "Identifier",
                       "name": "m169",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 187,
@@ -7896,7 +8066,8 @@
                       "type": "Identifier",
                       "name": "m170",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 188,
@@ -7942,7 +8113,8 @@
                       "type": "Identifier",
                       "name": "m171",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 189,
@@ -7988,7 +8160,8 @@
                       "type": "Identifier",
                       "name": "m172",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 190,
@@ -8034,7 +8207,8 @@
                       "type": "Identifier",
                       "name": "m173",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 191,
@@ -8080,7 +8254,8 @@
                       "type": "Identifier",
                       "name": "m174",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 192,
@@ -8126,7 +8301,8 @@
                       "type": "Identifier",
                       "name": "m175",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 193,
@@ -8172,7 +8348,8 @@
                       "type": "Identifier",
                       "name": "m176",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 194,
@@ -8218,7 +8395,8 @@
                       "type": "Identifier",
                       "name": "m177",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 195,
@@ -8264,7 +8442,8 @@
                       "type": "Identifier",
                       "name": "m178",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 196,
@@ -8310,7 +8489,8 @@
                       "type": "Identifier",
                       "name": "m179",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 197,
@@ -8356,7 +8536,8 @@
                       "type": "Identifier",
                       "name": "m180",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 198,
@@ -8402,7 +8583,8 @@
                       "type": "Identifier",
                       "name": "m181",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 199,
@@ -8448,7 +8630,8 @@
                       "type": "Identifier",
                       "name": "m182",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 200,
@@ -8494,7 +8677,8 @@
                       "type": "Identifier",
                       "name": "m183",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 201,
@@ -8540,7 +8724,8 @@
                       "type": "Identifier",
                       "name": "m184",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 202,
@@ -8586,7 +8771,8 @@
                       "type": "Identifier",
                       "name": "m185",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 203,
@@ -8632,7 +8818,8 @@
                       "type": "Identifier",
                       "name": "m186",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 204,
@@ -8678,7 +8865,8 @@
                       "type": "Identifier",
                       "name": "m187",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 205,
@@ -8724,7 +8912,8 @@
                       "type": "Identifier",
                       "name": "m188",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 206,
@@ -8770,7 +8959,8 @@
                       "type": "Identifier",
                       "name": "m189",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 207,
@@ -8816,7 +9006,8 @@
                       "type": "Identifier",
                       "name": "m190",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 208,
@@ -8862,7 +9053,8 @@
                       "type": "Identifier",
                       "name": "m191",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 209,
@@ -8908,7 +9100,8 @@
                       "type": "Identifier",
                       "name": "m192",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 210,
@@ -8954,7 +9147,8 @@
                       "type": "Identifier",
                       "name": "m193",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 211,
@@ -9000,7 +9194,8 @@
                       "type": "Identifier",
                       "name": "m194",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 212,
@@ -9046,7 +9241,8 @@
                       "type": "Identifier",
                       "name": "m195",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 213,
@@ -9092,7 +9288,8 @@
                       "type": "Identifier",
                       "name": "m196",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 214,
@@ -9138,7 +9335,8 @@
                       "type": "Identifier",
                       "name": "m197",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 215,
@@ -9184,7 +9382,8 @@
                       "type": "Identifier",
                       "name": "m198",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 216,
@@ -9230,7 +9429,8 @@
                       "type": "Identifier",
                       "name": "m199",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 217,
@@ -9276,7 +9476,8 @@
                       "type": "Identifier",
                       "name": "m200",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 218,
@@ -9322,7 +9523,8 @@
                       "type": "Identifier",
                       "name": "m201",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 219,
@@ -9368,7 +9570,8 @@
                       "type": "Identifier",
                       "name": "m202",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 220,
@@ -9414,7 +9617,8 @@
                       "type": "Identifier",
                       "name": "m203",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 221,
@@ -9460,7 +9664,8 @@
                       "type": "Identifier",
                       "name": "m204",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 222,
@@ -9506,7 +9711,8 @@
                       "type": "Identifier",
                       "name": "m205",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 223,
@@ -9552,7 +9758,8 @@
                       "type": "Identifier",
                       "name": "m206",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 224,
@@ -9598,7 +9805,8 @@
                       "type": "Identifier",
                       "name": "m207",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 225,
@@ -9644,7 +9852,8 @@
                       "type": "Identifier",
                       "name": "m208",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 226,
@@ -9690,7 +9899,8 @@
                       "type": "Identifier",
                       "name": "m209",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 227,
@@ -9736,7 +9946,8 @@
                       "type": "Identifier",
                       "name": "m210",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 228,
@@ -9782,7 +9993,8 @@
                       "type": "Identifier",
                       "name": "m211",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 229,
@@ -9828,7 +10040,8 @@
                       "type": "Identifier",
                       "name": "m212",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 230,
@@ -9874,7 +10087,8 @@
                       "type": "Identifier",
                       "name": "m213",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 231,
@@ -9920,7 +10134,8 @@
                       "type": "Identifier",
                       "name": "m214",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 232,
@@ -9966,7 +10181,8 @@
                       "type": "Identifier",
                       "name": "m215",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 233,
@@ -10012,7 +10228,8 @@
                       "type": "Identifier",
                       "name": "m216",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 234,
@@ -10058,7 +10275,8 @@
                       "type": "Identifier",
                       "name": "m217",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 235,
@@ -10104,7 +10322,8 @@
                       "type": "Identifier",
                       "name": "m218",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 236,
@@ -10150,7 +10369,8 @@
                       "type": "Identifier",
                       "name": "m219",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 237,
@@ -10196,7 +10416,8 @@
                       "type": "Identifier",
                       "name": "m220",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 238,
@@ -10242,7 +10463,8 @@
                       "type": "Identifier",
                       "name": "m221",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 239,
@@ -10288,7 +10510,8 @@
                       "type": "Identifier",
                       "name": "m222",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 240,
@@ -10334,7 +10557,8 @@
                       "type": "Identifier",
                       "name": "m223",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 241,
@@ -10380,7 +10604,8 @@
                       "type": "Identifier",
                       "name": "m224",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 242,
@@ -10426,7 +10651,8 @@
                       "type": "Identifier",
                       "name": "m225",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 243,
@@ -10472,7 +10698,8 @@
                       "type": "Identifier",
                       "name": "m226",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 244,
@@ -10518,7 +10745,8 @@
                       "type": "Identifier",
                       "name": "m227",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 245,
@@ -10564,7 +10792,8 @@
                       "type": "Identifier",
                       "name": "m228",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 246,
@@ -10610,7 +10839,8 @@
                       "type": "Identifier",
                       "name": "m229",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 247,
@@ -10656,7 +10886,8 @@
                       "type": "Identifier",
                       "name": "m230",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 248,
@@ -10702,7 +10933,8 @@
                       "type": "Identifier",
                       "name": "m231",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 249,
@@ -10748,7 +10980,8 @@
                       "type": "Identifier",
                       "name": "m232",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 250,
@@ -10794,7 +11027,8 @@
                       "type": "Identifier",
                       "name": "m233",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 251,
@@ -10840,7 +11074,8 @@
                       "type": "Identifier",
                       "name": "m234",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 252,
@@ -10886,7 +11121,8 @@
                       "type": "Identifier",
                       "name": "m235",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 253,
@@ -10932,7 +11168,8 @@
                       "type": "Identifier",
                       "name": "m236",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 254,
@@ -10978,7 +11215,8 @@
                       "type": "Identifier",
                       "name": "m237",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 255,
@@ -11024,7 +11262,8 @@
                       "type": "Identifier",
                       "name": "m238",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 256,
@@ -11070,7 +11309,8 @@
                       "type": "Identifier",
                       "name": "m239",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 257,
@@ -11116,7 +11356,8 @@
                       "type": "Identifier",
                       "name": "m240",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 258,
@@ -11162,7 +11403,8 @@
                       "type": "Identifier",
                       "name": "m241",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 259,
@@ -11208,7 +11450,8 @@
                       "type": "Identifier",
                       "name": "m242",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 260,
@@ -11254,7 +11497,8 @@
                       "type": "Identifier",
                       "name": "m243",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 261,
@@ -11300,7 +11544,8 @@
                       "type": "Identifier",
                       "name": "m244",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 262,
@@ -11346,7 +11591,8 @@
                       "type": "Identifier",
                       "name": "m245",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 263,
@@ -11392,7 +11638,8 @@
                       "type": "Identifier",
                       "name": "m246",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 264,
@@ -11438,7 +11685,8 @@
                       "type": "Identifier",
                       "name": "m247",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 265,
@@ -11484,7 +11732,8 @@
                       "type": "Identifier",
                       "name": "m248",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 266,
@@ -11530,7 +11779,8 @@
                       "type": "Identifier",
                       "name": "m249",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 267,
@@ -11576,7 +11826,8 @@
                       "type": "Identifier",
                       "name": "m250",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 268,
@@ -11622,7 +11873,8 @@
                       "type": "Identifier",
                       "name": "m251",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 269,
@@ -11668,7 +11920,8 @@
                       "type": "Identifier",
                       "name": "m252",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 270,
@@ -11714,7 +11967,8 @@
                       "type": "Identifier",
                       "name": "m253",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 271,
@@ -11760,7 +12014,8 @@
                       "type": "Identifier",
                       "name": "m254",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 272,
@@ -11806,7 +12061,8 @@
                       "type": "Identifier",
                       "name": "m255",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 273,
@@ -11977,7 +12233,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "BuiltinType",
+              "name": "int",
               "loc": {
                 "start": {
                   "line": 280,
@@ -34773,7 +35030,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 277,
@@ -34896,7 +35154,8 @@
                       "type": "Identifier",
                       "name": "p1",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 825,
@@ -34942,7 +35201,8 @@
                       "type": "Identifier",
                       "name": "p2",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 825,
@@ -34984,7 +35244,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "int",
                   "loc": {
                     "start": {
                       "line": 825,

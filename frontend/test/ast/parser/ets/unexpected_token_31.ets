@@ -27,4 +27,4 @@ function foo(...^number: int[]): int {
 /* @@? 16:34 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 16:38 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 17:5 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
-/* @@? 17:12 Error Semantic error ESE0144: Type 'number' cannot be used here. */
+/* @@? 17:12 Error Syntax error ESY0227: Unexpected token 'number'. */

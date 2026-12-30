@@ -97,23 +97,8 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "string",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 30,
-                                    "program": "main_entry_point_6.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 36,
-                                    "program": "main_entry_point_6.ets"
-                                  }
-                                }
-                              },
+                              "type": "BuiltinType",
+                              "name": "string",
                               "loc": {
                                 "start": {
                                   "line": 16,
@@ -182,7 +167,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 16,

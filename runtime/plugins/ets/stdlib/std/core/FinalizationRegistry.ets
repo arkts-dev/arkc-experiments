@@ -87,14 +87,14 @@ export final class FinalizationRegistry<T> {
      * After the object is garbage collected, runtime will call the callback
      * with the specific argument.
      *
-     * @param object a tracking object
+     * @param target object to track
      *
      * @param callbackArg callback argument for callback method
      *
      * @param token an object used to remove the entry from the registry
      */
-    public register(object: Object, callbackArg: T, token?: Object): void {
-        return this.registerImpl(object, callbackArg, token);
+    public register(target: Object, callbackArg: T, token?: Object): void {
+        return this.registerImpl(target, callbackArg, token);
     }
 
     private registerImpl(ref: Any, callbackArg: T, token?: Object): void {

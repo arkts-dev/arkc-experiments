@@ -16,6 +16,8 @@
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/base/classProperty.h"
+#include "ir/ets/typeReference.h"
+#include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 #include "tsArrayType.h"
@@ -52,6 +54,19 @@ void TSArrayType::Dump(ir::AstDumper *dumper) const
                  {"annotations", Annotations()}});
 }
 
+static bool NeedsElementParentheses(const TypeNode *element)
+{
+    if (element->IsUnionType() || element->HasAnyModifier(ModifierFlags::READONLY_PARAMETER)) {
+        return true;
+    }
+    // Without parentheses, readonly[] denotes a read-only empty tuple.
+    if (!element->IsTypeReference()) {
+        return false;
+    }
+    auto *ref = element->AsTypeReference();
+    return !ref->IsQualified() && ref->TypeArguments() == nullptr && ref->TargetName()->Name().Is("readonly");
+}
+
 void TSArrayType::Dump(ir::SrcDumper *dumper) const
 {
     if (HasAnyModifier(ModifierFlags::READONLY_PARAMETER)) {
@@ -59,7 +74,7 @@ void TSArrayType::Dump(ir::SrcDumper *dumper) const
     }
     DumpAnnotations(dumper);
     ES2PANDA_ASSERT(elementType_);
-    const bool wrap = elementType_->IsUnionType() || elementType_->HasAnyModifier(ModifierFlags::READONLY_PARAMETER);
+    const bool wrap = NeedsElementParentheses(elementType_);
     if (wrap) {
         dumper->Add("(");
     }

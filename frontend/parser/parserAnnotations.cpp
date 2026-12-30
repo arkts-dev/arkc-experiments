@@ -104,7 +104,7 @@ ir::Expression *Parser::ParseAnnotationName()
         Lexer()->Rewind(save);
         if (IS_USAGE && Lexer()->Lookahead() == '.') {
             auto opt = TypeAnnotationParsingOptions::NO_OPTS;
-            expr = ParseTypeReference(&opt);
+            expr = ParseTypeName(&opt);
             ES2PANDA_ASSERT(expr != nullptr);
             ident = expr->AsTypeReference()->TargetName();
         } else {
@@ -363,26 +363,15 @@ void Parser::ApplyAnnotationsToSpecificNodeType(ir::AstNode *node, ArenaVector<i
         case ir::AstNodeType::MODULE:
             ApplyAnnotationsToNamespace(node->AsModule(), annotations);
             break;
+        case ir::AstNodeType::BUILTIN_TYPE:
         case ir::AstNodeType::TYPE_REFERENCE:
-            node->AsTypeReference()->SetAnnotations(std::move(annotations));
-            break;
         case ir::AstNodeType::TS_ARRAY_TYPE:
-            node->AsTSArrayType()->SetAnnotations(std::move(annotations));
-            break;
         case ir::AstNodeType::TUPLE:
-            node->AsTuple()->SetAnnotations(std::move(annotations));
-            break;
         case ir::AstNodeType::UNION_TYPE:
-            node->AsUnionType()->SetAnnotations(std::move(annotations));
-            break;
         case ir::AstNodeType::FUNCTION_TYPE:
-            node->AsFunctionType()->SetAnnotations(std::move(annotations));
-            break;
         case ir::AstNodeType::NULL_TYPE:
-            node->AsNullType()->SetAnnotations(std::move(annotations));
-            break;
         case ir::AstNodeType::UNDEFINED_TYPE:
-            node->AsUndefinedType()->SetAnnotations(std::move(annotations));
+            node->AsExpression()->AsTypeNode()->SetAnnotations(std::move(annotations));
             break;
         case ir::AstNodeType::TS_TYPE_PARAMETER:
             node->AsTSTypeParameter()->SetAnnotations(std::move(annotations));

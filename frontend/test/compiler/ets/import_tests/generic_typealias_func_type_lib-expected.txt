@@ -317,23 +317,8 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 35,
-                                    "program": "generic_typealias_func_type_lib.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 41,
-                                    "program": "generic_typealias_func_type_lib.ets"
-                                  }
-                                }
-                              },
+                              "type": "BuiltinType",
+                              "name": "number",
                               "loc": {
                                 "start": {
                                   "line": 18,

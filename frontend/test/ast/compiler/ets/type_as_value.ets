@@ -15,4 +15,4 @@
 
 let a = number[][]
 
-/* @@? 16:15 Error Syntax error ESY15348: An element access requires an index. */
+/* @@? 16:9 Error Syntax error ESY0227: Unexpected token 'number'. */

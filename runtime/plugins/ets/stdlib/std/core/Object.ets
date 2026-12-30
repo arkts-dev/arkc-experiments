@@ -16,14 +16,6 @@
 
 module std.core part
 
-
-/**
- * `object` is an alias for type `Object`
- *
- * @typedef { Object } object
- */
-export type object = Object;
-
 /**
  * Common ancestor amongst all other classes
  */

@@ -40,7 +40,6 @@ let var6: [a0: , a1: ];
 
 /* @@? 18:23 Error Syntax error ESY0140: A constructor cannot declare a return type. */
 /* @@? 24:12 Error Syntax error ESY0138: Expected a type. */
-/* @@? 24:12 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 24:12 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 24:12 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 24:15 Error Syntax error ESY0227: Unexpected token 'number'. */
@@ -54,7 +53,6 @@ let var6: [a0: , a1: ];
 /* @@? 26:15 Error Syntax error ESY0227: Unexpected token 'number'. */
 /* @@? 26:23 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 26:25 Error Syntax error ESY0227: Unexpected token 'string'. */
-/* @@? 26:25 Error Semantic error ESE0144: Type 'string' cannot be used here. */
 /* @@? 26:31 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 28:18 Error Syntax error ESY771384: ArkTS does not support optional tuple elements. */
 /* @@? 30:18 Error Syntax error ESY0229: Expected ',' or ']'. */
@@ -62,6 +60,8 @@ let var6: [a0: , a1: ];
 /* @@? 30:20 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 30:23 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 30:26 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 32:19 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 32:25 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 32:19 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 35:21 Error Syntax error ESY0044: The 'this' type is not allowed here. */
 /* @@? 38:12 Error Semantic error ESE0371: Cannot find type 'a0'. */

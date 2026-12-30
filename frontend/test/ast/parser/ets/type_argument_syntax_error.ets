@@ -28,7 +28,8 @@ const a4 = (f<number>)<number>;
 /* @@? 16:18 Error Syntax error ESY0227: Unexpected token ','. */
 
 
-/* @@? 21:22 Error Semantic error ESE0144: Type 'number' cannot be used here. */
+/* @@? 16:13 Error Syntax error ESY103145: Call signatures are not supported in object types. */
+/* @@? 21:22 Error Syntax error ESY0227: Unexpected token 'number'. */
 /* @@? 21:29 Error Syntax error ESY0227: Unexpected token ';'. */
-/* @@? 22:24 Error Semantic error ESE0144: Type 'number' cannot be used here. */
+/* @@? 22:24 Error Syntax error ESY0227: Unexpected token 'number'. */
 /* @@? 22:31 Error Syntax error ESY0227: Unexpected token ';'. */

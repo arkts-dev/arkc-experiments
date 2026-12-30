@@ -21,8 +21,8 @@ function foo(a: int): char {
   return x;
 }
 
-function concatenate_float(prefix: String, number: float, suffix: String) : String {
-  return (prefix + number + suffix);
+function concatenate_float(prefix: String, value: float, suffix: String) : String {
+  return (prefix + value + suffix);
 }
 
 function concatenate_compile_time() : void {

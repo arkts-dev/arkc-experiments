@@ -1481,23 +1481,8 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 37,
-                                          "column": 25,
-                                          "program": "generics_type_param_constraint_12.ets"
-                                        },
-                                        "end": {
-                                          "line": 37,
-                                          "column": 31,
-                                          "program": "generics_type_param_constraint_12.ets"
-                                        }
-                                      }
-                                    },
+                                    "type": "BuiltinType",
+                                    "name": "number",
                                     "loc": {
                                       "start": {
                                         "line": 37,
@@ -1707,23 +1692,8 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "string",
-                                      "loc": {
-                                        "start": {
-                                          "line": 39,
-                                          "column": 25,
-                                          "program": "generics_type_param_constraint_12.ets"
-                                        },
-                                        "end": {
-                                          "line": 39,
-                                          "column": 31,
-                                          "program": "generics_type_param_constraint_12.ets"
-                                        }
-                                      }
-                                    },
+                                    "type": "BuiltinType",
+                                    "name": "string",
                                     "loc": {
                                       "start": {
                                         "line": 39,

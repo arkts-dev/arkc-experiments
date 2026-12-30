@@ -1096,7 +1096,8 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 28,
@@ -1836,7 +1837,8 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "PrimitiveType",
+                      "type": "BuiltinType",
+                      "name": "void",
                       "loc": {
                         "start": {
                           "line": 33,
@@ -2235,7 +2237,8 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "PrimitiveType",
+                      "type": "BuiltinType",
+                      "name": "void",
                       "loc": {
                         "start": {
                           "line": 40,

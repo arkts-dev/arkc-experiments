@@ -19,4 +19,3 @@ struct yield{
 
 
 /* @@? 16:1 Error Semantic error ESE0364: A 'struct' declaration requires a UI compiler plugin. */
-/* @@? 16:8 Error Syntax error ESY0145: This name is reserved and cannot be used for a user-defined type. */

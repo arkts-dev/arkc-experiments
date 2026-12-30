@@ -23,5 +23,5 @@ let a: [a0: , a1: number] = [1, 2, 3];
 /* @@? 17:13 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 17:15 Error Syntax error ESY0227: Unexpected token 'a1'. */
 /* @@? 17:19 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 17:19 Error Semantic error ESE0144: Type 'number' cannot be used here. */
+/* @@? 17:19 Error Syntax error ESY0227: Unexpected token 'number'. */
 /* @@? 17:25 Error Syntax error ESY0227: Unexpected token ']'. */

@@ -183,14 +183,8 @@ function main(): void {
 /* @@? 41:6 Error Syntax error ESY0227: Unexpected token '123'. */
 /* @@? 41:10 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 41:12 Error Syntax error ESY0227: Unexpected token 'int'. */
-/* @@? 43:1 Error Semantic error ESE0143: Cannot resolve name 'type'. */
-/* @@? 43:6 Error Syntax error ESY0227: Unexpected token 'null'. */
-/* @@? 43:11 Error Syntax error ESY0072: Invalid assignment target. */
-/* @@? 43:13 Error Syntax error ESY0227: Unexpected token 'byte'. */
-/* @@? 45:1 Error Semantic error ESE0143: Cannot resolve name 'type'. */
-/* @@? 45:6 Error Syntax error ESY0227: Unexpected token 'this'. */
-/* @@? 45:6 Error Semantic error ESE0202: Cannot use 'this' in a static context. */
-/* @@? 45:11 Error Syntax error ESY0072: Invalid assignment target. */
+/* @@? 43:6 Error Syntax error ESY0224: Expected an identifier, got 'null'. */
+/* @@? 45:6 Error Syntax error ESY0316: The keyword 'this' cannot be used as an identifier. */
 /* @@? 47:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
 /* @@? 49:13 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 51:10 Error Semantic error ESE0017: A concrete function or method requires a body. */

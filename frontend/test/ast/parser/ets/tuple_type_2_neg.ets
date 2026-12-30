@@ -23,5 +23,4 @@ let a: [number, ...number[], number] = [1, 2, 3];
 /* @@? 17:20 Error Syntax error ESY0227: Unexpected token 'number'. */
 /* @@? 17:28 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 17:30 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 17:30 Error Semantic error ESE0144: Type 'number' cannot be used here. */
 /* @@? 17:36 Error Syntax error ESY0227: Unexpected token ']'. */

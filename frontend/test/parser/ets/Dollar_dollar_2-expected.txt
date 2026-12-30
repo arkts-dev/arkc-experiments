@@ -64,7 +64,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "BuiltinType",
+              "name": "boolean",
               "loc": {
                 "start": {
                   "line": 17,
@@ -133,7 +134,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "BuiltinType",
+              "name": "int",
               "loc": {
                 "start": {
                   "line": 18,
@@ -202,23 +204,8 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "string",
-                "loc": {
-                  "start": {
-                    "line": 19,
-                    "column": 15,
-                    "program": "Dollar_dollar_2.ets"
-                  },
-                  "end": {
-                    "line": 19,
-                    "column": 21,
-                    "program": "Dollar_dollar_2.ets"
-                  }
-                }
-              },
+              "type": "BuiltinType",
+              "name": "string",
               "loc": {
                 "start": {
                   "line": 19,
@@ -299,7 +286,8 @@
                       "type": "Identifier",
                       "name": "b",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -345,7 +333,8 @@
                       "type": "Identifier",
                       "name": "num",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -391,23 +380,8 @@
                       "type": "Identifier",
                       "name": "str",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 46,
-                              "program": "Dollar_dollar_2.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 52,
-                              "program": "Dollar_dollar_2.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -449,7 +423,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -567,7 +542,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 21,

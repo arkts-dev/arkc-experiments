@@ -579,7 +579,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -745,7 +746,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 21,
@@ -814,23 +816,8 @@
                                   "type": "TSTypeParameterInstantiation",
                                   "params": [
                                     {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "number",
-                                        "loc": {
-                                          "start": {
-                                            "line": 22,
-                                            "column": 42,
-                                            "program": "generics_6.ets"
-                                          },
-                                          "end": {
-                                            "line": 22,
-                                            "column": 48,
-                                            "program": "generics_6.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "BuiltinType",
+                                      "name": "number",
                                       "loc": {
                                         "start": {
                                           "line": 22,
@@ -866,23 +853,8 @@
                                         "type": "TSTypeParameterInstantiation",
                                         "params": [
                                           {
-                                            "type": "TypeReference",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "number",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 22,
-                                                  "column": 55,
-                                                  "program": "generics_6.ets"
-                                                },
-                                                "end": {
-                                                  "line": 22,
-                                                  "column": 61,
-                                                  "program": "generics_6.ets"
-                                                }
-                                              }
-                                            },
+                                            "type": "BuiltinType",
+                                            "name": "number",
                                             "loc": {
                                               "start": {
                                                 "line": 22,
@@ -1082,23 +1054,8 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 22,
-                                          "column": 11,
-                                          "program": "generics_6.ets"
-                                        },
-                                        "end": {
-                                          "line": 22,
-                                          "column": 17,
-                                          "program": "generics_6.ets"
-                                        }
-                                      }
-                                    },
+                                    "type": "BuiltinType",
+                                    "name": "number",
                                     "loc": {
                                       "start": {
                                         "line": 22,
@@ -1134,23 +1091,8 @@
                                       "type": "TSTypeParameterInstantiation",
                                       "params": [
                                         {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "number",
-                                            "loc": {
-                                              "start": {
-                                                "line": 22,
-                                                "column": 24,
-                                                "program": "generics_6.ets"
-                                              },
-                                              "end": {
-                                                "line": 22,
-                                                "column": 30,
-                                                "program": "generics_6.ets"
-                                              }
-                                            }
-                                          },
+                                          "type": "BuiltinType",
+                                          "name": "number",
                                           "loc": {
                                             "start": {
                                               "line": 22,

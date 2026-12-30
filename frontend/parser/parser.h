@@ -55,7 +55,6 @@ class TSClassImplements;
 
 namespace ark::es2panda::ir {
 enum class ClassDefinitionModifiers : uint32_t;
-enum class PrimitiveKind;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::parser {
@@ -76,7 +75,6 @@ enum class TypeAnnotationParsingOptions : uint32_t {
     RETURN_TYPE = 1U << 7U,
     ALLOW_INTERSECTION = 1U << 9U,
     ADD_TYPE_PARAMETER_BINDING = 1U << 10U,
-    DISALLOW_PRIMARY_TYPE = 1U << 11U,
     ALLOW_WILDCARD = 1U << 12U,
     IGNORE_FUNCTION_TYPE = 1U << 13U,
     ALLOW_DECLARATION_SITE_VARIANCE = 1U << 14U,
@@ -434,8 +432,6 @@ private:
     RecursiveContext recursiveCtx_;
 
 private:
-    ir::TSModuleDeclaration *ParseAmbientExternalModuleDeclaration(const lexer::SourcePosition &startLoc);
-    ir::TSModuleBlock *ParseTsModuleBlock();
     ArenaVector<ir::AstNode *> ParseTypeLiteralOrInterface();
     ArenaVector<ir::AstNode *> ParseTypeLiteralOrInterfaceBody();
 
@@ -453,7 +449,9 @@ private:
     ir::TSTypeParameterDeclaration *ParseFunctionTypeParameters();
 
     static bool CheckClassElementInterfaceBody(ir::AstNode *property, ArenaVector<ir::AstNode *> &properties);
-    bool IsNamespaceDecl();
+    lexer::Token PeekToken();
+    bool StartsNamedDeclaration(lexer::TokenType introducer);
+    bool ConsumeReadonlyTypeModifier(TypeAnnotationParsingOptions options);
 
     ParserStatus ValidateArrowParameter(ir::Expression *expr);
 
@@ -462,7 +460,6 @@ private:
     ArenaVector<ir::TSClassImplements *> ParseClassImplementClause();
 
     // NOLINTNEXTLINE(google-default-arguments)
-    ir::Statement *ParseModuleDeclaration(StatementParsingFlags flags = StatementParsingFlags::NONE);
     ArenaVector<ir::TSInterfaceHeritage *> ParseInterfaceExtendsClause();
 
     bool CurrentIsBasicType()
@@ -499,7 +496,6 @@ private:
 public:
     Program *GetGlobalProgram() const;
 
-    [[nodiscard]] bool IsValidIdentifierName(const lexer::Token &token) const noexcept;
     void AddDirectImportsToDirectExternalDecls(const std::vector<Program *> &directImportsFromMainSource) const;
 
     ir::Expression *ParseExpressionFragment(std::string_view source);
@@ -598,11 +594,10 @@ private:
     // NOLINTNEXTLINE(google-default-arguments)
     void ParseClassFieldDefinition(ir::Identifier *fieldName, ir::ModifierFlags modifiers,
                                    ArenaVector<ir::AstNode *> *declarations, bool isDefault);
+    bool StartsTypeArguments(TypeAnnotationParsingOptions options);
     ir::TypeReference *ParseTypeName(TypeAnnotationParsingOptions *options);
     ir::TypeNode *ParseTypeReference(TypeAnnotationParsingOptions *options);
-    ir::TypeNode *ParsePrimitiveType(TypeAnnotationParsingOptions *options, ir::PrimitiveKind type);
     ir::TypeNode *ParseUnionType(ir::TypeNode *firstType);
-    ir::TypeNode *GetTypeAnnotationOfPrimitiveType(lexer::TokenType tokenType, TypeAnnotationParsingOptions *options);
     ir::TypeNode *ParseFunctionType(TypeAnnotationParsingOptions *options);
     ir::TypeNode *ParseTupleType(TypeAnnotationParsingOptions *options);
     ir::TypeNode *CreateErrorForWrongArrayType(lexer::SourcePosition &startPos);
@@ -615,7 +610,6 @@ private:
     bool ProcessArrowParamToken(lexer::TokenType &tokenType, ArrowParamState &state, lexer::NextTokenFlags &flag,
                                 bool &skipNextToken, lexer::Lexer *lexer);
     bool EatArrowFunctionParams(lexer::Lexer *lexer);
-    bool IsPrimitiveType(const lexer::TokenType &tokenType);
     ir::ArrowFunctionExpression *ParseArrowFunctionExpression();
     void ReportIfVarDeclaration(VariableParsingFlags flags);
     ir::TypeNode *ParsePotentialFunctionalType(TypeAnnotationParsingOptions *options);
@@ -623,7 +617,6 @@ private:
     void SkipInvalidTypeTail();
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromToken(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromParentheses(TypeAnnotationParsingOptions *options);
-    ir::TypeNode *ParseLiteralIdent(TypeAnnotationParsingOptions *options);
     void ParseRightParenthesis(TypeAnnotationParsingOptions *options, ir::TypeNode *&typeAnnotation,
                                lexer::LexerPosition savedPos);
     ir::TypeNode *ParseTypeAnnotationNoPreferParam(TypeAnnotationParsingOptions *options);
@@ -764,7 +757,6 @@ private:
     ir::Statement *RejectOverloadList();
     std::pair<ir::ModifierFlags, lexer::SourcePosition> ParseMemberModifiers();
     void SkipInvalidType() const;
-    bool IsStructKeyword() const;
 
     bool IsExternal() const
     {

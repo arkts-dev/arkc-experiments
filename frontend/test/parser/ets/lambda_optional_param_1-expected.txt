@@ -59,23 +59,8 @@
                       "type": "Identifier",
                       "name": "id",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 14,
-                              "program": "lambda_optional_param_1.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 20,
-                              "program": "lambda_optional_param_1.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -129,23 +114,8 @@
                               "type": "Identifier",
                               "name": "y",
                               "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 35,
-                                      "program": "lambda_optional_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 41,
-                                      "program": "lambda_optional_param_1.ets"
-                                    }
-                                  }
-                                },
+                                "type": "BuiltinType",
+                                "name": "number",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -187,23 +157,8 @@
                           }
                         ],
                         "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 44,
-                                "program": "lambda_optional_param_1.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 50,
-                                "program": "lambda_optional_param_1.ets"
-                              }
-                            }
-                          },
+                          "type": "BuiltinType",
+                          "name": "number",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -258,7 +213,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 17,

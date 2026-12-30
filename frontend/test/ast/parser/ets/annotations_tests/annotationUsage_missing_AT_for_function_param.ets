@@ -45,7 +45,7 @@ function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: 
 /* @@? 22:50 Error Semantic error ESE0230: Expected '@' before the annotation name. */
 /* @@? 22:78 Error Syntax error ESY0227: Unexpected token 'y'. */
 /* @@? 22:81 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 22:81 Error Semantic error ESE0144: Type 'string' cannot be used here. */
+/* @@? 22:81 Error Syntax error ESY0227: Unexpected token 'string'. */
 /* @@? 22:87 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 22:89 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 25:20 Error Syntax error ESY0229: Expected ',' or ')'. */
@@ -59,6 +59,6 @@ function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: 
 /* @@? 25:50 Error Semantic error ESE0230: Expected '@' before the annotation name. */
 /* @@? 25:78 Error Syntax error ESY0227: Unexpected token 'y'. */
 /* @@? 25:81 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 25:81 Error Semantic error ESE0144: Type 'string' cannot be used here. */
+/* @@? 25:81 Error Syntax error ESY0227: Unexpected token 'string'. */
 /* @@? 25:87 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 25:89 Error Syntax error ESY0227: Unexpected token '{'. */

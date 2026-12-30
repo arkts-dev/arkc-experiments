@@ -80,7 +80,7 @@ export class BillboardStepsFlowOptions extends ComponentCommonOptions {
  * looks like when only one accent role is ever live.
  */
 @memo
-function StepsFlowItem(index: int, number: string, spec: StepSpec): void {
+function StepsFlowItem(index: int, stepNumber: string, spec: StepSpec): void {
     const theme = currentSlideTheme()
     // Each step owns an equal share of the row, so a long label wraps inside
     // its own cell. Wrapped, the cell sizes to its longest line instead, and
@@ -110,7 +110,7 @@ function StepsFlowItem(index: int, number: string, spec: StepSpec): void {
             corners: RoundedCorners.Circle,
             alignment: Alignment.Center,
         }) {
-            Text(number, { fontSize: theme.titleSize, color: theme.onAccentAt(index), fontFamily: theme.fontFamily })
+            Text(stepNumber, { fontSize: theme.titleSize, color: theme.onAccentAt(index), fontFamily: theme.fontFamily })
         }
         Text(spec.label, {
             fontSize: theme.subtitleSize,

@@ -55,16 +55,6 @@ bool Token::IsUnary() const
 %    genSwitch['type_', allTokens, 'unary']
 }
 
-bool Token::IsReservedTypeName() const
-{
-%    genSwitch['keywordType_', Keywords::keywords, 'reserved_type_name']
-}
-
-bool Token::IsDefinableTypeName() const
-{
-%    genSwitch['keywordType_', Keywords::keywords, 'definable_type_name']
-}
-
 bool Token::IsBinaryToken(TokenType type)
 {
 %    genSwitch['type', allTokens, 'binary']
@@ -80,7 +70,7 @@ bool Token::IsShiftOperator(TokenType type)
 %    genSwitch['type', Tokens::tokens, 'shift']
 }
 
-bool Token::IsPredefinedType() const
+bool Token::IsBuiltinType(TokenType keyword)
 {
-%    genSwitch['keywordType_', Keywords::keywords, 'predefined_type']
+%    genSwitch['keyword', Keywords::keywords, 'builtin_type']
 }

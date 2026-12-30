@@ -76,7 +76,8 @@
                       "type": "Identifier",
                       "name": "i",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -378,7 +379,8 @@
                           "type": "Identifier",
                           "name": "d",
                           "typeAnnotation": {
-                            "type": "PrimitiveType",
+                            "type": "BuiltinType",
+                            "name": "double",
                             "loc": {
                               "start": {
                                 "line": 23,

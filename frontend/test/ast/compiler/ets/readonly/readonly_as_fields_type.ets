@@ -14,12 +14,12 @@
  */
 
 class A {
-    a: readonly/* @@ A_a */;
+    a: /* @@ A_a */readonly;
     b: readonly /* @@ A_b */false;
     c: readonly /* @@ A_c */1;
 }    
     
 
-/* @@@ A_a Error Syntax error ESY0138: Expected a type. */
+/* @@@ A_a Error Semantic error ESE0371: Cannot find type 'readonly'. */
 /* @@@ A_b Error Syntax error ESY0138: Expected a type. */
 /* @@@ A_c Error Syntax error ESY0138: Expected a type. */

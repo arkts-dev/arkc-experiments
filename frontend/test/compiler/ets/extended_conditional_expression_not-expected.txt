@@ -76,23 +76,8 @@
                       "type": "Identifier",
                       "name": "n",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "number",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 15,
-                              "program": "extended_conditional_expression_not.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 21,
-                              "program": "extended_conditional_expression_not.ets"
-                            }
-                          }
-                        },
+                        "type": "BuiltinType",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -134,7 +119,8 @@
                   }
                 ],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "int",
                   "loc": {
                     "start": {
                       "line": 16,

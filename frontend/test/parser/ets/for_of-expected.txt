@@ -50,7 +50,8 @@
             "typeAnnotation": {
               "type": "TSArrayType",
               "elementType": {
-                "type": "PrimitiveType",
+                "type": "BuiltinType",
+                "name": "int",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -140,7 +141,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -695,23 +697,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "string",
-                    "loc": {
-                      "start": {
-                        "line": 28,
-                        "column": 20,
-                        "program": "for_of.ets"
-                      },
-                      "end": {
-                        "line": 28,
-                        "column": 26,
-                        "program": "for_of.ets"
-                      }
-                    }
-                  },
+                  "type": "BuiltinType",
+                  "name": "string",
                   "loc": {
                     "start": {
                       "line": 28,

@@ -28,7 +28,8 @@
               "type": "Identifier",
               "name": "value",
               "typeAnnotation": {
-                "type": "PrimitiveType",
+                "type": "BuiltinType",
+                "name": "float",
                 "loc": {
                   "start": {
                     "line": 16,
@@ -70,7 +71,8 @@
           }
         ],
         "returnType": {
-          "type": "PrimitiveType",
+          "type": "BuiltinType",
+          "name": "float",
           "loc": {
             "start": {
               "line": 16,
@@ -185,7 +187,8 @@
                       "type": "Identifier",
                       "name": "count",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -277,7 +280,8 @@
                                 "type": "Identifier",
                                 "name": "value",
                                 "typeAnnotation": {
-                                  "type": "PrimitiveType",
+                                  "type": "BuiltinType",
+                                  "name": "float",
                                   "loc": {
                                     "start": {
                                       "line": 19,

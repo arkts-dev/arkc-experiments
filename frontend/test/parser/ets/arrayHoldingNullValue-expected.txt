@@ -53,7 +53,8 @@
                 {
                   "type": "TSArrayType",
                   "elementType": {
-                    "type": "PrimitiveType",
+                    "type": "BuiltinType",
+                    "name": "int",
                     "loc": {
                       "start": {
                         "line": 16,
@@ -154,7 +155,8 @@
                 {
                   "type": "TSArrayType",
                   "elementType": {
-                    "type": "PrimitiveType",
+                    "type": "BuiltinType",
+                    "name": "double",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -390,7 +392,8 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType",
+                  "type": "BuiltinType",
+                  "name": "void",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -421,7 +424,8 @@
                                 {
                                   "type": "TSArrayType",
                                   "elementType": {
-                                    "type": "PrimitiveType",
+                                    "type": "BuiltinType",
+                                    "name": "float",
                                     "loc": {
                                       "start": {
                                         "line": 21,
@@ -549,7 +553,8 @@
                                 {
                                   "type": "TSArrayType",
                                   "elementType": {
-                                    "type": "PrimitiveType",
+                                    "type": "BuiltinType",
+                                    "name": "char",
                                     "loc": {
                                       "start": {
                                         "line": 22,

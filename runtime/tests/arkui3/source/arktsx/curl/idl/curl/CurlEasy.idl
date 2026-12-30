@@ -43,8 +43,8 @@ interface CurlEasy {
     String get_received_data();
 
     // URL encoding/decoding
-    static String escape(String string, i32 length);
-    static String unescape(String string, i32 length, pointer outlength);
+    static String escape(String text, i32 length);
+    static String unescape(String text, i32 length, pointer outlength);
 
     // WebSocket operations (curl_ws_send / curl_ws_recv / curl_ws_meta)
     i32 wsSend(pointer data, i32 size, i64 fragsize, i32 flags);

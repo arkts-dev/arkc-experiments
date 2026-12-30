@@ -27,10 +27,10 @@
 #include "ir/ets/genericInstantiatedNode.h"
 #include "ir/ets/module.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
+#include "ir/ets/builtinType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
@@ -86,11 +86,6 @@ using namespace std::literals::string_literals;
 Program *Parser::GetGlobalProgram() const
 {
     return Context()->parserProgram;
-}
-
-bool Parser::IsValidIdentifierName(const lexer::Token &token) const noexcept
-{
-    return !token.IsPredefinedType() || util::Helpers::IsStdLib(GetProgram());
 }
 
 std::unique_ptr<lexer::Lexer> Parser::InitLexer()
@@ -338,9 +333,8 @@ ir::Statement *Parser::ParseIdentKeyword()
     const auto token = Lexer()->GetToken();
     ES2PANDA_ASSERT(token.Type() == lexer::TokenType::LITERAL_IDENT);
     switch (token.KeywordType()) {
-        case lexer::TokenType::KEYW_STRUCT: {
-            return ParseTypeDeclaration(false);
-        }
+        case lexer::TokenType::KEYW_STRUCT:
+            return StartsNamedDeclaration(lexer::TokenType::KEYW_STRUCT) ? ParseTypeDeclaration(false) : nullptr;
         case lexer::TokenType::KEYW_TYPE: {
             return ParseTypeAliasDeclaration();
         }
@@ -558,7 +552,8 @@ ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties
         Lexer()->NextToken();
         return AllocBrokenStatement(rangeToken);
     }
-    if (memberName->IsErrorPlaceHolder()) {
+    if (memberName->IsErrorPlaceHolder() && Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON &&
+        Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
         return AllocBrokenStatement(startLoc);
     }
     ThrowOptionalMethodErrorIfNeeded();
@@ -586,7 +581,7 @@ ir::Statement *Parser::ParseTypeDeclarationAbstractFinal(bool allowStatic, ir::C
         return ParseClassDeclaration(modifiers, flags);
     }
 
-    if (IsStructKeyword()) {
+    if (StartsNamedDeclaration(lexer::TokenType::KEYW_STRUCT)) {
         return ParseStructDeclaration(modifiers, flags);
     }
 
@@ -651,13 +646,11 @@ ir::TSTypeAliasDeclaration *Parser::ParseTypeAliasDeclaration()
     lexer::SourcePosition typeStart = Lexer()->GetToken().Start();
     Lexer()->NextToken();  // eat type keyword
 
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+    const auto &name = Lexer()->GetToken();
+    if (name.Type() != lexer::TokenType::LITERAL_IDENT &&
+        !(name.IsKeyword() && PeekToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION)) {
         Lexer()->Rewind(start);
         return nullptr;
-    }
-
-    if (Lexer()->GetToken().IsReservedTypeName() && !util::Helpers::IsStdLib(GetProgram())) {
-        LogError(diagnostic::INVALID_TYPE_ALIAS_NAME, {TokenToString(Lexer()->GetToken().KeywordType())});
     }
 
     auto *id = ParseDeclaredTypeName(true);
@@ -719,6 +712,20 @@ void Parser::ValidateRestParameter(ir::Expression *param)
     }
 }
 
+bool Parser::StartsTypeArguments(TypeAnnotationParsingOptions options)
+{
+    using TT = lexer::TokenType;
+    if (Lexer()->GetToken().Type() == TT::PUNCTUATOR_LEFT_SHIFT) {
+        Lexer()->BackwardToken(TT::PUNCTUATOR_LESS_THAN, 1);
+        return true;
+    }
+    // In a type alias or a heritage clause '<' cannot start a comparison.
+    constexpr auto typeOnly =
+        TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT | TypeAnnotationParsingOptions::HERITAGE_CLAUSE;
+    return Lexer()->GetToken().Type() == TT::PUNCTUATOR_LESS_THAN &&
+           ((options & typeOnly) != 0 || Lexer()->HasMatchingGreaterThan());
+}
+
 ir::TypeReference *Parser::ParseTypeName(TypeAnnotationParsingOptions *options)
 {
     auto start = Lexer()->GetToken().Start();
@@ -741,18 +748,9 @@ ir::TypeReference *Parser::ParseTypeName(TypeAnnotationParsingOptions *options)
     }
 
     ir::TSTypeParameterInstantiation *typeParamInst = nullptr;
-    // In a type alias or a heritage clause '<' cannot start a comparison.
-    constexpr auto typeOnly =
-        TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT | TypeAnnotationParsingOptions::HERITAGE_CLAUSE;
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT ||
-        (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN &&
-         ((*options & typeOnly) != 0 || Lexer()->HasMatchingGreaterThan()))) {
-        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT) {
-            Lexer()->BackwardToken(lexer::TokenType::PUNCTUATOR_LESS_THAN, 1);
-        }
-        *options |= TypeAnnotationParsingOptions::ALLOW_WILDCARD;
-        typeParamInst = ParseTypeParameterInstantiation(options);
-        *options &= ~(TypeAnnotationParsingOptions::ALLOW_WILDCARD);
+    if (StartsTypeArguments(*options)) {
+        auto argumentOptions = *options | TypeAnnotationParsingOptions::ALLOW_WILDCARD;
+        typeParamInst = ParseTypeParameterInstantiation(&argumentOptions);
         // A malformed argument list is not an omitted argument list.
         if (typeParamInst == nullptr && (*options & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
             target = AllocBrokenExpression(start);
@@ -769,7 +767,21 @@ ir::TypeReference *Parser::ParseTypeName(TypeAnnotationParsingOptions *options)
 
 ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
 {
-    auto *reference = ParseTypeName(options);
+    const auto keyword = Lexer()->GetToken().KeywordType();
+    ir::TypeNode *reference;
+    if (lexer::Token::IsBuiltinType(keyword)) {
+        auto range = Lexer()->GetToken().Loc();
+        Lexer()->NextToken();
+        if (StartsTypeArguments(*options)) {
+            auto argumentOptions = *options;
+            std::ignore = ParseTypeParameterInstantiation(&argumentOptions);
+            LogError(diagnostic::NON_GENERIC_TYPE, {lexer::TokenToString(keyword)}, range.start);
+        }
+        reference = AllocNode<ir::BuiltinType>(keyword, Allocator());
+        reference->SetRange(range);
+    } else {
+        reference = ParseTypeName(options);
+    }
     // Arguments apply to the complete name. Consume an invalid suffix for
     // recovery without binding it as a new lexical name.
     while (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD)) {
@@ -777,7 +789,7 @@ ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
         std::ignore = ParseTypeName(options);
         LogError(diagnostic::INVALID_TYPE_REFERENCE, {}, suffix);
     }
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_IS) {
+    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_IS && !Lexer()->GetToken().NewLine()) {
         auto isPos = Lexer()->GetToken().Start();
         Lexer()->NextToken();
         Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
@@ -785,15 +797,6 @@ ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
         return AllocBrokenType({reference->Start(), Lexer()->GetToken().End()});
     }
     return reference;
-}
-
-ir::TypeNode *Parser::ParseLiteralIdent(TypeAnnotationParsingOptions *options)
-{
-    if (Lexer()->GetToken().IsPredefinedType()) {
-        return GetTypeAnnotationOfPrimitiveType(Lexer()->GetToken().KeywordType(), options);
-    }
-
-    return ParseTypeReference(options);
 }
 
 void Parser::ParseRightParenthesis(TypeAnnotationParsingOptions *options, ir::TypeNode *&typeAnnotation,
@@ -1043,25 +1046,6 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExport(ir::ModifierFlags modifier
     result->AddModifiers(modifiers);
     ConsumeSemicolon(result);
     return result;
-}
-
-bool Parser::IsPrimitiveType(const lexer::TokenType &tokenType)
-{
-    switch (tokenType) {
-        case lexer::TokenType::KEYW_BIGINT:
-        case lexer::TokenType::KEYW_BOOLEAN:
-        case lexer::TokenType::KEYW_BYTE:
-        case lexer::TokenType::KEYW_CHAR:
-        case lexer::TokenType::KEYW_DOUBLE:
-        case lexer::TokenType::KEYW_FLOAT:
-        case lexer::TokenType::KEYW_INT:
-        case lexer::TokenType::KEYW_LONG:
-        case lexer::TokenType::KEYW_SHORT:
-        case lexer::TokenType::KEYW_VOID:
-            return true;
-        default:
-            return false;
-    }
 }
 
 bool Parser::ParseDefaultExportAlias(ExportSpecifiers &result)
@@ -1366,6 +1350,9 @@ void Parser::CheckModuleAsModifier()
 
 ir::AnnotatedExpression *Parser::GetAnnotatedExpressionFromParam()
 {
+    if (lexer::Token::IsBuiltinType(Lexer()->GetToken().Type())) {
+        return ExpectIdentifier();
+    }
     ir::AnnotatedExpression *parameter = nullptr;
 
     switch (Lexer()->GetToken().Type()) {
@@ -1904,8 +1891,15 @@ ir::TSTypeParameter *Parser::ParseTypeParameter([[maybe_unused]] TypeAnnotationP
 
     const auto varianceModifier = [this, options] {
         switch (Lexer()->GetToken().KeywordType()) {
+            case lexer::TokenType::KEYW_OUT: {
+                // In <out>, <out extends T> and <out = T> the name is out.
+                auto next = PeekToken().Type();
+                if (next != lexer::TokenType::LITERAL_IDENT && next != lexer::TokenType::PUNCTUATOR_AT) {
+                    return ir::ModifierFlags::NONE;
+                }
+                [[fallthrough]];
+            }
             case lexer::TokenType::KEYW_IN:
-            case lexer::TokenType::KEYW_OUT:
                 return ParseTypeVarianceModifier(options);
             default:
                 return ir::ModifierFlags::NONE;
@@ -1959,12 +1953,6 @@ ir::Identifier *Parser::ParseDeclaredTypeName(bool isAlias)
         return AllocBrokenExpression(id->Range());
     }
     return id;
-}
-
-bool Parser::IsStructKeyword() const
-{
-    return (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT &&
-            Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_STRUCT);
 }
 
 ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, ir::ModifierFlags modifiers)

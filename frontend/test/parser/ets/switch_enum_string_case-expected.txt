@@ -278,7 +278,8 @@
                       "type": "Identifier",
                       "name": "ordinal",
                       "typeAnnotation": {
-                        "type": "PrimitiveType",
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 20,

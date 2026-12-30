@@ -1851,23 +1851,8 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 30,
-                                          "column": 27,
-                                          "program": "tuple_types_19.ets"
-                                        },
-                                        "end": {
-                                          "line": 30,
-                                          "column": 33,
-                                          "program": "tuple_types_19.ets"
-                                        }
-                                      }
-                                    },
+                                    "type": "BuiltinType",
+                                    "name": "number",
                                     "loc": {
                                       "start": {
                                         "line": 30,
@@ -1945,23 +1930,8 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 30,
-                                          "column": 55,
-                                          "program": "tuple_types_19.ets"
-                                        },
-                                        "end": {
-                                          "line": 30,
-                                          "column": 61,
-                                          "program": "tuple_types_19.ets"
-                                        }
-                                      }
-                                    },
+                                    "type": "BuiltinType",
+                                    "name": "number",
                                     "loc": {
                                       "start": {
                                         "line": 30,
