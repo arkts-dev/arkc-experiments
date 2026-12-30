@@ -22,4 +22,4 @@ class Holder<T extends Node> {
 function widen(holder: Holder<Child>): Holder<Node> {
     return /* @@ result */holder;
 }
-/* @@@ result Error Semantic error ESE0091: Type 'Holder<Child>' is not compatible with the enclosing method's return type 'Holder<Node>' */
+/* @@@ result Error Semantic error ESE0091: Cannot return a value of type 'Holder<Child>' where 'Holder<Node>' is required. */

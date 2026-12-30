@@ -50,18 +50,18 @@ class E {
   internal [index: number]: number
 }
 
-/* @@? 17:3 Error Syntax error ESY0238: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 18:11 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 19:3 Error Syntax error ESY0238: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 20:3 Error Semantic error ESE0351: Variable 'internal' has already been declared. */
-/* @@? 20:11 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 21:3 Error Syntax error ESY0238: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 22:3 Error Semantic error ESE0351: Variable 'internal' has already been declared. */
-/* @@? 22:11 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 23:3 Error Syntax error ESY0238: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 24:3 Error Semantic error ESE0351: Variable 'internal' has already been declared. */
-/* @@? 24:11 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 38:3 Error Syntax error ESY0238: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 42:11 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 46:3 Error Syntax error ESY0238: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 50:11 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:3 Error Syntax error ESY0238: A member of an ambient class cannot use 'private'. */
+/* @@? 18:11 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 19:3 Error Syntax error ESY0238: A member of an ambient class cannot use 'private'. */
+/* @@? 20:3 Error Semantic error ESE0351: The name 'internal' is already declared in this scope. */
+/* @@? 20:11 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 21:3 Error Syntax error ESY0238: A member of an ambient class cannot use 'private'. */
+/* @@? 22:3 Error Semantic error ESE0351: The name 'internal' is already declared in this scope. */
+/* @@? 22:11 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 23:3 Error Syntax error ESY0238: A member of an ambient class cannot use 'private'. */
+/* @@? 24:3 Error Semantic error ESE0351: The name 'internal' is already declared in this scope. */
+/* @@? 24:11 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 38:3 Error Syntax error ESY0238: A member of an ambient class cannot use 'private'. */
+/* @@? 42:11 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 46:3 Error Syntax error ESY0238: A member of an ambient class cannot use 'private'. */
+/* @@? 50:11 Error Syntax error ESY0121: Expected a field type annotation. */

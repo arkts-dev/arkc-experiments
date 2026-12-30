@@ -19,4 +19,4 @@ import {foo as Foo, dbl} from "import_tests/packages";
 let x = foo(dbl);
 
 
-/* @@? 19:9 Error Semantic error ESE0143: Unresolved reference foo */
+/* @@? 19:9 Error Semantic error ESE0143: Cannot resolve name 'foo'. */

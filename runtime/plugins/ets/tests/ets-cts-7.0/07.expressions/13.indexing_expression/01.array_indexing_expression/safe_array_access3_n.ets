@@ -18,7 +18,7 @@ desc: >-
     Array access expression. The type of array reference expression must be an array type, or a compile-
     time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0250: Object type doesn't have proper index access method."
+expected_out: "Semantic error ESE0250: This type has no index accessor."
 ---*/
 
 function getArrRef(): Int|null {

@@ -11,4 +11,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-Semantic error ESE0046: Type 'B' is not compatible with type 'D' at index 1
+Semantic error ESE0046: Argument 1 has type 'B'. Expected 'D'.

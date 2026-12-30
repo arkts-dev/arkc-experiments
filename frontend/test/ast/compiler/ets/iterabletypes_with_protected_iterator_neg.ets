@@ -45,4 +45,4 @@ function main(): int {
 }
 
 
-/* @@? 40:19 Error Semantic error ESE0259: Cannot find iterator method with the required signature. */
+/* @@? 40:19 Error Semantic error ESE0259: No iterator method has the required signature. */

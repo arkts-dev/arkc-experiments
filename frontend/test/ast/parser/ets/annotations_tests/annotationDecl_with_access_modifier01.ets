@@ -17,6 +17,6 @@ public @interface MyAnno {
 }
 
 
-/* @@? 15:1 Error Syntax error ESY0210: Annotation declaration can not have access modifier. */
+/* @@? 15:1 Error Syntax error ESY0210: An annotation declaration cannot have an access modifier. */
 /* @@? 15:1 Error Syntax error ESY0227: Unexpected token 'public'. */
 /* @@? 15:8 Error Syntax error ESY0227: Unexpected token '@'. */

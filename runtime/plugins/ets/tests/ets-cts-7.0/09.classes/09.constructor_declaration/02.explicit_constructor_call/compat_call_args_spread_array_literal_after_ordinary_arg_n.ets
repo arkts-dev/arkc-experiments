@@ -16,7 +16,7 @@
 /*---
 desc: A spread array literal cannot be used after an ordinary argument to cover tuple rest elements.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE44192: The function or method being called needs a rest parameter to accept arguments passed via the spread operator."
+expected_out: "Semantic error ESE44192: A spread argument requires a rest parameter."
 ---*/
 
 class A {

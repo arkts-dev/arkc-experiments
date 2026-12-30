@@ -22,4 +22,4 @@ export {
 }
 
 
-/* @@? 18:5 Error Semantic error ESE71336: Exported variable 'msg' requires type annotation. */
+/* @@? 18:5 Error Semantic error ESE71336: Exported variable 'msg' requires a type annotation. */

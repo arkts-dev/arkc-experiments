@@ -19,4 +19,4 @@ import type {CType as /* @@ label */A} from "./imported_module_2.ets"
 function main() : void {}
 
 
-/* @@@ label Error Semantic error ESE0349: Class 'A' is already defined. */
+/* @@@ label Error Semantic error ESE0349: Class 'A' is already declared. */

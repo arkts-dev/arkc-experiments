@@ -11,4 +11,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-Syntax error ESY0072: Invalid left-hand side in assignment expression.
+Syntax error ESY0072: Invalid assignment target.

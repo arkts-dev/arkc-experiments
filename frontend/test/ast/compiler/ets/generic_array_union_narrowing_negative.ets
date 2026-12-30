@@ -28,5 +28,5 @@ function distinct(value: ReadonlyArray<Int> | ReadonlyArray<String>): void {
 
 function main(): void {}
 
-/* @@@ unsafe Error Semantic error ESE0318: Type '(U & ReadonlyArray<Any>)|ReadonlyArray<U>' cannot be assigned to type 'ReadonlyArray<U>' */
-/* @@@ distinct Error Semantic error ESE0318: Type 'ReadonlyArray<Int>|ReadonlyArray<String>' cannot be assigned to type 'ReadonlyArray<Int>' */
+/* @@@ unsafe Error Semantic error ESE0318: Type '(U & ReadonlyArray<Any>)|ReadonlyArray<U>' is not assignable to type 'ReadonlyArray<U>'. */
+/* @@@ distinct Error Semantic error ESE0318: Type 'ReadonlyArray<Int>|ReadonlyArray<String>' is not assignable to type 'ReadonlyArray<Int>'. */

@@ -125,7 +125,7 @@ checker::Signature const *ProjectCallTarget(public_lib::Context *ctx, ir::AstNod
             return it->second->Apply(source);
         }
     }
-    ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"projected source call"}, origin->Start());
+    ctx->GetChecker()->LogError(diagnostic::POSTCONDITION_FAILED, {"projected source call"}, origin->Start());
     return nullptr;
 }
 

@@ -19,5 +19,5 @@ function foo() {
 
 
 /* @@? 17:9 Error Semantic error ESE0371: Cannot find type 'CC'. */
-/* @@? 18:1 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 18:1 Error Syntax error ESY0122: Expected a type name. */
 /* @@? 18:1 Error Semantic error ESE0299: Invalid type reference. */

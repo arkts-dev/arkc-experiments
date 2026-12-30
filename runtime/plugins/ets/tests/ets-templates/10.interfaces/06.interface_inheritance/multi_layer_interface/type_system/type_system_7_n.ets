@@ -19,7 +19,7 @@ desc: >-
     but not all interface methods are implemented.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0190: Fish is not abstract and does not override abstract method swim(): String in Swimmable
+    Semantic error ESE0190: 'Fish' must implement abstract method 'swim(): String' from 'Swimmable'.
 ---*/
 
 class Animal {

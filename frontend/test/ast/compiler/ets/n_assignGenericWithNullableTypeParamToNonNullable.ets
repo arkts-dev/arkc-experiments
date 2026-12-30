@@ -22,5 +22,5 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'A<B>' cannot be assigned to type 'A<B|null>' */
-/* @@@ label1 Error Semantic error ESE0318: Type 'A<B|null>' cannot be assigned to type 'A<B>' */
+/* @@@ label Error Semantic error ESE0318: Type 'A<B>' is not assignable to type 'A<B|null>'. */
+/* @@@ label1 Error Semantic error ESE0318: Type 'A<B|null>' is not assignable to type 'A<B>'. */

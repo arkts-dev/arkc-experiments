@@ -54,7 +54,7 @@ std::string OutputFiles::Stage(const std::string &path)
     std::error_code ec;
     fs::path name(path);
     if (!name.has_filename()) {
-        diagnostics_.LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
+        diagnostics_.LogDiagnostic(diagnostic::FILE_OPEN_FAILED, DiagnosticMessageParams {path});
         return {};
     }
     auto parent = name.has_parent_path() ? name.parent_path() : fs::path(".");
@@ -72,7 +72,7 @@ std::string OutputFiles::Stage(const std::string &path)
         if (status.type() == fs::file_type::not_found) {
             ec.clear();
         } else if (!fs::is_regular_file(status)) {
-            diagnostics_.LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
+            diagnostics_.LogDiagnostic(diagnostic::FILE_OPEN_FAILED, DiagnosticMessageParams {path});
             return {};
         }
     }
@@ -90,7 +90,7 @@ std::string OutputFiles::Stage(const std::string &path)
             }
         }
     }
-    diagnostics_.LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
+    diagnostics_.LogDiagnostic(diagnostic::FILE_OPEN_FAILED, DiagnosticMessageParams {path});
     return {};
 }
 
@@ -102,13 +102,13 @@ bool OutputFiles::Write(const std::string &path, std::string_view contents)
     }
     std::ofstream out(temporary, std::ios::binary);
     if (!out) {
-        diagnostics_.LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
+        diagnostics_.LogDiagnostic(diagnostic::FILE_OPEN_FAILED, DiagnosticMessageParams {path});
         return false;
     }
     out.write(contents.data(), contents.size());
     out.close();
     if (!out) {
-        diagnostics_.LogDiagnostic(diagnostic::WRITE_FAILED, DiagnosticMessageParams {path});
+        diagnostics_.LogDiagnostic(diagnostic::FILE_WRITE_FAILED, DiagnosticMessageParams {path});
         return false;
     }
     return true;
@@ -126,13 +126,14 @@ void OutputFiles::Rollback()
             fs::rename(backup, target, ec);
             if (ec) {
                 entry.keepBackup = true;
-                diagnostics_.LogDiagnostic(diagnostic::RESTORE_FAILED,
+                diagnostics_.LogDiagnostic(diagnostic::OUTPUT_RESTORE_FAILED,
                                            DiagnosticMessageParams {target.string(), backup.string()});
             }
         } else {
             fs::remove(target, ec);
             if (ec) {
-                diagnostics_.LogDiagnostic(diagnostic::REMOVE_FAILED, DiagnosticMessageParams {target.string()});
+                diagnostics_.LogDiagnostic(diagnostic::INCOMPLETE_OUTPUT_REMOVAL_FAILED,
+                                           DiagnosticMessageParams {target.string()});
             }
         }
     }
@@ -175,7 +176,7 @@ bool OutputFiles::Publish()
             fs::rename(entry.directory / "new", target, ec);
         }
         if (ec) {
-            diagnostics_.LogDiagnostic(diagnostic::PUBLISH_FAILED,
+            diagnostics_.LogDiagnostic(diagnostic::OUTPUT_PUBLICATION_FAILED,
                                        DiagnosticMessageParams {target.string(), ec.message()});
             Rollback();
             return false;

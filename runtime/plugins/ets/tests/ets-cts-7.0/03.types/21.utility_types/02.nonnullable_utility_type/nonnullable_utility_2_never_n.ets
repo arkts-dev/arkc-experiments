@@ -29,6 +29,6 @@ function main() {
     let b: Cleared = /* @@ label */{{c.value}};
 }
 
-/* @@@ label Error Semantic error ESE0318: Type '{{c.error_type}}' cannot be assigned to type 'never'  */
+/* @@@ label Error Semantic error ESE0318: Type '{{c.error_type}}' is not assignable to type 'never'.  */
 
 {% endfor %}

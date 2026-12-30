@@ -27,6 +27,6 @@ interface itf {
 }
 
 
-/* @@? 21:2 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
-/* @@? 23:6 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
-/* @@? 25:6 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
+/* @@? 21:2 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */
+/* @@? 23:6 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */
+/* @@? 25:6 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */

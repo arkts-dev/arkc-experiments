@@ -20,7 +20,7 @@
 desc: Create FixedArray with wrong predefined values
 tags: [negative, compile-only]
 expected_out:
-    - "Semantic error ESE0046: Type '{{c.itype}}' is not compatible with type '{{etype}}' at index 2"
+    - "Semantic error ESE0046: Array initializer has type '{{c.itype}}'. Expected '{{etype}}'."
 ---*/
 
 

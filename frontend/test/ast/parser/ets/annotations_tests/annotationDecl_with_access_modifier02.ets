@@ -17,6 +17,6 @@ private @interface MyAnno {
 }
 
 
-/* @@? 15:1 Error Syntax error ESY0210: Annotation declaration can not have access modifier. */
+/* @@? 15:1 Error Syntax error ESY0210: An annotation declaration cannot have an access modifier. */
 /* @@? 15:1 Error Syntax error ESY0227: Unexpected token 'private'. */
 /* @@? 15:9 Error Syntax error ESY0227: Unexpected token '@'. */

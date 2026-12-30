@@ -19,4 +19,4 @@ class bar{};
 
 //Throw error: Function already declared.
 
-/* @@@ label Error Semantic error ESE0350: Function 'bar' is already defined with different type. */
+/* @@@ label Error Semantic error ESE0350: Function 'bar' conflicts with another kind of declaration. */

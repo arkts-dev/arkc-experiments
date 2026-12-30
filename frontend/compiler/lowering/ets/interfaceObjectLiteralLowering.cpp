@@ -531,7 +531,7 @@ static void BuildImplementationMember(public_lib::Context *ctx, ir::MethodDefini
     auto *origin = method->OriginalNode();
     auto *field = origin != nullptr && origin->IsClassProperty() ? origin->AsClassProperty() : nullptr;
     if (field == nullptr || !BuildFieldAccessorBody(ctx, function, field)) {
-        ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"object accessor body"}, method->Start());
+        ctx->GetChecker()->LogError(diagnostic::POSTCONDITION_FAILED, {"object accessor body"}, method->Start());
     }
 }
 
@@ -631,7 +631,7 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
         return classDecl;
     }
     if (!BuildFieldConstructorBody(ctx, constructor->Function(), readonlyFields)) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"object constructor body"}, classDef->Start());
+        checker->LogError(diagnostic::POSTCONDITION_FAILED, {"object constructor body"}, classDef->Start());
         return classDecl;
     }
     for (auto *node : classDef->Body()) {
@@ -646,7 +646,7 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     }
     for (auto [method, sourceMethod] : methods) {
         if (!BuildLiteralMethod(ctx, method, *sourceMethod, *inputs->methods)) {
-            checker->LogError(diagnostic::POSTCOND_FAILED, {"object method body"}, method->Start());
+            checker->LogError(diagnostic::POSTCONDITION_FAILED, {"object method body"}, method->Start());
         }
     }
     return classDecl;
@@ -659,7 +659,7 @@ static checker::Type *SharedImplementation(checker::Checker *checker, checker::O
     auto *implementation = decl->IsTSInterfaceDeclaration() ? decl->AsTSInterfaceDeclaration()->GetAnonClass()
                                                             : decl->AsClassDefinition()->GetAnonClass();
     if (implementation == nullptr) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"object literal implementation"}, origin->Start());
+        checker->LogError(diagnostic::POSTCONDITION_FAILED, {"object literal implementation"}, origin->Start());
         return checker->GlobalTypeError();
     }
     return implementation->Definition()->TsType();
@@ -697,7 +697,7 @@ struct LiteralLayout {
                                         checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
                                             checker::PropertySearchFlags::SEARCH_IN_BASE, origin);
         if (field == nullptr) {
-            checker->LogError(diagnostic::POSTCOND_FAILED, {"object literal field storage"}, origin->Start());
+            checker->LogError(diagnostic::POSTCONDITION_FAILED, {"object literal field storage"}, origin->Start());
         }
         return field;
     }
@@ -793,7 +793,7 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value
         if (auto *setter = std::get_if<checker::Signature const *>(&property.target)) {
             auto *call = tir::ValueBuilder(ctx, property.origin).CreateVirtualCall(*setter, receiver, {&input, 1});
             if (call == nullptr) {
-                checker->LogError(diagnostic::POSTCOND_FAILED, {"object initializer"}, property.origin->Start());
+                checker->LogError(diagnostic::POSTCONDITION_FAILED, {"object initializer"}, property.origin->Start());
                 return;
             }
             steps.emplace_back(tir::Evaluate {call});

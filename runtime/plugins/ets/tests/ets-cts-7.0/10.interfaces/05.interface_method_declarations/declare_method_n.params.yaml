@@ -15,14 +15,14 @@
 cases:
   - doc: protected modifier for Interface method is not available
     error: |-
-      "Syntax error ESY0224: Identifier expected, got 'protected'."
+      "Syntax error ESY0224: Expected an identifier, got 'protected'."
     decl: |-
       interface I {
         protected foo()
       }
   - doc: abstract modifier for Interface method is not available
     error: |-
-      "Syntax error ESY0224: Identifier expected, got 'abstract'."
+      "Syntax error ESY0224: Expected an identifier, got 'abstract'."
     decl: |-
       interface I {
         abstract foo()

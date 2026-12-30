@@ -17,4 +17,4 @@ function result() {
     return "done";
     return /* @@ missing */absent;
 }
-/* @@@ missing Error Semantic error ESE0143: Unresolved reference absent */
+/* @@@ missing Error Semantic error ESE0143: Cannot resolve name 'absent'. */

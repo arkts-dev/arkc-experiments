@@ -35,7 +35,7 @@ namespace ark::es2panda::compiler::ast_verifier {
     auto obj = call->Callee()->AsMemberExpression()->Object();
     if ((obj != nullptr) && obj->IsSuperExpression() && (call->Signature() != nullptr) &&
         (call->Signature()->HasSignatureFlag(checker::SignatureFlags::ABSTRACT))) {
-        AddCheckMessage("CALL TO ABSTRACT METHOD VIA SUPER", *call);
+        AddCheckMessage("A 'super' call resolves to an abstract method.", *call);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 

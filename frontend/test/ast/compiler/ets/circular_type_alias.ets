@@ -17,8 +17,8 @@ type X<T extends R, R extends T, U extends T> =U<T<R>>
 
 type Y<T extends T> = Y<T>
 
-/* @@? 16:31 Error Semantic error ESE0184: Type parameter 'R' has circular constraint dependency. */
+/* @@? 16:31 Error Semantic error ESE0184: Type parameter 'R' has a cyclic constraint. */
 /* @@? 16:48 Error Semantic error ESE0169: Type 'U' is not generic. */
 /* @@? 16:50 Error Semantic error ESE0169: Type 'T' is not generic. */
-/* @@? 18:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 18:18 Error Semantic error ESE0184: Type parameter 'T' has circular constraint dependency. */
+/* @@? 18:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 18:18 Error Semantic error ESE0184: Type parameter 'T' has a cyclic constraint. */

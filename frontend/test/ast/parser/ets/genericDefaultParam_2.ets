@@ -16,4 +16,4 @@
 class C1 <T1, T2 = number, T3/* @@ label */> {}
 
 
-/* @@@ label Error Syntax error ESY0179: Required type parameters may not follow optional type parameters. */
+/* @@@ label Error Syntax error ESY0179: A required type parameter cannot follow an optional type parameter. */

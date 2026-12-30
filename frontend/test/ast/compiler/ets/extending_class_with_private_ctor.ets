@@ -20,4 +20,4 @@ class A {
 class B extends /* @@ label */A {
 }
 
-/* @@? 20:34 Error Semantic error ESE0192: Must call super constructor */
+/* @@? 20:34 Error Semantic error ESE0192: An explicit 'super' call is required. */

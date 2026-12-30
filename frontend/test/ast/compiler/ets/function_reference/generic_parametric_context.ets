@@ -28,4 +28,4 @@ function main() {
   arktest.assertEQ(good<Int>(5), 5);
 }
 
-/* @@? 24:17 Error Semantic error ESE655063: Generic function id requires explicit type arguments when used as a value. */
+/* @@? 24:17 Error Semantic error ESE655063: Generic function 'id' requires explicit type arguments when used as a value. */

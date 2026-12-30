@@ -15,4 +15,4 @@
 
 type X<T extends R, R extends T | undefined = T, U extends T> = U<T<R>>
 
-/* @@? 16:61 Error Syntax error ESY0179: Required type parameters may not follow optional type parameters. */
+/* @@? 16:61 Error Syntax error ESY0179: A required type parameter cannot follow an optional type parameter. */

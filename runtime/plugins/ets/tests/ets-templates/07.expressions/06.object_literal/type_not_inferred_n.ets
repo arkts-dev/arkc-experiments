@@ -17,7 +17,7 @@
 desc: Compilation error when a Class composite type not inferred
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0174: Cannot infer type for p because class composite needs an explicit target type
+    Semantic error ESE0174: Specify a type for 'p'. The object literal needs a target type.
 ---*/
 
 function main(): void {

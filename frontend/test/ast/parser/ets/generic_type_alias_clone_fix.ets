@@ -22,5 +22,5 @@ type RecordMap = { n: number };
 let myMap: MyMap<string> = { kind: "n" };
 
 
-/* @@? 16:32 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@? 20:18 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 16:32 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@? 20:18 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */

@@ -11,4 +11,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-Semantic error ESE0318: Type 'C|D|E' cannot be assigned to type 'A|B'
+Semantic error ESE0318: Type 'C|D|E' is not assignable to type 'A|B'.

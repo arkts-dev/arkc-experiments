@@ -17,7 +17,7 @@ limitations under the License.
 desc: The forms using the keyword super are valid in instance methods, constructors of a class or in the initializer of an instance variable of a class. Compile-time error occurs otherwise.
 assert: A compile-time error occurs if identifier in ‘super.identifier’ denotes a field.
 tags: [negative,compile-only]
-expected_out: "Semantic error ESE0377: Class field 'x' defined by the parent class is not accessible in the child class via super."
+expected_out: "Semantic error ESE0377: Cannot access inherited field 'x' through 'super'."
 ---*/
 
 class Zero {

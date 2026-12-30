@@ -23,4 +23,4 @@ namespace NS2 {
 }
 
 // The cycle is diagnosed at the declaration whose type query is repeated.
-/* @@? 22:16 Error Semantic error ESE0308: Circular dependency detected for identifier: constant */
+/* @@? 22:16 Error Semantic error ESE0308: Circular dependency involving 'constant'. */

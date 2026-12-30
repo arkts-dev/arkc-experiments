@@ -17,7 +17,7 @@
 desc: Identical method signatures cannot reconcile two different applications of IBase.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0181: Implements generic interface 'IBase<T>' with different instantiations.
+    Semantic error ESE0181: Interface 'IBase<T>' is inherited with different type arguments.
 ---*/
 
 interface IBase<T> {

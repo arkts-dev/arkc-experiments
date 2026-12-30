@@ -18,5 +18,5 @@ interface A {
 }
 
 
-/* @@? 17:5 Error Syntax error ESY0033: Modifier 'readonly' cannot be applied to an interface method. */
+/* @@? 17:5 Error Syntax error ESY0033: An interface method cannot be 'readonly'. */
 /* @@? 17:13 Error Syntax error ESY0230: Expected 'method name', got '('. */

@@ -18,7 +18,7 @@
 desc: >- 
     Checking interface field implementation in class as readonly with direct initialization.
 expected_out: >- 
-    Semantic error ESE0337: Cannot implement interface I: property 'fieldI' must have a setter, but the implementation is readonly
+    Semantic error ESE0337: Interface 'I' requires a setter for property 'fieldI'. The implementation is readonly.
 tags: [compile-only, negative]
 ---*/
 

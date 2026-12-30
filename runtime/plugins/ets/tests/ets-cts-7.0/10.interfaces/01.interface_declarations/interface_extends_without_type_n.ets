@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: interface extends must be followed by a type
 tags: [negative, compile-only]
-expected_out: "Syntax error ESY0122: Identifier expected."
+expected_out: "Syntax error ESY0122: Expected a type name."
 ---*/
 
 interface Name extends {

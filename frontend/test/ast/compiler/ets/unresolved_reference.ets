@@ -38,5 +38,5 @@ function main() {
 }
 
 
-/* @@? 16:13 Error Semantic error ESE0143: Unresolved reference b */
-/* @@? 37:21 Error Semantic error ESE0087: Property 'b' does not exist on type 'A' */
+/* @@? 16:13 Error Semantic error ESE0143: Cannot resolve name 'b'. */
+/* @@? 37:21 Error Semantic error ESE0087: Property 'b' does not exist on type 'A'. */

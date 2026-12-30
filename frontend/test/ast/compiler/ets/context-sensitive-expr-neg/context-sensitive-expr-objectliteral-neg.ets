@@ -23,5 +23,5 @@ type U = C | Map<string, string>;
 let d: U = /* @@ label1 */{"v2": "xxx"}
 let e: U = /* @@ label2 */{"v5": 77}
 
-/* @@@ label1 Error Semantic error ESE0061: Ambiguous reference to 'C|Map<String,String>' */
-/* @@@ label2 Error Semantic error ESE0063: Target type for class composite needs to be an object type, found 'C|Map<String,String>' */
+/* @@@ label1 Error Semantic error ESE0061: Reference to 'C|Map<String,String>' is ambiguous. */
+/* @@@ label2 Error Semantic error ESE0063: Expected an object type for this object literal, got 'C|Map<String,String>'. */

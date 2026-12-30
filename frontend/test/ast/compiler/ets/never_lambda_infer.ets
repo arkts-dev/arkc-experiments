@@ -63,7 +63,7 @@ foo(neverTest2)
 foo(neverTest3)
 foo(neverTest4)
 
-/* @@? 61:5 Error Semantic error ESE0046: Type '((p1: String) => never)' is not compatible with type '(() => undefined)' at index 1 */
-/* @@? 62:5 Error Semantic error ESE0046: Type '((p1: String) => never)' is not compatible with type '(() => undefined)' at index 1 */
-/* @@? 63:5 Error Semantic error ESE0046: Type '((p1: String) => never)' is not compatible with type '(() => undefined)' at index 1 */
-/* @@? 64:5 Error Semantic error ESE0046: Type '((p1: String) => never)' is not compatible with type '(() => undefined)' at index 1 */
+/* @@? 61:5 Error Semantic error ESE0046: Argument 1 has type '((p1: String) => never)'. Expected '(() => undefined)'. */
+/* @@? 62:5 Error Semantic error ESE0046: Argument 1 has type '((p1: String) => never)'. Expected '(() => undefined)'. */
+/* @@? 63:5 Error Semantic error ESE0046: Argument 1 has type '((p1: String) => never)'. Expected '(() => undefined)'. */
+/* @@? 64:5 Error Semantic error ESE0046: Argument 1 has type '((p1: String) => never)'. Expected '(() => undefined)'. */

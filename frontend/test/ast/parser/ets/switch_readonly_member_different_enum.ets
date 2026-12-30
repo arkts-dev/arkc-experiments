@@ -44,5 +44,5 @@ function main() {
 /* @@@ label Node {"type":"MemberExpression"} */
 /* @@@ label1 Node {"type":"MemberExpression"} */
 
-/* @@@ label Warning Warning W378312: This test is always false. */
-/* @@@ label1 Warning Warning W378312: This test is always false. */
+/* @@@ label Warning Warning W378312: This condition is always false. */
+/* @@@ label1 Warning Warning W378312: This condition is always false. */

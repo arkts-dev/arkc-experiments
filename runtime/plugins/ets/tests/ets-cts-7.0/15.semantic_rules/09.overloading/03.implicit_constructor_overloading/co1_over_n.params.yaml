@@ -19,7 +19,7 @@ cases:
               constructor(v: Double) {}
           }
       expected_out: |-
-          Semantic error ESE0130: Function constructor is already declared.
+          Semantic error ESE0130: Another overload of 'constructor' has the same parameter types.
 
     - decl: |-
           class A {
@@ -27,7 +27,7 @@ cases:
               constructor(v: string[]) {}
           }
       expected_out: |-
-          Semantic error ESE0130: Function constructor is already declared.
+          Semantic error ESE0130: Another overload of 'constructor' has the same parameter types.
 
     - decl: |-
           class A {
@@ -35,7 +35,7 @@ cases:
               constructor(v: Array<string>) {}
           }
       expected_out: |-
-          Semantic error ESE0131: Function constructor with this assembly signature already declared.
+          Semantic error ESE0131: Another overload of 'constructor' has the same runtime parameter types.
 
     - decl: |-
           type B = A
@@ -44,4 +44,4 @@ cases:
               constructor(v: string|B|never) {}
           }
       expected_out: |-
-          Semantic error ESE0130: Function constructor is already declared.
+          Semantic error ESE0130: Another overload of 'constructor' has the same parameter types.

@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: A compile-time error occurs if an interface depends on itself.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0184: Type parameter 'T' has circular constraint dependency."
+expected_out: "Semantic error ESE0184: Type parameter 'T' has a cyclic constraint."
 ---*/
 
 interface A<T extends T> { }

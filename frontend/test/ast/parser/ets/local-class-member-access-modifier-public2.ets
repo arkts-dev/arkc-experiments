@@ -22,5 +22,5 @@ function foo()
 }
 
 
-/* @@? 18:5 Error Syntax error ESY0040: Illegal start of CLASS expression. */
-/* @@? 20:9 Error Syntax error ESY0030: Local class or interface declaration members can not have access modifies. */
+/* @@? 18:5 Error Syntax error ESY0040: Class declarations are not allowed here. */
+/* @@? 20:9 Error Syntax error ESY0030: Access modifiers are not allowed on local classes, local interfaces or their members. */

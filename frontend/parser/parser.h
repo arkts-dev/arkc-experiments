@@ -82,7 +82,8 @@ enum class TypeAnnotationParsingOptions : uint32_t {
     ANNOTATION_NOT_ALLOW = 1U << 17U,
     INSTANCEOF = 1U << 18U,
     TYPE_ALIAS_CONTEXT = 1U << 19U,
-    PARENTHESIZED_TYPE = 1U << 20U
+    PARENTHESIZED_TYPE = 1U << 20U,
+    HERITAGE_CLAUSE = 1U << 21U
 };
 
 enum class ParseListOptions : uint32_t {
@@ -536,9 +537,6 @@ private:
     ir::ResolvedImportDeclaration *ParseImportPathBuildImport(ArenaVector<ir::AstNode *> &&specifiers, bool requireFrom,
                                                               lexer::SourcePosition startLoc,
                                                               ir::ImportKinds importKind);
-    ir::Statement *CreateReExportDeclarationNode(ir::ResolvedImportDeclaration *reExportDeclaration,
-                                                 const lexer::SourcePosition &startLoc,
-                                                 const ir::ModifierFlags &modifiers);
     ArenaVector<ir::Statement *> ParseTopLevelDeclaration();
     bool ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result);
     bool ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
@@ -729,8 +727,7 @@ private:
     ir::FunctionDeclaration *ParseFunctionDeclaration(bool canBeAnonymous, ir::ModifierFlags modifiers);
     ir::FunctionDeclaration *ParseTopLevelAccessor(ir::ModifierFlags modifiers);
     ir::TypeNode *ParseExtensionFunctionsTypeAnnotation();
-    std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseClassImplementsElement();
-    ir::TypeNode *ParseInterfaceExtendsElement();
+    ir::TypeNode *ParseHeritageType();
     // NOLINTNEXTLINE(google-default-arguments)
     ir::ClassDefinition *ParseClassDefinition(ir::ClassDefinitionModifiers modifiers,
                                               ir::ModifierFlags flags = ir::ModifierFlags::NONE);

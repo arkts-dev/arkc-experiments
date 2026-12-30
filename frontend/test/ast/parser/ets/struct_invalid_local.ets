@@ -20,4 +20,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Syntax error ESY0040: Illegal start of STRUCT expression. */
+/* @@@ label Error Syntax error ESY0040: Struct declarations are not allowed here. */

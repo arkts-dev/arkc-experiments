@@ -17,4 +17,4 @@ function main(): void {
   let result = c'a' >> 1
 }
 
-/* @@? 17:16 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
+/* @@? 17:16 Error Semantic error ESE0107: This operator requires numeric operands. */

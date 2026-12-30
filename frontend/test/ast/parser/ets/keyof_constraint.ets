@@ -20,5 +20,5 @@ class Item {
 type Key<T extends /* @@ op */keyof /* @@ arg */Item/* @@ end */> = T;
 
 /* @@@ op Error Semantic error ESE0371: Cannot find type 'keyof'. */
-/* @@@ arg Error Syntax error ESY0228: Unexpected token, expected '>'. */
+/* @@@ arg Error Syntax error ESY0228: Expected '>'. */
 /* @@@ end Error Syntax error ESY0230: Expected '=', got '>'. */

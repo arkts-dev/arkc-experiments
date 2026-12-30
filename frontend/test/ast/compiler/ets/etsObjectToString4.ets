@@ -17,4 +17,4 @@ class A<T>{}
 
 let f: (() => int) | null = /* @@ label */5;
 
-/* @@@ label Error Semantic error ESE0318: Type 'Int' cannot be assigned to type '((() => Int))|null' */
+/* @@@ label Error Semantic error ESE0318: Type 'Int' is not assignable to type '((() => Int))|null'. */

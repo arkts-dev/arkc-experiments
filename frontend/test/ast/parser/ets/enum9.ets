@@ -19,4 +19,4 @@ function main(): void {
   let red: Color = Color.Red.Red;
 }
 
-/* @@? 19:30 Error Semantic error ESE0207: 'Red' is a static property of 'Color' */
+/* @@? 19:30 Error Semantic error ESE0207: 'Red' is a static member of 'Color'. */

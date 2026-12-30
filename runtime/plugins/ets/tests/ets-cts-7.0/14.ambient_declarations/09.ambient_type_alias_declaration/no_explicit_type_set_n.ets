@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Ambient type declaration does not require the provision of any non-ambient declaration elsewhere.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0138: Invalid Type."
+expected_out: "Syntax error ESY0138: Expected a type."
 ---*/
 
 declare type incorrect

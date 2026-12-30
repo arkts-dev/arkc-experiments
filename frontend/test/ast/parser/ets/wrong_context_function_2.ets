@@ -23,4 +23,4 @@ function main()
     b = /* @@ label */a
 }
 
-/* @@@ label Error Semantic error ESE0318: Type '(() => undefined)' cannot be assigned to type 'Int' */
+/* @@@ label Error Semantic error ESE0318: Type '(() => undefined)' is not assignable to type 'Int'. */

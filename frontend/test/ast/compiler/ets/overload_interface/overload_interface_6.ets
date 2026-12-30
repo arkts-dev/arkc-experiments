@@ -20,4 +20,4 @@ interface B extends A{
     foo(): int
 }
 
-/* @@? 19:1 Error Semantic error ESE567795: Method 'foo' in B cannot overload property foo in A. */
+/* @@? 19:1 Error Semantic error ESE567795: Method 'foo' in 'B' conflicts with property 'foo' in 'A'. */

@@ -18,7 +18,7 @@
 }
 
 
-/* @@? 17:5 Error Semantic error ESE0143: Unresolved reference testProperty2 */
-/* @@? 17:5 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
-/* @@@ label1 Error Syntax error ESY0224: Identifier expected, got ':'. */
-/* @@? 17:35 Error Syntax error ESY0295: number is a predefined type, cannot be used as an identifier */
+/* @@? 17:5 Error Semantic error ESE0143: Cannot resolve name 'testProperty2'. */
+/* @@? 17:5 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@@ label1 Error Syntax error ESY0224: Expected an identifier, got ':'. */
+/* @@? 17:35 Error Syntax error ESY0295: 'number' is a predefined type and cannot be used as an identifier. */

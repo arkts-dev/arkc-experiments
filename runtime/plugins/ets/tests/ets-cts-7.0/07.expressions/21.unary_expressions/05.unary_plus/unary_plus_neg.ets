@@ -17,7 +17,7 @@
 /*---
 desc: Unary plus operator
 expected_out: >-
-    Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type.
+    Semantic error ESE0066: This operator requires a numeric operand.
 assertion: The type of the operand expression with the unary plus operator must be convertible to a numeric type. 
            Otherwise, a compile-time error occurs.    
 tags: [negative, compile-only]

@@ -21,4 +21,4 @@ let c: C = {
 };
 
 
-/* @@@ label Error Semantic error ESE0073: Key in class composite should be identifier only */
+/* @@@ label Error Semantic error ESE0073: An object literal key must be an identifier or a string literal. */

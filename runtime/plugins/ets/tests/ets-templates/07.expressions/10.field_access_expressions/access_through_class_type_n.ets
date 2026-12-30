@@ -17,7 +17,7 @@ limitations under the License.
 desc: Access to field though class type.
 assert: A field access expression cannot denote a package, class type, or interface type.
 tags: [negative,compile-only]
-expected_out: "Semantic error ESE0208: 'x' is an instance property of 'A'"
+expected_out: "Semantic error ESE0208: 'x' is an instance member of 'A'."
 ---*/
 
 class A {

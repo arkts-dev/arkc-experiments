@@ -23,4 +23,4 @@ function dead(input: Item): void {
     x.missing;
 }
 
-/* @@? 23:7 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Item' */
+/* @@? 23:7 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Item'. */

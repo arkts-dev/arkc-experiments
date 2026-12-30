@@ -20,4 +20,4 @@ function errorsRemain(value: string): int {
     return invalid;
 }
 
-/* @@@ error Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
+/* @@@ error Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int'. */

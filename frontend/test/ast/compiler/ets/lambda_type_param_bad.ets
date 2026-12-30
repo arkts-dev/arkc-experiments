@@ -28,4 +28,4 @@ class A {
     }
 }
 
-/* @@? 19:40 Error Semantic error ESE0046: Type '((p1: String) => undefined)' is not compatible with type '((p1: Double) => undefined)' at index 1 */
+/* @@? 19:40 Error Semantic error ESE0046: Argument 1 has type '((p1: String) => undefined)'. Expected '((p1: Double) => undefined)'. */

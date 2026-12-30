@@ -17,4 +17,4 @@
  p.awaitSync()
 
 
-/* @@? 17:2 Warning Warning W0067: Promise.awaitSync() blocks the current worker and can deadlock if the promise needs that worker. */
+/* @@? 17:2 Warning Warning W0067: 'Promise.awaitSync()' blocks the current worker and can deadlock if the promise needs that worker. */

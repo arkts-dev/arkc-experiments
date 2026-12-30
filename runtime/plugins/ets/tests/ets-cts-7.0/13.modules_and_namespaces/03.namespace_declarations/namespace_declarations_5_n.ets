@@ -19,7 +19,7 @@ tags: [compile-only, negative]
 files:
     - ./namespace_storage.ets
 expected_out: |-
-    Semantic error ESE0349: Namespace 'NS2' is already defined.
+    Semantic error ESE0349: Namespace 'NS2' is already declared.
 ---*/
 
 import {NS2 as NS2} from "./namespace_storage"

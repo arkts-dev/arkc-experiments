@@ -20,7 +20,7 @@ desc: |-
     Test assertions:
     - Check override with wider array stored type
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0136: Method foo(p: ValueArray<Long>): ValueArray<Long> in A not overriding any method"
+expected_out: "Semantic error ESE0136: Method 'foo(p: ValueArray<Long>): ValueArray<Long>' in 'A' does not override any method."
 ---*/
 
 class B {

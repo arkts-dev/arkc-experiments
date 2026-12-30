@@ -17,4 +17,4 @@ function gen<T>(x: T): void {}
 
 let b = gen;
 
-/* @@? 18:9 Error Semantic error ESE655063: Generic function gen requires explicit type arguments when used as a value. */
+/* @@? 18:9 Error Semantic error ESE655063: Generic function 'gen' requires explicit type arguments when used as a value. */

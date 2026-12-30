@@ -31,8 +31,8 @@ export default class TreeMap<K, V> implements ReadonlyTreeMap<K, V> {
 /* @@? 18:39 Error Semantic error ESE0371: Cannot find type 'TreeMapEntry'. */
 /* @@? 19:9 Error Syntax error ESY0227: Unexpected token 'export'. */
 /* @@? 19:16 Error Syntax error ESY0227: Unexpected token 'default'. */
-/* @@? 19:24 Error Syntax error ESY0134: Namespace is allowed only at the top level or inside a namespace. */
+/* @@? 19:24 Error Syntax error ESY0134: A namespace must be declared at the top level or inside another namespace. */
 /* @@? 19:24 Error Syntax error ESY0227: Unexpected token 'namespace'. */
 /* @@? 21:15 Error Semantic error ESE0369: Identifier 'buffer' has already been declared. */
-/* @@? 21:40 Error Semantic error ESE0143: Unresolved reference length */
-/* @@? 23:29 Error Semantic error ESE0143: Unresolved reference length */
+/* @@? 21:40 Error Semantic error ESE0143: Cannot resolve name 'length'. */
+/* @@? 23:29 Error Semantic error ESE0143: Cannot resolve name 'length'. */

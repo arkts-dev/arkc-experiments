@@ -24,4 +24,4 @@ function f(c: ()=>void) {
 }
 
 
-/* @@@ label Error Semantic error ESE0140: No matching call signature with trailing lambda */
+/* @@@ label Error Semantic error ESE0140: No call signature matches this trailing lambda. */

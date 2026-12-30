@@ -114,34 +114,34 @@ class GenericClass<@Target([AnnotationTargets.CLASS]) T > {
 function genericFunction<T>(@Target([AnnotationTargets.CLASS]) param: T): void { }
 
 let lambdaParameter = (@Target([AnnotationTargets.CLASS]) a: number, @Target([AnnotationTargets.CLASS]) b: number): number => a + b;
-/* @@? 21:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 23:6 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 23:6 Error Semantic error ESE0005: Annotations without 'SOURCE' cannot be used on lambda expressions, local declarations, or types. */
-/* @@? 28:2 Error Semantic error ESE0005: Annotations without 'SOURCE' cannot be used on lambda expressions, local declarations, or types. */
-/* @@? 28:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 32:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 32:2 Error Semantic error ESE0005: Annotations without 'SOURCE' cannot be used on lambda expressions, local declarations, or types. */
-/* @@? 36:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 43:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 51:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 55:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 58:6 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 62:6 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 66:6 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 72:6 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 77:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 80:6 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 84:6 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 88:6 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 92:6 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 97:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 97:1 Error Semantic error ESE0364: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 105:2 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 105:2 Error Semantic error ESE0005: Annotations without 'SOURCE' cannot be used on lambda expressions, local declarations, or types. */
-/* @@? 109:21 Error Semantic error ESE0005: Annotations without 'SOURCE' cannot be used on lambda expressions, local declarations, or types. */
-/* @@? 109:21 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 110:20 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 110:20 Error Semantic error ESE0005: Annotations without 'SOURCE' cannot be used on lambda expressions, local declarations, or types. */
-/* @@? 114:30 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 116:25 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
-/* @@? 116:71 Error Semantic error ESE1122645: Annotation '@Target' can only be applied to annotation declarations. */
+/* @@? 21:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 23:6 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 23:6 Error Semantic error ESE0005: Annotations on lambdas, local declarations and types require 'SOURCE' retention. */
+/* @@? 28:2 Error Semantic error ESE0005: Annotations on lambdas, local declarations and types require 'SOURCE' retention. */
+/* @@? 28:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 32:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 32:2 Error Semantic error ESE0005: Annotations on lambdas, local declarations and types require 'SOURCE' retention. */
+/* @@? 36:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 43:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 51:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 55:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 58:6 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 62:6 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 66:6 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 72:6 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 77:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 80:6 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 84:6 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 88:6 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 92:6 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 97:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 97:1 Error Semantic error ESE0364: A 'struct' declaration requires a UI compiler plugin. */
+/* @@? 105:2 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 105:2 Error Semantic error ESE0005: Annotations on lambdas, local declarations and types require 'SOURCE' retention. */
+/* @@? 109:21 Error Semantic error ESE0005: Annotations on lambdas, local declarations and types require 'SOURCE' retention. */
+/* @@? 109:21 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 110:20 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 110:20 Error Semantic error ESE0005: Annotations on lambdas, local declarations and types require 'SOURCE' retention. */
+/* @@? 114:30 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 116:25 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */
+/* @@? 116:71 Error Semantic error ESE1122645: Annotation '@Target' applies only to annotation declarations. */

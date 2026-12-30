@@ -19,8 +19,8 @@ tags: [negative, compile-only]
 files:
     - ./namespace_storage.ets
 expected_out: |-
-    Semantic error ESE0127: No matching call signature for assertEQ(..., "Test should fail")
-    Semantic error ESE0087: Property 'sayHello' does not exist on type 'myClass'
+    Semantic error ESE0127: No matching call signature for assertEQ(..., "Test should fail").
+    Semantic error ESE0087: Property 'sayHello' does not exist on type 'myClass'.
 ---*/
 
 import {NS2 as NS2} from "./namespace_storage"

@@ -27,5 +27,5 @@ a.foo = /* @@ unbound */foo;
 console.log(a.foo())
 
 
-/* @@@ label Error Semantic error ESE0079: The extension accessor or extension function 'foo' has the same name with field of class A */
-/* @@@ unbound Error Semantic error ESE0318: Type '((p1: A) => String)' cannot be assigned to type '(() => String)' */
+/* @@@ label Error Semantic error ESE0079: Extension 'foo' conflicts with a field of 'A'. */
+/* @@@ unbound Error Semantic error ESE0318: Type '((p1: A) => String)' is not assignable to type '(() => String)'. */

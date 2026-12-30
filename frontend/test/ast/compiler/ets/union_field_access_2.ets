@@ -18,18 +18,18 @@
 (a ? delete arguments==({: false, Float64Array: []}) : [ArrayBuffer[false]])
 
 
-/* @@? 18:2 Error Semantic error ESE0143: Unresolved reference a */
-/* @@? 18:6 Error Semantic error ESE55815: Types cannot be modified at runtime with 'delete'. */
+/* @@? 18:2 Error Semantic error ESE0143: Cannot resolve name 'a'. */
+/* @@? 18:6 Error Semantic error ESE0143: Cannot resolve name 'delete'. */
 /* @@? 18:13 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 18:26 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 18:28 Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@? 18:28 Error Syntax error ESY0228: Expected '('. */
 /* @@? 18:33 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 18:33 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 18:33 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 18:51 Error Syntax error ESY0230: Expected '{', got '}'. */
-/* @@? 18:51 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 18:54 Error Syntax error ESY0228: Unexpected token, expected ')'. */
+/* @@? 18:51 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 18:54 Error Syntax error ESY0228: Expected ')'. */
 /* @@? 18:76 Error Syntax error ESY0227: Unexpected token ')'. */
 
 // Recovery checks the malformed conditional operands even when its condition is invalid.
-/* @@? 18:13 Error Semantic error ESE0143: Unresolved reference arguments */
-/* @@? 18:24 Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@? 18:13 Error Semantic error ESE0143: Cannot resolve name 'arguments'. */
+/* @@? 18:24 Error Semantic error ESE0062: An object literal requires a target type. */

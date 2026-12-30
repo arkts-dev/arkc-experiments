@@ -330,13 +330,13 @@ static std::optional<lexer::Number> DeclaredNumber(Checker *checker, const lexer
     }
     if (number.IsInteger() && ((rank == Rank::DOUBLE && !number.IntegerFitsFloating<double>()) ||
                                 (rank == Rank::FLOAT && !number.IntegerFitsFloating<float>()))) {
-        checker->LogError(diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, {}, position);
+        checker->LogError(diagnostic::UNREPRESENTABLE_NUMERIC_CONSTANT, {}, position);
         return std::nullopt;
     }
     auto result = constant::Convert(number, rank);
     if (!result) {
-        checker->LogError(number.IsReal() ? diagnostic::CONSTANT_FLOATING_POINT_COVERSION
-                                          : diagnostic::CONSTANT_VALUE_OUT_OF_RANGE,
+        checker->LogError(number.IsReal() ? diagnostic::INVALID_FLOAT_CONSTANT_CONVERSION
+                                          : diagnostic::UNREPRESENTABLE_NUMERIC_CONSTANT,
                           {}, position);
     }
     return result;

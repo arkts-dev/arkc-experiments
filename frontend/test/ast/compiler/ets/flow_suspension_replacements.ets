@@ -118,9 +118,9 @@ function trailingBlock(signal: Promise<int>): Promise<void> {
     return pending;
 }
 
-/* @@@ parent Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ condition Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ catch Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ finally Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ repeated Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ trailing Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ parent Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ condition Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ catch Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ finally Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ repeated Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ trailing Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

@@ -40,10 +40,12 @@ def codes(output):
 
 def check_invalid_arguments():
     for args, reason in [
-        (["--unknown-option"], "unknown-option"),
-        (["--thread=no"], "thread"),
-        (["--extension=js"], "extension"),
-        (["--ets-warnings:enable=ets-remove-async"], "ets-remove-async"),
+        (["--unknown-option"], "Unknown option '--unknown-option'."),
+        (["--thread=no"], "Invalid value 'no' for '--thread'. Expected an integer."),
+        (["--thread=99999999999999999999"], "The value is out of range."),
+        (["--thread:abc=0"], "Option '--thread' does not accept suboptions."),
+        (["--extension=js"], "Invalid value 'js' for '--extension'. Expected 'ets'."),
+        (["--ets-warnings:enable=ets-remove-async"], "Invalid value 'ets-remove-async' for '--ets-warnings:enable'."),
         (["--ets-warnings:disable=ets-remove-lambda"], "ets-remove-lambda"),
         (["--ets-warnings:enable=ets-prohibit-top-level-statements"], "ets-prohibit-top-level-statements"),
         (["--ets-warnings:enable=ets-boost-equality-statement"], "ets-boost-equality-statement"),
@@ -54,6 +56,7 @@ def check_invalid_arguments():
         output = result.stdout + result.stderr
         assert result.returncode == 1 and codes(output) == ["F142054"], output
         assert reason in output and "Usage: es2panda" not in output, output
+        assert len(output.splitlines()) == 1 and output.rstrip().endswith("."), output
 
 
 def check_config_errors(root):
@@ -116,12 +119,12 @@ def check_imports(root):
                           ('{ Hidden as X } from "./lib"', "ESE0355"), ('{ X } from "./absent"', "F0019")):
         check(f'import {clause}\nlet x: X = new X()', [error])
         output = check(f'import {clause}\nfunction f(X: int): int {{ return X }}\nX()\nother()', [error, "ESE0143"])
-        assert "Unresolved reference other" in output, output
+        assert "Cannot resolve name 'other'." in output, output
     for specifier, error in (("{default}", "ESY0095"), ("{^}", "ESY0227"), ("{* as X}", "ESY0102"),
                              ("{A as }", "ESY0112"), ("{default as ^}", "ESY0112"), ("{A A}", "ESY0229"),
                              ("D { A }", "ESY0228"), ("D,", "ESY0229"), ("* as ~path", "ESY0112")):
         output = check(f'import {specifier} from "./left"\nlet y = other', [error, "ESE0143"])
-        assert "Unresolved reference other" in output and "*ERROR_LITERAL*" not in output, output
+        assert "Cannot resolve name 'other'." in output and "*ERROR_LITERAL*" not in output, output
     check('import m = require("mod")\nlet x = unknown', ["ESY0312", "ESE0143"])
     check('import A C, X as D} from "./left"\nlet x = unknown', ["ESY0228", "ESE0143"])
     check('let f = () => { import { A } from\n}', ["ESY0226", "ESY0151"])
@@ -725,6 +728,86 @@ type Parent = A
 final class B extends Parent { override f(): void {} }""", [])
 
 
+def check_verifier_diagnostics(root):
+    # Before unboxing, methods still have overload sets as their types.
+    source = "class A { run(x: int): int { return x } }\nfunction main(): void { new A().run(2) }"
+    compile_source(root / "method.ets", source, "--ast-verifier:phases=each", succeeds=True)
+
+
+def check_diagnostic_wording(root):
+    def reject(name, source, code, message):
+        output = compile_source(root / name, source)
+        assert codes(output) == [code], (name, output)
+        assert output.rstrip().endswith(f"{code}: {message}"), (name, output)
+
+    output = compile_source(root / "keyword.ets", 'function undefined() { return 1 }\nlet independent: int = "wrong"')
+    assert output.splitlines() == [
+        "[keyword.ets:2:10] Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier.",
+        "[keyword.ets:3:24] Semantic error ESE0318: Type 'String' is not assignable to type 'Int'.",
+    ], output
+
+    for modifiers in ("async native", "native async"):
+        reject("modifiers.ets", f"{modifiers} function f(): Promise<void>;", "ESY0116",
+               "A function or method cannot be both 'async' and 'native'.")
+    reject("duplicate.ets", "native native function f(): int;", "ESY0115", "Duplicate modifier 'native'.")
+    reject("bad_native.ets", "native class Bad {}", "ESY0203",
+           "At the top level, 'native' applies only to functions, getters and setters.")
+    reject("self_export.ets", 'export { x } from "./self_export"',
+           "ESY175127", "A module cannot import or re-export itself.")
+    reject("self_import.ets", 'import { x } from "./self_import"',
+           "ESY175127", "A module cannot import or re-export itself.")
+    reject("static.ets", "class A<T> { static { let x: A<T> = new A<T>() } }",
+           "ESE170021", "A static member cannot use the enclosing type parameter 'T'.")
+    reject("object.ets", "let x: Object = { a: 1 }",
+           "ESE115343", "A nonempty object literal requires a more specific type than 'Object'.")
+    reject("index.ets", 'let a = [1, 2]\nlet b = a["key"]',
+           "ESE0046", "Index has type 'String'. Expected 'Int'.")
+    reject("store.ets", 'let a = [1, 2]\na[0] = "x"',
+           "ESE0046", "Assigned value has type 'String'. Expected 'Int'.")
+    reject("fill.ets", 'let a = new int[1]("x")',
+           "ESE0046", "Array initializer has type 'String'. Expected 'Int'.")
+    reject("dimension.ets", 'let a = new int["x"](0)',
+           "ESE0046", "Array length has type 'String'. Expected 'Int'.")
+    compile_source(root / "provider.ets", "export default 1", succeeds=True, module="provider")
+    reject("consumer.ets", 'import { default as local } from "./provider"\nfunction f() { local = 2 }',
+           "ESE4001", "Cannot assign to constant 'local'.")
+    reject("alias.ets", "type A<T> = T[]\nlet a: A<int, string> = []",
+           "ESE0274", "Expected 1 type argument for this type alias, got 2.")
+    reject("defaults.ets", "type B<T, U = int> = [T, U]\nlet b: B<int, int, int> = [1, 2]",
+           "ESE0274", "Expected 1 to 2 type arguments for this type alias, got 3.")
+    reject("argument.ets", "interface I {}\nfunction f(x: Object): void {}\nf(I)",
+           "ESE0122", "Cannot pass a type name as an argument.")
+    reject("member.ets", "interface I { bar():int; bar:int }",
+           "ESE0351", "The name 'bar' is already declared in this scope.")
+    reject("map.ets", "let m: Map<string, int> = { 'x': 'no' }",
+           "ESE0046", "Map value has type 'String'. Expected 'Int'.")
+    reject("constructor.ets", "let a = new Array<int>('5')",
+           "ESE0046", "Argument 1 has type 'String'. Expected 'Int'.")
+    reject("length.ets", "let a = new Array<int>('5', (i: int) => i)",
+           "ESE0046", "Array length has type 'String'. Expected 'Int'.")
+    reject("initializer.ets", "function f(x: int = , y: int = 0): int {return y}",
+           "ESY0128", "Expected a default value after '='.")
+    reject("unresolved.ets", "let x = delete", "ESE0143", "Cannot resolve name 'delete'.")
+    compile_source(root / "declared.ets", "function delete(): int { return 7 } let x = delete()", succeeds=True)
+    for name, clause in (("subinterface", "interface B extends"), ("implements", "class B implements")):
+        reject(f"{name}.ets", f"interface A<T> {{}} {clause} A<? super Boolean> {{}}",
+               "ESY0138", "Expected a type.")
+    reject("flags.ets", "class A { static override x: int = 0 }",
+           "ESY69198", "A static member cannot use 'override'.")
+    reject("index.d.ets", "class A { [index]: string }",
+           "ESY0017", "Expected ':' and an index type after the index name.")
+    for name, argument in (("named", "{ value: g() }"), ("positional", "g()")):
+        reject(f"{name}.ets", "@interface A { value: string }\nfunction g(): string {return 'a'}\n"
+               f"@A({argument}) class C {{}}", "ESY0027", "This expression is not allowed as an annotation value.")
+
+    # A nested parameter type must leave the enclosing parameter rules intact.
+    for depth, parameter in enumerate(("int", "(x: int) => void", "(g: (x: int) => void) => void")):
+        params = f"(f: {parameter}, y: int = 1)"
+        reject(f"type{depth}.ets", f"type F = {params} => void", "ESY0133",
+               "A function type cannot specify a default parameter value.")
+        compile_source(root / f"decl{depth}.ets", f"function g{params}: void {{}}", succeeds=True)
+
+
 def check_distinct_diagnostics(root):
     # Check the whole diagnostic list. Matching a single expected line misses cascades.
     for name, source, expected in [
@@ -785,7 +868,7 @@ def check_distinct_diagnostics(root):
         if name == "string":
             assert "[string.ets:3:" in output, output
         if name == "defaults":
-            assert "A, B and C" in output, output
+            assert output.rstrip().endswith("W90187: Method 'f' is declared by interfaces 'A', 'B' and 'C'."), output
 
 
 def check_parser_recovery(root):
@@ -1091,6 +1174,8 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_index_and_fragment_syntax(root / "index")
     check_suggest_final(root / "final")
     check_parser_recovery(root / "parser")
+    check_verifier_diagnostics(root / "verifier")
+    check_diagnostic_wording(root / "wording")
     check_distinct_diagnostics(root / "distinct")
     check_diagnostic_paths(root / "paths")
     check_publication(root / "outputs")
@@ -1252,7 +1337,7 @@ function g(a: A): void {
     a.other()
 }""")
     assert codes(output) == ["ESE0046", "ESE0046", "ESE0046", "ESE0124"], output
-    assert output.count("at index 1") == 2 and output.count("at index 2") == 1, output
+    assert output.count("Argument 1 has type") == 2 and output.count("Argument 2 has type") == 1, output
     assert "Expected 1 argument, got 0" in output, output
 
     output = compile_source(root / "enum_collision.ets", "enum Enum { A = 1 }")
@@ -1320,8 +1405,8 @@ let third: I = { run: unknownName }
 let fourth: I = { run(): int { return 1 }, run(): int { return 2 } }
 """, *flags)
         assert codes(output) == ["ESE381904", "ESE381904", "ESE0143", "ESE0130"], output
-        assert "[literal.ets:6:22]" in output and "read(): Int from Base" in output, output
-        assert "[literal.ets:7:17]" in output and "run(): Int from I" in output, output
+        assert "[literal.ets:6:22]" in output and "'read(): Int' from 'Base'" in output, output
+        assert "[literal.ets:7:17]" in output and "'run(): Int' from 'I'" in output, output
 
         output = compile_source(root / "method_reference.ets", """interface I { read(): int }
 function getValue(): string { return "one" }

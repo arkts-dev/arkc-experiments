@@ -16,4 +16,4 @@
 module example
 let module = 1;
 
-/* @@? 17:5 Error Syntax error ESY0316: Hard keyword 'module' cannot be used as identifier */
+/* @@? 17:5 Error Syntax error ESY0316: The keyword 'module' cannot be used as an identifier. */

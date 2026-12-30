@@ -16,7 +16,7 @@
  /*---
 desc: Bad location for type declaration
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0121: Field type annotation expected."
+expected_out: "Syntax error ESY0121: Expected a field type annotation."
 ---*/
 
 class TypeHolder {

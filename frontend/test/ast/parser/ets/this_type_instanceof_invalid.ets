@@ -63,9 +63,9 @@ class C<T> {
 
 
 
-/* @@? 20:28 Error Syntax error ESY0130: Invalid right-hand side in 'instanceof' expression. */
+/* @@? 20:28 Error Syntax error ESY0130: Expected a type after 'instanceof'. */
 
-/* @@? 36:22 Error Syntax error ESY0130: Invalid right-hand side in 'instanceof' expression. */
-/* @@? 43:22 Error Syntax error ESY0130: Invalid right-hand side in 'instanceof' expression. */
-/* @@? 50:27 Error Syntax error ESY0130: Invalid right-hand side in 'instanceof' expression. */
-/* @@? 57:22 Error Syntax error ESY0130: Invalid right-hand side in 'instanceof' expression. */
+/* @@? 36:22 Error Syntax error ESY0130: Expected a type after 'instanceof'. */
+/* @@? 43:22 Error Syntax error ESY0130: Expected a type after 'instanceof'. */
+/* @@? 50:27 Error Syntax error ESY0130: Expected a type after 'instanceof'. */
+/* @@? 57:22 Error Syntax error ESY0130: Expected a type after 'instanceof'. */

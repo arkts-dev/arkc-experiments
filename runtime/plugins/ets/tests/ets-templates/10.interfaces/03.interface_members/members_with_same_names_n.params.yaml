@@ -15,7 +15,7 @@
 cases:
   - doc: method and variable with the same name
     error: |-
-      "Semantic error ESE0351: Variable 'bar' has already been declared."
+      "Semantic error ESE0351: The name 'bar' is already declared in this scope."
     decl: |-
       interface I {
         bar(): int
@@ -23,7 +23,7 @@ cases:
       }
   - doc: 2 methods with the same name
     error: |-
-      "Semantic error ESE0130: Function bar is already declared."
+      "Semantic error ESE0130: Another overload of 'bar' has the same parameter types."
     decl: |-
       interface I {
         bar(): int
@@ -31,7 +31,7 @@ cases:
       }
   - doc: 2 variables with the same name
     error: |-
-      "Semantic error ESE0351: Variable 'bar' has already been declared."
+      "Semantic error ESE0351: The name 'bar' is already declared in this scope."
     decl: |-
       interface I {
         bar: int
@@ -39,7 +39,7 @@ cases:
       }
   - doc: method and variable with the same name in super and sub interfaces
     error: |-
-      "Semantic error ESE567795: Method 'bar' in I cannot overload property bar in II."
+      "Semantic error ESE567795: Method 'bar' in 'I' conflicts with property 'bar' in 'II'."
     decl: |-
       interface I {
         bar(): int
@@ -49,7 +49,7 @@ cases:
       }
   - doc: 2 variables with the same name of different types in super and sub interfaces
     error: |-
-      "Semantic error ESE0136: Method bar(): String in II not overriding any method"
+      "Semantic error ESE0136: Method 'bar(): String' in 'II' does not override any method."
     decl: |-
       interface I {
         bar: int

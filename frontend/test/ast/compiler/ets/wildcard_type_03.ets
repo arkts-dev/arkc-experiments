@@ -29,4 +29,4 @@ function foo(obj: object) {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'X<C>' cannot be assigned to type 'X<never>' */
+/* @@@ label Error Semantic error ESE0318: Type 'X<C>' is not assignable to type 'X<never>'. */

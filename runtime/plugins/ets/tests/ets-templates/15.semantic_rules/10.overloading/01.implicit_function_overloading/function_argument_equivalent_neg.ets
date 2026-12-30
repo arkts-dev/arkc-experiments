@@ -20,7 +20,7 @@ desc: >-
     If signatures of two non-generic implicitly overloaded functions
     are overload-equivalent, then a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0130: Function foo is already declared."
+expected_out: "Semantic error ESE0130: Another overload of 'foo' has the same parameter types."
 ---*/
 
 type TPL = [boolean, string];

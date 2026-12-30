@@ -19,7 +19,7 @@ assert: >-
     If a method is declared in an object literal, then the type of this
     expression is the type of the object literal.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0087: Property 'y' does not exist on type 'aClass'"
+expected_out: "Semantic error ESE0087: Property 'y' does not exist on type 'aClass'."
 ---*/
 
 interface aClass {

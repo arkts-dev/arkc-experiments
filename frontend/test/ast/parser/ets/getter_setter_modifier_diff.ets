@@ -18,4 +18,4 @@ class A {
     final get foo(): int {}
 }
 
-/* @@? 18:18 Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
+/* @@? 18:18 Error Semantic error ESE0103: This function must return a value. */

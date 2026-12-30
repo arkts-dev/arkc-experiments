@@ -26,4 +26,4 @@ function main() {
   a.rd = "TEST";
 }
 
-/* @@? 26:3 Error Semantic error ESE4002: Cannot assign to a readonly field rd */
+/* @@? 26:3 Error Semantic error ESE4002: Cannot assign to readonly field 'rd'. */

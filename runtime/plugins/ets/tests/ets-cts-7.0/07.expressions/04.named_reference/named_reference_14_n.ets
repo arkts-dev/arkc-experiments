@@ -19,7 +19,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0087: Property 'secretProp' does not exist on type 'SecretClass'
+    Semantic error ESE0087: Property 'secretProp' does not exist on type 'SecretClass'.
 ---*/
 
 class SecretClass {

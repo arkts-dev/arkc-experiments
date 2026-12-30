@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if a field is not declared as readonly
     in a superclass, while an overriding field is marked as readonly
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE1484256: Class D cannot extend class Base because field f has readonly modifier."
+expected_out: "Semantic error ESE1484256: Class 'D' cannot extend 'Base' because field 'f' is readonly in only one declaration."
 ---*/
 
 class Base<T> {

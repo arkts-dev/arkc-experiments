@@ -22,5 +22,5 @@ class A implements Inter {
     /* @@ label */n : number
 }
 
-/* @@@ label Error Semantic error ESE0319: Type 'Double' is not compatible with type 'Double|undefined' at property 'n' */
+/* @@@ label Error Semantic error ESE0319: Type 'Double' is not assignable to type 'Double|undefined' for property 'n'. */
 /* @@? 18:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

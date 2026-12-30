@@ -43,7 +43,7 @@ static {
 }
 
 
-/* @@? 29:14 Error Semantic error ESE71336: Exported variable 'c_nn' requires type annotation. */
+/* @@? 29:14 Error Semantic error ESE71336: Exported variable 'c_nn' requires a type annotation. */
 /* @@? 29:14 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
-/* @@? 31:14 Error Semantic error ESE0297: Cannot reassign constant c_nn2 */
+/* @@? 36:5 Error Semantic error ESE0297: Cannot reassign constant 'c_nn2'. */
 /* @@? 39:14 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */

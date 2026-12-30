@@ -34,6 +34,6 @@ function main(): void {
     });
 }
 
-/* @@@ label Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
+/* @@@ label Error Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types. */
 
-/* @@? 32:24 Error Semantic error ESE0046: Type '((p1: Double, p2: String) => undefined)' is not compatible with type '((p1: Double, p2: String) => Boolean)' at index 1 */
+/* @@? 32:24 Error Semantic error ESE0046: Argument 1 has type '((p1: Double, p2: String) => undefined)'. Expected '((p1: Double, p2: String) => Boolean)'. */

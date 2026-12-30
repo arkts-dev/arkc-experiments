@@ -45,18 +45,18 @@ for (let i = 1 in [0, 1, 2]) {}
 /* @@? 19:1 Error Syntax error ESY0230: Expected '{', got '}'. */
 /* @@? 22:5 Error Syntax error ESY0230: Expected '{', got 'let'. */
 /* @@? 23:11 Error Syntax error ESY0230: Expected '{', got '('. */
-/* @@? 23:11 Error Semantic error ESE0143: Unresolved reference x */
+/* @@? 23:11 Error Semantic error ESE0143: Cannot resolve name 'x'. */
 /* @@? 27:7 Error Syntax error ESY0230: Expected '(', got '{'. */
-/* @@? 27:7 Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@? 27:7 Error Semantic error ESE0062: An object literal requires a target type. */
 /* @@? 29:1 Error Syntax error ESY0230: Expected ')', got 'while'. */
-/* @@? 29:7 Error Syntax error ESY0230: Expected '(', got 'identification literal'. */
+/* @@? 29:7 Error Syntax error ESY0230: Expected '(', got 'identifier'. */
 /* @@? 29:13 Error Syntax error ESY0230: Expected ')', got '{'. */
 /* @@? 31:9 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 31:13 Error Syntax error ESY0227: Unexpected token 'x'. */
-/* @@? 34:5 Error Syntax error ESY0199: Illegal 'use strict' directive in function with non-simple parameter list. */
-/* @@? 38:5 Error Syntax error ESY0210: Annotation declaration can not have access modifier. */
+/* @@? 34:5 Error Syntax error ESY0199: A function with a non-simple parameter list cannot contain a 'use strict' directive. */
+/* @@? 38:5 Error Syntax error ESY0210: An annotation declaration cannot have an access modifier. */
 /* @@? 38:5 Error Syntax error ESY0227: Unexpected token 'private'. */
 /* @@? 38:13 Error Syntax error ESY0227: Unexpected token '@'. */
 /* @@? 38:14 Error Semantic error ESE0371: Cannot find type 'annotate'. */
-/* @@? 42:16 Error Syntax error ESY105822: 'in' operator is not supported. Use 'instanceof' operator to check whether an object is the instance of a class that contains the necessary class member. */
-/* @@? 42:28 Error Syntax error ESY0167: Invalid left-hand side in 'For[In/Of]Statement'. */
+/* @@? 42:16 Error Syntax error ESY105822: ArkTS does not support the 'in' operator. */
+/* @@? 42:28 Error Syntax error ESY0167: Incomplete 'for' loop header. */

@@ -27,4 +27,4 @@ function main() {
    let a: FixedArray<Map<string, int>> = [{"key": 1}]
 }
 
-/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Map<*,*>|undefined', got 'Map<String,Int>'. */
+/* @@@ allocation Error Semantic error ESE461884: Expected element type 'Map<*,*>|undefined' for a 'FixedArray' without an initializer, got 'Map<String,Int>'. */

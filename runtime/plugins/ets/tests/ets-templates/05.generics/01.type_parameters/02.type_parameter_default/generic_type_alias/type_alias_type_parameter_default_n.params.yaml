@@ -17,7 +17,7 @@ cases:
   - case:
       T = SomeType, T = OtherType
     stdout: |-
-      "Semantic error ESE0311: Circular type alias reference"
+      "Semantic error ESE0311: A type alias cannot depend on itself."
   #1
   - case:
       T, T = SomeType
@@ -27,29 +27,29 @@ cases:
   - case:
       T = SomeType, V
     stdout: |-
-      "Syntax error ESY0179: Required type parameters may not follow optional type parameters."
+      "Syntax error ESY0179: A required type parameter cannot follow an optional type parameter."
   #3
   - case:
       T = 5
     stdout: |-
-      "Semantic error ESE0311: Circular type alias reference"
+      "Semantic error ESE0311: A type alias cannot depend on itself."
   #4
   - case:
       T = true
     stdout: |-
-      "Semantic error ESE0311: Circular type alias reference"
+      "Semantic error ESE0311: A type alias cannot depend on itself."
   #5
   - case:
       T = Base<T>
     stdout: |-
-      "Semantic error ESE0183: Type Parameter T should be defined before use."
+      "Semantic error ESE0183: Type parameter 'T' must be declared before it is used."
   #6
   - case:
       T1, T2 = SomeType, T3
     stdout: |-
-      "Syntax error ESY0179: Required type parameters may not follow optional type parameters."
+      "Syntax error ESY0179: A required type parameter cannot follow an optional type parameter."
   #7
   - case:
       T1 = T2, T2 = T1
     stdout: |-
-      "Semantic error ESE0183: Type Parameter T2 should be defined before use."
+      "Semantic error ESE0183: Type parameter 'T2' must be declared before it is used."

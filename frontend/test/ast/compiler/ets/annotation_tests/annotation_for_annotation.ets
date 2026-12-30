@@ -30,7 +30,7 @@ function foo(){}
 @Retention("RUNTIME")
 @interface ClassAuthor{} // Ok
 
-/* @@? 18:2 Error Semantic error ESE0006: Only standard annotations are allowed to be applied on annotations. */
-/* @@? 21:2 Error Semantic error ESE1122645: Annotation '@Retention' can only be applied to annotation declarations. */
-/* @@? 24:2 Error Semantic error ESE1122645: Annotation '@Retention' can only be applied to annotation declarations. */
-/* @@? 27:12 Error Semantic error ESE0004: Invalid value for 'policy' field. The policy must be one of the following:'SOURCE', 'BYTECODE', or 'RUNTIME'. */
+/* @@? 18:2 Error Semantic error ESE0006: Only standard annotations can be applied to an annotation declaration. */
+/* @@? 21:2 Error Semantic error ESE1122645: Annotation '@Retention' applies only to annotation declarations. */
+/* @@? 24:2 Error Semantic error ESE1122645: Annotation '@Retention' applies only to annotation declarations. */
+/* @@? 27:12 Error Semantic error ESE0004: The annotation policy must be 'SOURCE', 'BYTECODE' or 'RUNTIME'. */

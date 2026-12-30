@@ -20,12 +20,12 @@ cases:
               res += v
           }
           arktest.assertEQ(res, "10203040")
-      expected_out: "Semantic error ESE4001: Cannot assign to a constant variable v"
+      expected_out: "Semantic error ESE4001: Cannot assign to constant 'v'."
 #1
     - use: |-
           for (let v: int of []) res += v  // shouldn't be allowed
           arktest.assertEQ(res, "")
-      expected_out: "Semantic error ESE0301: Can't resolve array type"
+      expected_out: "Semantic error ESE0301: Cannot infer the array type."
 #2
     - use: |-
           for (const ch: char of "ABCD") {
@@ -34,33 +34,33 @@ cases:
               res += ch
           }
           arktest.assertEQ(res, "A B C D ")
-      expected_out: "Semantic error ESE0069: Source element type 'String' is not assignable to the loop iterator type 'Char'."
+      expected_out: "Semantic error ESE0069: Element type 'String' is not assignable to loop variable type 'Char'."
 #3
     - use: |-
           // wrong expr type
           for (const ch: char of 123) res += ch
           arktest.assertEQ(res, "123")
-      expected_out: "Semantic error ESE0258: Object type doesn't have proper iterator method."
+      expected_out: "Semantic error ESE0258: The object has no iterator method."
 #4
     - use: |-
           let obj: Object = new Object()
           // wrong expr type
           for (const v: Object of obj) res += v
           arktest.assertEQ(res, "")
-      expected_out: " Semantic error ESE0258: Object type doesn't have proper iterator method."
+      expected_out: " Semantic error ESE0258: The object has no iterator method."
 #5
     - use: |-
           let arr: Error[] = [new Error(), new Error()]
           // wrong var type
           for (const v: Number of arr) res += v
           arktest.assertEQ(res, "")
-      expected_out: "Semantic error ESE0069: Source element type 'Error' is not assignable to the loop iterator type 'Double'."
+      expected_out: "Semantic error ESE0069: Element type 'Error' is not assignable to loop variable type 'Double'."
 #6
     - use: |-
           let arr: int[] = new int[0](0)
           // missing right parenthesis
           for (let v: int of arr res += v
-      expected_out: "Syntax error ESY0230: Expected ')', got 'identification literal'."
+      expected_out: "Syntax error ESY0230: Expected ')', got 'identifier'."
 #7
     - use: |-
           let arr: int[] = new int[0](0)

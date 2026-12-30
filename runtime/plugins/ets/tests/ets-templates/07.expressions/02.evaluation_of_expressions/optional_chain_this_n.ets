@@ -18,7 +18,7 @@ desc: >-
     If the form of primaryExpression is thisExpression,
     then the pattern "this?." is handled as a compile-time error.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY115549: 'this?.' optional chaining is not supported."
+expected_out: "Syntax error ESY115549: ArkTS does not support optional chaining on 'this'."
 ---*/
 
 class Invalid {

@@ -21,8 +21,8 @@ cases:
           sup = sub
       response:
         #Starting space is important in multiline literals. Do not remove!
-        - "Semantic error ESE0318: Type 'Array<B|String|null>|null|String|undefined' cannot be assigned to type
- 'Array<A|String|null>|null|String|undefined'"
+        - "Semantic error ESE0318: Type 'Array<B|String|null>|null|String|undefined' is not assignable to type 'Array<A|String|null>|null|String|undefined'."
+
 
     - decl: |-
           let sup: Array<A|string|null>|null|string|undefined = supArr
@@ -30,8 +30,8 @@ cases:
       use: |-
           sub = sup
       response:
-        - "Semantic error ESE0318: Type 'Array<A|String|null>|null|String|undefined' cannot be assigned to type
- 'Array<B|String|null>|null|String|undefined'"
+        - "Semantic error ESE0318: Type 'Array<A|String|null>|null|String|undefined' is not assignable to type 'Array<B|String|null>|null|String|undefined'."
+
 
     # class literal
     - decl: |-
@@ -42,8 +42,8 @@ cases:
       use: |-
           let x: X = { f: sub }
       response:
-        - "Semantic error ESE0319: Type 'Array<B|String|null>|null|String|undefined' is not compatible with type
- 'Array<A|String|null>|null|String|undefined' at property 'f'"
+        - "Semantic error ESE0319: Type 'Array<B|String|null>|null|String|undefined' is not assignable to type 'Array<A|String|null>|null|String|undefined' for property 'f'."
+
 
     - decl: |-
           class X {
@@ -53,8 +53,8 @@ cases:
       use: |-
           let x: X = { f: sup }
       response:
-        - "Semantic error ESE0319: Type 'Array<A|String|null>|null|String|undefined' is not compatible with type
- 'Array<B|String|null>|null|String|undefined' at property 'f'"
+        - "Semantic error ESE0319: Type 'Array<A|String|null>|null|String|undefined' is not assignable to type 'Array<B|String|null>|null|String|undefined' for property 'f'."
+
 
     # interface literal
     - decl: |-
@@ -65,8 +65,8 @@ cases:
       use: |-
           let i: I = { f: sub }
       response:
-        - "Semantic error ESE0319: Type 'Array<B|String|null>|null|String|undefined' is not compatible with type
- 'undefined|Array<A|String|null>|null|String' at property 'f'"
+        - "Semantic error ESE0319: Type 'Array<B|String|null>|null|String|undefined' is not assignable to type 'undefined|Array<A|String|null>|null|String' for property 'f'."
+
 
     - decl: |-
           interface I {
@@ -76,8 +76,8 @@ cases:
       use: |-
           let i: I = { f: sup }
       response:
-        - "Semantic error ESE0319: Type 'Array<A|String|null>|null|String|undefined' is not compatible with type
- 'undefined|Array<B|String|null>|null|String' at property 'f'"
+        - "Semantic error ESE0319: Type 'Array<A|String|null>|null|String|undefined' is not assignable to type 'undefined|Array<B|String|null>|null|String' for property 'f'."
+
 
     # array literal
     - decl: |-
@@ -85,16 +85,16 @@ cases:
       use: |-
           let arr: Array<Array<A|string|null>|null|string|undefined> = [sub]
       response:
-        - "Semantic error ESE0227: Array element at index 0 with type 'Array<B|String|null>|null|String|undefined'
- is not compatible with the target array element type 'Array<A|String|null>|null|String|undefined'"
+        - "Semantic error ESE0227: Array element at index 0 has type 'Array<B|String|null>|null|String|undefined'. Expected 'Array<A|String|null>|null|String|undefined'."
+
 
     - decl: |-
           let sup: Array<A|string|null>|null|string|undefined = supArr
       use: |-
           let arr: Array<Array<B|string|null>|null|string|undefined> = [sup]
       response:
-        - "Semantic error ESE0227: Array element at index 0 with type 'Array<A|String|null>|null|String|undefined'
- is not compatible with the target array element type 'Array<B|String|null>|null|String|undefined'"
+        - "Semantic error ESE0227: Array element at index 0 has type 'Array<A|String|null>|null|String|undefined'. Expected 'Array<B|String|null>|null|String|undefined'."
+
 
     # tuple literal
     - decl: |-
@@ -102,16 +102,16 @@ cases:
       use: |-
           let tup: [Array<A|string|null>|null|string|undefined, Array<A|string|null>|null|string|undefined] = [sub, sub]
       response:
-        - "Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 0"
-        - "Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 1"
+        - "Semantic error ESE0057: The initializer at index 0 is incompatible with the corresponding tuple element type."
+        - "Semantic error ESE0057: The initializer at index 1 is incompatible with the corresponding tuple element type."
 
     - decl: |-
           let sup: Array<A|string|null>|null|string|undefined = supArr
       use: |-
           let tup: [Array<B|string|null>|null|string|undefined, Array<B|string|null>|null|string|undefined] = [sup, sup]
       response:
-        - "Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 0"
-        - "Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 1"
+        - "Semantic error ESE0057: The initializer at index 0 is incompatible with the corresponding tuple element type."
+        - "Semantic error ESE0057: The initializer at index 1 is incompatible with the corresponding tuple element type."
 
     # call context
     - decl: |-
@@ -120,9 +120,9 @@ cases:
       use: |-
           ((p: Array<A|string|null>|null|string|undefined) => {})(sub)
       response:
-        - "Semantic error ESE0127: No matching call signature for (Array<B|String|null>|null|String|undefined)"
-        - "Semantic error ESE0046: Type 'Array<B|String|null>|null|String|undefined' is not compatible with type
- 'Array<A|String|null>|null|String|undefined' at index 1"
+        - "Semantic error ESE0127: No matching call signature for (Array<B|String|null>|null|String|undefined)."
+        - "Semantic error ESE0046: Argument 1 has type 'Array<B|String|null>|null|String|undefined'. Expected 'Array<A|String|null>|null|String|undefined'."
+
 
     - decl: |-
           let sup: Array<A|string|null>|null|string|undefined = supArr
@@ -130,6 +130,5 @@ cases:
       use: |-
           ((p: Array<B|string|null>|null|string|undefined) => {})(sup)
       response:
-        - "Semantic error ESE0127: No matching call signature for (Array<A|String|null>|null|String|undefined)"
-        - "Semantic error ESE0046: Type 'Array<A|String|null>|null|String|undefined' is not compatible with type
- 'Array<B|String|null>|null|String|undefined' at index 1"
+        - "Semantic error ESE0127: No matching call signature for (Array<A|String|null>|null|String|undefined)."
+        - "Semantic error ESE0046: Argument 1 has type 'Array<A|String|null>|null|String|undefined'. Expected 'Array<B|String|null>|null|String|undefined'."

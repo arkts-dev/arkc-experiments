@@ -25,5 +25,5 @@ function acceptProjected<T>(value: Awaited<T> | undefined,
     consume(value);
 }
 
-/* @@@ directArgument Error Semantic error ESE0046: Type 'Awaited<T>' is not compatible with type 'T' at index 1 */
-/* @@@ optionalArgument Error Semantic error ESE0046: Type 'Awaited<T>|undefined' is not compatible with type 'T|undefined' at index 1 */
+/* @@@ directArgument Error Semantic error ESE0046: Argument 1 has type 'Awaited<T>'. Expected 'T'. */
+/* @@@ optionalArgument Error Semantic error ESE0046: Argument 1 has type 'Awaited<T>|undefined'. Expected 'T|undefined'. */

@@ -28,15 +28,15 @@ let d = c.field
 c.method()
 let e = restrictedGlobal
 
-/* @@? 16:53 Error Semantic error ESE154780: Access to 'RestrictedIface' is restricted by 'TeamOnly' */
-/* @@? 16:70 Error Semantic error ESE154780: Access to 'restrictedGlobal' is restricted by 'TeamOnly' */
-/* @@? 16:88 Error Semantic error ESE154780: Access to 'customNs' is restricted by 'TeamOnly' */
-/* @@? 22:10 Error Semantic error ESE154780: Access to 'customFunction' is restricted by 'TeamOnly' */
-/* @@? 22:1 Error Semantic error ESE154780: Access to 'customNs' is restricted by 'TeamOnly' */
-/* @@? 23:9 Error Semantic error ESE154780: Access to 'customNs' is restricted by 'TeamOnly' */
-/* @@? 23:18 Error Semantic error ESE154780: Access to 'customValue' is restricted by 'TeamOnly' */
-/* @@? 24:8 Error Semantic error ESE154780: Access to 'RestrictedIface' is restricted by 'TeamOnly' */
-/* @@@ label1 Error Semantic error ESE154780: Access to 'constructor' is restricted by 'TeamOnly' */
-/* @@? 27:11 Error Semantic error ESE154780: Access to 'field' is restricted by 'TeamOnly' */
-/* @@? 28:3 Error Semantic error ESE154780: Access to 'method' is restricted by 'TeamOnly' */
-/* @@? 29:9 Error Semantic error ESE154780: Access to 'restrictedGlobal' is restricted by 'TeamOnly' */
+/* @@? 16:53 Error Semantic error ESE154780: Access to 'RestrictedIface' is restricted by 'TeamOnly'. */
+/* @@? 16:70 Error Semantic error ESE154780: Access to 'restrictedGlobal' is restricted by 'TeamOnly'. */
+/* @@? 16:88 Error Semantic error ESE154780: Access to 'customNs' is restricted by 'TeamOnly'. */
+/* @@? 22:10 Error Semantic error ESE154780: Access to 'customFunction' is restricted by 'TeamOnly'. */
+/* @@? 22:1 Error Semantic error ESE154780: Access to 'customNs' is restricted by 'TeamOnly'. */
+/* @@? 23:9 Error Semantic error ESE154780: Access to 'customNs' is restricted by 'TeamOnly'. */
+/* @@? 23:18 Error Semantic error ESE154780: Access to 'customValue' is restricted by 'TeamOnly'. */
+/* @@? 24:8 Error Semantic error ESE154780: Access to 'RestrictedIface' is restricted by 'TeamOnly'. */
+/* @@@ label1 Error Semantic error ESE154780: Access to 'constructor' is restricted by 'TeamOnly'. */
+/* @@? 27:11 Error Semantic error ESE154780: Access to 'field' is restricted by 'TeamOnly'. */
+/* @@? 28:3 Error Semantic error ESE154780: Access to 'method' is restricted by 'TeamOnly'. */
+/* @@? 29:9 Error Semantic error ESE154780: Access to 'restrictedGlobal' is restricted by 'TeamOnly'. */

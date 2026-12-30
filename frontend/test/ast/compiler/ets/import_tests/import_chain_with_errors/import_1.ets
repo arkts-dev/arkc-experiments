@@ -27,5 +27,5 @@ let 1: number
 
 /* @@? import_2.ets:20:5 Error Syntax error ESY0297: Use 'let' instead of 'var'. */
 
-/* @@? import_1.ets:21:17 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
-/* @@? import_1.ets:24:5 Error Syntax error ESY0224: Identifier expected, got '1'. */
+/* @@? import_1.ets:21:17 Error Semantic error ESE0318: Type 'Int' is not assignable to type 'String'. */
+/* @@? import_1.ets:24:5 Error Syntax error ESY0224: Expected an identifier, got '1'. */

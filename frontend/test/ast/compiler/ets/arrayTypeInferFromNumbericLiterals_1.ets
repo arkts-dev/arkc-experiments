@@ -18,4 +18,4 @@ function foo() {
     let b: number[] = a;
 }
 
-/* @@? 18:23 Error Semantic error ESE0318: Type 'Array<Int>' cannot be assigned to type 'Array<Double>' */
+/* @@? 18:23 Error Semantic error ESE0318: Type 'Array<Int>' is not assignable to type 'Array<Double>'. */

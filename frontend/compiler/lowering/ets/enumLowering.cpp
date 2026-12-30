@@ -127,8 +127,8 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ir::TSEnumDeclaration *decl, b
         auto *member = node->AsTSEnumMember();
         auto *init = member->Init();
         if (member->IsGenerated() && (requireExplicit || init == nullptr)) {
-            LogError(requireExplicit ? diagnostic::ENUM_NON_INT_TYPE_ALL_ITEMS_INIT
-                                     : diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES,
+            LogError(requireExplicit ? diagnostic::MISSING_NON_INTEGER_ENUM_INITIALIZER
+                                     : diagnostic::ENUM_MEMBER_TYPE_MISMATCH,
                      {}, member->Key()->End());
             hasLoggedError = true;
             continue;
@@ -140,7 +140,7 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ir::TSEnumDeclaration *decl, b
 
         auto require = [&](bool typeCondition) {
             if (!typeCondition) {
-                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
+                LogError(diagnostic::ENUM_MEMBER_TYPE_MISMATCH, {}, init->Start());
                 hasLoggedError = true;
             }
             return typeCondition;
@@ -163,7 +163,7 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ir::TSEnumDeclaration *decl, b
                 ES2PANDA_ASSERT(hasLongLiteral != nullptr);
                 *hasLongLiteral = true;
                 if (member->IsGenerated() && number.GetLong() == std::numeric_limits<int64_t>::min()) {
-                    LogError(diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, {}, member->Start());
+                    LogError(diagnostic::UNREPRESENTABLE_NUMERIC_CONSTANT, {}, member->Start());
                     hasLoggedError = true;
                 }
             }
@@ -547,7 +547,7 @@ ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)
                 continue;
             }
             if (runtimeInitializer) {
-                LogError(diagnostic::ENUM_IMPLICIT_AFTER_NON_CONST_INIT, {}, member->Start());
+                LogError(diagnostic::IMPLICIT_ENUM_VALUE_AFTER_NON_CONSTANT, {}, member->Start());
                 // Keep the constructor calls for checking the explicit initializers.
                 // Never repeat a runtime expression to recover from this error.
                 member->SetImplicitValue(AllocNode<ir::NumberLiteral>(lexer::Number(0)));
@@ -632,7 +632,7 @@ ir::AstNode *EnumLoweringPhase::LowerInferredEnum(ir::TSEnumDeclaration *enumDec
     });
     if (witness == members.end()) {
         auto *first = members.front()->AsTSEnumMember()->Init();
-        LogError(diagnostic::ENUM_TYPE_INFERENCE, {}, first != nullptr ? first->Start() : enumDecl->Start());
+        LogError(diagnostic::ENUM_TYPE_INFERENCE_FAILED, {}, first != nullptr ? first->Start() : enumDecl->Start());
         return enumDecl;
     }
     auto *const itemInit = (*witness)->AsTSEnumMember()->Init();
@@ -646,7 +646,7 @@ ir::AstNode *EnumLoweringPhase::LowerInferredEnum(ir::TSEnumDeclaration *enumDec
     }
 
     if (!hasLoggedError) {
-        LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, itemInit->Start());
+        LogError(diagnostic::ENUM_MEMBER_TYPE_MISMATCH, {}, itemInit->Start());
     }
 
     return enumDecl;

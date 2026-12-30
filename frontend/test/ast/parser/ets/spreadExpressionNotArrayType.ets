@@ -21,4 +21,4 @@ function main() {
 
 
 
-/* @@? 19:23 Error Semantic error ESE0049: The spread expression of type 'Object|null|undefined' must be of iterable or tuple type. */
+/* @@? 19:23 Error Semantic error ESE0049: Cannot spread a value of type 'Object|null|undefined'. Expected an iterable or tuple. */

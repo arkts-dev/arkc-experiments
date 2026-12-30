@@ -18,7 +18,7 @@ desc: >-
     Qualified names that refer to readonly static fields are not constant expressions in
     tuple indices.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0199: Only constant expression allowed for element access on tuples."
+expected_out: "Semantic error ESE0199: A tuple index must be a constant expression."
 ---*/
 
 class Holder {

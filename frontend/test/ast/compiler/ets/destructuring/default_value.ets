@@ -29,6 +29,6 @@ function main() {
   test_tuple_default();
 }
 
-/* @@? 18:10 Error Syntax error ESY125256: Default is not supported in destructuring. */
-/* @@? 18:20 Error Semantic error ESE1181350: Tuple has 2 elements, but this pattern needs 3. */
-/* @@? 24:4 Error Syntax error ESY125256: Default is not supported in destructuring. */
+/* @@? 18:10 Error Syntax error ESY125256: ArkTS does not support default values in destructuring. */
+/* @@? 18:20 Error Semantic error ESE1181350: The tuple has 2 elements. The pattern requires 3. */
+/* @@? 24:4 Error Syntax error ESY125256: ArkTS does not support default values in destructuring. */

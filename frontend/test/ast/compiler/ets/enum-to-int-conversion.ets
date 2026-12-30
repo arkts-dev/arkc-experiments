@@ -20,4 +20,4 @@
 
  let a: int = E.FIRST
 
-/* @@? 21:15 Error Semantic error ESE0318: Type 'E' cannot be assigned to type 'Int' */
+/* @@? 21:15 Error Semantic error ESE0318: Type 'E' is not assignable to type 'Int'. */

@@ -20,5 +20,5 @@ function main() {
     /* @@ label2 */arr2[0] = 4;
 }
 
-/* @@@ label1 Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
-/* @@@ label2 Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
+/* @@@ label1 Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */
+/* @@@ label2 Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */

@@ -22,4 +22,4 @@ class C {
 
 /* @@ label */(new C()).foo(new A<Long>)
 
-/* @@@ label Error Semantic error ESE8745: Type parameter 'U' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */
+/* @@@ label Error Semantic error ESE8745: Cannot infer the type argument for 'U' in the call to 'foo'. Specify it explicitly. */

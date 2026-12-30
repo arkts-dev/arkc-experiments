@@ -22,8 +22,8 @@ function main(): void {
   arktest.assertTrue(a != null)
 }
 
-/* @@@ label1 Error Syntax error ESY0040: Illegal start of CLASS expression. */
+/* @@@ label1 Error Syntax error ESY0040: Class declarations are not allowed here. */
 /* @@@ label2 Error Semantic error ESE0371: Cannot find type 'A'. */
 /* @@@ label3 Error Semantic error ESE0371: Cannot find type 'A'. */
 
-/* @@? 22:22 Error Semantic error ESE0143: Unresolved reference a */
+/* @@? 22:22 Error Semantic error ESE0143: Cannot resolve name 'a'. */

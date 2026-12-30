@@ -25,19 +25,19 @@ interface I {
 
 
 /* @@? 20:5 Error Syntax error ESY81515: Interfaces cannot declare constructor signatures. */
-/* @@? 20:5 Error Syntax error ESY0224: Identifier expected, got 'new'. */
-/* @@? 20:9 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 20:11 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 20:11 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 21:5 Error Syntax error ESY0224: Identifier expected, got 'enum'. */
-/* @@? 21:10 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 21:12 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 21:12 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 22:5 Error Syntax error ESY0224: Identifier expected, got 'await'. */
-/* @@? 22:11 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 22:13 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 22:13 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 23:5 Error Syntax error ESY0224: Identifier expected, got 'async'. */
-/* @@? 23:11 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 23:13 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 23:13 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 20:5 Error Syntax error ESY0224: Expected an identifier, got 'new'. */
+/* @@? 20:9 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 20:11 Error Syntax error ESY0138: Expected a type. */
+/* @@? 20:11 Error Syntax error ESY0228: Expected ','. */
+/* @@? 21:5 Error Syntax error ESY0224: Expected an identifier, got 'enum'. */
+/* @@? 21:10 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 21:12 Error Syntax error ESY0138: Expected a type. */
+/* @@? 21:12 Error Syntax error ESY0228: Expected ','. */
+/* @@? 22:5 Error Syntax error ESY0224: Expected an identifier, got 'await'. */
+/* @@? 22:11 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 22:13 Error Syntax error ESY0138: Expected a type. */
+/* @@? 22:13 Error Syntax error ESY0228: Expected ','. */
+/* @@? 23:5 Error Syntax error ESY0224: Expected an identifier, got 'async'. */
+/* @@? 23:11 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 23:13 Error Syntax error ESY0138: Expected a type. */
+/* @@? 23:13 Error Syntax error ESY0228: Expected ','. */

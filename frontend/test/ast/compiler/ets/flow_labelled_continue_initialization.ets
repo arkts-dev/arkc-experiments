@@ -42,4 +42,4 @@ function main() {}
 
 /* @@? 23:12 Error Semantic error ESE0375: Variable 'result' is used before being assigned. */
 /* @@? 27:34 Error Semantic error ESE0375: Variable 'result' is used before being assigned. */
-/* @@? 33:5 Warning Warning W0280: Property 'item' might not have been initialized. */
+/* @@? 33:5 Warning Warning W0280: Field 'item' may be uninitialized. */

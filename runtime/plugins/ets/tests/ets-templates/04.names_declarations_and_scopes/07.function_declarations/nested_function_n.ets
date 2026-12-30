@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Functions must be declared on the top-level.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0135: Nested functions are not allowed."
+expected_out: "Syntax error ESY0135: A function declaration cannot be nested here."
 ---*/
 
 function main(): void {

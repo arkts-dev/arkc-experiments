@@ -16,7 +16,7 @@
 /*---
 desc: A spread array literal cannot cover an ordinary parameter before a rest parameter.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0121: Spread argument cannot be passed for ordinary parameter."
+expected_out: "Semantic error ESE0121: A spread argument cannot be passed to a non-rest parameter."
 ---*/
 
 function foo(p1: number, ...p2: number[]): void {}

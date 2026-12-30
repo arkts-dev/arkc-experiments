@@ -17,7 +17,7 @@
 desc: >-
     Smart type for default value of class member for type undefined.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String'"
+expected_out: "Semantic error ESE0091: Cannot return a value of type 'String|undefined' where 'String' is required."
 ---*/
 
 class C {

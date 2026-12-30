@@ -26,7 +26,7 @@ new A().field++;
 ++new A().field;
 
 
-/* @@? 23:9 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
-/* @@? 24:9 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
-/* @@? 25:9 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
-/* @@? 26:11 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
+/* @@? 23:9 Error Semantic error ESE0209: Cannot assign to a readonly property. */
+/* @@? 24:9 Error Semantic error ESE0209: Cannot assign to a readonly property. */
+/* @@? 25:9 Error Semantic error ESE0209: Cannot assign to a readonly property. */
+/* @@? 26:11 Error Semantic error ESE0209: Cannot assign to a readonly property. */

@@ -19,4 +19,4 @@ function foo<T extends string>(a: T) {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'T' */
+/* @@@ label Error Semantic error ESE0318: Type 'String' is not assignable to type 'T'. */

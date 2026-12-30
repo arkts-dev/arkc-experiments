@@ -18,7 +18,7 @@ desc: >-
     Exponentiation operator always produces double result type, so assigning
     to an integer type causes a compile-time error.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Int'"
+expected_out: "Semantic error ESE0318: Type 'Double' is not assignable to type 'Int'."
 ---*/
 
 function main(): void {

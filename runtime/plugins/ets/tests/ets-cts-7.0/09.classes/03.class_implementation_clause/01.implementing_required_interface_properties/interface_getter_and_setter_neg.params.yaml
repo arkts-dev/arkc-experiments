@@ -21,7 +21,7 @@ cases:
       class C implements I {
         readonly f: int = 1
       }
-    expected_out: "Semantic error ESE0337: Cannot implement interface I: property 'f' must have a setter, but the implementation is readonly"
+    expected_out: "Semantic error ESE0337: Interface 'I' requires a setter for property 'f'. The implementation is readonly."
     doc: cannot narrow down the parameter from writable to readonly form
 
   - decl: |-
@@ -32,7 +32,7 @@ cases:
       class C implements I {
         get f(): int { return 1 }
       }
-    expected_out: "Semantic error ESE0189: C is not abstract and does not implement setter for f property in I"
+    expected_out: "Semantic error ESE0189: 'C' must implement the setter for property 'f' from 'I'."
     doc: writable parameter requires both getter and setter
 
   - decl: |-
@@ -43,7 +43,7 @@ cases:
       class C implements I {
         set f(i: int) {}
       }
-    expected_out: "Semantic error ESE0188: C is not abstract and does not implement getter for f property in I"
+    expected_out: "Semantic error ESE0188: 'C' must implement the getter for property 'f' from 'I'."
     doc: writable parameter requires both getter and setter
 
   - decl: |-
@@ -54,7 +54,7 @@ cases:
       class C implements I {
         f: boolean = false
       }
-    expected_out: "Semantic error ESE0319: Type 'Boolean' is not compatible with type 'Int' at property 'f'"
+    expected_out: "Semantic error ESE0319: Type 'Boolean' is not assignable to type 'Int' for property 'f'."
     doc: incorrect field type
 
   - decl: |-
@@ -63,7 +63,7 @@ cases:
         set f(i: int)
       }
       class C implements I {}
-    expected_out: "Semantic error ESE0188: C is not abstract and does not implement getter for f property in I"
+    expected_out: "Semantic error ESE0188: 'C' must implement the getter for property 'f' from 'I'."
     doc: required property is not initialized
 
   - decl: |-
@@ -74,7 +74,7 @@ cases:
       class D implements J {
         n: number = 1
       }
-    expected_out: "Semantic error ESE0319: Type 'Double' is not compatible with type 'String' at property 'n'"
+    expected_out: "Semantic error ESE0319: Type 'Double' is not assignable to type 'String' for property 'n'."
     doc: different getter and setter types
 
   - decl: |-
@@ -85,7 +85,7 @@ cases:
       class D implements J {
         n: string = "1"
       }
-    expected_out: "Semantic error ESE0319: Type 'Double' is not compatible with type 'String' at property 'n'"
+    expected_out: "Semantic error ESE0319: Type 'Double' is not assignable to type 'String' for property 'n'."
     doc: different getter and setter types
 
   - decl: |-
@@ -95,7 +95,7 @@ cases:
       class C implements I {
         n: string = ""
       }
-    expected_out: "Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'n'"
+    expected_out: "Semantic error ESE0319: Type 'String' is not assignable to type 'Double' for property 'n'."
     doc: reviewer case - getter-only interface property implemented by incompatible field type
 
   - decl: |-
@@ -106,7 +106,7 @@ cases:
       class D implements J {
         n: string = ""
       }
-    expected_out: "Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'n'"
+    expected_out: "Semantic error ESE0319: Type 'String' is not assignable to type 'Double' for property 'n'."
     doc: reviewer case - getter/setter with same type implemented by incompatible field type
 
   - decl: |-
@@ -118,5 +118,5 @@ cases:
         n: number = 1
       }
       class F extends E implements K {}
-    expected_out: "Semantic error ESE0319: Type 'Double' is not compatible with type 'String' at property 'n'"
+    expected_out: "Semantic error ESE0319: Type 'Double' is not assignable to type 'String' for property 'n'."
     doc: reviewer case - inherited field used for implementation must still respect getter/setter mismatch rule

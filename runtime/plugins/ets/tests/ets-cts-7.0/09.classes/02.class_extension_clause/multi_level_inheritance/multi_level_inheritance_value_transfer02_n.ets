@@ -16,7 +16,7 @@
 /*---
 desc: Private members of the triple inheritance number type.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0087: Property '_privateVar' does not exist on type 'C'"
+expected_out: "Semantic error ESE0087: Property '_privateVar' does not exist on type 'C'."
 ---*/
 
 class A {

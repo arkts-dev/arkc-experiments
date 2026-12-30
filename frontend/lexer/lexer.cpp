@@ -64,7 +64,7 @@ std::string Lexer::ScanModuleName()
     std::string name;
     do {
         if (GetToken().Type() != TokenType::LITERAL_IDENT) {
-            LogError(diagnostic::ID_EXPECTED);
+            LogError(diagnostic::EXPECTED_NAME, {"module"});
             return {};
         }
         if (!name.empty()) {
@@ -97,7 +97,7 @@ char32_t Lexer::ScanUnicodeCodePointEscape()
     char32_t code = 0;
     char32_t cp = Iterator().Peek();
     if (!IsHexDigit(cp)) {
-        LogError(diagnostic::HEXADECIMAL_EXPECTED);
+        LogError(diagnostic::EXPECTED_HEXADECIMAL_DIGIT);
         code = UNICODE_INVALID_CP;
     }
 
@@ -182,7 +182,7 @@ void Lexer::SkipMultiLineComment()
         SkipCommentText(Iterator(), true);
         switch (Iterator().Next()) {
             case util::StringView::Iterator::INVALID_CP: {
-                LogError(diagnostic::UNTERMINATED_MULTI_LINE_COMMENT);
+                LogError(diagnostic::UNTERMINATED_BLOCK_COMMENT);
                 return;
             }
             case LEX_CHAR_CR: {
@@ -343,7 +343,7 @@ void Lexer::RecordWarningSuppressions(size_t begin, size_t end)
 
 void Lexer::LogUnexpectedToken(lexer::TokenType const tokenType) const
 {
-    LogError(diagnostic::UNEXPECTED_TOKEN_PARAM, {TokenToString(tokenType)});
+    LogError(diagnostic::UNEXPECTED_TOKEN_WITH_SPELLING, {TokenToString(tokenType)});
 }
 
 void Lexer::LogError(const diagnostic::DiagnosticKind &diagnostic,
@@ -372,7 +372,7 @@ void Lexer::CheckNumberLiteralEndImpl()
 
     const auto nextCp = Iterator().PeekCp();
     if (IsDecimalDigit(nextCp)) {
-        LogError(diagnostic::INVALID_NUMERIC_LIT);
+        LogError(diagnostic::INVALID_NUMERIC_LITERAL);
         return;
     }
 }
@@ -402,7 +402,7 @@ void Lexer::ScanDecimalNumbers()
 
                 if (Iterator().Peek() == LEX_CHAR_DOT || !allowNumericOnNext) {
                     Iterator().Forward(1);
-                    LogError(diagnostic::INVALID_NUMERIC_SEP);
+                    LogError(diagnostic::INVALID_NUMERIC_SEPARATOR);
                 }
 
                 GetToken().flags_ |= TokenFlags::NUMBER_HAS_UNDERSCORE;
@@ -412,7 +412,7 @@ void Lexer::ScanDecimalNumbers()
             }
             default: {
                 if (!allowNumericOnNext) {
-                    LogError(diagnostic::INVALID_NUMERIC_SEP_AT_END_OF_NUM);
+                    LogError(diagnostic::TRAILING_NUMERIC_SEPARATOR);
                 }
                 return;
             }
@@ -454,7 +454,7 @@ void Lexer::ScanNumber(bool const leadingMinus, bool allowBigInt)
 
     if ((GetToken().flags_ & TokenFlags::NUMBER_BIGINT) != 0) {
         if (!allowBigInt) {
-            LogError(diagnostic::INVALID_BIGINT);
+            LogError(diagnostic::INVALID_BIGINT_LITERAL);
         }
 
         return;
@@ -559,7 +559,7 @@ bool Lexer::ScanNumberRadix(bool leadingMinus)
 
         if (cp == LEX_CHAR_UNDERSCORE) {
             if (!allowNumericOnNext) {
-                LogError(diagnostic::INVALID_NUMERIC_SEP);
+                LogError(diagnostic::INVALID_NUMERIC_SEPARATOR);
             }
 
             GetToken().flags_ |= TokenFlags::NUMBER_HAS_UNDERSCORE;
@@ -570,7 +570,7 @@ bool Lexer::ScanNumberRadix(bool leadingMinus)
 
         if (!allowNumericOnNext) {
             Iterator().Backward(1);
-            LogError(diagnostic::INVALID_NUMERIC_SEP_AT_END_OF_NUM);
+            LogError(diagnostic::TRAILING_NUMERIC_SEPARATOR);
         }
 
         break;
@@ -593,11 +593,11 @@ void Lexer::ScanNumberLeadingZero(bool leadingMinus)
     // 0n is the only allowed bigint literal with leading 0.
     const bool allowBigint = Iterator().Peek() == LEX_CHAR_LOWERCASE_N;
     if (!ScanNumberLeadingZeroImpl(leadingMinus)) {
-        LogError(diagnostic::TOO_LARGE_NUM);
+        LogError(diagnostic::NUMERIC_LITERAL_TOO_LARGE);
     }
 
     if ((GetToken().flags_ & TokenFlags::NUMBER_BIGINT) != 0 && !allowBigint) {
-        LogError(diagnostic::INVALID_BIGINT);
+        LogError(diagnostic::INVALID_BIGINT_LITERAL);
     }
 }
 
@@ -616,7 +616,7 @@ std::optional<std::size_t> Lexer::ScanCharLex(bool const parseExponent, bool &al
             rc = ScanSignOfNumber();
 
             if (!IsDecimalDigit(Iterator().Peek())) {
-                LogError(diagnostic::INVALID_NUMERIC_LIT);
+                LogError(diagnostic::INVALID_NUMERIC_LITERAL);
             }
             ScanDecimalNumbers();
         }
@@ -655,7 +655,7 @@ void Lexer::ScanTemplateStringEnd()
         SetTokenEnd();
         SkipWhiteSpaces();
     } else {
-        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {TokenToString(TokenType::PUNCTUATOR_BACK_TICK)});
+        LogError(diagnostic::EXPECTED_TOKEN, {TokenToString(TokenType::PUNCTUATOR_BACK_TICK)});
     }
 }
 
@@ -665,7 +665,7 @@ bool Lexer::CheckOctalDigit(char32_t const nextCp)
         Iterator().Forward(1);
 
         if (Iterator().Peek() != LEX_CHAR_BACK_TICK) {
-            LogError(diagnostic::OCTAL_ESCAPE_IN_TEMPLATE_STRINGS);
+            LogError(diagnostic::OCTAL_ESCAPE_IN_TEMPLATE);
             return false;
         }
 
@@ -679,7 +679,7 @@ std::tuple<bool, bool, LexerTemplateString> Lexer::ScanTemplateStringCpHelper(ch
 {
     switch (cp) {
         case util::StringView::Iterator::INVALID_CP:
-            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_BACKTICK_OR_DOLLAR_LBRACE);
+            LogError(diagnostic::EXPECTED_TEMPLATE_DELIMITER);
             return {true, false, templateStr};
         case LEX_CHAR_BACK_TICK:
             templateStr.end = Iterator().Index();
@@ -841,7 +841,7 @@ char32_t Lexer::ScanUnicodeCharacter()
         }
         default:
             if (IsDecimalDigit(Iterator().Peek())) {
-                LogError(diagnostic::INVALID_CHAR_ESCAPE);
+                LogError(diagnostic::INVALID_CHARACTER_ESCAPE);
                 cp = UNICODE_INVALID_CP;
             }
             break;
@@ -1364,7 +1364,7 @@ void Lexer::ScanToken(Keywords *kws)
         while (it.Peek() == LEX_CHAR_AT) {
             it.Forward(1);
         }
-        LogError(diagnostic::UNEXPECTED_TOKEN_PARAM, {SourceView(start, it.Index())},
+        LogError(diagnostic::UNEXPECTED_TOKEN_WITH_SPELLING, {SourceView(start, it.Index())},
                  SourcePosition {start, pos_.line_ + pos_.nextTokenLine_, program_});
         SkipWhiteSpaces();
     }
@@ -1507,7 +1507,7 @@ void Lexer::ScanToken(Keywords *kws)
             GetToken().flags_ |= TokenFlags::HAS_ESCAPE;
 
             if (Iterator().Peek() != LEX_CHAR_LOWERCASE_U) {
-                LogError(diagnostic::INVALID_CHAR);
+                LogError(diagnostic::INVALID_CHARACTER);
                 break;
             }
 
@@ -1804,16 +1804,16 @@ void Lexer::ScanNumberLeadingZeroImplNonAllowedCases()
         case LEX_CHAR_5:
         case LEX_CHAR_6:
         case LEX_CHAR_7: {
-            LogError(diagnostic::IMPLICIT_OCTAL_NOT_ALLOWED);
+            LogError(diagnostic::IMPLICIT_OCTAL_LITERAL);
             break;
         }
         case LEX_CHAR_8:
         case LEX_CHAR_9: {
-            LogError(diagnostic::NON_OCTAL_DECIAML_INTEGER_LIT_IN_STRICT_MODE);
+            LogError(diagnostic::LEADING_ZERO_IN_STRICT_DECIMAL);
             break;
         }
         case LEX_CHAR_UNDERSCORE: {
-            LogError(diagnostic::NUMERIC_SEP_UNDERSCORE_IN_NUMBER);
+            LogError(diagnostic::SEPARATOR_AFTER_LEADING_ZERO);
             break;
         }
         default: {

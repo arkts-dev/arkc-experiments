@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if the name of a type parameter of the
     surrounding declaration is used as the type of a static field.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE170021: Static members cannot reference class type parameters 'T'"
+expected_out: "Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'."
 ---*/
 
 class A<T> {

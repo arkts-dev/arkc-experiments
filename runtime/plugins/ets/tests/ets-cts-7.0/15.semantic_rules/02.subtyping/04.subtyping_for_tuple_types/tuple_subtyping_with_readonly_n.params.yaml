@@ -15,8 +15,8 @@ cases:
   - decl: |-
       const a: readonly [string, boolean] = ["hello", true]
       let b: [string] = a
-    exp_out: "Semantic error ESE0318: Type 'readonly [String, Boolean]' cannot be assigned to type '[String]'"
+    exp_out: "Semantic error ESE0318: Type 'readonly [String, Boolean]' is not assignable to type '[String]'."
   - decl: |-
       let a: readonly [int, string, boolean] = [1, "hello", true]
       const b: [int, string] = a
-    exp_out: "Semantic error ESE0318: Type 'readonly [Int, String, Boolean]' cannot be assigned to type '[Int, String]'"
+    exp_out: "Semantic error ESE0318: Type 'readonly [Int, String, Boolean]' is not assignable to type '[Int, String]'."

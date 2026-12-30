@@ -82,7 +82,7 @@ static void DiagnoseStatements(Checker *checker, ir::AstNode const *node, Contro
         bool implicitReturn = node->IsReturnStatement() && origin != nullptr && origin->IsBlockStatement() &&
                               node->Start().index == 0 && node->End().index == 0;
         if (!implicitReturn) {
-            checker->LogDiagnostic(diagnostic::UNREACHABLE_STMT, node->Start());
+            checker->LogDiagnostic(diagnostic::UNREACHABLE_STATEMENT, node->Start());
         }
         return;
     }
@@ -132,7 +132,7 @@ static void DiagnoseStatements(Checker *checker, ir::AstNode const *node, Contro
         if (auto *finally = statement->FinallyBlock(); finally != nullptr) {
             auto component = graph.ReachableWithin(finally, FlowOperation::FINALLY_ENTRY);
             if (!Reaches(graph, &component, finally, FlowOperation::FINALLY_EXIT)) {
-                checker->LogDiagnostic(diagnostic::FINALLY_CANT_COMPLETE, finally->Start());
+                checker->LogDiagnostic(diagnostic::FINALLY_CANNOT_COMPLETE, finally->Start());
             }
             auto const *diagnostics = Reaches(graph, within, finally, FlowOperation::STATEMENT) ? within : &component;
             DiagnoseStatements(checker, finally, graph, diagnostics);
@@ -148,7 +148,7 @@ static void DiagnoseStatements(Checker *checker, ir::AstNode const *node, Contro
         auto const &cases = statement->Cases();
         for (size_t i = 0; i + 1 < cases.size(); ++i) {
             if (!cases[i]->Consequent().empty() && Reaches(graph, within, cases[i], FlowOperation::CASE_END)) {
-                checker->LogDiagnostic(diagnostic::MAYBE_FALLTHROUGH, cases[i]->Start());
+                checker->LogDiagnostic(diagnostic::POSSIBLE_SWITCH_FALLTHROUGH, cases[i]->Start());
             }
         }
     }
@@ -218,11 +218,11 @@ static void CheckFunction(Checker *checker, ControlFlowGraphs *graphs, ir::Scrip
         return;
     }
     if (function->HasReturnStatement()) {
-        checker->LogError(diagnostic::NONRETURNING_PATHS, {}, errorPosition);
+        checker->LogError(diagnostic::MISSING_RETURN_ON_SOME_PATHS, {}, errorPosition);
     } else if (function->Parent() != nullptr && function->Parent()->IsArrowFunctionExpression()) {
-        checker->LogError(diagnostic::LAMBDA_MISSING_RETURN_STMT, {}, function->Parent()->Start());
+        checker->LogError(diagnostic::LAMBDA_MISSING_RETURN, {}, function->Parent()->Start());
     } else {
-        checker->LogError(diagnostic::MISSING_RETURN_STMT, {}, errorPosition);
+        checker->LogError(diagnostic::MISSING_RETURN_STATEMENT, {}, errorPosition);
     }
 }
 

@@ -15,4 +15,4 @@
 
 enum
 
-/* @@? 18:86 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
+/* @@? 18:87 Error Syntax error ESY0224: Expected an identifier, got 'end of file'. */

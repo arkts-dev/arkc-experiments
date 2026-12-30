@@ -20,6 +20,6 @@ function foo2(a: int) {}
 function foo3(a: Boolean) {}
 function foo3(a: boolean) {}
 
-/* @@? 17:1 Error Semantic error ESE0130: Function foo1 is already declared. */
-/* @@? 19:1 Error Semantic error ESE0130: Function foo2 is already declared. */
-/* @@? 21:1 Error Semantic error ESE0130: Function foo3 is already declared. */
+/* @@? 17:1 Error Semantic error ESE0130: Another overload of 'foo1' has the same parameter types. */
+/* @@? 19:1 Error Semantic error ESE0130: Another overload of 'foo2' has the same parameter types. */
+/* @@? 21:1 Error Semantic error ESE0130: Another overload of 'foo3' has the same parameter types. */

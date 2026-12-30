@@ -38,5 +38,5 @@ function main() {
 }
 
 
-/* @@@ label2 Error Semantic error ESE0046: Type 'C<*>' is not compatible with type 'C<Any>' at index 1 */
-/* @@@ label3 Error Semantic error ESE0318: Type 'Any' cannot be assigned to type 'Object' */
+/* @@@ label2 Error Semantic error ESE0046: Argument 1 has type 'C<*>'. Expected 'C<Any>'. */
+/* @@@ label3 Error Semantic error ESE0318: Type 'Any' is not assignable to type 'Object'. */

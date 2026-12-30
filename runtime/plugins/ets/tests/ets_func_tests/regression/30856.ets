@@ -16,7 +16,7 @@
 /*---
 desc: Issue 30856. Segfault on type alias
 tags: [compile-only, negative]
-expected_out: ["Syntax error ESY0179: Required type parameters may not follow optional type parameters."]
+expected_out: ["Syntax error ESY0179: A required type parameter cannot follow an optional type parameter."]
 ---*/
 
 type X<T extends R, R extends T | undefined = T, U extends T> = U<T<R>>

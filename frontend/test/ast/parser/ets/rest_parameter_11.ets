@@ -22,4 +22,4 @@ class C {
 
 /* @@ label */(new C()).foo(new A<Long>, new B<Error>, new B<Error>)
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(A<Long>, B<Error>, B<Error>) */
+/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(A<Long>, B<Error>, B<Error>). */

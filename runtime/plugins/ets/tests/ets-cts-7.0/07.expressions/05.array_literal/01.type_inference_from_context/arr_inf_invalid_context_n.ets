@@ -20,7 +20,7 @@ desc: >-
   Resizable array type, Superinterface of a resizable array type, or
   Union type that contains at least one constituent type from the above list.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'Array<Int>' cannot be assigned to type 'MyClass'"
+expected_out: "Semantic error ESE0318: Type 'Array<Int>' is not assignable to type 'MyClass'."
 # NOTE: Current error is an assignability error (ESE0318) because the compiler
 # infers Array<Int> from elements first, then fails at assignment. If the compiler
 # later adds a specific "invalid array literal context" diagnostic, expected_out

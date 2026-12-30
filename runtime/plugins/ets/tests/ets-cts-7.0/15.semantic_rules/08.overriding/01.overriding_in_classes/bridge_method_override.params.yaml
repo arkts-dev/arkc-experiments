@@ -26,7 +26,7 @@ cases:
       let res = new Derived().f();
       arktest.assertEQ(res, 5, 'overridden method call expected');
 
-  - expected_out: "Semantic error ESE0136: Method g(n: Object): String in Derived not overriding any method"
+  - expected_out: "Semantic error ESE0136: Method 'g(n: Object): String' in 'Derived' does not override any method."
     decl: |-
       class Base {
         g(n: number): string { return '1'; }
@@ -79,7 +79,7 @@ cases:
       let res = (new Derived() as Base).f();
       arktest.assertEQ(res, 5, 'overridden method call expected');
 
-  - expected_out: "Semantic error ESE0136: Method g(n: Object): String in Derived not overriding any method"
+  - expected_out: "Semantic error ESE0136: Method 'g(n: Object): String' in 'Derived' does not override any method."
     decl: |-
       class Base {
         g(n: number): string { return '1'; }

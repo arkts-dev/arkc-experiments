@@ -26,7 +26,7 @@ cases:
     # Single-element covariant
     - desc: Single-element tuple covariant assignment should fail
       expected_out: |-
-          Semantic error ESE0318: Type '[String]' cannot be assigned to type '[Object]'
+          Semantic error ESE0318: Type '[String]' is not assignable to type '[Object]'.
       use: |-
           let src: [string] = ['hello']
           let target: [Object] = src
@@ -34,7 +34,7 @@ cases:
     # Covariant to Any
     - desc: Tuple covariance to Any should fail
       expected_out: |-
-          Semantic error ESE0318: Type '[String]' cannot be assigned to type '[Any]'
+          Semantic error ESE0318: Type '[String]' is not assignable to type '[Any]'.
       use: |-
           let src: [string] = ['hello']
           let target: [Any] = src
@@ -42,7 +42,7 @@ cases:
     # Two-element covariant
     - desc: Two-element tuple covariant assignment should fail
       expected_out: |-
-          Semantic error ESE0318: Type '[String, Double]' cannot be assigned to type '[Object, Object]'
+          Semantic error ESE0318: Type '[String, Double]' is not assignable to type '[Object, Object]'.
       use: |-
           let src: [string, number] = ['hi', 42.0]
           let target: [Object, Object] = src
@@ -50,9 +50,9 @@ cases:
     # Multi-level type hierarchy covariant
     - desc: Multi-level type hierarchy tuple covariance should fail
       expected_out: |-
-          Semantic error ESE0318: Type '[String]' cannot be assigned to type '[Object]'
-          Semantic error ESE0318: Type '[Object]' cannot be assigned to type '[Any]'
-          Semantic error ESE0318: Type '[String]' cannot be assigned to type '[Any]'
+          Semantic error ESE0318: Type '[String]' is not assignable to type '[Object]'.
+          Semantic error ESE0318: Type '[Object]' is not assignable to type '[Any]'.
+          Semantic error ESE0318: Type '[String]' is not assignable to type '[Any]'.
       use: |-
           let s: [string] = ['abc']
           let o: [Object] = s
@@ -64,7 +64,7 @@ cases:
     # Partial element covariant
     - desc: Partial element covariance in tuple should fail
       expected_out: |-
-          Semantic error ESE0318: Type '[String, Double]' cannot be assigned to type '[Object, Double]'
+          Semantic error ESE0318: Type '[String, Double]' is not assignable to type '[Object, Double]'.
       use: |-
           let src: [string, number] = ['hi', 10.0]
           let target: [Object, number] = src
@@ -76,8 +76,8 @@ cases:
     # Contravariant assignment
     - desc: Contravariant tuple assignment should fail
       expected_out: |-
-          Semantic error ESE0318: Type '[Any]' cannot be assigned to type '[String]'
-          Semantic error ESE0318: Type '[Object]' cannot be assigned to type '[String]'
+          Semantic error ESE0318: Type '[Any]' is not assignable to type '[String]'.
+          Semantic error ESE0318: Type '[Object]' is not assignable to type '[String]'.
       use: |-
           let a: [Any] = ['hello']
           let s: [string] = a
@@ -87,7 +87,7 @@ cases:
     # Incompatible element types
     - desc: Incompatible tuple element types should fail
       expected_out: |-
-          Semantic error ESE0318: Type '[Double]' cannot be assigned to type '[String]'
+          Semantic error ESE0318: Type '[Double]' is not assignable to type '[String]'.
       use: |-
           let n: [number] = [42.0]
           let s: [string] = n
@@ -99,7 +99,7 @@ cases:
     # Array covariance should fail
     - desc: Array covariance should fail — consistent with tuple behavior
       expected_out: |-
-          Semantic error ESE0318: Type 'Array<String>' cannot be assigned to type 'Array<Object>'
+          Semantic error ESE0318: Type 'Array<String>' is not assignable to type 'Array<Object>'.
       use: |-
           let arr: Array<string> = ['a', 'b']
           let anyArr: Array<Object> = arr
@@ -107,7 +107,7 @@ cases:
     # Tuple covariance should fail (symmetric)
     - desc: Tuple covariance should fail — consistent with array behavior
       expected_out: |-
-          Semantic error ESE0318: Type '[String, String]' cannot be assigned to type '[Object, Object]'
+          Semantic error ESE0318: Type '[String, String]' is not assignable to type '[Object, Object]'.
       use: |-
           let tup: [string, string] = ['a', 'b']
           let anyTup: [Object, Object] = tup
@@ -119,7 +119,7 @@ cases:
     # Readonly → mutable should fail
     - desc: Readonly tuple should not be assignable to mutable tuple
       expected_out: |-
-          Semantic error ESE0318: Type 'readonly [String]' cannot be assigned to type '[String]'
+          Semantic error ESE0318: Type 'readonly [String]' is not assignable to type '[String]'.
       use: |-
           let ro: readonly [string] = ['hello']
           let mut: [string] = ro
@@ -127,8 +127,8 @@ cases:
     # Readonly covariance should still fail
     - desc: Readonly tuple covariance should still fail
       expected_out: |-
-          Semantic error ESE0318: Type '[String]' cannot be assigned to type 'readonly [Object]'
-          Semantic error ESE0318: Type 'readonly [String]' cannot be assigned to type 'readonly [Object]'
+          Semantic error ESE0318: Type '[String]' is not assignable to type 'readonly [Object]'.
+          Semantic error ESE0318: Type 'readonly [String]' is not assignable to type 'readonly [Object]'.
       use: |-
           let src: [string] = ['hello']
           let target: readonly [Object] = src
@@ -142,7 +142,7 @@ cases:
     # Covariant parameter passing should fail
     - desc: Tuple covariant parameter passing should fail
       expected_out: |-
-          Semantic error ESE0046: Type '[String]' is not compatible with type '[Object]' at index 1
+          Semantic error ESE0046: Argument 1 has type '[String]'. Expected '[Object]'.
       decl: |-
           function takeTupleObject(t: [Object]): string {
             return t[0] as string
@@ -158,7 +158,7 @@ cases:
     # Tuple size mismatch
     - desc: Tuple size mismatch in assignment should fail
       expected_out: |-
-          Semantic error ESE0318: Type '[String]' cannot be assigned to type '[String, String]'
+          Semantic error ESE0318: Type '[String]' is not assignable to type '[String, String]'.
       use: |-
           let small: [string] = ['hello']
           let big: [string, string] = small
@@ -168,7 +168,7 @@ cases:
     # Multi-element non-identical
     - desc: Multi-element tuple with non-identical element types should fail
       expected_out: |-
-          Semantic error ESE0318: Type '[String, Double, Boolean]' cannot be assigned to type '[Any, Object, Any]'
+          Semantic error ESE0318: Type '[String, Double, Boolean]' is not assignable to type '[Any, Object, Any]'.
       use: |-
           let src: [string, number, boolean] = ['a', 1.0, true]
           let target: [Any, Object, Any] = src

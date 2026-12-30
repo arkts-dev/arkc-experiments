@@ -18,7 +18,7 @@ desc: >-
     Static method does not overriding non static one
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0188: A is not abstract and does not implement getter for x property in I
+    Semantic error ESE0188: 'A' must implement the getter for property 'x' from 'I'.
 ---*/
 
 interface I {

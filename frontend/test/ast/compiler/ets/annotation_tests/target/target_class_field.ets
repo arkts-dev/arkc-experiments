@@ -118,27 +118,27 @@ class GenericClass<@anno T > {
 function genericFunction<T>(@anno param: T): void { }
 
 let lambdaParameter = (@anno a: number, @anno b: number): number => a + b;
-/* @@? 25:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on NAMESPACE. It is only allowed on: CLASS_FIELD. */
-/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on VARIABLE. It is only allowed on: CLASS_FIELD. */
-/* @@? 32:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on VARIABLE. It is only allowed on: CLASS_FIELD. */
-/* @@? 36:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on TYPE_ALIAS. It is only allowed on: CLASS_FIELD. */
-/* @@? 40:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on ENUMERATION. It is only allowed on: CLASS_FIELD. */
-/* @@? 47:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on FUNCTION. It is only allowed on: CLASS_FIELD. */
-/* @@? 55:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on FUNCTION_WITH_RECEIVER. It is only allowed on: CLASS_FIELD. */
-/* @@? 59:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS. It is only allowed on: CLASS_FIELD. */
-/* @@? 66:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_METHOD. It is only allowed on: CLASS_FIELD. */
-/* @@? 70:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_GETTER. It is only allowed on: CLASS_FIELD. */
-/* @@? 76:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_SETTER. It is only allowed on: CLASS_FIELD. */
-/* @@? 81:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE. It is only allowed on: CLASS_FIELD. */
-/* @@? 84:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_PROPERTY. It is only allowed on: CLASS_FIELD. */
-/* @@? 88:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_METHOD. It is only allowed on: CLASS_FIELD. */
-/* @@? 92:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_GETTER. It is only allowed on: CLASS_FIELD. */
-/* @@? 96:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_SETTER. It is only allowed on: CLASS_FIELD. */
-/* @@? 101:1 Error Semantic error ESE0364: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 101:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS. It is only allowed on: CLASS_FIELD. */
-/* @@? 109:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on LAMBDA. It is only allowed on: CLASS_FIELD. */
-/* @@? 113:21 Error Semantic error ESE495032: Annotation 'anno' cannot be used on TYPE. It is only allowed on: CLASS_FIELD. */
-/* @@? 114:20 Error Semantic error ESE495032: Annotation 'anno' cannot be used on TYPE. It is only allowed on: CLASS_FIELD. */
-/* @@? 118:30 Error Semantic error ESE495032: Annotation 'anno' cannot be used on PARAMETER. It is only allowed on: CLASS_FIELD. */
-/* @@? 120:25 Error Semantic error ESE495032: Annotation 'anno' cannot be used on PARAMETER. It is only allowed on: CLASS_FIELD. */
-/* @@? 120:42 Error Semantic error ESE495032: Annotation 'anno' cannot be used on PARAMETER. It is only allowed on: CLASS_FIELD. */
+/* @@? 25:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'NAMESPACE'. Allowed targets are CLASS_FIELD. */
+/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'VARIABLE'. Allowed targets are CLASS_FIELD. */
+/* @@? 32:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'VARIABLE'. Allowed targets are CLASS_FIELD. */
+/* @@? 36:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'TYPE_ALIAS'. Allowed targets are CLASS_FIELD. */
+/* @@? 40:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'ENUMERATION'. Allowed targets are CLASS_FIELD. */
+/* @@? 47:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'FUNCTION'. Allowed targets are CLASS_FIELD. */
+/* @@? 55:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'FUNCTION_WITH_RECEIVER'. Allowed targets are CLASS_FIELD. */
+/* @@? 59:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS'. Allowed targets are CLASS_FIELD. */
+/* @@? 66:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_METHOD'. Allowed targets are CLASS_FIELD. */
+/* @@? 70:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_GETTER'. Allowed targets are CLASS_FIELD. */
+/* @@? 76:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_SETTER'. Allowed targets are CLASS_FIELD. */
+/* @@? 81:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE'. Allowed targets are CLASS_FIELD. */
+/* @@? 84:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are CLASS_FIELD. */
+/* @@? 88:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_METHOD'. Allowed targets are CLASS_FIELD. */
+/* @@? 92:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_GETTER'. Allowed targets are CLASS_FIELD. */
+/* @@? 96:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_SETTER'. Allowed targets are CLASS_FIELD. */
+/* @@? 101:1 Error Semantic error ESE0364: A 'struct' declaration requires a UI compiler plugin. */
+/* @@? 101:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS'. Allowed targets are CLASS_FIELD. */
+/* @@? 109:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'LAMBDA'. Allowed targets are CLASS_FIELD. */
+/* @@? 113:21 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'TYPE'. Allowed targets are CLASS_FIELD. */
+/* @@? 114:20 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'TYPE'. Allowed targets are CLASS_FIELD. */
+/* @@? 118:30 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'PARAMETER'. Allowed targets are CLASS_FIELD. */
+/* @@? 120:25 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'PARAMETER'. Allowed targets are CLASS_FIELD. */
+/* @@? 120:42 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'PARAMETER'. Allowed targets are CLASS_FIELD. */

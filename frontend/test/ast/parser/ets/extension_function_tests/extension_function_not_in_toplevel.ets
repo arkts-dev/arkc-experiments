@@ -28,6 +28,6 @@ function main() {
 }
 
 
-/* @@? 20:5 Error Syntax error ESY0135: Nested functions are not allowed. */
-/* @@? 20:20 Error Syntax error ESY0240: Unexpected 'this' keyword in non-receiver context. */
-/* @@? 27:11 Error Semantic error ESE0087: Property 'price' does not exist on type 'Fruit' */
+/* @@? 20:5 Error Syntax error ESY0135: A function declaration cannot be nested here. */
+/* @@? 20:20 Error Syntax error ESY0240: A 'this' parameter is not allowed here. */
+/* @@? 27:11 Error Semantic error ESE0087: Property 'price' does not exist on type 'Fruit'. */

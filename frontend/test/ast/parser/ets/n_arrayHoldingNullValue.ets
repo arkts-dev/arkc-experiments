@@ -19,5 +19,5 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Array<Float>' */
-/* @@@ label1 Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Array<Char>' */
+/* @@@ label Error Semantic error ESE0318: Type 'null' is not assignable to type 'Array<Float>'. */
+/* @@@ label1 Error Semantic error ESE0318: Type 'null' is not assignable to type 'Array<Char>'. */

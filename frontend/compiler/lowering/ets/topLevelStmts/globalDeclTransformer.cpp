@@ -167,7 +167,7 @@ void GlobalDeclTransformer::VisitClassStaticBlock(ir::ClassStaticBlock *classSta
 {
     ES2PANDA_ASSERT(classStaticBlock->Function()->IsStaticBlock());
     if (currentModule_->IsNamespace() && blocks_.size() == 1) {
-        parser_->LogError(diagnostic::MULTIPLE_STATIC_BLOCK, {}, classStaticBlock->Start());
+        parser_->LogError(diagnostic::MULTIPLE_STATIC_BLOCKS, {}, classStaticBlock->Start());
     }
     blocks_.emplace_back(classStaticBlock);
 }

@@ -15,7 +15,7 @@
 cases:
   - doc: Interface and superinterface generic types are different - string and int
     error: |-
-      Semantic error ESE0318: Type 'B<String>' cannot be assigned to type 'A<Int>'
+      Semantic error ESE0318: Type 'B<String>' is not assignable to type 'A<Int>'.
     decl: |-
       interface A<T> {}
       interface B<T> extends A<T> {}
@@ -25,7 +25,7 @@ cases:
       }
   - doc: Interface and superinterface generic types are different - base and derived classes
     error: |-
-      Semantic error ESE0318: Type 'B<D>' cannot be assigned to type 'A<C>'
+      Semantic error ESE0318: Type 'B<D>' is not assignable to type 'A<C>'.
     decl: |-
       class C {}
       class D extends C {}

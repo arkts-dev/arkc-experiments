@@ -17,7 +17,7 @@
 desc: >-
     Circular dependency in Awaited should return an error
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0311: Circular type alias reference"
+expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 ---*/
 
 type D = Awaited<Promise<E>>

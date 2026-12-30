@@ -31,8 +31,8 @@ abstract class method_full  {
 }
 
 
-/* @@@ label Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
-/* @@@ label1 Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
-/* @@@ label2 Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
-/* @@@ label3 Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
-/* @@@ label4 Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
+/* @@@ label Error Semantic error ESE0103: This function must return a value. */
+/* @@@ label1 Error Semantic error ESE0103: This function must return a value. */
+/* @@@ label2 Error Semantic error ESE0103: This function must return a value. */
+/* @@@ label3 Error Semantic error ESE0103: This function must return a value. */
+/* @@@ label4 Error Semantic error ESE0103: This function must return a value. */

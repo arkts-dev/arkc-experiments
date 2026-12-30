@@ -50,6 +50,6 @@ class A extends B {
 }
 
 
-/* @@? 16:33 Error Semantic error ESE0307: Overloaded method is used as value */
-/* @@@ label Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 47:12 Error Semantic error ESE0087: Property 'b' does not exist on type 'C' */
+/* @@? 16:33 Error Semantic error ESE0307: An overloaded function or method cannot be used as a value. */
+/* @@@ label Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
+/* @@? 47:12 Error Semantic error ESE0087: Property 'b' does not exist on type 'C'. */

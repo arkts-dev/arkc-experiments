@@ -15,4 +15,4 @@
 
 import {foo flt} from "import_tests/packages";
 
-/* @@? 16:13 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@? 16:13 Error Syntax error ESY0229: Expected ',' or '}'. */

@@ -16,7 +16,7 @@
 /*---
 desc: CTE expected if setter has more than one formal parameter
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0063: Setter must have exactly one formal parameter."
+expected_out: "Syntax error ESY0063: A setter must have exactly one parameter."
 ---*/
 
 class A {

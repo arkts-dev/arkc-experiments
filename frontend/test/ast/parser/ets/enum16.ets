@@ -20,4 +20,4 @@ enum InvalidInitTypeEnum {
 }
 
 
-/* @@? 18:13 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@? 18:13 Error Syntax error ESY0229: Expected ',' or '}'. */

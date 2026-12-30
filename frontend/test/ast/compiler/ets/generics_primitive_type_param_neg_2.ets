@@ -26,4 +26,4 @@ function main(): void {
 }
 
 
-/* @@? 25:15 Error Semantic error ESE0087: Property 'unboxed' does not exist on type 'B' */
+/* @@? 25:15 Error Semantic error ESE0087: Property 'unboxed' does not exist on type 'B'. */

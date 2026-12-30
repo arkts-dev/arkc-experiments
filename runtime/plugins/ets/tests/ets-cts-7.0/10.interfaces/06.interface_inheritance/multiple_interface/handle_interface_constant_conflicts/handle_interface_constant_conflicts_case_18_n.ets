@@ -19,7 +19,7 @@ desc: >-
     (number and boolean) causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type 'Boolean|Double' is not compatible with type 'Boolean' at property 'CONSTANT'
+    Semantic error ESE0319: Type 'Boolean|Double' is not assignable to type 'Boolean' for property 'CONSTANT'.
 ---*/
 
 interface InterfaceA {

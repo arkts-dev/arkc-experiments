@@ -20,4 +20,4 @@ let x: readonly int[] = []
 foo(/* @@ label1 */x)
 
 
-/* @@@ label1 Error Semantic error ESE0046: Type 'ReadonlyArray<Int>' is not compatible with type 'Array<Int>' at index 1 */
+/* @@@ label1 Error Semantic error ESE0046: Argument 1 has type 'ReadonlyArray<Int>'. Expected 'Array<Int>'. */

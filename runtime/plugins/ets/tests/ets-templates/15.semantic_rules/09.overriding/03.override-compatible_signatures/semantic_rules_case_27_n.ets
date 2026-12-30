@@ -16,7 +16,7 @@
 /*---
 desc: Verifying compatibility in mixed inheritance (class and interface).
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0141: 'Derived.methodOne' returns 'String|undefined', incompatible with the base method 'Base.methodOne' returning 'null|undefined'."
+expected_out: "Semantic error ESE0141: 'Derived.methodOne' returns 'String|undefined'. Base method 'Base.methodOne' requires a return type compatible with 'null|undefined'."
 ---*/
 
 class Base {

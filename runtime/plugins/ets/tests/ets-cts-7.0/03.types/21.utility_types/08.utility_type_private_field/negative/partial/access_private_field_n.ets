@@ -17,7 +17,7 @@ limitations under the License.
 desc: Private fields of the initial type stay in the utility type but they are not
       accessible and cannot be accessed in any way
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0293: Property description is not visible here."
+expected_out: "Semantic error ESE0293: Property 'description' is not accessible here."
 ---*/
 
 class Sample {

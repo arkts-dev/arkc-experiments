@@ -12,9 +12,9 @@
 # limitations under the License.
 
 cases:
-  - {entity: Ex.x1, exp_out: "Semantic error ESE0206: 'x1' is not exported in 'ExternalSpace'"}
-  - {entity: Ex.x3, exp_out: "Semantic error ESE0206: 'x3' is not exported in 'ExternalSpace'"}
-  - {entity: Ex.y3, exp_out: "Semantic error ESE0206: 'y3' is not exported in 'ExternalSpace'"}
-  - {entity: Ex.EmbeddedSpaceNotExp.z1,    exp_out: "Semantic error ESE0206: 'EmbeddedSpaceNotExp' is not exported in 'ExternalSpace'"}
-  - {entity: Ex.EmbeddedSpaceNotExp.z2,    exp_out: "Semantic error ESE0206: 'EmbeddedSpaceNotExp' is not exported in 'ExternalSpace'"}
-  - {entity: Ex.EmbeddedSpaceNotExp.bar(), exp_out: "Semantic error ESE0206: 'EmbeddedSpaceNotExp' is not exported in 'ExternalSpace'"}
+  - {entity: Ex.x1, exp_out: "Semantic error ESE0206: 'x1' is not exported by 'ExternalSpace'."}
+  - {entity: Ex.x3, exp_out: "Semantic error ESE0206: 'x3' is not exported by 'ExternalSpace'."}
+  - {entity: Ex.y3, exp_out: "Semantic error ESE0206: 'y3' is not exported by 'ExternalSpace'."}
+  - {entity: Ex.EmbeddedSpaceNotExp.z1,    exp_out: "Semantic error ESE0206: 'EmbeddedSpaceNotExp' is not exported by 'ExternalSpace'."}
+  - {entity: Ex.EmbeddedSpaceNotExp.z2,    exp_out: "Semantic error ESE0206: 'EmbeddedSpaceNotExp' is not exported by 'ExternalSpace'."}
+  - {entity: Ex.EmbeddedSpaceNotExp.bar(), exp_out: "Semantic error ESE0206: 'EmbeddedSpaceNotExp' is not exported by 'ExternalSpace'."}

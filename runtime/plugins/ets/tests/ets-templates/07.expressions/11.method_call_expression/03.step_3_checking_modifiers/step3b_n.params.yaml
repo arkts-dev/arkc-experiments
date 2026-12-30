@@ -25,7 +25,7 @@ cases:
       use: |-
           // expression returning class
           arktest.assertEQ( cr().met(), "A" )
-      expected_out: '"Semantic error ESE0207: ''met'' is a static property of ''A''"'
+      expected_out: '"Semantic error ESE0207: ''met'' is a static member of ''A''."'
 
     - decl: |-
           interface I {
@@ -40,4 +40,4 @@ cases:
       use: |-
           // expression returning interface
           arktest.assertEQ( cr().met(), "I" )
-      expected_out: '"Syntax error ESY0224: Identifier expected, got ''static''."'
+      expected_out: '"Syntax error ESY0224: Expected an identifier, got ''static''."'

@@ -33,6 +33,6 @@ class /* @@ label4 */{}
 /* @@@ label Error Syntax error ESY0227: Unexpected token 'function'. */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token 'let'. */
-/* @@? 24:17 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Double' */
-/* @@@ label3 Error Syntax error ESY0224: Identifier expected, got '77'. */
-/* @@@ label4 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 24:17 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Double'. */
+/* @@@ label3 Error Syntax error ESY0224: Expected an identifier, got '77'. */
+/* @@@ label4 Error Syntax error ESY0122: Expected a type name. */

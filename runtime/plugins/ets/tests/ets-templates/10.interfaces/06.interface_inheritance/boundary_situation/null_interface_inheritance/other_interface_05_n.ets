@@ -19,7 +19,7 @@ desc: >-
     you cannot assign values to it using object literals.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type '"str"' is not compatible with type '(() => String)' at property 'greet'
+    Semantic error ESE0319: Type '"str"' is not assignable to type '(() => String)' for property 'greet'.
 ---*/
 
 interface ParentInterface {

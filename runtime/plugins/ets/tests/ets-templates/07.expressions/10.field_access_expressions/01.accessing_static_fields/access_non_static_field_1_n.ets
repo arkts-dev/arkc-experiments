@@ -20,7 +20,7 @@ desc: >-
     Only the object reference type (not the class type of an actual object referred at runtime)
     is used to determine the field to be accessed
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0208: 'a' is an instance property of 'A'"
+expected_out: "Semantic error ESE0208: 'a' is an instance member of 'A'."
 ---*/
 
 class A {

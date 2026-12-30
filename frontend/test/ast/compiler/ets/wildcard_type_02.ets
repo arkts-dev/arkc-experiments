@@ -29,5 +29,5 @@ function foo(obj: object) {
 }
 
 
-/* @@@ label1 Error Semantic error ESE0318: Type 'X<never>' cannot be assigned to type 'X<C>' */
-/* @@@ label3 Error Semantic error ESE0046: Type 'C' is not compatible with type 'never' at index 1 */
+/* @@@ label1 Error Semantic error ESE0318: Type 'X<never>' is not assignable to type 'X<C>'. */
+/* @@@ label3 Error Semantic error ESE0046: Argument 1 has type 'C'. Expected 'never'. */

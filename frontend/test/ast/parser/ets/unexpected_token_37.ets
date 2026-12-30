@@ -22,11 +22,11 @@
 
 
 /* @@@ label Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */
-/* @@@ label1 Error Syntax error ESY0230: Expected '{', got 'identification literal'. */
-/* @@@ label2 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@@ label1 Error Syntax error ESY0230: Expected '{', got 'identifier'. */
+/* @@@ label2 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:41 Error Syntax error ESY0227: Unexpected token 'Error'. */
 /* @@@ label3 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 17:63 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@@ label4 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 32:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 32:77 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

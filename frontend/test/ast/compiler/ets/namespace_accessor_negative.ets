@@ -25,8 +25,8 @@ namespace NS {
     get getterWithParam(x: number): number { return x }
 }
 
-/* @@? 17:16 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */
-/* @@? 19:41 Error Semantic error ESE0083: Native and abstract methods cannot have a body. */
+/* @@? 17:16 Error Semantic error ESE0018: This declaration requires an explicit return type. */
+/* @@? 19:41 Error Semantic error ESE0083: A native or abstract method cannot have a body. */
 /* @@? 21:9 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 23:5 Error Syntax error ESY0241: Setter must not have return type even if it is void. */
-/* @@? 25:5 Error Syntax error ESY0058: Getter must not have formal parameters. */
+/* @@? 23:5 Error Syntax error ESY0241: A setter cannot declare a return type, even 'void'. */
+/* @@? 25:5 Error Syntax error ESY0058: A getter cannot declare parameters. */

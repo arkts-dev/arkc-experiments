@@ -18,4 +18,4 @@ interface K {}
 interface J /* @@ label */implements K {}
 
 
-/* @@@ label Error Syntax error ESY0177: Interface declaration cannot have 'implements' clause. */
+/* @@@ label Error Syntax error ESY0177: An interface cannot have an 'implements' clause. */

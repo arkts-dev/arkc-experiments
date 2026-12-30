@@ -21,4 +21,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0156: Type alias declaration is not generic, but type parameters were provided */
+/* @@@ label Error Semantic error ESE0156: This type alias does not accept type arguments. */

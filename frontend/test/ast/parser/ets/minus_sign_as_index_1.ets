@@ -18,5 +18,5 @@ class URIError extends /* @@ label */WebAssembly /* @@ label1 */{
 }
 
 /* @@@ label Error Semantic error ESE0371: Cannot find type 'WebAssembly'. */
-/* @@@ label1 Error Semantic error ESE0349: Class 'URIError' is already defined. */
-/* @@? 17:25 Error Syntax error ESY49888: Indexed access types are not supported. */
+/* @@@ label1 Error Semantic error ESE0349: Class 'URIError' is already declared. */
+/* @@? 17:25 Error Syntax error ESY49888: ArkTS does not support indexed access types. */

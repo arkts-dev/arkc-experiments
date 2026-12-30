@@ -27,4 +27,4 @@ function main() {
     console.println(A.price(1));
 }
 
-/* @@? 27:23 Error Semantic error ESE0087: Property 'price' does not exist on type 'A' */
+/* @@? 27:23 Error Semantic error ESE0087: Property 'price' does not exist on type 'A'. */

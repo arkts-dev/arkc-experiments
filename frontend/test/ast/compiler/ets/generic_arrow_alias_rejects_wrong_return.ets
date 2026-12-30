@@ -17,4 +17,4 @@ type Mapper<Input, Output> = (value: Input) => Output;
 const invalid: Mapper<string, int> = (value) => { return /* @@ result */value; };
 function main(): void {}
 
-/* @@@ result Error Semantic error ESE0091: Type 'String' is not compatible with the enclosing method's return type 'Int' */
+/* @@@ result Error Semantic error ESE0091: Cannot return a value of type 'String' where 'Int' is required. */

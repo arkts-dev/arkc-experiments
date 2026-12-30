@@ -19,4 +19,4 @@ namespace MySpace {
 let a = /* @@ label */MySpace
 
 
-/* @@@ label Error Semantic error ESE395839: Namespace cannot be used as an object. */
+/* @@@ label Error Semantic error ESE395839: A namespace cannot be used as a value. */

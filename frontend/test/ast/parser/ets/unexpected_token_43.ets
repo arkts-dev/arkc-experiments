@@ -16,8 +16,8 @@
 let v2 = `--- ${y + abc /* @@ label */${y} = ${ n*2 }!`/* @@ label1 */} ---`;`
 
 
-/* @@? 16:17 Error Semantic error ESE0143: Unresolved reference y */
-/* @@? 16:21 Error Semantic error ESE0143: Unresolved reference abc */
-/* @@@ label Error Syntax error ESY0230: Expected '}', got 'identification literal'. */
-/* @@? 16:49 Error Semantic error ESE0143: Unresolved reference n */
+/* @@? 16:17 Error Semantic error ESE0143: Cannot resolve name 'y'. */
+/* @@? 16:21 Error Semantic error ESE0143: Cannot resolve name 'abc'. */
+/* @@@ label Error Syntax error ESY0230: Expected '}', got 'identifier'. */
+/* @@? 16:49 Error Semantic error ESE0143: Cannot resolve name 'n'. */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token '}'. */

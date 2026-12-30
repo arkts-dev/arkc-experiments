@@ -26,9 +26,9 @@ function locks(): void {
     /* @@ named */AsyncLock.request("shared");
 }
 
-/* @@@ timeoutArg Error Semantic error ESE0046: Type 'String' is not compatible with type 'Function' at index 1 */
-/* @@@ intervalArg Error Semantic error ESE0046: Type 'String' is not compatible with type 'Function' at index 1 */
-/* @@@ named Error Semantic error ESE0143: Unresolved reference AsyncLock */
+/* @@@ timeoutArg Error Semantic error ESE0046: Argument 1 has type 'String'. Expected 'Function'. */
+/* @@@ intervalArg Error Semantic error ESE0046: Argument 1 has type 'String'. Expected 'Function'. */
+/* @@@ named Error Semantic error ESE0143: Cannot resolve name 'AsyncLock'. */
 
 function checkSubmission(): void {
     const value = (): int => 1;
@@ -39,7 +39,7 @@ function checkSubmission(): void {
     new Thread(asyncAction);
 }
 
-/* @@? 35:20 Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => PromiseLike<String>|String)' at index 1 */
-/* @@? 36:24 Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => PromiseLike<String>|String)' at index 1 */
-/* @@? 37:16 Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => undefined)' at index 1 */
-/* @@? 39:16 Error Semantic error ESE0046: Type '(() => Promise<undefined>)' is not compatible with type '(() => undefined)' at index 1 */
+/* @@? 35:20 Error Semantic error ESE0046: Argument 1 has type '(() => Int)'. Expected '(() => PromiseLike<String>|String)'. */
+/* @@? 36:24 Error Semantic error ESE0046: Argument 1 has type '(() => Int)'. Expected '(() => PromiseLike<String>|String)'. */
+/* @@? 37:16 Error Semantic error ESE0046: Argument 1 has type '(() => Int)'. Expected '(() => undefined)'. */
+/* @@? 39:16 Error Semantic error ESE0046: Argument 1 has type '(() => Promise<undefined>)'. Expected '(() => undefined)'. */

@@ -26,4 +26,4 @@ function foo(this: A) /* @@ label */{}
 let x: A|B = new B
 x.foo() // It shouldn't collapse here.
 
-/* @@@ label Error Semantic error ESE0081: The extension function 'foo' has the same name with public method in class A */
+/* @@@ label Error Semantic error ESE0081: Extension function 'foo' conflicts with a public method of 'A'. */

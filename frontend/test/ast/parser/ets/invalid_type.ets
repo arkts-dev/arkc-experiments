@@ -18,6 +18,6 @@ class Function extends Intl.DateTimeFormat /* @@ label */{
 }
 
 
-/* @@@ label Error Semantic error ESE0350: Variable 'Function' is already defined with different type. */
+/* @@@ label Error Semantic error ESE0350: Variable 'Function' conflicts with another kind of declaration. */
 /* @@? 17:3 Error Syntax error ESY0227: Unexpected token 'let'. */
-/* @@? 17:21 Error Semantic error ESE0087: Property 'PluralRules' does not exist on type 'Intl' */
+/* @@? 17:21 Error Semantic error ESE0087: Property 'PluralRules' does not exist on type 'Intl'. */

@@ -19,7 +19,7 @@ desc: >-
     undefined) causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type 'null|undefined' is not compatible with type 'null' at property 'CONSTANT'
+    Semantic error ESE0319: Type 'null|undefined' is not assignable to type 'null' for property 'CONSTANT'.
 ---*/
 
 interface InterfaceA {

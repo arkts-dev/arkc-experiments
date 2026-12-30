@@ -18,5 +18,5 @@ function main(): void {
     let noArguments: () => int = /* @@ arity */(...values: [string]): int => 0;
 }
 
-/* @@@ parameter Error Semantic error ESE0318: Type '((...p1: [String]) => Int)' cannot be assigned to type '((p1: Int) => Int)' */
-/* @@@ arity Error Semantic error ESE0318: Type '((...p1: [String]) => Int)' cannot be assigned to type '(() => Int)' */
+/* @@@ parameter Error Semantic error ESE0318: Type '((...p1: [String]) => Int)' is not assignable to type '((p1: Int) => Int)'. */
+/* @@@ arity Error Semantic error ESE0318: Type '((...p1: [String]) => Int)' is not assignable to type '(() => Int)'. */

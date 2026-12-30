@@ -18,5 +18,5 @@ function main() : void {
 }
 
 
-/* @@? 17:9 Error Semantic error ESE0151: Class composite must be constructed separately before referring their members. */
-/* @@? 17:23 Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@? 17:9 Error Semantic error ESE0151: Assign the object literal to a typed variable before accessing its members. */
+/* @@? 17:23 Error Semantic error ESE0062: An object literal requires a target type. */

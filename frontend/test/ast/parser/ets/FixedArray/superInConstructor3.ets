@@ -45,5 +45,5 @@ function foo(arg : A) {
 }
 
 
-/* @@? 33:15 Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */
-/* @@@ label Error Semantic error ESE0235: Using super is not allowed in constructor */
+/* @@? 33:15 Warning Warning W971874: The '??' expression always evaluates to its left operand. */
+/* @@@ label Error Semantic error ESE0235: Cannot use 'super' in an argument to 'super()' or 'this()'. */

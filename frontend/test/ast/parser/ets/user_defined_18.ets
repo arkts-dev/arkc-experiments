@@ -18,5 +18,5 @@ struct yield{
 }
 
 
-/* @@? 16:1 Error Semantic error ESE0364: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 16:8 Error Syntax error ESY0145: Cannot be used as user-defined type. */
+/* @@? 16:1 Error Semantic error ESE0364: A 'struct' declaration requires a UI compiler plugin. */
+/* @@? 16:8 Error Syntax error ESY0145: This name is reserved and cannot be used for a user-defined type. */

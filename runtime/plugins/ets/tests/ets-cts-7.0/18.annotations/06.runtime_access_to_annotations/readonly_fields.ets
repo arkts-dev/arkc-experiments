@@ -24,7 +24,7 @@ desc: >-
     The only way to get instance of an implicitly declared abstract class is to call the reflection library.
     All fields of this class are readonly. If a field is of an array type, the array type is also readonly
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE4002: Cannot assign to a readonly field f"
+expected_out: "Semantic error ESE4002: Cannot assign to readonly field 'f'."
 ---*/
 
 

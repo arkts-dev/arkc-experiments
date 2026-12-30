@@ -16,7 +16,7 @@
 /*---
 desc: Return types of overload entities are not considered by overload resolution.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0318: Type 'String' cannot be assigned to type 'Double'"
+expected_out: "Semantic error ESE0318: Type 'String' is not assignable to type 'Double'."
 ---*/
 
 function foo(n: number): number { return n }

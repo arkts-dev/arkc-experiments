@@ -20,4 +20,4 @@ function main(): void {
 }
 
 
-/* @@? 19:9 Error Semantic error ESE0087: Property 'DefaultExportedFunc' does not exist on type 'import_tests.modules.default_export' */
+/* @@? 19:9 Error Semantic error ESE0087: Property 'DefaultExportedFunc' does not exist on type 'import_tests.modules.default_export'. */

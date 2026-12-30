@@ -24,5 +24,5 @@ let fecthResult = await checkAsyncDelay(async (): Promise< AA.B<string> > => {
 }, 'getPhotoAssetByUri --> getAssets');
 
 
-/* @@? 19:25 Error Semantic error ESE0143: Unresolved reference checkAsyncDelay */
+/* @@? 19:25 Error Semantic error ESE0143: Cannot resolve name 'checkAsyncDelay'. */
 /* @@? 19:25 Error Semantic error ESE173979: 'await' requires an async function. */

@@ -15,10 +15,10 @@
 static_members_with_type_param:
   - case: "static foo(): X"
     stdout: |-
-      "Syntax error ESY0224: Identifier expected, got 'static'."
+      "Syntax error ESY0224: Expected an identifier, got 'static'."
   - case: "static foo(): void {let x:X;}"
     stdout: |-
-      "Syntax error ESY0224: Identifier expected, got 'static'."
+      "Syntax error ESY0224: Expected an identifier, got 'static'."
   - case: "static inner class InnerC {innerVar: X}"
     stdout: |-
-      "Syntax error ESY0224: Identifier expected, got 'static'."
+      "Syntax error ESY0224: Expected an identifier, got 'static'."

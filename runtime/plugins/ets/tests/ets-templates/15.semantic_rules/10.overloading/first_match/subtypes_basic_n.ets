@@ -19,8 +19,8 @@
 desc: First match for "basic types"
 tags: [compile-only, negative]
 expected_out: |- 
-    [subtypes_basic_n_0.ets:26:1] Semantic error ESE0131: Function foo with this assembly signature already declared.
-    [subtypes_basic_n_0.ets:30:1] Semantic error ESE0131: Function bar with this assembly signature already declared.
+    [subtypes_basic_n_0.ets:26:1] Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types.
+    [subtypes_basic_n_0.ets:30:1] Semantic error ESE0131: Another overload of 'bar' has the same runtime parameter types.
 ---*/
 
 function foo(p: {{c.type_1}}): void {}

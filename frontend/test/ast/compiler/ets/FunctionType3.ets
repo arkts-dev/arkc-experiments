@@ -24,4 +24,4 @@ function main(): void {
 }
 
 
-/* @@@ label1 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 2 */
+/* @@@ label1 Error Semantic error ESE0046: Argument 2 has type 'String'. Expected 'Int'. */

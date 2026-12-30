@@ -14,4 +14,4 @@
  */
 
 console.log(Object)
-/* @@? 16:13 Error Semantic error ESE132307: Class 'Object' cannot be used as object */
+/* @@? 16:13 Error Semantic error ESE132307: Class 'Object' cannot be used as a value. */

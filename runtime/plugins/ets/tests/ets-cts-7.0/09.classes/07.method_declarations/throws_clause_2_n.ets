@@ -16,7 +16,7 @@
 /*---
 desc: Throws clause should produce CTE
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0121: Field type annotation expected."
+expected_out: "Syntax error ESY0121: Expected a field type annotation."
 ---*/
 
 let flag = true

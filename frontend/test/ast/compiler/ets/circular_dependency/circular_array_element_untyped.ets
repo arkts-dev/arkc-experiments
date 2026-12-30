@@ -15,4 +15,4 @@
 
 let foo = [(): void => { return foo[0](); }];
 
-/* @@? 16:5 Error Semantic error ESE0308: Circular dependency detected for identifier: foo */
+/* @@? 16:5 Error Semantic error ESE0308: Circular dependency involving 'foo'. */

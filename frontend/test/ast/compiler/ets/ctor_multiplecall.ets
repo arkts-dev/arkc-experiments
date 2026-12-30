@@ -34,6 +34,6 @@ class Derived extends Base {
     }
 }
 
-/* @@? 23:9 Error Semantic error ESE0611: Duplicate super()/this() call in constructor */
-/* @@? 28:9 Error Semantic error ESE0611: Duplicate super()/this() call in constructor */
-/* @@? 33:9 Error Semantic error ESE0611: Duplicate super()/this() call in constructor */
+/* @@? 23:9 Error Semantic error ESE0611: A constructor can make only one call to 'this()' or 'super()'. */
+/* @@? 28:9 Error Semantic error ESE0611: A constructor can make only one call to 'this()' or 'super()'. */
+/* @@? 33:9 Error Semantic error ESE0611: A constructor can make only one call to 'this()' or 'super()'. */

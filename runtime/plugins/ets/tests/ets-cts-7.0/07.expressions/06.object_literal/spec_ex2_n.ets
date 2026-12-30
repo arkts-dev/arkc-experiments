@@ -19,7 +19,7 @@ desc: >-
     a method in an object literal of class type causes a compile-time error
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0065: type Base1 has no property named m
+    Semantic error ESE0065: Type 'Base1' has no property named 'm'.
 ---*/
 
 class Base1 {}

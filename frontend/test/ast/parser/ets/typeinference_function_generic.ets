@@ -36,4 +36,4 @@ function fn7<T extends D, D extends /* @@ label */T>(x:T, y:D){}
 fn7("123","456")
 
 
-/* @@@ label Error Semantic error ESE0184: Type parameter 'D' has circular constraint dependency. */
+/* @@@ label Error Semantic error ESE0184: Type parameter 'D' has a cyclic constraint. */

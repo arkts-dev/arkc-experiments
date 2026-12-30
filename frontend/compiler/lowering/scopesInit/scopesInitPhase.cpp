@@ -324,7 +324,7 @@ void ScopesInitPhase::VisitWhileStatement(ir::WhileStatement *whileStmt)
 
 void ScopesInitPhase::VisitStructDeclaration(ir::StructDeclaration *structDecl)
 {
-    LogDiagnostic(diagnostic::UNEXPECTED_STRUCT, structDecl->Start());
+    LogDiagnostic(diagnostic::UNTRANSFORMED_STRUCT, structDecl->Start());
     // For multiple error report
     Iterate(structDecl);
     BindClassDefinition(structDecl->Definition());
@@ -485,7 +485,7 @@ void ScopesInitPhase::AnalyzeExports()
 {
     if (Options()->IsModule() && Binder()->TopScope()->IsModuleScope() &&
         !Binder()->TopScope()->AsModuleScope()->ExportAnalysis()) {
-        LogDiagnostic(diagnostic::INVALID_EXPORT, Program()->Ast()->End());
+        LogDiagnostic(diagnostic::INVALID_EXPORT_BINDING, Program()->Ast()->End());
     }
 }
 

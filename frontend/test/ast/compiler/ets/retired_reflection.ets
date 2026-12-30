@@ -20,5 +20,5 @@ function main(): void {
     reflect.Value.of(new Object());
 }
 
-/* @@? 19:5 Error Semantic error ESE0143: Unresolved reference Type */
-/* @@? 20:13 Error Semantic error ESE0087: Property 'Value' does not exist on type 'reflect' */
+/* @@? 19:5 Error Semantic error ESE0143: Cannot resolve name 'Type'. */
+/* @@? 20:13 Error Semantic error ESE0087: Property 'Value' does not exist on type 'reflect'. */

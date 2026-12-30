@@ -17,7 +17,7 @@
 desc: Ensure that all fields are initialized in the specified scenario
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0679: 'this' cannot be referenced before super() call or this() call.
+    Semantic error ESE0679: Cannot reference 'this' before 'super()' or 'this()'.
 ---*/
 
 class A {

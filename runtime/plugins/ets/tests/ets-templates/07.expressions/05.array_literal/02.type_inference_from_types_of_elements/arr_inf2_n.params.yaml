@@ -16,36 +16,36 @@ cases:
     - decl: |-
           const a = []
       use: ''
-      expected_out: "Semantic error ESE0301: Can't resolve array type"
+      expected_out: "Semantic error ESE0301: Cannot infer the array type."
 
     - decl: |-
           let a = []  
       use: ''
-      expected_out: "Semantic error ESE0301: Can't resolve array type"
+      expected_out: "Semantic error ESE0301: Cannot infer the array type."
 
     - use: |-
           const a = []
-      expected_out: "Semantic error ESE0301: Can't resolve array type"
+      expected_out: "Semantic error ESE0301: Cannot infer the array type."
 
     - use: |-
           let a = []
-      expected_out: "Semantic error ESE0301: Can't resolve array type"
+      expected_out: "Semantic error ESE0301: Cannot infer the array type."
 
     - use: |-
           let a = [[]]
-      expected_out: "Semantic error ESE0301: Can't resolve array type"
+      expected_out: "Semantic error ESE0301: Cannot infer the array type."
 
     - use: |-
           let a = [[1,], []]
-      expected_out: "Semantic error ESE0301: Can't resolve array type"
+      expected_out: "Semantic error ESE0301: Cannot infer the array type."
 
     - use: |-
           let a = [{}, {},]
-      expected_out: "Semantic error ESE0062: need to specify target type for class composite"
+      expected_out: "Semantic error ESE0062: An object literal requires a target type."
 
     - use: |-
           [(): void => {}, {}]
-      expected_out: "Semantic error ESE0062: need to specify target type for class composite"
+      expected_out: "Semantic error ESE0062: An object literal requires a target type."
 
     - decl: |-
           class A<T> {

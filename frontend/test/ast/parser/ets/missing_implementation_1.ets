@@ -28,4 +28,4 @@ class Derived implements Interface /* @@ label */{
 }
 
 
-/* @@@ label Error Semantic error ESE0189: Derived is not abstract and does not implement setter for instance_field property in Interface */
+/* @@@ label Error Semantic error ESE0189: 'Derived' must implement the setter for property 'instance_field' from 'Interface'. */

@@ -18,7 +18,7 @@ desc: Fixed array length modification
 tags:
 - negative
 - compile-only
-expected_out: "Semantic error ESE0024: Setting the length of an array is not permitted"
+expected_out: "Semantic error ESE0024: Cannot assign to the length of an array."
 ---*/
 
 function main(): void {

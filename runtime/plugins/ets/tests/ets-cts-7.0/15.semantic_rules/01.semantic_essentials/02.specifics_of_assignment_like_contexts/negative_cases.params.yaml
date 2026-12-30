@@ -19,11 +19,11 @@ cases:
     val1: '1'
     val2: '1'
     stdout: |-
-        "Semantic error ESE0318: Type 'Long' cannot be assigned to type 'Int'"
+        "Semantic error ESE0318: Type 'Long' is not assignable to type 'Int'."
   #1
   - type1: 'int'
     type2: 'int | null'
     val1: '1'
     val2: '1'
     stdout: |-
-        "Semantic error ESE0318: Type 'Int|null' cannot be assigned to type 'Int'"
+        "Semantic error ESE0318: Type 'Int|null' is not assignable to type 'Int'."

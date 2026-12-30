@@ -20,4 +20,4 @@ function main()
     a = /* @@ label */b
 }
 
-/* @@@ label Error Semantic error ESE0318: Type 'Int' cannot be assigned to type '(() => Int)' */
+/* @@@ label Error Semantic error ESE0318: Type 'Int' is not assignable to type '(() => Int)'. */

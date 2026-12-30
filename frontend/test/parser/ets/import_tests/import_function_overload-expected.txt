@@ -656,5 +656,5 @@
     }
   }
 }
-[import_function_overload.ets:16:9] Semantic error ESE503573: All overloaded functions must be declared in the same module or namespace scope.
+[import_function_overload.ets:16:9] Semantic error ESE503573: Overloads must be declared in the same module or namespace.
 [import_function_overload.ets:23:18] Semantic error ESE0124: Expected 1 argument, got 0.

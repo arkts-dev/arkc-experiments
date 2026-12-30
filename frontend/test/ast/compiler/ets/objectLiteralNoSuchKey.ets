@@ -21,4 +21,4 @@ let c: C = {
 };
 
 
-/* @@@ label Error Semantic error ESE0065: type C has no property named f */
+/* @@@ label Error Semantic error ESE0065: Type 'C' has no property named 'f'. */

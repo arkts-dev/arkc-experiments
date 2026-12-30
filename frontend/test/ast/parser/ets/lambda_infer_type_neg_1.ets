@@ -17,4 +17,4 @@ let lam :(x:string, y:int) => void = (a,b) =>{}
 lam(2, 3)
 
 
-/* @@? 17:5 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 1 */
+/* @@? 17:5 Error Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'String'. */

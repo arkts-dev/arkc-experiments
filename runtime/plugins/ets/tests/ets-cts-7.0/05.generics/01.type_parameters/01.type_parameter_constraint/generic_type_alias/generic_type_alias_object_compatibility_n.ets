@@ -23,7 +23,7 @@ desc: >-
     If the constraint S is a non-nullish type (see Nullish Types), then T is also non-nullish.
 expected_out: 
     - "Semantic error ESE0170: Generic type 'CType<T>' requires type arguments."
-    - "Semantic error ESE0156: Type alias declaration is not generic, but type parameters were provided"
+    - "Semantic error ESE0156: This type alias does not accept type arguments."
 tags: [compile-only, negative]
 ---*/
 

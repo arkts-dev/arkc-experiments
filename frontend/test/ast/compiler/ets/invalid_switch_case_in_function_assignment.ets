@@ -20,6 +20,6 @@ let a = foo() {
 }
 
 
-/* @@? 16:9 Error Semantic error ESE0143: Unresolved reference foo */
-/* @@? 18:9 Error Syntax error ESY0231: Unexpected token 'string literal', expected 'case' or 'default'. */
+/* @@? 16:9 Error Semantic error ESE0143: Cannot resolve name 'foo'. */
+/* @@? 18:9 Error Syntax error ESY0231: Unexpected token 'string literal'. Expected 'case' or 'default'. */
 /* @@? 18:9 Error Syntax error ESY0230: Expected ':', got 'string literal'. */

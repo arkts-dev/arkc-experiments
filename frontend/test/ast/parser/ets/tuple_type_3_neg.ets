@@ -17,4 +17,4 @@
 let a: [number, number number] = [1, 2, 3];
 
 
-/* @@? 17:24 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 17:24 Error Syntax error ESY0229: Expected ',' or ']'. */

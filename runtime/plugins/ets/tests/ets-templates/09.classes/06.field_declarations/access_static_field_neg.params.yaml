@@ -28,7 +28,7 @@ cases:
       x++
     expected_out:
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
 
   - desc: |-
       >-
@@ -47,7 +47,7 @@ cases:
       let v = a.x
     expected_out:
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
 
   - desc: |-
       >-
@@ -66,7 +66,7 @@ cases:
       a.x = 5
     expected_out:
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
 
   - desc: |-
       >-
@@ -240,25 +240,25 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
 
   - desc: |-
       >-
@@ -280,7 +280,7 @@ cases:
       B.x++
     expected_out:
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
 
   - desc: |-
       >-
@@ -502,25 +502,25 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0207: 'x' is a static property of 'A'"
+        "Semantic error ESE0207: 'x' is a static member of 'A'."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
       - |-
-        "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+        "Semantic error ESE0202: Cannot use 'this' in a static context."
 
   - desc: |-
       >-
@@ -622,22 +622,22 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."
       - |-
-        "Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only."
+        "Semantic error ESE854298: Access static member 'x' through its declaring class 'A'."

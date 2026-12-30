@@ -24,7 +24,7 @@ function foo1() {
 };
 
 
-/* @@? 21:9 Error Semantic error ESE0351: Variable 'NaN' has already been declared. */
-/* @@? 22:9 Error Semantic error ESE0351: Variable 'Infinity' has already been declared. */
-/* @@? 22:20 Error Semantic error ESE0143: Unresolved reference test */
-/* @@? 23:9 Error Syntax error ESY0316: Hard keyword 'undefined' cannot be used as identifier */
+/* @@? 21:9 Error Semantic error ESE0351: The name 'NaN' is already declared in this scope. */
+/* @@? 22:9 Error Semantic error ESE0351: The name 'Infinity' is already declared in this scope. */
+/* @@? 22:20 Error Semantic error ESE0143: Cannot resolve name 'test'. */
+/* @@? 23:9 Error Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier. */

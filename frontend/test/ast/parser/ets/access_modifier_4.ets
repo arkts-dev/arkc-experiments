@@ -18,4 +18,4 @@ class A {
 }
 
 
-/* @@@ label Error Syntax error ESY0120: Access modifier must precede field and method modifiers. */
+/* @@@ label Error Syntax error ESY0120: An access modifier must precede all other field or method modifiers. */

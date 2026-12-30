@@ -18,4 +18,4 @@ function use(fn: (n: int) => void): void {}
 
 use(gen);
 
-/* @@? 19:5 Error Semantic error ESE655063: Generic function gen requires explicit type arguments when used as a value. */
+/* @@? 19:5 Error Semantic error ESE655063: Generic function 'gen' requires explicit type arguments when used as a value. */

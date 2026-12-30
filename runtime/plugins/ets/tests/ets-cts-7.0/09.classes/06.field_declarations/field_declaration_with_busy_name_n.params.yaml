@@ -32,7 +32,7 @@ cases:
           [member1]
         }
     expected_error: |-
-      Semantic error ESE0351: Variable 'x' has already been declared.
+      Semantic error ESE0351: The name 'x' is already declared in this scope.
 
   - desc: |-
       >-
@@ -51,7 +51,7 @@ cases:
           [member2]
         }
     expected_error: |-
-      Semantic error ESE0216: Class B cannot extend class A because the overriding declaration type for method x is not compatible with the declaration type required by the base class.
+      Semantic error ESE0216: Class 'B' cannot extend 'A' because method 'x' has an incompatible type.
 
   - desc: |-
       >-
@@ -70,7 +70,7 @@ cases:
           [member1]
         }
     expected_error: |-
-      Semantic error ESE0216: Class B cannot extend class A because the overriding declaration type for field x is not compatible with the declaration type required by the base class.
+      Semantic error ESE0216: Class 'B' cannot extend 'A' because field 'x' has an incompatible type.
 
   - desc: |-
       >-
@@ -92,4 +92,4 @@ cases:
           [member1]
         }
     expected_error: |-
-      Semantic error ESE0351: Variable 'x' has already been declared.
+      Semantic error ESE0351: The name 'x' is already declared in this scope.

@@ -21,14 +21,14 @@ const a2 = (f<number>)['g'];
 const a3 = f<number><number>;
 const a4 = (f<number>)<number>;
 
-/* @@? 16:8 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 16:8 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@? 16:10 Error Syntax error ESY0227: Unexpected token '<'. */
-/* @@? 16:12 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 16:12 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 16:12 Error Syntax error ESY0227: Unexpected token '>'. */
 /* @@? 16:18 Error Syntax error ESY0227: Unexpected token ','. */
 
 
-/* @@? 21:22 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
+/* @@? 21:22 Error Semantic error ESE0144: Type 'number' cannot be used here. */
 /* @@? 21:29 Error Syntax error ESY0227: Unexpected token ';'. */
-/* @@? 22:24 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
+/* @@? 22:24 Error Semantic error ESE0144: Type 'number' cannot be used here. */
 /* @@? 22:31 Error Syntax error ESY0227: Unexpected token ';'. */

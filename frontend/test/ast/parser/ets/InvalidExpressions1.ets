@@ -38,41 +38,41 @@ a?.[1+2);
 let a = [1, 2, 3);
 
 /* @@? 16:16 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 16:18 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 16:18 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 18:3 Error Syntax error ESY0227: Unexpected token '...'. */
-/* @@? 18:3 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 18:3 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 18:6 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 18:8 Error Syntax error ESY0227: Unexpected token '55'. */
 /* @@? 18:10 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 20:5 Error Semantic error ESE0143: Unresolved reference x */
+/* @@? 20:5 Error Semantic error ESE0143: Cannot resolve name 'x'. */
 /* @@? 20:6 Error Syntax error ESY0227: Unexpected token '...'. */
-/* @@? 20:6 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 20:6 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 20:9 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 20:11 Error Syntax error ESY0227: Unexpected token '78'. */
 /* @@? 20:13 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 22:11 Error Syntax error ESY0227: Unexpected token '=>'. */
 /* @@? 22:11 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 24:5 Error Semantic error ESE0351: Variable 'a' has already been declared. */
-/* @@? 24:18 Error Semantic error ESE0132: The type of parameter 'y' cannot be inferred */
+/* @@? 24:5 Error Semantic error ESE0351: The name 'a' is already declared in this scope. */
+/* @@? 24:18 Error Semantic error ESE0132: Cannot infer the type of parameter 'y'. */
 /* @@? 24:19 Error Syntax error ESY0230: Expected '=>', got '...'. */
 /* @@? 24:19 Error Syntax error ESY0227: Unexpected token '...'. */
-/* @@? 24:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 24:24 Error Syntax error ESY0224: Identifier expected, got ')'. */
+/* @@? 24:19 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 24:24 Error Syntax error ESY0224: Expected an identifier, got ')'. */
 /* @@? 24:32 Error Syntax error ESY0227: Unexpected token '=>'. */
 /* @@? 24:35 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 26:5 Error Semantic error ESE0143: Unresolved reference x */
+/* @@? 26:5 Error Semantic error ESE0143: Cannot resolve name 'x'. */
 /* @@? 26:7 Error Syntax error ESY0227: Unexpected token '||='. */
-/* @@? 28:5 Error Semantic error ESE0351: Variable 'a' has already been declared. */
+/* @@? 28:5 Error Semantic error ESE0351: The name 'a' is already declared in this scope. */
 /* @@? 28:20 Error Syntax error ESY0230: Expected '}', got ')'. */
-/* @@? 30:5 Error Semantic error ESE0351: Variable 'a' has already been declared. */
-/* @@? 30:13 Error Syntax error ESY0226: Import declarations can only be used on the top level and before any other declaration, top level statement or directive. */
-/* @@? 30:13 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 30:5 Error Semantic error ESE0351: The name 'a' is already declared in this scope. */
+/* @@? 30:13 Error Syntax error ESY0226: Imports must be at the top level, before other declarations, statements and directives. */
+/* @@? 30:13 Error Syntax error ESY0138: Expected a type. */
 /* @@? 30:13 Error Syntax error ESY0227: Unexpected token 'import'. */
-/* @@? 32:10 Error Semantic error ESE0351: Variable 'f' has already been declared. */
-/* @@? 33:5 Error Semantic error ESE0201: Call to 'super' must be first statement in constructor */
-/* @@? 33:10 Error Syntax error ESY0061: Unexpected super keyword. */
+/* @@? 32:10 Error Semantic error ESE0351: The name 'f' is already declared in this scope. */
+/* @@? 33:5 Error Semantic error ESE0201: The call to 'super' must be the first statement in the constructor. */
+/* @@? 33:10 Error Syntax error ESY0061: Unexpected 'super' keyword. */
 
-/* @@? 36:8 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 38:5 Error Semantic error ESE0351: Variable 'a' has already been declared. */
+/* @@? 36:8 Error Syntax error ESY0228: Expected ']'. */
+/* @@? 38:5 Error Semantic error ESE0351: The name 'a' is already declared in this scope. */
 /* @@? 38:17 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 38:17 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 38:17 Error Syntax error ESY0229: Expected ',' or ']'. */

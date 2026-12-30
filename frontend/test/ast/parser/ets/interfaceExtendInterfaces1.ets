@@ -28,4 +28,4 @@ interface B {
 interface C extends A, B {
 }
 
-/* @@? 28:1 Warning Warning W90187: Method 'foo' is declared in A and B interfaces. */
+/* @@? 28:1 Warning Warning W90187: Method 'foo' is declared by interfaces 'A' and 'B'. */

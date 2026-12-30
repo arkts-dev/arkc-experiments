@@ -18,18 +18,18 @@ cases:
         (a: string, b: number): boolean
       }
     expected: |-
-      "Semantic error ESE0130: Function $_invoke is already declared."
+      "Semantic error ESE0130: Another overload of '$_invoke' has the same parameter types."
   - decl: |-
       declare class CallSignatureDeclaration {
         (a: number): boolean
         (b: number): string
       }
     expected: |-
-      "Semantic error ESE0130: Function $_invoke is already declared."
+      "Semantic error ESE0130: Another overload of '$_invoke' has the same parameter types."
   - decl: |-
       declare class CallSignatureDeclaration {
         (...a: number[]): boolean
         (a: number[]): string
       }
     expected: |-
-      "Semantic error ESE0130: Function $_invoke is already declared."
+      "Semantic error ESE0130: Another overload of '$_invoke' has the same parameter types."

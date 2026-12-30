@@ -19,7 +19,7 @@
 /*---
 desc: Checking for changing the value from constructor
 expected_out: >- 
-    Semantic error ESE0297: Cannot reassign readonly fieldA
+    Semantic error ESE0297: Cannot reassign readonly field 'fieldA'.
 tags: [compile-only, negative]
 ---*/
 

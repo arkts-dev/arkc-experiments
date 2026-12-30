@@ -15,4 +15,4 @@
 
 import { foo, bar } /* @@ label */kjfjf /* @@ label1 */988 /* @@ label2 */from /* @@ label3 */"./import_tests/modules/module"
 
-/* @@@ label Error Syntax error ESY0228: Unexpected token, expected 'from'. */
+/* @@@ label Error Syntax error ESY0228: Expected 'from'. */

@@ -19,4 +19,4 @@ class C extends B {}
 class D extends C {}
 
 
-/* @@@ label Error Semantic error ESE0310: Cyclic inheritance involving A. */
+/* @@@ label Error Semantic error ESE0310: Cyclic inheritance involving 'A'. */

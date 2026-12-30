@@ -21,4 +21,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0274: Expected at least 1 type arguments, but got 2. */
+/* @@@ label Error Semantic error ESE0274: Expected 1 type argument for this type alias, got 2. */

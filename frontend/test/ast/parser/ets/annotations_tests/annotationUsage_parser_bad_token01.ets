@@ -22,6 +22,6 @@ class A{}
 
 /* @@@ label Error Syntax error ESY0230: Expected ')', got ','. */
 /* @@@ label Error Syntax error ESY0227: Unexpected token ','. */
-/* @@@ label Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */
+/* @@@ label Error Syntax error ESY0028: This declaration cannot have annotations. */
 /* @@? 19:30 Error Syntax error ESY0227: Unexpected token '1'. */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token ')'. */

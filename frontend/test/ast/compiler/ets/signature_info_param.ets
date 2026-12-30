@@ -18,14 +18,14 @@ function testInfo() : void {
     let pThen = iniP.then((d = e : Object) : Object => { return else;});
 }
 
-/* @@? 17:34 Error Semantic error ESE0143: Unresolved reference intFunc */
+/* @@? 17:34 Error Semantic error ESE0143: Cannot resolve name 'intFunc'. */
 /* @@? 18:28 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 18:34 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 18:34 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 18:42 Error Syntax error ESY0230: Expected '=>', got ')'. */
 /* @@? 18:42 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 18:44 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 18:44 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 18:44 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 18:46 Error Syntax error ESY0227: Unexpected token 'Object'. */
-/* @@? 18:46 Error Semantic error ESE0132: The type of parameter 'Object' cannot be inferred */
+/* @@? 18:46 Error Semantic error ESE0132: Cannot infer the type of parameter 'Object'. */
 /* @@? 18:65 Error Syntax error ESY0227: Unexpected token 'else'. */
 /* @@? 18:71 Error Syntax error ESY0227: Unexpected token ')'. */

@@ -27,7 +27,7 @@ cases:
       let a: number = 0;
       let b: string = "";
       for ([a,b] of arr) {}
-    expected_out: "Semantic error ESE0099: Cannot obtain iterator type in 'for-of' statement."
+    expected_out: "Semantic error ESE0099: Cannot determine the iterator type for this 'for...of' loop."
 
   - doc: rest arguments
     use: |-
@@ -35,7 +35,7 @@ cases:
       let b: number = 0;
       let rest: number[];
       [a,b,...rest] = [1,2,3,4,5]
-    expected_out: "Syntax error ESY165518: Rest is not supported in destructuring."
+    expected_out: "Syntax error ESY165518: ArkTS does not support rest elements in destructuring."
 
   - doc: default argument
     use: |-
@@ -44,4 +44,4 @@ cases:
       let b: number = 0;
       let c: number|undefined = 0;
       [a, b=42, c] = arr;
-    expected_out: "Syntax error ESY125256: Default is not supported in destructuring."
+    expected_out: "Syntax error ESY125256: ArkTS does not support default values in destructuring."

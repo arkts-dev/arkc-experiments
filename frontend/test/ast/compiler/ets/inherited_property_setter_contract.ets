@@ -24,9 +24,9 @@ interface Present extends Readable { readonly item: Item; }
 interface Style { onClick?: (event: Item) => void; }
 interface ButtonStyle extends Style { /* @@ handler */onClick?: () => void; }
 
-/* @@@ item Error Semantic error ESE0319: Type 'Item|undefined' is not compatible with type 'Item' at property 'item' */
-/* @@@ generic Error Semantic error ESE0319: Type 'Item|undefined' is not compatible with type 'Item' at property 'entry' */
-/* @@@ handler Error Semantic error ESE0319: Type '(((p1: Item) => undefined))|undefined' is not compatible with type '((() => undefined))|undefined' at property 'onClick' */
+/* @@@ item Error Semantic error ESE0319: Type 'Item|undefined' is not assignable to type 'Item' for property 'item'. */
+/* @@@ generic Error Semantic error ESE0319: Type 'Item|undefined' is not assignable to type 'Item' for property 'entry'. */
+/* @@@ handler Error Semantic error ESE0319: Type '(((p1: Item) => undefined))|undefined' is not assignable to type '((() => undefined))|undefined' for property 'onClick'. */
 /* @@? 17:18 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
 /* @@? 22:31 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
 /* @@? 24:19 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

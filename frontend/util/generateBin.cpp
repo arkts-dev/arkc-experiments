@@ -53,7 +53,7 @@ static bool OptimizeBytecode(ark::pandasm::Program *prog, const std::string &out
     // O2 also queries the file for class hierarchy and StringBuilder definitions.
     ark::pandasm::AsmEmitter::PandaFileToPandaAsmMaps maps {};
     if (!ark::pandasm::AsmEmitter::Emit(output, *prog, nullptr, &maps, true)) {
-        reporter(diagnostic::EMIT_FAILED, {ark::pandasm::AsmEmitter::GetLastError()});
+        reporter(diagnostic::BINARY_EMISSION_FAILED, {ark::pandasm::AsmEmitter::GetLastError()});
         return false;
     }
 
@@ -90,7 +90,7 @@ static int EmitBytecodeToBinaryFile(ark::pandasm::Program *prog, const std::stri
     }
 
     if (!ark::pandasm::AsmEmitter::AssignProfileInfo(prog)) {
-        reporter(diagnostic::ASSIGN_PROFILE_INFO_FAILED, {});
+        reporter(diagnostic::PROFILE_ASSIGNMENT_FAILED, {});
         return 1;
     }
 
@@ -101,7 +101,7 @@ static int EmitBytecodeToBinaryFile(ark::pandasm::Program *prog, const std::stri
     }
 
     if (!ark::pandasm::AsmEmitter::Emit(output, *prog, statp, nullptr, true)) {
-        reporter(diagnostic::EMIT_FAILED, {ark::pandasm::AsmEmitter::GetLastError()});
+        reporter(diagnostic::BINARY_EMISSION_FAILED, {ark::pandasm::AsmEmitter::GetLastError()});
         return 1;
     }
 

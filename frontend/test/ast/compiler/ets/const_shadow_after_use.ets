@@ -25,5 +25,5 @@ function letShadow(): void {
     let tag: string = "inner";
 }
 
-/* @@? 19:17 Error Semantic error ESE0365: Variable 'tag' is accessed before it's initialization. */
-/* @@? 24:17 Error Semantic error ESE0365: Variable 'tag' is accessed before it's initialization. */
+/* @@? 19:17 Error Semantic error ESE0365: Variable 'tag' is accessed before initialization. */
+/* @@? 24:17 Error Semantic error ESE0365: Variable 'tag' is accessed before initialization. */

@@ -19,6 +19,6 @@ function main(): void {
     }
 /* @@ label7 */}
 
-/* @@? 17:40 Error Syntax error ESY0230: Expected ';', got 'identification literal'. */
-/* @@? 17:40 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
+/* @@? 17:40 Error Syntax error ESY0230: Expected ';', got 'identifier'. */
+/* @@? 17:40 Error Semantic error ESE0107: This operator requires numeric operands. */
 /* @@? 17:67 Error Syntax error ESY0230: Expected ';', got ')'. */

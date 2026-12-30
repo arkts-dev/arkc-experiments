@@ -21,4 +21,4 @@ class A implements AA{
 }
 
 
-/* @@? 19:22 Error Semantic error ESE0188: A is not abstract and does not implement getter for X property in AA */
+/* @@? 19:22 Error Semantic error ESE0188: 'A' must implement the getter for property 'X' from 'AA'. */

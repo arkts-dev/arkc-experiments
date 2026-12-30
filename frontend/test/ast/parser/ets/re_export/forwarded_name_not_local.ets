@@ -17,4 +17,4 @@ export {foo as offered} from "./export"
 
 function use(): void { offered() }
 
-/* @@? 18:24 Error Semantic error ESE0143: Unresolved reference offered */
+/* @@? 18:24 Error Semantic error ESE0143: Cannot resolve name 'offered'. */

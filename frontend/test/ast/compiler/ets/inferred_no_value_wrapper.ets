@@ -19,5 +19,5 @@ function directThrow() { throw new Error("expected"); }
 const invalid: () => never = /* @@ wrapper */wrapper;
 const invalidThrow: () => never = /* @@ direct */directThrow;
 
-/* @@@ wrapper Error Semantic error ESE0318: Type '(() => undefined)' cannot be assigned to type '(() => never)' */
-/* @@@ direct Error Semantic error ESE0318: Type '(() => undefined)' cannot be assigned to type '(() => never)' */
+/* @@@ wrapper Error Semantic error ESE0318: Type '(() => undefined)' is not assignable to type '(() => never)'. */
+/* @@@ direct Error Semantic error ESE0318: Type '(() => undefined)' is not assignable to type '(() => never)'. */

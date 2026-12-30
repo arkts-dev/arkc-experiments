@@ -17,34 +17,34 @@ declarations:
   - decl: |-
       declare class A
     stdout: |-
-      "Syntax error ESY0004: Ambient class declarations must have a body."
+      "Syntax error ESY0004: A class declaration in a declaration file requires a body."
   #1
   - decl: |-
       declare final class B
     stdout: |-
-      "Syntax error ESY0004: Ambient class declarations must have a body."
+      "Syntax error ESY0004: A class declaration in a declaration file requires a body."
   #2
   - decl: |-
       declare abstract class C
     stdout: |-
-      "Syntax error ESY0004: Ambient class declarations must have a body."
+      "Syntax error ESY0004: A class declaration in a declaration file requires a body."
   #3
   - decl: |-
       class A {}
       declare class B extends A
     stdout: |-
-      "Syntax error ESY0004: Ambient class declarations must have a body."
+      "Syntax error ESY0004: A class declaration in a declaration file requires a body."
   #4
   - decl: |-
       interface A {}
       declare class B implements A
     stdout: |-
-      "Syntax error ESY0004: Ambient class declarations must have a body."
+      "Syntax error ESY0004: A class declaration in a declaration file requires a body."
   #5
   - decl: |-
       declare class A<T1, T2>
     stdout: |-
-      "Syntax error ESY0004: Ambient class declarations must have a body."
+      "Syntax error ESY0004: A class declaration in a declaration file requires a body."
 
   # classes fields with initializers
   #6
@@ -53,21 +53,21 @@ declarations:
           a: number = 1;
       }
     stdout: |-
-      "Syntax error ESY125125: Cannot initialize a in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'a' in a declaration file."
   #7
   - decl: |-
       declare final class B {
           b: number = 1;
       }
     stdout: |-
-      "Syntax error ESY125125: Cannot initialize b in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'b' in a declaration file."
   #8
   - decl: |-
       declare abstract class C {
           c: number = 1;
       }
     stdout: |-
-      "Syntax error ESY125125: Cannot initialize c in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'c' in a declaration file."
   #9
   - decl: |-
       class A {}
@@ -76,7 +76,7 @@ declarations:
           b: number = 1;
       }
     stdout: |-
-      "Syntax error ESY125125: Cannot initialize b in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'b' in a declaration file."
   #10
   - decl: |-
       interface A {}
@@ -85,12 +85,12 @@ declarations:
           b: number = 1;
       }
     stdout: |-
-      "Syntax error ESY125125: Cannot initialize b in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'b' in a declaration file."
   #11
   - decl: |-
       declare class A<T1, T2>
     stdout: |-
-      "Syntax error ESY0004: Ambient class declarations must have a body."
+      "Syntax error ESY0004: A class declaration in a declaration file requires a body."
 
   # constructor, method and accessor declarations with bodies
   #12
@@ -136,18 +136,18 @@ declarations:
          private x: int
       }
     stdout: |-
-      "Syntax error ESY0238: Methods or fields should not be decorated with private in ambient class."
+      "Syntax error ESY0238: A member of an ambient class cannot use 'private'."
   #17
   - decl: |-
       declare class WithPrivateMethod {
           private foo(): int
       }
     stdout: |-
-      "Syntax error ESY0238: Methods or fields should not be decorated with private in ambient class."
+      "Syntax error ESY0238: A member of an ambient class cannot use 'private'."
   #18
   - decl: |-
       declare class WithPrivateConstructor {
           private constructor()
       }
     stdout: |-
-      "Syntax error ESY0238: Methods or fields should not be decorated with private in ambient class."
+      "Syntax error ESY0238: A member of an ambient class cannot use 'private'."

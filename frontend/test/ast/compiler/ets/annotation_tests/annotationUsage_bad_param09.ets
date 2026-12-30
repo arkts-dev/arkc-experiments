@@ -36,10 +36,10 @@ class B{
 }
 
 
-/* @@? 29:24 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
-/* @@? 30:24 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Boolean' */
-/* @@? 31:25 Error Semantic error ESE0227: Array element at index 0 with type 'Double' is not compatible with the target array element type 'Int' */
-/* @@? 31:30 Error Semantic error ESE0227: Array element at index 1 with type 'Double' is not compatible with the target array element type 'Int' */
-/* @@? 32:24 Error Semantic error ESE0318: Type 'Size' cannot be assigned to type 'Color' */
-/* @@? 33:25 Error Semantic error ESE0227: Array element at index 0 with type 'Color' is not compatible with the target array element type 'Size|undefined' */
-/* @@? 33:38 Error Semantic error ESE0227: Array element at index 1 with type 'Color' is not compatible with the target array element type 'Size|undefined' */
+/* @@? 29:24 Error Semantic error ESE0318: Type 'Int' is not assignable to type 'String'. */
+/* @@? 30:24 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Boolean'. */
+/* @@? 31:25 Error Semantic error ESE0227: Array element at index 0 has type 'Double'. Expected 'Int'. */
+/* @@? 31:30 Error Semantic error ESE0227: Array element at index 1 has type 'Double'. Expected 'Int'. */
+/* @@? 32:24 Error Semantic error ESE0318: Type 'Size' is not assignable to type 'Color'. */
+/* @@? 33:25 Error Semantic error ESE0227: Array element at index 0 has type 'Color'. Expected 'Size|undefined'. */
+/* @@? 33:38 Error Semantic error ESE0227: Array element at index 1 has type 'Color'. Expected 'Size|undefined'. */

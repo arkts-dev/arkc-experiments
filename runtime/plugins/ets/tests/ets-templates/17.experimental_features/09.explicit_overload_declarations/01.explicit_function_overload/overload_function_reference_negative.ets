@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: A compile-time error occurs, if an overload alias is exported but an overloaded function is not.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0307: Overloaded method is used as value"
+expected_out: "Semantic error ESE0307: An overloaded function or method cannot be used as a value."
 ---*/
 
 function foo(n: number) {}

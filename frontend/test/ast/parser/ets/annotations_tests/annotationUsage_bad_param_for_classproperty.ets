@@ -29,7 +29,7 @@ class B{
 
 
 
-/* @@@ label1 Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@@ label1 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
-/* @@@ label2 Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@@ label2 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
+/* @@@ label1 Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@@ label1 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@@ label2 Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@@ label2 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */

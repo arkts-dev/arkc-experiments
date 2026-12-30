@@ -24,4 +24,4 @@ class B extends A {
 }
 
 
-/* @@@ label Error Semantic error ESE0136: Method foo(): undefined in B not overriding any method */
+/* @@@ label Error Semantic error ESE0136: Method 'foo(): undefined' in 'B' does not override any method. */

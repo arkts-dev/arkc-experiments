@@ -122,7 +122,7 @@ ir::ModifierFlags Parser::ParseClassModifiers()
         }
 
         if ((flags & currentFlag) != 0) {
-            LogError(diagnostic::DUPLICATED_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
+            LogError(diagnostic::DUPLICATE_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
         }
 
         Lexer()->NextToken();
@@ -132,32 +132,16 @@ ir::ModifierFlags Parser::ParseClassModifiers()
     return flags;
 }
 
-std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> Parser::ParseClassImplementsElement()
+ir::TypeNode *Parser::ParseHeritageType()
 {
-    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR |
-                                           TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE |
-                                           TypeAnnotationParsingOptions::ALLOW_WILDCARD;
-    return {ParseTypeReference(&options), nullptr};
+    auto options = TypeAnnotationParsingOptions::REPORT_ERROR | TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE |
+                   TypeAnnotationParsingOptions::HERITAGE_CLAUSE;
+    return ParseTypeReference(&options);
 }
 
 ir::Expression *Parser::ParseSuperClassReference()
 {
-    if (Lexer()->GetToken().Type() != lexer::TokenType::KEYW_EXTENDS) {
-        return nullptr;
-    }
-    Lexer()->NextToken();  // eat "extends"
-    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR |
-                                           TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE |
-                                           TypeAnnotationParsingOptions::ALLOW_WILDCARD;
-    return ParseTypeReference(&options);
-}
-
-ir::TypeNode *Parser::ParseInterfaceExtendsElement()
-{
-    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR |
-                                           TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE |
-                                           TypeAnnotationParsingOptions::ALLOW_WILDCARD;
-    return ParseTypeReference(&options);
+    return Lexer()->TryEatTokenType(lexer::TokenType::KEYW_EXTENDS) ? ParseHeritageType() : nullptr;
 }
 
 static bool IsClassMemberAccessModifier(lexer::TokenType type)
@@ -171,7 +155,7 @@ void Parser::ReportAccessModifierError(const lexer::Token &token)
     const auto keywordType = token.KeywordType();
     if (InAmbientContext() && keywordType != lexer::TokenType::KEYW_PUBLIC &&
         keywordType != lexer::TokenType::KEYW_PROTECTED) {
-        LogError(diagnostic::PROHIBITED_ACCESS_MODIFIER_IN_AMBIENT_CLASS, {token.ToString()}, token.Start());
+        LogError(diagnostic::AMBIENT_MEMBER_ACCESS_MODIFIER, {token.ToString()}, token.Start());
     }
 }
 
@@ -216,7 +200,7 @@ std::tuple<ir::ModifierFlags, bool, bool> Parser::ParseClassMemberAccessModifier
     if (((GetContext().Status() & ParserStatus::FUNCTION) != 0) &&
         (accessFlag == ir::ModifierFlags::PUBLIC || accessFlag == ir::ModifierFlags::PRIVATE ||
          accessFlag == ir::ModifierFlags::PROTECTED)) {
-        LogError(diagnostic::LOCAL_CLASS_ACCESS_MOD, {}, Lexer()->GetToken().Start());
+        LogError(diagnostic::LOCAL_ACCESS_MODIFIER, {}, Lexer()->GetToken().Start());
     }
 
     Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
@@ -253,7 +237,7 @@ void Parser::ParseClassFieldModifiers(ir::ModifierFlags &memberModifiers)
         }
 
         if ((memberModifiers & currentFlag) != 0) {
-            LogError(diagnostic::DUPLICATED_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
+            LogError(diagnostic::DUPLICATE_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
         }
 
         Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
@@ -361,7 +345,7 @@ void Parser::ParseClassMethodModifiers(ir::ModifierFlags &memberModifiers)
 
         auto currentFlag = ParseClassMethodModifierFlag();
         if ((memberModifiers & currentFlag) != 0) {
-            LogError(diagnostic::DUPLICATED_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
+            LogError(diagnostic::DUPLICATE_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
         } else if (currentFlag == ir::ModifierFlags::ASYNC && InAmbientContext()) {
             LogError(diagnostic::ASYNC_IN_AMBIENT_CONTEXT);
         }
@@ -406,22 +390,22 @@ void Parser::ValidateFieldModifiers(ir::ModifierFlags modifiers, bool optionalFi
     const bool isReadonly = (modifiers & ir::ModifierFlags::READONLY) != 0;
 
     if (isStatic && isOverride) {
-        LogError(diagnostic::OVERRIDE_NOT_STATIC, {}, pos);
+        LogError(diagnostic::STATIC_OVERRIDE_MODIFIER, {}, pos);
         return;
     }
 
     if (isDefinite) {
         if (isStatic) {
-            LogError(diagnostic::STATIC_LATE_INITIALIZATION_FIELD_INVALID_MODIFIER, {}, pos);
+            LogError(diagnostic::STATIC_LATE_FIELD, {}, pos);
         }
         if (initializer != nullptr) {
-            LogError(diagnostic::LATE_INITIALIZATION_FIELD_HAS_DEFAULT_VALUE, {}, pos);
+            LogError(diagnostic::LATE_FIELD_WITH_INITIALIZER, {}, pos);
         }
         if (optionalField) {
             LogError(diagnostic::CONFLICTING_FIELD_MODIFIERS, {}, pos);
         }
         if (isReadonly) {
-            LogError(diagnostic::LATE_INITIALIZATION_FIELD_INVALID_MODIFIER, {}, pos);
+            LogError(diagnostic::READONLY_LATE_FIELD, {}, pos);
         }
     }
 }
@@ -454,7 +438,7 @@ void Parser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::ModifierFl
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
         typeAnnotation = ParseTypeAnnotation(&options);
         if (typeAnnotation == nullptr) {
-            LogError(diagnostic::ID_EXPECTED);
+            LogError(diagnostic::EXPECTED_TYPE);
             return;
         }
 
@@ -472,7 +456,7 @@ void Parser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::ModifierFl
     } else if (typeAnnotation == nullptr) {
         typeAnnotation = AllocNode<ir::BrokenTypeNode>(Allocator());
         typeAnnotation->SetRange({endLoc, endLoc});
-        LogError(diagnostic::FIELD_TYPE_ANNOTATION_MISSING, {}, endLoc);
+        LogError(diagnostic::MISSING_FIELD_TYPE, {}, endLoc);
     }
 
     ValidateFieldModifiers(modifiers, optionalField, initializer, start);
@@ -593,9 +577,9 @@ void Parser::UpdateMemberModifiers(ir::ModifierFlags &memberModifiers, bool &see
 
     if ((memberModifiers & ir::ModifierFlags::ASYNC) != 0) {
         if ((memberModifiers & ir::ModifierFlags::NATIVE) != 0) {
-            LogError(diagnostic::NATIVE_METHOD_ASYNC);
+            LogError(diagnostic::ASYNC_NATIVE_CONFLICT);
         } else if ((memberModifiers & ir::ModifierFlags::ABSTRACT) != 0) {
-            LogError(diagnostic::ABSTRACT_METHOD_ASYNC);
+            LogError(diagnostic::ABSTRACT_ASYNC_METHOD);
         }
     }
 }
@@ -659,7 +643,7 @@ ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &propert
         case lexer::TokenType::KEYW_PUBLIC:
         case lexer::TokenType::KEYW_PRIVATE:
         case lexer::TokenType::KEYW_PROTECTED: {
-            LogError(diagnostic::ACCESS_BEFORE_FIELD_METHOD);
+            LogError(diagnostic::MISPLACED_ACCESS_MODIFIER);
             Lexer()->NextToken();
             return AllocBrokenStatement(delcStartLoc);
         }
@@ -765,7 +749,7 @@ ir::MethodDefinition *Parser::ParseInterfaceGetterSetterMethod(const ir::Modifie
 
     bool hasReturn = func->ReturnTypeAnnotation() != nullptr;
     if (hasReturn && methodKind == ir::MethodDefinitionKind::SET) {
-        LogError(diagnostic::SETTER_NO_RETURN_TYPE, {}, func->Range().start);
+        LogError(diagnostic::SETTER_RETURN_TYPE, {}, func->Range().start);
     }
 
     return method;
@@ -890,7 +874,7 @@ ir::ModifierFlags Parser::ParseInterfaceMethodModifiers()
 
     if ((GetContext().Status() & ParserStatus::FUNCTION) != 0) {
         if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_PRIVATE) {
-            LogError(diagnostic::LOCAL_CLASS_ACCESS_MOD, {}, Lexer()->GetToken().Start());
+            LogError(diagnostic::LOCAL_ACCESS_MODIFIER, {}, Lexer()->GetToken().Start());
         }
     }
 
@@ -900,11 +884,11 @@ ir::ModifierFlags Parser::ParseInterfaceMethodModifiers()
     const bool isDefaultInAmbient = (keywordType == lexer::TokenType::KEYW_DEFAULT) && InAmbientContext();
     if (!isPrivate) {
         if (!isDefaultInAmbient) {
-            LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {TokenToString(Lexer()->GetToken().Type())},
+            LogError(diagnostic::EXPECTED_IDENTIFIER_GOT_TOKEN, {TokenToString(Lexer()->GetToken().Type())},
                      Lexer()->GetToken().Start());
         }
         if (keywordType == lexer::TokenType::KEYW_NEW) {
-            LogError(diagnostic::ERROR_ARKTS_NO_INTERFACE_CONSTRUCTOR_SIGNATURES);
+            LogError(diagnostic::INTERFACE_CONSTRUCTOR_SIGNATURE);
         }
     }
     Lexer()->NextToken();
@@ -917,7 +901,7 @@ ir::TypeNode *Parser::ParseInterfaceTypeAnnotation()
     if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON) &&
         Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT &&
         Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        LogError(diagnostic::INTERFACE_FIELDS_TYPE_ANNOTATION);
+        LogError(diagnostic::MISSING_INTERFACE_FIELD_TYPE);
         Lexer()->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_COLON);
         Lexer()->NextToken();
     }
@@ -947,7 +931,7 @@ void Parser::ParseInterfaceModifiers(ir::ModifierFlags &fieldModifiers, bool &op
     processDefinite();
 
     if ((fieldModifiers & ir::ModifierFlags::DEFINITE) != 0) {
-        LogError(diagnostic::INTERFACE_DEFINITE_ASSIGNMENT_NOT_ALLOWED, {}, start);
+        LogError(diagnostic::INTERFACE_PROPERTY_WITH_DEFINITE_ASSIGNMENT, {}, start);
     }
 
     if ((fieldModifiers & ir::ModifierFlags::DEFINITE) != 0 && optionalField) {
@@ -1028,7 +1012,7 @@ void Parser::ThrowOptionalMethodErrorIfNeeded()
 {
     if ((Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_PAREN || Lexer()->Lookahead() == lexer::LEX_CHAR_LESS_THAN) &&
         Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_QUESTION_MARK)) {
-        LogError(diagnostic::OPTIONAL_METHOD, {});
+        LogError(diagnostic::UNSUPPORTED_OPTIONAL_METHOD, {});
     }
 }
 
@@ -1037,8 +1021,7 @@ ir::MethodDefinition *Parser::ParseInterfaceMethod(ir::ModifierFlags flags, ir::
 {
     ir::Identifier *name = nullptr;
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM,
-                 {"method name", lexer::TokenToString(Lexer()->GetToken().Type())});
+        LogError(diagnostic::TOKEN_MISMATCH, {"method name", lexer::TokenToString(Lexer()->GetToken().Type())});
         name = AllocBrokenExpression(Lexer()->GetToken().Loc());
     } else {
         name = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
@@ -1075,11 +1058,11 @@ ir::MethodDefinition *Parser::ParseInterfaceMethod(ir::ModifierFlags flags, ir::
         if (isDeclare) {
             LogError(diagnostic::IMPLEMENTATION_IN_AMBIENT_CONTEXT);
         } else if (methodKind == ir::MethodDefinitionKind::SET || methodKind == ir::MethodDefinitionKind::GET) {
-            LogError(diagnostic::GETTER_SETTER_NOT_ABSTRACT, {}, startLoc);
+            LogError(diagnostic::NON_ABSTRACT_INTERFACE_ACCESSOR, {}, startLoc);
         }
         body = ParseBlockStatement();
     } else if ((flags & (ir::ModifierFlags::PRIVATE)) != 0 && !isDeclare) {
-        LogError(diagnostic::PRIVATE_INTERFACE_MISSING_BODY, {}, startLoc);
+        LogError(diagnostic::PRIVATE_INTERFACE_METHOD_WITHOUT_BODY, {}, startLoc);
     }
 
     functionContext.AddFlag(throwMarker);
@@ -1182,14 +1165,14 @@ ir::AstNode *Parser::ParseTypeLiteralOrInterfaceMember()
 
     auto tok = Lexer()->GetToken().Type();
     if (!IsFieldStartToken(tok)) {
-        LogError(diagnostic::ID_EXPECTED, {}, startLoc);
+        LogError(diagnostic::EXPECTED_NAME, {"member"}, startLoc);
         return AllocBrokenExpression(Lexer()->GetToken().Loc());
     }
 
     auto *field = ParseInterfaceField();
     if (field != nullptr) {
         if ((modifiers & ir::ModifierFlags::PRIVATE) != 0) {
-            LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {"private"}, modLoc);
+            LogError(diagnostic::EXPECTED_IDENTIFIER_GOT_TOKEN, {"private"}, modLoc);
         }
         field->SetStart(startLoc);
         if (isReadonly) {
@@ -1207,7 +1190,7 @@ bool Parser::CheckClassElement(ir::AstNode *property, [[maybe_unused]] ir::Metho
     if (property->IsClassStaticBlock()) {
         if (std::any_of(properties.cbegin(), properties.cend(),
                         [](const auto *prop) { return prop->IsClassStaticBlock(); })) {
-            LogError(diagnostic::MULTIPLE_STATIC_BLOCK, {}, property->Start());
+            LogError(diagnostic::MULTIPLE_STATIC_BLOCKS, {}, property->Start());
         }
 
         auto *id = AllocNode<ir::Identifier>(compiler::Signatures::CCTOR, Allocator());
@@ -1240,7 +1223,7 @@ void Parser::CheckPredefinedMethods(ir::ScriptFunction const *function, const le
 
     auto const checkAsynchronous = [this, function, &name, &position]() -> void {
         if (function->IsAsyncFunc()) {
-            LogError(diagnostic::SPECIAL_PREDEFINED_METHOD_CANNOT_BE_ASYNC, {std::string(name)}, position);
+            LogError(diagnostic::ASYNC_PREDEFINED_METHOD, {std::string(name)}, position);
         }
     };
 
@@ -1257,7 +1240,7 @@ void Parser::CheckPredefinedMethods(ir::ScriptFunction const *function, const le
         }
 
         if (!isValid) {
-            LogError(diagnostic::SPECIAL_PREDEFINED_METHOD_SHOULD_HAVE_ONE_PARAM, {std::string(name)}, position);
+            LogError(diagnostic::INDEX_GETTER_PARAMETER_COUNT, {std::string(name)}, position);
         }
     } else if (name.Is(compiler::Signatures::SET_INDEX_METHOD)) {
         checkAsynchronous();
@@ -1274,13 +1257,13 @@ void Parser::CheckPredefinedMethods(ir::ScriptFunction const *function, const le
         }
 
         if (!isValid) {
-            LogError(diagnostic::SPECIAL_PREDEFINED_METHOD_SHOULD_HAVE_TWO_PARAMS, {std::string(name)}, position);
+            LogError(diagnostic::INDEX_SETTER_PARAMETER_COUNT, {std::string(name)}, position);
         }
     } else if (name.Is(compiler::Signatures::ITERATOR_METHOD)) {
         checkAsynchronous();
 
         if (!function->Params().empty()) {
-            LogError(diagnostic::SPECIAL_PREDEFINED_METHOD_SHOULD_NOT_HAVE_PARAMS, {std::string(name)}, position);
+            LogError(diagnostic::ITERATOR_METHOD_WITH_PARAMETERS, {std::string(name)}, position);
         }
     }
 }
@@ -1303,7 +1286,7 @@ void Parser::RejectDeclareModifier(bool member)
 
         // Older bytecode embeds declarations written with the explicit modifier.
         if (!GetProgram()->Is<util::ModuleKind::CACHE_DECL>()) {
-            LogError(diagnostic::DECLARE_MODIFIER, {}, saved.GetToken().Start());
+            LogError(diagnostic::UNSUPPORTED_DECLARE_MODIFIER, {}, saved.GetToken().Start());
         }
     }
 }
@@ -1324,7 +1307,7 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> Parser::ParseMemberModifiers
             memberModifiers |= ir::ModifierFlags::EXPORT;
             memberModifiers |= ir::ModifierFlags::EXPORT_TYPE;
         } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-            LogError(diagnostic::ERROR_ARKTS_NO_EXPORT_ASSIGNMENT);
+            LogError(diagnostic::UNSUPPORTED_EXPORT_ASSIGNMENT);
         } else {
             memberModifiers |= ir::ModifierFlags::EXPORT;
         }
@@ -1334,31 +1317,38 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> Parser::ParseMemberModifiers
         memberModifiers |= ir::ModifierFlags::DECLARE;
     }
     RejectDeclareModifier();
-    const auto tokenType = Lexer()->GetToken().KeywordType();
-    if (tokenType == lexer::TokenType::KEYW_ASYNC || tokenType == lexer::TokenType::KEYW_NATIVE) {
-        bool isAsync = tokenType == lexer::TokenType::KEYW_ASYNC;
-
-        if (isAsync) {
-            if (InAmbientContext()) {
-                LogError(diagnostic::ASYNC_IN_AMBIENT_CONTEXT);
-            }
-            memberModifiers |= ir::ModifierFlags::ASYNC;
-        } else {
-            memberModifiers |= ir::ModifierFlags::NATIVE;
+    const auto modifierStart = Lexer()->GetToken().Start();
+    auto functionModifiers = ir::ModifierFlags::NONE;
+    while (true) {
+        const auto keyword = Lexer()->GetToken().KeywordType();
+        if (keyword != lexer::TokenType::KEYW_ASYNC && keyword != lexer::TokenType::KEYW_NATIVE) {
+            break;
         }
+        const auto flag =
+            keyword == lexer::TokenType::KEYW_ASYNC ? ir::ModifierFlags::ASYNC : ir::ModifierFlags::NATIVE;
+        if ((functionModifiers & flag) != 0) {
+            LogError(diagnostic::DUPLICATE_MODIFIER, {TokenToString(keyword)});
+        } else if (functionModifiers != ir::ModifierFlags::NONE) {
+            LogError(diagnostic::ASYNC_NATIVE_CONFLICT);
+        } else if (flag == ir::ModifierFlags::ASYNC && InAmbientContext()) {
+            LogError(diagnostic::ASYNC_IN_AMBIENT_CONTEXT);
+        }
+        functionModifiers |= flag;
         Lexer()->NextToken();
         RejectDeclareModifier();
+    }
 
-        if (Lexer()->GetToken().Type() != lexer::TokenType::KEYW_FUNCTION &&
-            Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_GET &&
-            Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_SET) {
-            // async_function_bas.ets
-            if (isAsync) {
-                LogError(diagnostic::ASYNC_FLAG_ONLY_FOR_TOP_FUN);
-            } else {
-                LogError(diagnostic::NATIVE_FLAG_ONLY_FOR_TOP_FUN);
-            }
-            Lexer()->GetToken().SetTokenType(lexer::TokenType::KEYW_FUNCTION);
+    if (functionModifiers != ir::ModifierFlags::NONE) {
+        const auto &next = Lexer()->GetToken();
+        const bool isNative = (functionModifiers & ir::ModifierFlags::NATIVE) != 0;
+        if (next.Type() == lexer::TokenType::KEYW_FUNCTION || next.KeywordType() == lexer::TokenType::KEYW_GET ||
+            next.KeywordType() == lexer::TokenType::KEYW_SET) {
+            // Recover a conflicting pair as a native signature, which needs no body.
+            memberModifiers |= isNative ? ir::ModifierFlags::NATIVE : ir::ModifierFlags::ASYNC;
+        } else {
+            LogError(isNative ? diagnostic::NATIVE_ON_NON_FUNCTION_DECLARATION
+                              : diagnostic::ASYNC_ON_NON_FUNCTION_DECLARATION,
+                     {}, modifierStart);
         }
     }
     return std::make_pair(memberModifiers, startLoc);

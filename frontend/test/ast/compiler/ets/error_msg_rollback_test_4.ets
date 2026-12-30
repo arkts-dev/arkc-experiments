@@ -25,4 +25,4 @@ function main() {
     ov((new C).getInt())
 }
 
-/* @@? 21:11 Error Semantic error ESE0143: Unresolved reference ouch */
+/* @@? 21:11 Error Semantic error ESE0143: Cannot resolve name 'ouch'. */

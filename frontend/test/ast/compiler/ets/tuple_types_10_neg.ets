@@ -20,4 +20,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type '[Double, Double]' cannot be assigned to type '[Double, Double, Double]' */
+/* @@@ label Error Semantic error ESE0318: Type '[Double, Double]' is not assignable to type '[Double, Double, Double]'. */

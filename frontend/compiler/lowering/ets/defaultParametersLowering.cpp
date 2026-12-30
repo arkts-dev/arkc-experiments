@@ -81,7 +81,7 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
             ES2PANDA_ASSERT(param->Initializer() != nullptr);
             param->SetInitializer(nullptr);
             if ((function->Flags() & ir::ScriptFunctionFlags::EXTERNAL) != 0U) {
-                ctx->GetChecker()->LogError(diagnostic::DEFAULT_PARAM_IN_DECLARE, param->Start());
+                ctx->GetChecker()->LogError(diagnostic::PARAMETER_INITIALIZER_WITHOUT_BODY, param->Start());
             }
         }
     };

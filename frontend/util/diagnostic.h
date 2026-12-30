@@ -72,9 +72,16 @@ private:
     checker::Type const *type_;
 };
 
+// Format the argument number only if the overload failure is reported.
+struct ArgumentNumber {
+    size_t value;
+};
+
+std::string TypeArgumentCount(size_t minimum, size_t maximum);
+
 using DiagnosticMessageElement =
-    std::variant<std::string, std::string_view, const char *const, StringView, size_t, lexer::TokenType, AsSrc,
-                 const checker::Type *const, checker::Signature const *const>;
+    std::variant<std::string, std::string_view, const char *const, StringView, size_t, ArgumentNumber, lexer::TokenType,
+                 AsSrc, const checker::Type *const, checker::Signature const *const>;
 using DiagnosticMessageParams = std::vector<DiagnosticMessageElement>;
 
 struct DiagnosticWithParams final {

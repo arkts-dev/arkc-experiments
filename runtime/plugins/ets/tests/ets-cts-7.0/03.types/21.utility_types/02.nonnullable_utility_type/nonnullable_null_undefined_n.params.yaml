@@ -17,39 +17,39 @@ cases:
     var: |-
       n
     expected: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'never'.
 
   - type: |-
       NonNullable<NU>
     var: |-
       u
     expected: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'never'.
 
   - type: |-
       NonNullable<SNU>
     var: |-
       n
     expected: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'String'.
 
   - type: |-
       NonNullable<SNU>
     var: |-
       u
     expected: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'String'.
 
   - type: |-
       NonNullable<NonNullable<SNU>>
     var: |-
       n
     expected: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'String'.
 
   - type: |-
       NonNullable<NonNullable<SNU>>
     var: |-
       u
     expected: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'String'.

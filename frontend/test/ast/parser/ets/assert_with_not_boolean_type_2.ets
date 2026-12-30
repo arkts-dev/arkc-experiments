@@ -18,4 +18,4 @@ function main(): void {
 }
 
 
-/* @@@ label2 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'Boolean' at index 1 */
+/* @@@ label2 Error Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'Boolean'. */

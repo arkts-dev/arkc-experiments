@@ -43,5 +43,5 @@ enum Fraction3 {
 /* @@? 25:6 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */
 /* @@? 27:6 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */
 
-/* @@? 33:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@? 34:6 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 33:9 Error Semantic error ESE0342: The enum member must have the enum's base type. */
+/* @@? 34:6 Error Semantic error ESE0342: The enum member must have the enum's base type. */

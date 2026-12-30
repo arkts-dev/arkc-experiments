@@ -23,4 +23,4 @@ function main(): void {
     let copied: string[] = [...source]
 }
 
-/* @@? 23:29 Error Semantic error ESE0049: The spread expression of type 'String|[String, String]' must be of iterable or tuple type. */
+/* @@? 23:29 Error Semantic error ESE0049: Cannot spread a value of type 'String|[String, String]'. Expected an iterable or tuple. */

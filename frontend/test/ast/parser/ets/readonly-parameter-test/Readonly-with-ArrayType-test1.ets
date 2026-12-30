@@ -18,4 +18,4 @@ function foo (p: int[]) {}
 let x: readonly Array<int> = [1,2,3]
 foo(x)
 
-/* @@? 19:5 Error Semantic error ESE0046: Type 'readonly Array<Int>' is not compatible with type 'Array<Int>' at index 1 */
+/* @@? 19:5 Error Semantic error ESE0046: Argument 1 has type 'readonly Array<Int>'. Expected 'Array<Int>'. */

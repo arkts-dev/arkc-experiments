@@ -21,9 +21,9 @@ function /* @@ label1 */(): /* @@ label2 */{
 }
 
 
-/* @@@ label Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@@ label1 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@@ label Error Syntax error ESY0112: Expected an identifier. */
+/* @@@ label1 Error Syntax error ESY0112: Expected an identifier. */
 /* @@@ label1 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@@ label2 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@@ label2 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@@ label3 Error Syntax error ESY0227: Unexpected token 'return'. */
 /* @@@ label4 Error Syntax error ESY0227: Unexpected token '77'. */

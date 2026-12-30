@@ -18,7 +18,7 @@ desc: >-
     Overriding method of superclass.
     It is a compile-time error if the overridden method, mA, is a static method.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0136: Method m(): Int in C not overriding any method"
+expected_out: "Semantic error ESE0136: Method 'm(): Int' in 'C' does not override any method."
 ---*/
 
 class A {

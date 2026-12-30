@@ -39,11 +39,11 @@ function receiver(leaf: Leaf) {
     return leaf.unknown()?.missing;
 }
 
-/* @@@ absent Warning Warning W0014: Operand of the optional chain expression is 'null' or 'undefined'. */
-/* @@@ call Warning Warning W0014: Operand of the optional chain expression is 'null' or 'undefined'. */
-/* @@@ index Warning Warning W0014: Operand of the optional chain expression is 'null' or 'undefined'. */
-/* @@? 23:15 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
-/* @@? 27:41 Error Semantic error ESE0087: Property 'unknown' does not exist on type 'Leaf' */
-/* @@? 31:35 Error Semantic error ESE0087: Property 'unknown' does not exist on type 'Leaf' */
-/* @@? 35:36 Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@? 39:17 Error Semantic error ESE0087: Property 'unknown' does not exist on type 'Leaf' */
+/* @@@ absent Warning Warning W0014: The operand of 'optional chain' is always 'null' or 'undefined'. */
+/* @@@ call Warning Warning W0014: The operand of 'optional chain' is always 'null' or 'undefined'. */
+/* @@@ index Warning Warning W0014: The operand of 'optional chain' is always 'null' or 'undefined'. */
+/* @@? 23:15 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf'. */
+/* @@? 27:41 Error Semantic error ESE0087: Property 'unknown' does not exist on type 'Leaf'. */
+/* @@? 31:35 Error Semantic error ESE0087: Property 'unknown' does not exist on type 'Leaf'. */
+/* @@? 35:36 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@? 39:17 Error Semantic error ESE0087: Property 'unknown' does not exist on type 'Leaf'. */

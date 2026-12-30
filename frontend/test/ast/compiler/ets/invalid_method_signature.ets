@@ -23,14 +23,14 @@ interface Preferences {
 
 /* @@? 17:5 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 17:9 Error Semantic error ESE0371: Cannot find type 'W'. */
-/* @@? 17:23 Error Semantic error ESE0070: 'f9' type does not exist. */
+/* @@? 17:23 Error Semantic error ESE0070: Type 'f9' does not exist. */
 /* @@? 17:25 Error Syntax error ESY0227: Unexpected token '-'. */
 /* @@? 17:26 Error Syntax error ESY0227: Unexpected token '2'. */
-/* @@? 17:27 Error Syntax error ESY0265: Newline is not allowed in strings */
+/* @@? 17:27 Error Syntax error ESY0265: A string literal cannot contain an unescaped line break. */
 /* @@? 17:27 Error Syntax error ESY0227: Unexpected token ';'. */
-/* @@? 21:14 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 21:27 Error Semantic error ESE0070: 'Core' type does not exist. */
-/* @@? 21:32 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 21:43 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 21:44 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 21:44 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 21:14 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 21:27 Error Semantic error ESE0070: Type 'Core' does not exist. */
+/* @@? 21:32 Error Syntax error ESY0228: Expected ','. */
+/* @@? 21:43 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 21:44 Error Syntax error ESY0138: Expected a type. */
+/* @@? 21:44 Error Syntax error ESY0228: Expected ','. */

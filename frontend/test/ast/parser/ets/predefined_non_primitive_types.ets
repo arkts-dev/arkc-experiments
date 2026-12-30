@@ -36,6 +36,6 @@ let s: String = "abc";
 let a: int[] = new int[5](0);
 
 
-/* @@? 23:25 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Float' */
-/* @@@ label Error Semantic error ESE0351: Variable 'non_prim_b' has already been declared. */
+/* @@? 23:25 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'Float'. */
+/* @@@ label Error Semantic error ESE0351: The name 'non_prim_b' is already declared in this scope. */
 /* @@? 27:31 Error Semantic error ESE0371: Cannot find type 'Bool'. */

@@ -37,9 +37,9 @@ function main() {
     let right2 = f0([() => a]);
 }
 
-/* @@? 29:18 Error Semantic error ESE0143: Unresolved reference x */
-/* @@? 30:18 Error Semantic error ESE0143: Unresolved reference x */
-/* @@? 31:18 Error Semantic error ESE0143: Unresolved reference x */
-/* @@? 32:18 Error Semantic error ESE0132: The type of parameter 'x' cannot be inferred */
-/* @@? 33:18 Error Semantic error ESE0132: The type of parameter 'x' cannot be inferred */
-/* @@? 34:18 Error Semantic error ESE0132: The type of parameter 'x' cannot be inferred */
+/* @@? 29:18 Error Semantic error ESE0143: Cannot resolve name 'x'. */
+/* @@? 30:18 Error Semantic error ESE0143: Cannot resolve name 'x'. */
+/* @@? 31:18 Error Semantic error ESE0143: Cannot resolve name 'x'. */
+/* @@? 32:18 Error Semantic error ESE0132: Cannot infer the type of parameter 'x'. */
+/* @@? 33:18 Error Semantic error ESE0132: Cannot infer the type of parameter 'x'. */
+/* @@? 34:18 Error Semantic error ESE0132: Cannot infer the type of parameter 'x'. */

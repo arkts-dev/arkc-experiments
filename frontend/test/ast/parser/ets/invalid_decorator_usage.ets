@@ -16,17 +16,17 @@
 @ q.M function i ( this : ( this : @ e ( ) [ ] ) => ( @ V ( ) "" ) ) { }
 
 /* @@? 16:3 Error Semantic error ESE0371: Cannot find type 'q'. */
-/* @@? 16:20 Error Syntax error ESY0240: Unexpected 'this' keyword in non-receiver context. */
-/* @@? 16:40 Error Syntax error ESY150811: Annotation usage must have parentheses when used in front of a parenthesized type. */
+
+/* @@? 16:40 Error Syntax error ESY150811: An annotation before a parenthesized type requires its own parentheses. */
 /* @@? 16:40 Error Syntax error ESY0230: Expected '=>', got '('. */
-/* @@? 16:40 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 16:40 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 16:42 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 16:50 Error Syntax error ESY0227: Unexpected token '=>'. */
-/* @@? 16:59 Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */
+/* @@? 16:59 Error Syntax error ESY0028: This declaration cannot have annotations. */
 /* @@? 16:61 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 16:63 Error Syntax error ESY0228: Unexpected token, expected ')'. */
+/* @@? 16:63 Error Syntax error ESY0228: Expected ')'. */
 /* @@? 16:68 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 16:70 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 16:3 Error Syntax error ESY125879: No white space or line separator is allowed between '@' and the annotation name. */
-/* @@? 16:38 Error Syntax error ESY125879: No white space or line separator is allowed between '@' and the annotation name. */
-/* @@? 16:57 Error Syntax error ESY125879: No white space or line separator is allowed between '@' and the annotation name. */
+/* @@? 16:3 Error Syntax error ESY125879: Whitespace is not allowed between '@' and the annotation name. */
+/* @@? 16:38 Error Syntax error ESY125879: Whitespace is not allowed between '@' and the annotation name. */
+/* @@? 16:57 Error Syntax error ESY125879: Whitespace is not allowed between '@' and the annotation name. */

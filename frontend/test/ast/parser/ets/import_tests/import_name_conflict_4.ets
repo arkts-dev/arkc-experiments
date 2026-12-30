@@ -19,4 +19,4 @@ let foo: int = 1;
 
 //Throw error: Variable 'foo' is already defined.
 
-/* @@@ label Error Semantic error ESE0349: Variable 'foo' is already defined. */
+/* @@@ label Error Semantic error ESE0349: Variable 'foo' is already declared. */

@@ -18,4 +18,4 @@ function foo(a: int) {}
 foo(1
 
 
-/* @@ label *//* @@? 21:97 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@ label *//* @@? 21:79 Error Syntax error ESY0229: Expected ',' or ')'. */

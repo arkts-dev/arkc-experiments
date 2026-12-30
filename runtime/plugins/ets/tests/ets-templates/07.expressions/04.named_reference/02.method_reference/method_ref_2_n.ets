@@ -19,7 +19,7 @@ desc: >-
     A compile-time error occurs if a method overload alias is used in a named reference
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE655063: Generic function foo requires explicit type arguments when used as a value.
+    Semantic error ESE655063: Generic function 'foo' requires explicit type arguments when used as a value.
 ---*/
 
 class Aliases {

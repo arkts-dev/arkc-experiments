@@ -126,26 +126,26 @@ function main(): void {
 /* @@? 18:46 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
 /* @@? 19:22 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
 /* @@? 19:50 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 21:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 22:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 23:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 24:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 25:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 26:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 27:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 28:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 29:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 30:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 31:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 32:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 33:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 34:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 35:9 Error Semantic error ESE0143: Unresolved reference IUB */
-/* @@? 36:9 Error Semantic error ESE0143: Unresolved reference HomoSap */
-/* @@? 37:9 Error Semantic error ESE0143: Unresolved reference HomoSap */
-/* @@? 38:9 Error Semantic error ESE0143: Unresolved reference HomoSap */
-/* @@? 39:9 Error Semantic error ESE0143: Unresolved reference HomoSap */
-/* @@? 41:26 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 21:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 22:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 23:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 24:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 25:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 26:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 27:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 28:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 29:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 30:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 31:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 32:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 33:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 34:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 35:9 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
+/* @@? 36:9 Error Semantic error ESE0143: Cannot resolve name 'HomoSap'. */
+/* @@? 37:9 Error Semantic error ESE0143: Cannot resolve name 'HomoSap'. */
+/* @@? 38:9 Error Semantic error ESE0143: Cannot resolve name 'HomoSap'. */
+/* @@? 39:9 Error Semantic error ESE0143: Cannot resolve name 'HomoSap'. */
+/* @@? 41:26 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
 /* @@? 47:13 Error Semantic error ESE0173: Access static member 'last' through class 'Random'. */
 /* @@? 47:21 Error Semantic error ESE0173: Access static member 'last' through class 'Random'. */
 /* @@? 47:28 Error Semantic error ESE0173: Access static member 'A' through class 'Random'. */
@@ -154,7 +154,7 @@ function main(): void {
 /* @@? 48:26 Error Semantic error ESE0173: Access static member 'last' through class 'Random'. */
 /* @@? 48:33 Error Semantic error ESE0173: Access static member 'M' through class 'Random'. */
 /* @@? 52:35 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 53:27 Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Char' */
+/* @@? 53:27 Error Semantic error ESE0318: Type 'null' is not assignable to type 'Char'. */
 /* @@? 54:26 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
 /* @@? 71:33 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 72:24 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
@@ -168,4 +168,4 @@ function main(): void {
 /* @@? 112:16 Error Semantic error ESE0173: Access static member 'fastaRepeat' through class 'StringFasta'. */
 /* @@? 113:16 Error Semantic error ESE0173: Access static member 'fastaRandom' through class 'StringFasta'. */
 /* @@? 114:16 Error Semantic error ESE0173: Access static member 'fastaRandom' through class 'StringFasta'. */
-/* @@? 116:36 Error Semantic error ESE0207: 'expected' is a static property of 'StringFasta' */
+/* @@? 116:36 Error Semantic error ESE0207: 'expected' is a static member of 'StringFasta'. */

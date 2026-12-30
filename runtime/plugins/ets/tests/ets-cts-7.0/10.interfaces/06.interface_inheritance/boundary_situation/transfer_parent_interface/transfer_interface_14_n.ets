@@ -16,7 +16,7 @@
 /*---
 desc: Null interfaces and conditional types.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY234660: Conditional types are not supported."
+expected_out: "Syntax error ESY234660: ArkTS does not support conditional types."
 ---*/
 
 interface ParentInterface {

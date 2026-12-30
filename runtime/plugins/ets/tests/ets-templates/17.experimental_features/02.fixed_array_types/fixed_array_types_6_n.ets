@@ -18,7 +18,7 @@ desc: Check fixed array shift method
 tags:
 - negative
 - compile-only
-expected_out: "Semantic error ESE0087: Property 'shift' does not exist on type 'Object'"
+expected_out: "Semantic error ESE0087: Property 'shift' does not exist on type 'Object'."
 ---*/
 
 function main(): void {

@@ -17,7 +17,7 @@
 desc: ES2PANDA_FAIL - 'SyntaxError Unable to merge namespaces 'C', because their modifiers are different.
 tags: [compile-only, negative]
 expected_out: |-
-    Syntax error ESY0006: Unable to merge namespaces 'C', because their modifiers are different.
+    Syntax error ESY0006: Declarations of namespace 'C' have different modifiers.
 ---*/
 
 namespace A {

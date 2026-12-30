@@ -27,4 +27,4 @@ function main()
 }
 
 
-/* @@? 26:5 Error Semantic error ESE0144: Function name 'a' used in the wrong context */
+/* @@? 26:5 Error Semantic error ESE0144: Function 'a' cannot be used here. */

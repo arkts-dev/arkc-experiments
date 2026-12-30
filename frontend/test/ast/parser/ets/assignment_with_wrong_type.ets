@@ -26,4 +26,4 @@ function main()
     let b: B = /* @@ label */a
 }
 
-/* @@@ label Error Semantic error ESE0318: Type '(() => undefined)' cannot be assigned to type 'B' */
+/* @@@ label Error Semantic error ESE0318: Type '(() => undefined)' is not assignable to type 'B'. */

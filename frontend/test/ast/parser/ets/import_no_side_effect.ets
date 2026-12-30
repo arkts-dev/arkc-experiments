@@ -16,4 +16,4 @@
 import /* @@ label1 */'module'
 
 
-/* @@@ label1 Error Syntax error ESY73297: Side-effect imports are not supported. */
+/* @@@ label1 Error Syntax error ESY73297: ArkTS does not support side-effect imports. */

@@ -28,7 +28,7 @@ cases:
           // can't spread a custom array
           let r: MyArray = [...a]
       expected_out: |-
-          Semantic error ESE0318: Type 'Array<String>' cannot be assigned to type 'MyArray'
+          Semantic error ESE0318: Type 'Array<String>' is not assignable to type 'MyArray'.
 
     - decl: |-
           class MyArray<T> extends Array<T> {
@@ -44,7 +44,7 @@ cases:
           // can't spread a custom array
           let r: MyArray<Object> = [...a]
       expected_out: |-
-          Semantic error ESE0318: Type 'Array<String>' cannot be assigned to type 'MyArray<Object>'
+          Semantic error ESE0318: Type 'Array<String>' is not assignable to type 'MyArray<Object>'.
 
     - decl: |-
           class MyArray extends Array<string> {}
@@ -54,7 +54,7 @@ cases:
           // can't spread a tuple of strings to custom array
           let r: MyArray = [...a]
       expected_out: |-
-          Semantic error ESE0318: Type 'Array<String>' cannot be assigned to type 'MyArray'
+          Semantic error ESE0318: Type 'Array<String>' is not assignable to type 'MyArray'.
 
     - decl: |-
           class MyArray<T> extends Array<T> {}
@@ -64,4 +64,4 @@ cases:
           // can't spread a tuple to custom array
           let r: MyArray<Object> = [...a]
       expected_out: |-
-          Semantic error ESE0318: Type 'Array<String|Int>' cannot be assigned to type 'MyArray<Object>'
+          Semantic error ESE0318: Type 'Array<String|Int>' is not assignable to type 'MyArray<Object>'.

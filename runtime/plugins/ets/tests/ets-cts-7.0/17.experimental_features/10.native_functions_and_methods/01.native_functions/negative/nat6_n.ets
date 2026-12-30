@@ -16,7 +16,7 @@
 /*---
 desc: A compile-time error occurs for a native function with ambient declaration
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0143: Unresolved reference declare"
+expected_out: "Semantic error ESE0143: Cannot resolve name 'declare'."
 ---*/
 
 declare native function foo(x: number): void// CTE: native with declare

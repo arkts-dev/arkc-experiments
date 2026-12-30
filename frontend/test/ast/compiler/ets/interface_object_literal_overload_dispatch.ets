@@ -29,4 +29,4 @@ function exercise(handler: OverloadHandler): void {
 
 exercise({ handle: (value: OverloadValue): FirstOverloadValue => new FirstOverloadValue() });
 
-/* @@? 30:20 Error Semantic error ESE0319: Type '(p1: OverloadValue) => FirstOverloadValue' is not compatible with type '(value: FirstOverloadValue) => OverloadValue | (value: SecondOverloadValue) => OverloadValue' at property 'handle' */
+/* @@? 30:20 Error Semantic error ESE0319: Type '(p1: OverloadValue) => FirstOverloadValue' is not assignable to type '(value: FirstOverloadValue) => OverloadValue | (value: SecondOverloadValue) => OverloadValue' for property 'handle'. */

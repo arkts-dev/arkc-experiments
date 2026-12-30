@@ -22,4 +22,4 @@ class D implements J {
     n: number = 1
 }
 
-/* @@? 22:5 Error Semantic error ESE0319: Type 'Double' is not compatible with type 'String' at property 'n' */
+/* @@? 22:5 Error Semantic error ESE0319: Type 'Double' is not assignable to type 'String' for property 'n'. */

@@ -39,17 +39,17 @@ function main() {
 
 
 
-/* @@? 21:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
-/* @@? 22:22 Error Semantic error ESE0143: Unresolved reference TestEnum1 */
+/* @@? 21:5 Error Syntax error ESY0040: Enum declarations are not allowed here. */
+/* @@? 22:22 Error Semantic error ESE0143: Cannot resolve name 'TestEnum1'. */
 
-/* @@? 26:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
-/* @@? 27:22 Error Semantic error ESE0143: Unresolved reference TestEnum2 */
+/* @@? 26:5 Error Syntax error ESY0040: Enum declarations are not allowed here. */
+/* @@? 27:22 Error Semantic error ESE0143: Cannot resolve name 'TestEnum2'. */
 
-/* @@? 31:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
-/* @@? 32:22 Error Semantic error ESE0143: Unresolved reference TestEnum3 */
+/* @@? 31:5 Error Syntax error ESY0040: Enum declarations are not allowed here. */
+/* @@? 32:22 Error Semantic error ESE0143: Cannot resolve name 'TestEnum3'. */
 
-/* @@? 36:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
-/* @@? 37:22 Error Semantic error ESE0143: Unresolved reference TestEnum4 */
+/* @@? 36:5 Error Syntax error ESY0040: Enum declarations are not allowed here. */
+/* @@? 37:22 Error Semantic error ESE0143: Cannot resolve name 'TestEnum4'. */
 /* @@? 19:29 Error Semantic error ESE0326: Cannot cast from 'Char' to 'Byte'. */
 /* @@? 24:30 Error Semantic error ESE0326: Cannot cast from 'Char' to 'Short'. */
 /* @@? 29:28 Error Semantic error ESE0326: Cannot cast from 'Char' to 'Int'. */

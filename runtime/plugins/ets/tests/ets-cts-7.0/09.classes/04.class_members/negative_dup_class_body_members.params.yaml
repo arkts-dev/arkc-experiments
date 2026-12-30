@@ -15,10 +15,10 @@
 class_members:
   - m: "f: int;"
     exp_out: |-
-      "Semantic error ESE0351: Variable 'f' has already been declared."
+      "Semantic error ESE0351: The name 'f' is already declared in this scope."
   - m: "m(): void {}"
     exp_out: |-
-      "Semantic error ESE0130: Function m is already declared."
+      "Semantic error ESE0130: Another overload of 'm' has the same parameter types."
   - m: "class B{}"
     exp_out: |-
       "Semantic error ESE0369: Identifier 'B' has already been declared."
@@ -30,7 +30,7 @@ class_members:
       "Semantic error ESE0369: Identifier 'E' has already been declared."
   - m: "constructor() {}"
     exp_out: |-
-      "Semantic error ESE0130: Function constructor is already declared."
+      "Semantic error ESE0130: Another overload of 'constructor' has the same parameter types."
   - m: "final get age(): int {return 2}; set age(i: int) {}"
     exp_out: |-
-      "Semantic error ESE0130: Function age is already declared."
+      "Semantic error ESE0130: Another overload of 'age' has the same parameter types."

@@ -18,7 +18,7 @@ cases:
   - type: Required
   - type: Awaited
   - type: NonNullable
-    out: "Syntax error ESY0145: Cannot be used as user-defined type."
+    out: "Syntax error ESY0145: This name is reserved and cannot be used for a user-defined type."
   - type: Record
-    out: "Semantic error ESE0350: Class ''Record'' is already defined with different type."
+    out: "Semantic error ESE0350: Class ''Record'' conflicts with another kind of declaration."
   - type: ReturnType

@@ -19,7 +19,7 @@ desc: >-
     causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0136: Method CONSTANT(): "A"|"B" in TestClass not overriding any method
+    Semantic error ESE0136: Method 'CONSTANT(): "A"|"B"' in 'TestClass' does not override any method.
 ---*/
 
 interface InterfaceA {

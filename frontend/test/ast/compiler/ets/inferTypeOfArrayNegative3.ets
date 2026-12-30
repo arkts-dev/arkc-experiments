@@ -16,4 +16,4 @@
 let a = [1, 2, 3]
 a[0] = /* @@ label */"1"
 
-/* @@? 17:22 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 2 */
+/* @@? 17:22 Error Semantic error ESE0046: Assigned value has type 'String'. Expected 'Int'. */

@@ -21,5 +21,5 @@ function assignOther<X extends short, Y extends short>(value: X): void {
     // @SuppressWarnings("W0015")
     let other: Y = /* @@ assigned */value!;
 }
-/* @@@ returned Error Semantic error ESE0091: Type 'X' is not compatible with the enclosing method's return type 'Y' */
-/* @@@ assigned Error Semantic error ESE0318: Type 'X' cannot be assigned to type 'Y' */
+/* @@@ returned Error Semantic error ESE0091: Cannot return a value of type 'X' where 'Y' is required. */
+/* @@@ assigned Error Semantic error ESE0318: Type 'X' is not assignable to type 'Y'. */

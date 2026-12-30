@@ -34,17 +34,17 @@ cases:
 
   - {lit: '1__23.123e12', exp_out: "Syntax error ESY0254: Invalid numeric separator."}
 
-  - {lit: '_123.123e12', exp_out: "Semantic error ESE0143: Unresolved reference _123"}
-  - {lit: '_6.78',       exp_out: "Semantic error ESE0143: Unresolved reference _6"}
+  - {lit: '_123.123e12', exp_out: "Semantic error ESE0143: Cannot resolve name '_123'."}
+  - {lit: '_6.78',       exp_out: "Semantic error ESE0143: Cannot resolve name '_6'."}
 
-  - {lit: '123.123_e12',  exp_out: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."}
-  - {lit: '123_.123e12',  exp_out: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."}
-  - {lit: '123.123e12_',  exp_out: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."}
-  - {lit: '123.123_e12',  exp_out: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."}
-  - {lit: '123.123_e_12', exp_out: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."}
-  - {lit: '5__6.78',      exp_out: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."}
-  - {lit: '6.78_',        exp_out: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."}
-  - {lit: '6_.78',        exp_out: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."}
+  - {lit: '123.123_e12',  exp_out: "Syntax error ESY0250: A numeric literal cannot end with a separator."}
+  - {lit: '123_.123e12',  exp_out: "Syntax error ESY0250: A numeric literal cannot end with a separator."}
+  - {lit: '123.123e12_',  exp_out: "Syntax error ESY0250: A numeric literal cannot end with a separator."}
+  - {lit: '123.123_e12',  exp_out: "Syntax error ESY0250: A numeric literal cannot end with a separator."}
+  - {lit: '123.123_e_12', exp_out: "Syntax error ESY0250: A numeric literal cannot end with a separator."}
+  - {lit: '5__6.78',      exp_out: "Syntax error ESY0250: A numeric literal cannot end with a separator."}
+  - {lit: '6.78_',        exp_out: "Syntax error ESY0250: A numeric literal cannot end with a separator."}
+  - {lit: '6_.78',        exp_out: "Syntax error ESY0250: A numeric literal cannot end with a separator."}
 
   - {lit: '.',           exp_out: "Syntax error ESY0227: Unexpected token '.'."}
   - {lit: '.e',          exp_out: "Syntax error ESY0227: Unexpected token 'e'."}

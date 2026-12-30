@@ -26,4 +26,4 @@ function main() {
     arktest.assertTrue(caught);
 }
 
-/* @@@ recursive Error Semantic error ESE292623: An explicit return type is required for recursive function 'evaluate'. */
+/* @@@ recursive Error Semantic error ESE292623: Recursive function 'evaluate' requires an explicit return type. */

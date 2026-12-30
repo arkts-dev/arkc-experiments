@@ -20,7 +20,7 @@ desc: >-
     parameter rule).
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0136: Method foo(p: never): Int in B not overriding any method
+    Semantic error ESE0136: Method 'foo(p: never): Int' in 'B' does not override any method.
 ---*/
 
 class A {

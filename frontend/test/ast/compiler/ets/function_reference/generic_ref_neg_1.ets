@@ -20,4 +20,4 @@ function main() {
   let bad = apply(gen);
 }
 
-/* @@? 20:19 Error Semantic error ESE655063: Generic function gen requires explicit type arguments when used as a value. */
+/* @@? 20:19 Error Semantic error ESE655063: Generic function 'gen' requires explicit type arguments when used as a value. */

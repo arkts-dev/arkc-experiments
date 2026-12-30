@@ -23,4 +23,4 @@ function main(): void {
     handlerMap.set(2, 1)
 }
 
-/* @@? 23:23 Error Semantic error ESE0046: Type 'Int' is not compatible with type '((p1: Double) => String)' at index 2 */
+/* @@? 23:23 Error Semantic error ESE0046: Argument 2 has type 'Int'. Expected '((p1: Double) => String)'. */

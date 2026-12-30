@@ -62,11 +62,11 @@ function retC() {
 
 /* @@? 26:13 Error Syntax error ESY0227: Unexpected token 'this'. */
 /* @@? 26:17 Error Syntax error ESY0227: Unexpected token '.'. */
-/* @@? 26:25 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 26:25 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 26:25 Error Syntax error ESY0227: Unexpected token '.'. */
-/* @@? 26:37 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 26:37 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 26:37 Error Syntax error ESY0227: Unexpected token '--'. */
-/* @@? 36:28 Error Syntax error ESY97169: Index signatures are not supported. */
-/* @@? 37:36 Error Syntax error ESY97169: Index signatures are not supported. */
-/* @@? 38:34 Error Syntax error ESY97169: Index signatures are not supported. */
-/* @@? 39:32 Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@? 36:28 Error Syntax error ESY97169: Index signatures are not supported here. */
+/* @@? 37:36 Error Syntax error ESY97169: Index signatures are not supported here. */
+/* @@? 38:34 Error Syntax error ESY97169: Index signatures are not supported here. */
+/* @@? 39:32 Error Syntax error ESY97169: Index signatures are not supported here. */

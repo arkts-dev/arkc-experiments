@@ -84,12 +84,12 @@ void Binder::ThrowRedeclaration(const lexer::SourcePosition &pos, const util::St
 {
     bool const type = declType == DeclType::CLASS || declType == DeclType::INTERFACE ||
                       declType == DeclType::ENUM || declType == DeclType::ENUM_LITERAL;
-    ThrowError(pos, type ? diagnostic::ID_REDECLARED : diagnostic::VARIABLE_REDECLARED, {name});
+    ThrowError(pos, type ? diagnostic::IDENTIFIER_REDECLARED : diagnostic::DUPLICATE_BINDING, {name});
 }
 
 void Binder::ThrowLocalRedeclaration(const lexer::SourcePosition &pos, const util::StringView &className) const
 {
-    ThrowError(pos, diagnostic::ID_REDECLARED, {className});
+    ThrowError(pos, diagnostic::IDENTIFIER_REDECLARED, {className});
 }
 
 void Binder::ThrowUnresolvableType(const lexer::SourcePosition &pos, const util::StringView &name) const
@@ -99,7 +99,7 @@ void Binder::ThrowUnresolvableType(const lexer::SourcePosition &pos, const util:
 
 void Binder::ThrowTDZ(const lexer::SourcePosition &pos, const util::StringView &name) const
 {
-    ThrowError(pos, diagnostic::TEMPORAL_DEADZONE, {name});
+    ThrowError(pos, diagnostic::VARIABLE_ACCESS_BEFORE_INITIALIZATION, {name});
 }
 
 void Binder::ThrowInvalidCapture(const lexer::SourcePosition &pos, const util::StringView &name) const
@@ -109,7 +109,7 @@ void Binder::ThrowInvalidCapture(const lexer::SourcePosition &pos, const util::S
 
 void Binder::ThrowPrivateFieldMismatch(const lexer::SourcePosition &pos, const util::StringView &name) const
 {
-    ThrowError(pos, diagnostic::PRIVATE_FIELD_MISMATCH, {name});
+    ThrowError(pos, diagnostic::UNDECLARED_PRIVATE_FIELD, {name});
 }
 
 void Binder::LookupReference(const util::StringView &name)

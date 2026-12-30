@@ -25,7 +25,7 @@ cases:
           }
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: Long): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: Long): undefined' in 'Derived' does not override any method."
 
     # VALUE TYPES, RETURN TYPE
 
@@ -41,7 +41,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'Boolean', incompatible with the base method 'Base.foo' returning 'Double'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'Boolean'. Base method 'Base.foo' requires a return type compatible with 'Double'."
 
     - base: |-
           foo(): void {
@@ -54,7 +54,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'Double', incompatible with the base method 'Base.foo' returning 'undefined'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'Double'. Base method 'Base.foo' requires a return type compatible with 'undefined'."
 
     - base: |-
           foo(): number {
@@ -67,4 +67,4 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'undefined', incompatible with the base method 'Base.foo' returning 'Double'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'undefined'. Base method 'Base.foo' requires a return type compatible with 'Double'."

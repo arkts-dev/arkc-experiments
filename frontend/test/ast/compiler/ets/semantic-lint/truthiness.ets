@@ -47,9 +47,9 @@ function alternatives(n: int | undefined, s: string | undefined, flag: boolean |
     if (/* @@ boxed */value) {}
 }
 
-/* @@@ zero Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
-/* @@@ empty Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
-/* @@@ flag Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
-/* @@@ nullable Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
-/* @@@ boxed Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
-/* @@@ name Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@@ zero Warning Warning W65467: This condition relies on an implicit conversion to boolean. Write an explicit test. */
+/* @@@ empty Warning Warning W65467: This condition relies on an implicit conversion to boolean. Write an explicit test. */
+/* @@@ flag Warning Warning W65467: This condition relies on an implicit conversion to boolean. Write an explicit test. */
+/* @@@ nullable Warning Warning W65467: This condition relies on an implicit conversion to boolean. Write an explicit test. */
+/* @@@ boxed Warning Warning W65467: This condition relies on an implicit conversion to boolean. Write an explicit test. */
+/* @@@ name Warning Warning W65467: This condition relies on an implicit conversion to boolean. Write an explicit test. */

@@ -22,7 +22,7 @@ cases:
       use: |-
           cls.foo<number>(null, 1)
       stdout: |-
-        "Semantic error ESE0046: Type 'null' is not compatible with type 'Double' at index 1"
+        "Semantic error ESE0046: Argument 1 has type 'null'. Expected 'Double'."
     
     - decl: |-
         class Cls {
@@ -34,7 +34,7 @@ cases:
           let a = 42
           cls.foo<number>(a, new Object())
       stdout: |-
-        "Semantic error ESE0046: Type 'Object' is not compatible with type 'Double' at index 2"
+        "Semantic error ESE0046: Argument 2 has type 'Object'. Expected 'Double'."
 
     - decl: |-
         class Cls {
@@ -46,4 +46,4 @@ cases:
       use: |-
         let v = cls.foo<function, function>((p: number): number => p * p, (p: number): number => p + p)
       stdout: |-
-        "Semantic error ESE655063: Generic function foo requires explicit type arguments when used as a value."         
+        "Semantic error ESE655063: Generic function 'foo' requires explicit type arguments when used as a value."

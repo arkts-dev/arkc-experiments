@@ -18,4 +18,4 @@ interface Left<T, U> extends Pair<T, U> {}
 interface Right<T, U> extends Pair<U, T> {}
 interface Both extends Left<int, string>, /* @@ conflict */Right<int, string> {}
 
-/* @@@ conflict Error Semantic error ESE0181: Implements generic interface 'Pair<A,B>' with different instantiations. */
+/* @@@ conflict Error Semantic error ESE0181: Interface 'Pair<A,B>' is inherited with different type arguments. */

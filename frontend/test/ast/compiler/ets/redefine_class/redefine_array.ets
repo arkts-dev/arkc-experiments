@@ -21,4 +21,4 @@ export class Array<T> /* @@ label */{
     a: T
 }
 
-/* @@@ label Error Semantic error ESE0349: Class 'Array' is already defined. */
+/* @@@ label Error Semantic error ESE0349: Class 'Array' is already declared. */

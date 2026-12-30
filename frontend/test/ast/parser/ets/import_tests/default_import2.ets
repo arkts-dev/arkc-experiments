@@ -16,4 +16,4 @@
 /* @@ label */import default_imported from "import_tests/modules/missing_default_export";
 
 
-/* @@@ label Error Semantic error ESE0358: Cannot find default imported element in the target */
+/* @@@ label Error Semantic error ESE0358: The imported module has no default export. */

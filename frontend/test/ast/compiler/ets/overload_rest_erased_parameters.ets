@@ -34,8 +34,8 @@ class ThrowingReader {
     read(...value: string[]): string { return "second"; }
 }
 
-/* @@? 18:5 Error Semantic error ESE0131: Function read with this assembly signature already declared. */
-/* @@? 22:12 Error Semantic error ESE0131: Function read with this assembly signature already declared. */
-/* @@? 26:5 Error Semantic error ESE0131: Function read with this assembly signature already declared. */
-/* @@? 30:5 Error Semantic error ESE0131: Function read with this assembly signature already declared. */
-/* @@? 34:5 Error Semantic error ESE0131: Function read with this assembly signature already declared. */
+/* @@? 18:5 Error Semantic error ESE0131: Another overload of 'read' has the same runtime parameter types. */
+/* @@? 22:12 Error Semantic error ESE0131: Another overload of 'read' has the same runtime parameter types. */
+/* @@? 26:5 Error Semantic error ESE0131: Another overload of 'read' has the same runtime parameter types. */
+/* @@? 30:5 Error Semantic error ESE0131: Another overload of 'read' has the same runtime parameter types. */
+/* @@? 34:5 Error Semantic error ESE0131: Another overload of 'read' has the same runtime parameter types. */

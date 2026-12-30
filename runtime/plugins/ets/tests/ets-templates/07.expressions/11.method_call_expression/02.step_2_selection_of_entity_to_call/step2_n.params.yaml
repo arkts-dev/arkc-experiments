@@ -30,7 +30,7 @@ cases:
           let c: C = new C()
           arktest.assertEQ( c.met(0.0),  "n" )
       expected_out: |-
-          Semantic error ESE0131: Function met with this assembly signature already declared.
+          Semantic error ESE0131: Another overload of 'met' has the same runtime parameter types.
 
     - decl: |-
           class C {
@@ -52,4 +52,4 @@ cases:
           let c: C = new C()
           arktest.assertEQ( c.met(),  "n" )
       expected_out: |-
-          Semantic error ESE0131: Function met with this assembly signature already declared.
+          Semantic error ESE0131: Another overload of 'met' has the same runtime parameter types.

@@ -11,4 +11,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
- Semantic error ESE0130: Function constructor is already declared.
+ Semantic error ESE0130: Another overload of 'constructor' has the same parameter types.

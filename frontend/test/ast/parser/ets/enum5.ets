@@ -19,6 +19,6 @@ enum MissingCommaEnum {
 /* @@ label1 */}
 
 
-/* @@@ label Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
-/* @@@ label Error Semantic error ESE0143: Unresolved reference Green */
+/* @@@ label Error Syntax error ESY0229: Expected ',' or '}'. */
+/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'Green'. */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token '}'. */

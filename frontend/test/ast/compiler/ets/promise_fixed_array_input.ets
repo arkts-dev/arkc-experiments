@@ -22,8 +22,8 @@ async function check(slots: FixedArray<int | undefined>) {
     Promise.race<int>(/* @@ raceArg */slots);
 }
 
-/* @@@ read Error Semantic error ESE0318: Type 'Int|undefined' cannot be assigned to type 'Int' */
-/* @@@ allArg Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'Iterable<PromiseLike<Int>|Int>' at index 1 */
-/* @@@ settledArg Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'Iterable<PromiseLike<Int>|Int>' at index 1 */
-/* @@@ anyArg Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'Iterable<PromiseLike<Int>|Int>' at index 1 */
-/* @@@ raceArg Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'Iterable<PromiseLike<Int>|Int>' at index 1 */
+/* @@@ read Error Semantic error ESE0318: Type 'Int|undefined' is not assignable to type 'Int'. */
+/* @@@ allArg Error Semantic error ESE0046: Argument 1 has type 'FixedArray<(Int|undefined)>'. Expected 'Iterable<PromiseLike<Int>|Int>'. */
+/* @@@ settledArg Error Semantic error ESE0046: Argument 1 has type 'FixedArray<(Int|undefined)>'. Expected 'Iterable<PromiseLike<Int>|Int>'. */
+/* @@@ anyArg Error Semantic error ESE0046: Argument 1 has type 'FixedArray<(Int|undefined)>'. Expected 'Iterable<PromiseLike<Int>|Int>'. */
+/* @@@ raceArg Error Semantic error ESE0046: Argument 1 has type 'FixedArray<(Int|undefined)>'. Expected 'Iterable<PromiseLike<Int>|Int>'. */

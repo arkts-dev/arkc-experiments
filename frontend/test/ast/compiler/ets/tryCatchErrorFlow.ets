@@ -24,4 +24,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0034: A try statement can have only one catch clause. */
+/* @@@ label Error Semantic error ESE0034: A 'try' statement can have only one 'catch' clause. */

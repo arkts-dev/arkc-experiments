@@ -17,7 +17,7 @@ cases:
     function: |-
       override abstract foo(): int;
     error: |-
-      Semantic error ESE0047: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier.
+      Semantic error ESE0047: An abstract method cannot be 'private', 'override', 'static', 'final' or 'native'.
 
   - modifier: "override"
     function: |-
@@ -33,4 +33,4 @@ cases:
         return 5;
       }
     error: |-
-      Semantic error ESE0077: Invalid method modifier(s): a static method can't have abstract, final or override modifier.
+      Semantic error ESE0077: A static method cannot be 'abstract', 'final' or 'override'.

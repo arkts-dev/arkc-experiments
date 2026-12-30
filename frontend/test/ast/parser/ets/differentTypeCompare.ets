@@ -22,4 +22,4 @@ function main(): void {
 
     foo(/* @@ label */a == b);
 }
-/* @@? 23:23 Warning Warning W378312: This test is always false. */
+/* @@? 23:23 Warning Warning W378312: This condition is always false. */

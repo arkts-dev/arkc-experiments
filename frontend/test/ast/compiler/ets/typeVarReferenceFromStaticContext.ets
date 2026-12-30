@@ -20,4 +20,4 @@ class Klass<T> {
 }
 
 
-/* @@@ label Error Semantic error ESE0288: Cannot make a static reference to the non-static type T */
+/* @@@ label Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'. */

@@ -19,4 +19,4 @@ function main(): void {
 }
 
 
-/* @@? 18:40 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 18:40 Error Syntax error ESY0138: Expected a type. */

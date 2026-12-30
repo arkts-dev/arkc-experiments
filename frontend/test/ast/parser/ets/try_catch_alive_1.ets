@@ -67,6 +67,6 @@ function foo5(): int {
     }
 }
 
-/* @@@ label Warning Warning W0021: Finally clause cannot complete normally */
+/* @@@ label Warning Warning W0021: The 'finally' clause cannot complete normally. */
 
 /* @@? 28:15 Warning Warning W0026: Unreachable statement. */

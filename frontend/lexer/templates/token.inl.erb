@@ -25,7 +25,7 @@ const char *TokenToString(TokenType type)  // NOLINT(readability-function-size)
             return "<%= token.string %>";
 %   end
         case TokenType::LITERAL_IDENT:
-            return "identification literal";
+            return "identifier";
         case TokenType::LITERAL_NUMBER:
             return "number literal";
         case TokenType::LITERAL_STRING:
@@ -33,7 +33,7 @@ const char *TokenToString(TokenType type)  // NOLINT(readability-function-size)
         case TokenType::LITERAL_CHAR:
             return "char literal";
         case TokenType::EOS:
-            return "end of stream";
+            return "end of file";
         default:
             ES2PANDA_UNREACHABLE();
     }

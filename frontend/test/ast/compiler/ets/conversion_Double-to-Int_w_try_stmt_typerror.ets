@@ -22,5 +22,5 @@ function getD(d : double): Int {
 function main(): void { }
 
 
-/* @@@ label Error Semantic error ESE0091: Type 'Double' is not compatible with the enclosing method's return type 'Int' */
-/* @@@ label1 Error Semantic error ESE0091: Type 'Double' is not compatible with the enclosing method's return type 'Int' */
+/* @@@ label Error Semantic error ESE0091: Cannot return a value of type 'Double' where 'Int' is required. */
+/* @@@ label1 Error Semantic error ESE0091: Cannot return a value of type 'Double' where 'Int' is required. */

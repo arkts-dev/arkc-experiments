@@ -24,5 +24,5 @@ function main(): void {
 }
 
 
-/* @@? 22:11 Error Semantic error ESE0199: Only constant expression allowed for element access on tuples. */
-/* @@? 23:11 Error Semantic error ESE0199: Only constant expression allowed for element access on tuples. */
+/* @@? 22:11 Error Semantic error ESE0199: A tuple index must be a constant expression. */
+/* @@? 23:11 Error Semantic error ESE0199: A tuple index must be a constant expression. */

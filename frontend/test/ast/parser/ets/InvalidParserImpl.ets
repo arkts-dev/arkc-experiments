@@ -22,6 +22,6 @@ function fun(this: A) {}
 
 class int {}
 
-/* @@? 17:12 Error Syntax error ESY0058: Getter must not have formal parameters. */
-/* @@? 18:12 Error Syntax error ESY0063: Setter must have exactly one formal parameter. */
-/* @@? 23:7 Error Syntax error ESY0295: int is a predefined type, cannot be used as an identifier */
+/* @@? 17:12 Error Syntax error ESY0058: A getter cannot declare parameters. */
+/* @@? 18:12 Error Syntax error ESY0063: A setter must have exactly one parameter. */
+/* @@? 23:7 Error Syntax error ESY0295: 'int' is a predefined type and cannot be used as an identifier. */

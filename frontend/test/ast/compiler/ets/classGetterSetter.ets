@@ -57,4 +57,4 @@ function main() {
     arktest.assertEQ(a2.my_field, a2.get_field())
 }
 
-/* @@? 34:5 Error Semantic error ESE129829: 'my_field' is defined as an accessor in class 'A', but is overridden here in 'B' as an instance property. */
+/* @@? 34:5 Error Semantic error ESE129829: Accessor 'my_field' in 'A' cannot be overridden by a field in 'B'. */

@@ -19,8 +19,8 @@ desc: >-
     while an overriding field is marked as readonly.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0337: Cannot implement interface InterfaceA:
-    property 'CONSTANT' must have a setter, but the implementation is readonly
+    Semantic error ESE0337: Interface 'InterfaceA' requires a setter for property 'CONSTANT'. The implementation is readonly.
+
 ---*/
 
 interface InterfaceA {

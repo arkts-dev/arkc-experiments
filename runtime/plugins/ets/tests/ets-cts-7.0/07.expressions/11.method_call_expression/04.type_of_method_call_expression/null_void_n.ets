@@ -19,7 +19,7 @@ tags:
     - compile-only
     - negative
 expected_out: |-
-    Semantic error ESE0091: Type 'null' is not compatible with the enclosing method's return type 'undefined'
+    Semantic error ESE0091: Cannot return a value of type 'null' where 'undefined' is required.
 ---*/
 
 class A {

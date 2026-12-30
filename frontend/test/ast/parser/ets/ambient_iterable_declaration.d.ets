@@ -19,4 +19,4 @@ class C {
 }
 
 
-/* @@@ label Error Semantic error ESE0096: Method '$_iterator' must return a type that implements Iterator. */
+/* @@@ label Error Semantic error ESE0096: Method '$_iterator' must return a type implementing 'Iterator'. */

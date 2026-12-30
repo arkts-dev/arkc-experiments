@@ -23,4 +23,4 @@ final class B extends A {
 }
 
 
-/* @@? 22:21 Error Semantic error ESE0141: 'B.fn' returns 'Int', incompatible with the base method 'A.fn' returning 'undefined'. */
+/* @@? 22:21 Error Semantic error ESE0141: 'B.fn' returns 'Int'. Base method 'A.fn' requires a return type compatible with 'undefined'. */

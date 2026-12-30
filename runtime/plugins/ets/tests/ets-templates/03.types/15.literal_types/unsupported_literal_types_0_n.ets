@@ -14,7 +14,7 @@ limitations under the License.
 ---*/
 
 {% for v in values %}
-{% set response = v.response | default("Syntax error ESY0138: Invalid Type.") %}
+{% set response = v.response | default("Syntax error ESY0138: Expected a type.") %}
 /*---
 desc: >-
     Literal types are aligned with some ArkTS literals (see Literals).

@@ -33,5 +33,5 @@ function main(): void {
 }
 
 
-/* @@? 19:3 Error Semantic error ESE0069: Source element type 'String' is not assignable to the loop iterator type 'Int'. */
-/* @@@ label Error Semantic error ESE0069: Source element type 'Double' is not assignable to the loop iterator type 'Float'. */
+/* @@? 19:3 Error Semantic error ESE0069: Element type 'String' is not assignable to loop variable type 'Int'. */
+/* @@@ label Error Semantic error ESE0069: Element type 'Double' is not assignable to loop variable type 'Float'. */

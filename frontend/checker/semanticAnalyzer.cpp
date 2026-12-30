@@ -431,18 +431,19 @@ static void CheckOverriddenFieldImpl(ir::ClassProperty *st, Checker *checker, ir
     checker->Analyzer().CheckNode(propNode);
 
     if (st->HasAnnotations()) {
-        checker->LogError(diagnostic::CANNOT_ANNOTATE, {propVar->Declaration()->Name(), superTypeName}, st->Start());
+        checker->LogError(diagnostic::ANNOTATION_ON_OVERRIDDEN_FIELD, {propVar->Declaration()->Name(), superTypeName},
+                          st->Start());
     }
 
     if (st->HasAnyModifier(ir::ModifierFlags::PRIVATE) ||
         st->HasAnyModifier(ir::ModifierFlags::PROTECTED) != propNode->HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
-        checker->LogError(diagnostic::ACCESS_MODIFIER_MISMATCH,
+        checker->LogError(diagnostic::FIELD_ACCESS_MODIFIER_MISMATCH,
                           {st->Id()->Name(), classDef->Ident()->Name(), superTypeName}, st->Start());
     }
 
     if (!ContainsTypeError(propVar->TsType()) && !ContainsTypeError(st->TsType()) &&
         !checker->Relation()->IsIdenticalTo(propVar->TsType(), st->TsType())) {
-        checker->LogError(diagnostic::INCOMPATIBLE_TYPE_FOR_OVERRIDE,
+        checker->LogError(diagnostic::FIELD_OVERRIDE_TYPE_MISMATCH,
                           {st->Id()->Name(), classDef->Ident()->Name(), st->TsType(), superTypeName, propVar->TsType()},
                           st->Start());
     }
@@ -465,8 +466,8 @@ static void CheckOverriddenField(ir::ClassProperty *st, Checker *checker, ir::Cl
 
     if (superType == nullptr) {
         if (st->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
-            checker->LogError(diagnostic::OVERRIDE_NOT_IN_BASE, {classDef->Super()->TsType()->AsObjectType()->Name()},
-                              st->Start());
+            checker->LogError(diagnostic::FIELD_OVERRIDE_WITHOUT_BASE_FIELD,
+                              {classDef->Super()->TsType()->AsObjectType()->Name()}, st->Start());
         }
         ES2PANDA_ASSERT(st->BasePropertyVar() == nullptr);
         return;
@@ -483,9 +484,6 @@ static void CheckOverriddenField(ir::ClassProperty *st, Checker *checker, ir::Cl
 static void CheckFieldOverride(ir::ClassProperty *st, Checker *checker)
 {
     if (st->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        if (st->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
-            checker->LogError(diagnostic::STATIC_OVERRIDE, {st->Id()->Name()}, st->Start());
-        }
         return;
     }
 
@@ -498,7 +496,7 @@ static void CheckFieldOverride(ir::ClassProperty *st, Checker *checker)
     util::StringView subClassName = classDef->Ident()->Name();
     if (classDef->Super() == nullptr) {
         if (st->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
-            checker->LogError(diagnostic::OVERRIDE_NOT_EXTENDS, {subClassName}, st->Start());
+            checker->LogError(diagnostic::FIELD_OVERRIDE_WITHOUT_BASE_CLASS, {subClassName}, st->Start());
         }
         return;
     }
@@ -549,7 +547,7 @@ checker::Type *NodeChecker::Check(ir::ClassProperty *st)
     st->SetTsType(propertyType);
 
     if (st->HasAnyModifier(ir::ModifierFlags::DEFINITE) && !checker->Relation()->IsDisjointFromNullish(propertyType)) {
-        checker->LogError(diagnostic::LATE_INITIALIZATION_FIELD_HAS_INVALID_TYPE, st->TypeAnnotation()->Start());
+        checker->LogError(diagnostic::NULLISH_LATE_FIELD, st->TypeAnnotation()->Start());
     }
     CheckFieldOverride(st, checker);
 
@@ -562,7 +560,7 @@ checker::Type *NodeChecker::Check(ir::ClassStaticBlock *st)
 
     auto *owner = util::Helpers::GetContainingObjectType(st);
     if (owner != nullptr && owner->HasObjectFlag(ObjectFlags::INNER)) {
-        checker->LogError(diagnostic::STATIC_INIT_IN_NESTED_CLASS, {}, st->Start());
+        checker->LogError(diagnostic::STATIC_INITIALIZER_IN_INNER_CLASS, {}, st->Start());
         st->SetTsType(checker->GlobalTypeError());
         return st->TsType();
     }
@@ -681,7 +679,7 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
                                     ir::ModifierFlags::OVERRIDE | ir::ModifierFlags::FINAL | ir::ModifierFlags::STATIC;
 
     if (node->HasAnyModifier(ir::ModifierFlags::ABSTRACT) && (node->Modifiers() & notValidInAbstract) != 0U) {
-        checker->LogError(diagnostic::ABSTRACT_METHOD_INVALID_MODIFIER, {}, node->Start());
+        checker->LogError(diagnostic::INVALID_ABSTRACT_METHOD_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
         return;
     }
@@ -693,14 +691,15 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
          (!node->Function()->HasBody() &&
           !node->HasAnyModifier(ir::ModifierFlags::NATIVE | ir::ModifierFlags::DECLARE))) &&
         !abstractOwner) {
-        checker->LogError(diagnostic::ABSTRACT_IN_CONCRETE, {node->Function()->Id()->Name()}, node->Start());
+        checker->LogError(diagnostic::ABSTRACT_METHOD_IN_CONCRETE_CLASS, {node->Function()->Id()->Name()},
+                          node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
 
     auto const notValidInFinal = ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::STATIC;
 
     if (node->HasAnyModifier(ir::ModifierFlags::FINAL) && (node->Modifiers() & notValidInFinal) != 0U) {
-        checker->LogError(diagnostic::FINAL_METHOD_INVALID_MODIFIER, {}, node->Start());
+        checker->LogError(diagnostic::INVALID_FINAL_METHOD_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
 
@@ -708,7 +707,7 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
     auto const notValidInStatic = ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::OVERRIDE;
 
     if (node->HasAnyModifier(ir::ModifierFlags::STATIC) && (node->Modifiers() & notValidInStatic) != 0U) {
-        checker->LogError(diagnostic::STATIC_METHOD_INVALID_MODIFIER, {}, node->Start());
+        checker->LogError(diagnostic::INVALID_STATIC_METHOD_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
 }
@@ -777,7 +776,7 @@ checker::Type *NodeChecker::Check(ir::SpreadElement *expr)
     if (!CheckSpreadOperand(checker, expr, exprType)) {
         if (!exprType->IsTypeError()) {
             // Don't duplicate error messages for the same error
-            checker->LogError(diagnostic::SPREAD_OF_INVALID_TYPE, {exprType}, expr->Start());
+            checker->LogError(diagnostic::INVALID_SPREAD_OPERAND, {exprType}, expr->Start());
         }
         expr->SetResolvedSpread(ir::SpreadElement::ResolvedSpreadKind::INVALID, checker->GlobalTypeError(),
                                 checker->GlobalTypeError());
@@ -800,7 +799,7 @@ checker::Type *NodeChecker::Check(ir::IntrinsicNode *node)
     if (auto *info = ir::GetIntrinsicInfoFor(node); LIKELY(info != nullptr)) {
         return info->Check(checker, node);
     }
-    checker->LogError(diagnostic::INVALID_INTRINSIC, {}, node->Start());
+    checker->LogError(diagnostic::UNKNOWN_INTRINSIC, {}, node->Start());
     return node->SetTsType(checker->GlobalTypeError());
 }
 
@@ -838,7 +837,7 @@ static bool CheckArrayClass(Checker *checker, Type *type, ir::Expression const *
     if (!type->IsArrayType() || RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(type->AsArrayType())) {
         return true;
     }
-    checker->LogError(diagnostic::FIXED_ARRAY_ELEMENT_CLASS_UNKNOWN, {type}, expr->Start());
+    checker->LogError(diagnostic::UNKNOWN_FIXED_ARRAY_ELEMENT_CLASS, {type}, expr->Start());
     return false;
 }
 
@@ -850,7 +849,7 @@ bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir::Expre
     // A bound on the container does not identify the array class to allocate.
     auto *container = signature->RestVar()->TsType();
     if (container->IsTypeParameter()) {
-        checker->LogError(diagnostic::FIXED_ARRAY_ELEMENT_CLASS_UNKNOWN, {container}, expr->Start());
+        checker->LogError(diagnostic::UNKNOWN_FIXED_ARRAY_ELEMENT_CLASS, {container}, expr->Start());
         return false;
     }
     return CheckArrayClass(checker, signature->RestContainer(), expr);
@@ -896,13 +895,13 @@ static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassIns
     FORWARD_TYPE_ERROR(checker, calleeType, expr->GetTypeRef());
 
     if (calleeType->IsUnionType()) {
-        return checker->TypeError(expr->GetTypeRef(), diagnostic::UNION_NONCONSTRUCTIBLE, expr->Start());
+        return checker->TypeError(expr->GetTypeRef(), diagnostic::NONCONSTRUCTIBLE_UNION, expr->Start());
     }
     if (!ir::NewClassInstanceExpression::TypeIsAllowedForInstantiation(calleeType)) {
-        return checker->TypeError(expr->GetTypeRef(), diagnostic::CALLEE_NONCONSTRUCTIBLE, {calleeType}, expr->Start());
+        return checker->TypeError(expr->GetTypeRef(), diagnostic::NONCONSTRUCTIBLE_TYPE, {calleeType}, expr->Start());
     }
     if (!calleeType->IsObjectType()) {
-        return checker->TypeError(expr->GetTypeRef(), diagnostic::EXPR_NONCONSTRUCTIBLE, {}, expr->Start());
+        return checker->TypeError(expr->GetTypeRef(), diagnostic::NONCONSTRUCTIBLE_EXPRESSION, {}, expr->Start());
     }
 
     auto calleeObj = calleeType->AsObjectType();
@@ -979,7 +978,7 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
         }
         bool validSize = checker->ValidateArrayIndex(expr->GetArguments()[0]);
         if (expr->GetArguments().size() > 2U) {
-            checker->LogError(diagnostic::PARAM_COUNT_MISMATCH, {"1 to 2 arguments", expr->GetArguments().size()},
+            checker->LogError(diagnostic::ARGUMENT_COUNT_MISMATCH, {"1 to 2 arguments", expr->GetArguments().size()},
                               expr->Start());
             return checker->InvalidateType(expr);
         }
@@ -995,7 +994,7 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
             FORWARD_TYPE_ERROR(checker, value->TsType(), expr);
             auto *element = type->AsArrayType()->ElementType();
             AssignmentContext assignment(checker->Relation(), value, value->TsType(), element, value->Start(),
-                                         {{diagnostic::INVALID_ASSIGNMNENT, {value->TsType(), element}}});
+                                         {{diagnostic::ASSIGNMENT_TYPE_MISMATCH, {value->TsType(), element}}});
             if (!assignment.IsAssignable()) {
                 return checker->InvalidateType(expr);
             }
@@ -1162,18 +1161,19 @@ static bool CheckElement(Checker *checker, Type *const preferredType,
 
         auto *const compareType = tupleType->GetTypeAtIndex(idx);
         if (compareType == nullptr) {
-            checker->LogError(diagnostic::TUPLE_SIZE_MISMATCH, {tupleType->GetTupleSize()}, currentElement->Start());
+            checker->LogError(diagnostic::TOO_MANY_TUPLE_ELEMENTS, {tupleType->GetTupleSize()},
+                              currentElement->Start());
             return false;
         }
 
         auto ctx = AssignmentContext(checker->Relation(), currentElement, elementType, compareType,
-                                     currentElement->Start(), {{diagnostic::TUPLE_UNASSIGNABLE_ARRAY, {idx}}});
+                                     currentElement->Start(), {{diagnostic::TUPLE_ELEMENT_TYPE_MISMATCH, {idx}}});
         return ctx.IsAssignable();
     }
 
     auto *targetType = checker->GetElementTypeOfArray(preferredType);
     auto ctx = AssignmentContext(checker->Relation(), currentElement, elementType, targetType, currentElement->Start(),
-                                 {{diagnostic::ARRAY_ELEMENT_INIT_TYPE_INCOMPAT, {idx, elementType, targetType}}});
+                                 {{diagnostic::ARRAY_ELEMENT_TYPE_MISMATCH, {idx, elementType, targetType}}});
     return ctx.IsAssignable();
 }
 
@@ -1350,7 +1350,7 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
     }
 
     if (!IsArrayExpressionValidInitializerForType(checker, preferredType)) {
-        checker->LogError(diagnostic::UNEXPECTED_ARRAY, {checker->ExpectedType(expr)}, expr->Start());
+        checker->LogError(diagnostic::INVALID_ARRAY_LITERAL_TARGET, {checker->ExpectedType(expr)}, expr->Start());
         return checker->InvalidateType(expr);
     }
 
@@ -1364,7 +1364,7 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
     }
 
     if (preferredType == nullptr) {
-        return checker->TypeError(expr, diagnostic::UNRESOLVABLE_ARRAY, expr->Start());
+        return checker->TypeError(expr, diagnostic::ARRAY_TYPE_INFERENCE_FAILED, expr->Start());
     }
 
     if (!CheckArrayClass(checker, preferredType, expr)) {
@@ -1773,7 +1773,7 @@ static bool IsInvalidArrayMemberAssignment(ir::AssignmentExpression *expr, Check
         }
 
         if (objectType->HasTypeFlag(TypeFlag::READONLY)) {
-            checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {}, expr->Left()->Start());
+            checker->LogError(diagnostic::READONLY_ELEMENT_WRITE, {}, expr->Left()->Start());
             return true;
         }
     }
@@ -1873,7 +1873,7 @@ static void ValidateNamespaceProperty(Checker *checker, varbinder::Variable *pro
             ES2PANDA_ASSERT(property != nullptr);
         } else if (auto *parent = ident->Parent();
                    parent->IsMemberExpression() && parent->AsMemberExpression()->Object()->IsSuperExpression()) {
-            checker->LogError(diagnostic::SUPER_NOT_ACCESSIBLE, {ident->Name()}, ident->Start());
+            checker->LogError(diagnostic::FIELD_ACCESS_THROUGH_SUPER, {ident->Name()}, ident->Start());
             checker->Expect(parent, checker->GlobalTypeError());
             return;
         }
@@ -1933,7 +1933,7 @@ static void ValidateResolvedProperty(Checker *checker, varbinder::LocalVariable 
 
     auto *newProp = target->GetProperty(checker, ident->Name(), newFlags, ident);
     if (newProp == nullptr) {
-        checker->LogError(diagnostic::PROPERTY_NONEXISTENT, {ident->Name(), target->Name()}, ident->Start());
+        checker->LogError(diagnostic::PROPERTY_NOT_FOUND, {ident->Name(), target->Name()}, ident->Start());
         return;
     }
 
@@ -1942,12 +1942,12 @@ static void ValidateResolvedProperty(Checker *checker, varbinder::LocalVariable 
     if (checker->IsVariableStatic(newProp)) {
         const auto *declaringType =
             newProp->IsLocalVariable() ? GetStaticPropertyDeclType(newProp->AsLocalVariable()) : nullptr;
-        checker->LogError(diagnostic::PROP_IS_STATIC,
+        checker->LogError(diagnostic::STATIC_MEMBER_AS_INSTANCE,
                           {ident->Name(), declaringType != nullptr ? declaringType : target}, ident->Start());
         return;
     }
 
-    checker->LogError(diagnostic::PROP_NOT_STATIC, {ident->Name(), target->Name()}, ident->Start());
+    checker->LogError(diagnostic::INSTANCE_MEMBER_AS_STATIC, {ident->Name(), target->Name()}, ident->Start());
 }
 
 static bool IsUsedAsCall(const ir::Expression *expr)
@@ -2080,7 +2080,7 @@ static bool CheckReadonlyFieldWrite(Checker *checker, ir::AstNode const *field, 
                   withoutAssertions(target->AsMemberExpression()->Object())->IsThisExpression();
     }
     if (!allowed) {
-        checker->LogError(diagnostic::FIELD_ASSIGN_TO_READONLY, {field->AsClassProperty()->Id()->Name()}, position);
+        checker->LogError(diagnostic::ASSIGN_TO_READONLY_FIELD, {field->AsClassProperty()->Id()->Name()}, position);
     }
     return allowed;
 }
@@ -2135,7 +2135,7 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
                            : ResolveExtensionAccessor(checker, expression, extensions, AccessorKind::GETTER);
         if (getter == nullptr) {
             if (!hasGetter) {
-                checker->LogError(diagnostic::READ_FROM_WRITEONLY_PROP, {}, position);
+                checker->LogError(diagnostic::READ_WITHOUT_GETTER, {}, position);
             }
             return nullptr;
         }
@@ -2161,9 +2161,9 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
             // make the property readonly, and a fallback probe must not retain
             // diagnostics from an extension that the ordinary operation replaces.
             if (!hasOrdinarySetter && !hasExtensionSetter) {
-                checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, position);
+                checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROPERTY, {}, position);
             } else if (extracted != nullptr && !extracted->IsTypeError() && !hasOrdinarySetter) {
-                checker->LogError(diagnostic::NO_MATCHING_SIG_2, {"setter"}, position);
+                checker->LogError(diagnostic::NO_MATCHING_SIGNATURE, {"setter"}, position);
             }
             return nullptr;
         }
@@ -2179,12 +2179,12 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
     }
     if (getter != nullptr && getter->IsExtensionAccessor() && expression->Parent()->IsCallExpression() &&
         expression->Parent()->AsCallExpression()->Callee() == expression) {
-        checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, expression->Start());
+        checker->LogError(diagnostic::EXTENSION_ACCESSOR_AS_CALL, {}, expression->Start());
         return nullptr;
     }
     if (getter != nullptr && setter != nullptr &&
         !checker->Relation()->IsAssignableTo(getter->ReturnType(), setter->Params().back()->TsType())) {
-        checker->LogError(diagnostic::INVALID_ASSIGNMNENT_2,
+        checker->LogError(diagnostic::GETTER_SETTER_TYPE_MISMATCH,
                           {getter->ReturnType(), setter->Params().back()->TsType()}, expression->Start());
     }
     expression->SetAccessors(checker->Allocator()->New<AccessorResolution>(getter, setter));
@@ -2333,7 +2333,7 @@ static void CheckDerivedStaticMemberAccess(Checker *checker, const varbinder::Va
         return;
     }
 
-    checker->LogDiagnostic(diagnostic::STATIC_PROP_INHERITANCE, {ident->Name(), declaringType}, ident->Start());
+    checker->LogDiagnostic(diagnostic::INHERITED_STATIC_MEMBER_ACCESS, {ident->Name(), declaringType}, ident->Start());
 }
 
 // checker->NOLINTNEXTLINE(readability-function-size)
@@ -2379,14 +2379,14 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
                                 ? ResolvedKind::EXTENSION_ACCESSOR
                                 : ResolvedKind::EXTENSION_FUNCTION;
         if (resolvedKind == ResolvedKind::EXTENSION_ACCESSOR && IsUsedAsCall(memberExpr)) {
-            checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, memberExpr->Start());
+            checker->LogError(diagnostic::EXTENSION_ACCESSOR_AS_CALL, {}, memberExpr->Start());
             return resolveRes;
         }
         // LEGACY: without a declared member, f(x.ext) considers the extension function as a value,
         // but a standalone x.ext is rejected. Preserve the applied receiver in that diagnostic.
         if (resolvedKind == ResolvedKind::EXTENSION_FUNCTION && !memberExpr->Parent()->IsCallExpression()) {
-            checker->LogError(diagnostic::PROPERTY_NONEXISTENT,
-                              {memberExpr->Property()->AsIdentifier()->Name(), target}, memberExpr->Property()->Start());
+            checker->LogError(diagnostic::PROPERTY_NOT_FOUND, {memberExpr->Property()->AsIdentifier()->Name(), target},
+                              memberExpr->Property()->Start());
             return resolveRes;
         }
         resolveRes.push_back({globalFunctionVar, resolvedKind});
@@ -2444,7 +2444,7 @@ static bool IsInvalidMethodAssignment(const ir::AssignmentExpression *const expr
                 return false;
             }
         }
-        checker->LogError(diagnostic::METHOD_ASSIGNMENT, left->Start());
+        checker->LogError(diagnostic::ASSIGN_TO_METHOD, left->Start());
         return true;
     }
     return false;
@@ -2515,7 +2515,7 @@ static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable,
     const bool isReadonlyVariable =
         variable->Declaration()->IsReadonlyDecl() || variable->HasFlag(varbinder::VariableFlags::READONLY);
     if (isConstVariable || isReadonlyVariable) {
-        std::string_view fieldType = isConstVariable ? "constant" : "readonly";
+        const auto name = target->IsIdentifier() ? target->AsIdentifier()->Name() : variable->Name();
         auto const *function = util::Helpers::GetContainingFunction(expr);
         auto const *constructor = util::Helpers::GetContainingConstructor(expr);
         bool const inStaticBlock = function != nullptr && function->IsStaticBlock();
@@ -2526,19 +2526,18 @@ static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable,
                                                     variable->HasFlag(varbinder::VariableFlags::INITIALIZED);
         if (((constructor != nullptr || inStaticBlock) && !fieldAllowsExtraWriteInCtorOrStatic) ||
             isRepeatWriteInStaticInitBlock) {
-            std::ignore = checker->TypeError(expr, diagnostic::FIELD_REASSIGNMENT, {fieldType, variable->Name()},
-                                             variable->Declaration()->Node()->Start());
+            const auto *kind = isConstVariable ? "constant" : "readonly field";
+            std::ignore = checker->TypeError(expr, diagnostic::FIELD_REASSIGNMENT, {kind, name}, target->Start());
             return;
         }
         if (constructor != nullptr) {
             if (variable->HasFlag(varbinder::VariableFlags::STATIC) && isReadonlyVariable) {
-                std::ignore =
-                    checker->TypeError(expr, diagnostic::FIELD_ASSIGN_TO_READONLY, {variable->Name()}, expr->Start());
+                std::ignore = checker->TypeError(expr, diagnostic::ASSIGN_TO_READONLY_FIELD, {name}, target->Start());
             }
         } else if (!inStaticBlock) {
             const auto &diagKind =
-                isConstVariable ? diagnostic::FIELD_ASSIGN_TO_CONST : diagnostic::FIELD_ASSIGN_TO_READONLY;
-            std::ignore = checker->TypeError(expr, diagKind, {variable->Name()}, expr->Start());
+                isConstVariable ? diagnostic::ASSIGN_TO_CONSTANT : diagnostic::ASSIGN_TO_READONLY_FIELD;
+            std::ignore = checker->TypeError(expr, diagKind, {name}, target->Start());
         }
         if (variable->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK)) {
             variable->AddFlag(varbinder::VariableFlags::INITIALIZED);
@@ -2555,7 +2554,7 @@ static varbinder::Variable *ResolveAssignmentExpressionTarget(ir::AssignmentExpr
     auto *receiver = member->ReceiverType();
     if (!expr->IsIgnoreConstAssign() && !member->TsType()->IsTypeError() && receiver != nullptr &&
         receiver->HasTypeFlag(TypeFlag::READONLY)) {
-        checker->LogError(diagnostic::READONLY_PROPERTY_REASSIGN, {}, member->Start());
+        checker->LogError(diagnostic::WRITE_THROUGH_READONLY_RECEIVER, {}, member->Start());
     }
     return member->PropVar();
 }
@@ -2602,7 +2601,7 @@ static bool CheckNumericUnionLiteral(Checker *checker, Type *target, ir::Express
     if (fits <= 1) {
         return true;
     }
-    checker->LogError(diagnostic::AMBIGUOUS_UNION_VALUE, {literal->ToString()}, value->Start());
+    checker->LogError(diagnostic::AMBIGUOUS_NUMERIC_UNION_LITERAL, {literal->ToString()}, value->Start());
     return false;
 }
 
@@ -2614,7 +2613,7 @@ static Type *CheckAssignmentValue(Checker *checker, ir::AssignmentExpression *ex
     }
     checker::AssignmentContext const context(checker->Relation(), relationNode, rightType, leftType,
                                              expr->Right()->Start(),
-                                             {{diagnostic::INVALID_ASSIGNMNENT, {rightType, leftType}}});
+                                             {{diagnostic::ASSIGNMENT_TYPE_MISMATCH, {rightType, leftType}}});
     if (!context.IsAssignable() || !CheckNumericUnionLiteral(checker, leftType, expr->Right())) {
         return checker->GlobalTypeError();
     }
@@ -2701,9 +2700,9 @@ static Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring *p
             return checker->GlobalTypeError();
         }
         if (tuple == nullptr) {
-            checker->LogError(diagnostic::DESTRUCTURING_SOURCE_TYPE, {initializerType}, initializer->Start());
+            checker->LogError(diagnostic::INVALID_DESTRUCTURING_SOURCE, {initializerType}, initializer->Start());
         } else {
-            checker->LogError(diagnostic::INVALID_DESTRUCTURING_INIT_SIZE, {tuple->GetTupleSize(), pattern->Size()},
+            checker->LogError(diagnostic::DESTRUCTURING_SIZE_MISMATCH, {tuple->GetTupleSize(), pattern->Size()},
                               initializer->Start());
         }
         return initializerType;
@@ -2727,7 +2726,7 @@ static Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring *p
         if (!checker->Relation()->IsAssignableTo(value, destination)) {
             auto *source = initializer->IsArrayExpression() ? initializer->AsArrayExpression()->Elements()[index]
                                                             : target;
-            checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {value, destination}, source->Start());
+            checker->LogError(diagnostic::ASSIGNMENT_TYPE_MISMATCH, {value, destination}, source->Start());
         } else if (target->IsIdentifier() && target->Variable() != nullptr) {
             RecordAssignment(checker, target, target->Variable(), value, destination);
         }
@@ -2757,7 +2756,7 @@ static bool CheckPrimitiveStoreType(Checker *checker, Type *type, lexer::SourceP
     // does not establish an opaque T. Reading through a primitive bound is
     // valid; writing the computed value requires membership in T itself.
     // The assertion generated by operator lowering must not supply that proof.
-    checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {storedType, type}, pos);
+    checker->LogError(diagnostic::ASSIGNMENT_TYPE_MISMATCH, {storedType, type}, pos);
     return false;
 }
 
@@ -3008,7 +3007,7 @@ static std::optional<SignatureMatch> ResolveSignature(Checker *checker, ir::Call
         if (match.has_value() && match->applied->IsExtensionAccessor() &&
             (accessors == nullptr ||
              (accessors->Getter() != match->applied && accessors->Setter() != match->applied))) {
-            checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, expr->Start());
+            checker->LogError(diagnostic::EXTENSION_ACCESSOR_AS_CALL, {}, expr->Start());
             return std::nullopt;
         }
         return match;
@@ -3039,7 +3038,7 @@ static std::optional<SignatureMatch> ResolveSignature(Checker *checker, ir::Call
             auto checked = checker->FirstMatchSignatures({&(*match)->source, 1}, expr->Arguments(), expr);
             if (checked.has_value() &&
                 !SignatureIsIdenticalTo(checker->Relation(), checked->applied, (*match)->applied)) {
-                checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+                checker->LogError(diagnostic::INCONSISTENT_UNION_MEMBER_TYPE, {}, expr->Start());
                 return std::nullopt;
             }
             return checked;
@@ -3049,7 +3048,7 @@ static std::optional<SignatureMatch> ResolveSignature(Checker *checker, ir::Call
                           ? calleeType->AsObjectType()->LookupConstructors(checker, expr)
                           : Span<Signature const *const>(calleeType->AsMethodType()->CallSignatures());
     if (expr->IsConstructorCall() && signatures.Empty()) {
-        checker->LogError(diagnostic::NO_SUCH_CTOR_SIG, {calleeType}, expr->Start());
+        checker->LogError(diagnostic::NO_ACCESSIBLE_CONSTRUCTOR, {calleeType}, expr->Start());
         return std::nullopt;
     }
     return checker->FirstMatchSignatures(signatures, expr->Arguments(), expr);
@@ -3286,7 +3285,7 @@ static bool CheckSuperCall(Checker *checker, ir::Expression const *receiver, Sig
 {
     if (receiver != nullptr && receiver->IsSuperExpression() && signature != nullptr &&
         signature->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
-        checker->LogError(diagnostic::ABSTRACT_CALL, {signature->Function()->Id()->Name()}, position);
+        checker->LogError(diagnostic::ABSTRACT_SUPER_CALL, {signature->Function()->Id()->Name()}, position);
         return false;
     }
     return true;
@@ -3317,7 +3316,7 @@ static void CheckAsyncCallInStaticInit(Checker *checker, ir::CallExpression *exp
                                               return isAsync(std::get<SignatureMatch const *>(entry.second)->applied);
                                           });
     if (async && IsDirectlyInStaticInit(expr)) {
-        checker->LogError(diagnostic::ASYNC_CALL_IN_STATIC_INIT, {}, expr->Start());
+        checker->LogError(diagnostic::ASYNC_CALL_IN_STATIC_INITIALIZER, {}, expr->Start());
     }
 }
 
@@ -3356,7 +3355,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
 
     CheckCallee(checker, expr);
 
-    checker::TypeStackElement tse(checker, expr, {{diagnostic::CYCLIC_CALLEE, {}}}, expr->Start());
+    checker::TypeStackElement tse(checker, expr, {{diagnostic::CYCLIC_CALL_RESOLUTION, {}}}, expr->Start());
     ERROR_SANITY_CHECK(checker, !tse.HasTypeError(), return expr->SetTsType(checker->GlobalTypeError()));
 
     checker::Type *const returnType = WildcardReadType(GetReturnType(checker, expr, calleeType));
@@ -3593,17 +3592,17 @@ static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, T
     if (!signatures.empty()) {
         auto *first = signatures.front();
         if (first->HasSignatureFlag(SignatureFlags::PRIVATE)) {
-            checker->LogError(diagnostic::PRIVATE_OR_PROTECTED_METHOD_AS_VALUE, {"Private"}, getUseSite());
+            checker->LogError(diagnostic::NONPUBLIC_METHOD_AS_VALUE, {"Private"}, getUseSite());
             return checker->GlobalTypeError();
         }
         if (first->HasSignatureFlag(SignatureFlags::PROTECTED)) {
-            checker->LogError(diagnostic::PRIVATE_OR_PROTECTED_METHOD_AS_VALUE, {"Protected"}, getUseSite());
+            checker->LogError(diagnostic::NONPUBLIC_METHOD_AS_VALUE, {"Protected"}, getUseSite());
             return checker->GlobalTypeError();
         }
     }
 
     if (signatures.size() != 1U) {
-        checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, getUseSite());
+        checker->LogError(diagnostic::OVERLOADED_CALLABLE_AS_VALUE, getUseSite());
         return checker->GlobalTypeError();
     }
     auto *selected = signatures.front();
@@ -3736,11 +3735,11 @@ static Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, Unio
 {
     auto *binding = expr->Object()->Variable();
     if (binding != nullptr && binding->Declaration() != nullptr && binding->Declaration()->IsTypeAliasDecl()) {
-        checker->LogError(diagnostic::STATIC_UNION, {}, expr->Start());
+        checker->LogError(diagnostic::STATIC_UNION_MEMBER_ACCESS, {}, expr->Start());
         return checker->GlobalTypeError();
     }
     auto mismatch = [&]() {
-        checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+        checker->LogError(diagnostic::INCONSISTENT_UNION_MEMBER_TYPE, {}, expr->Start());
         return checker->GlobalTypeError();
     };
     auto *call = IsUsedAsCall(expr) ? expr->Parent()->AsCallExpression() : nullptr;
@@ -3760,7 +3759,7 @@ static Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, Unio
         } else if (lookup->IsArrayType() && expr->Property()->AsIdentifier()->Name() == "length") {
             member = checker->GlobalIntBuiltinType();
         } else {
-            checker->LogError(diagnostic::UNION_MEMBER_ILLEGAL_TYPE, {receivers}, expr->Start());
+            checker->LogError(diagnostic::INVALID_UNION_MEMBER_RECEIVER, {receivers}, expr->Start());
             return checker->GlobalTypeError();
         }
         if (member == nullptr) {
@@ -3779,8 +3778,8 @@ static Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, Unio
         if (member->IsMethodType()) {
             auto *method = member->AsMethodType();
             if (call == nullptr) {
-                checker->LogError(method->CallSignatures().size() > 1U ? diagnostic::OVERLOADED_METHOD_AS_VALUE
-                                                                       : diagnostic::UNION_MEMBER_METHOD_REFERENCE,
+                checker->LogError(method->CallSignatures().size() > 1U ? diagnostic::OVERLOADED_CALLABLE_AS_VALUE
+                                                                       : diagnostic::UNION_METHOD_AS_VALUE,
                                   {}, expr->Start());
                 return checker->GlobalTypeError();
             }
@@ -3990,12 +3989,12 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
         writes ? compiler::Signatures::SET_INDEX_METHOD : compiler::Signatures::GET_INDEX_METHOD;
     auto *const method = FindIndexMethod(checker, expr->ObjType(), expr, methodName);
     if (writes && expr->ObjType()->IsReadonlyArrayType()) {
-        checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {}, expr->Start());
+        checker->LogError(diagnostic::READONLY_ELEMENT_WRITE, {}, expr->Start());
         return nullptr;
     }
 
     if (method == nullptr) {
-        checker->LogError(diagnostic::NO_INDEX_ACCESS_METHOD, {}, expr->Start());
+        checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR, {}, expr->Start());
         return nullptr;
     }
     if (method->IsTypeError()) {
@@ -4021,7 +4020,7 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
         // Ordinary calls report the rejected argument. An extracted value
         // has no expression at which the matcher can report its conversion.
         if (extracted != nullptr) {
-            checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());
+            checker->LogError(diagnostic::INDEX_ACCESSOR_SIGNATURE_MISMATCH, {}, expr->Property()->Start());
         }
         return nullptr;
     }
@@ -4035,7 +4034,8 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
     ES2PANDA_ASSERT(signature->Function() != nullptr);
 
     if ((writes || !enumReceiver) && checker->IsClassStaticMethod(expr->ObjType(), signature)) {
-        checker->LogError(diagnostic::PROP_IS_STATIC, {methodName, expr->ObjType()->Name()}, expr->Property()->Start());
+        checker->LogError(diagnostic::STATIC_MEMBER_AS_INSTANCE, {methodName, expr->ObjType()->Name()},
+                          expr->Property()->Start());
         if (!writes) {
             return nullptr;
         }
@@ -4072,17 +4072,17 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
             auto *slot = GetTypeOfTupleElement(checker, expr, receiver);
             if (writes) {
                 if (receiver->HasTypeFlag(TypeFlag::READONLY)) {
-                    return checker->TypeError(expr, diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {}, expr->Start());
+                    return checker->TypeError(expr, diagnostic::READONLY_ELEMENT_WRITE, {}, expr->Start());
                 }
                 // As for named union properties, the store must use the same conversion on every receiver.
                 slot = checker->MaybeBoxType(slot);
                 if (!elements.empty() && !checker->IsTypeIdenticalTo(elements.front(), slot)) {
-                    return checker->TypeError(expr, diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+                    return checker->TypeError(expr, diagnostic::INCONSISTENT_UNION_MEMBER_TYPE, {}, expr->Start());
                 }
             }
             elements.push_back(slot);
         } else if (writes) {
-            return checker->TypeError(expr, diagnostic::INDEX_ON_INVALID_TYPE, {}, expr->Object()->Start());
+            return checker->TypeError(expr, diagnostic::INVALID_INDEX_RECEIVER, {}, expr->Object()->Start());
         } else if (receiver->IsArrayType()) {
             elements.push_back(WildcardReadType(receiver->AsArrayType()->ElementType()));
             arrayIndex = true;
@@ -4091,7 +4091,7 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
         } else if (receiver->IsObjectType()) {
             auto *method = FindIndexMethod(checker, receiver->AsObjectType(), expr, compiler::Signatures::GET_INDEX_METHOD);
             if (method == nullptr) {
-                checker->LogError(diagnostic::NO_INDEX_ACCESS_METHOD, {}, expr->Start());
+                checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR, {}, expr->Start());
                 return checker->GlobalTypeError();
             }
             if (method->IsTypeError()) {
@@ -4100,7 +4100,7 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
             methods.emplace_back(receiver, method->AsMethodType());
             continue;
         } else {
-            checker->LogError(diagnostic::INDEX_ON_INVALID_TYPE, {}, expr->Object()->Start());
+            checker->LogError(diagnostic::INVALID_INDEX_RECEIVER, {}, expr->Object()->Start());
             return checker->GlobalTypeError();
         }
         expr->AddComponentTypeMemberAccessor(checker->Allocator(), receiver,
@@ -4118,7 +4118,7 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
         if (CheckUnionArguments(checker, expr, expr, operands, Span<std::pair<Type *, MethodType *> const>(methods)) ==
             nullptr) {
             if (!diagnostics.HasErrors()) {
-                checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, index->Start());
+                checker->LogError(diagnostic::INDEX_ACCESSOR_SIGNATURE_MISMATCH, {}, index->Start());
             }
             return checker->GlobalTypeError();
         }
@@ -4141,14 +4141,14 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
             // share its conversion, or both can take the original value.
             if (!relation->IsIdenticalTo(intrinsic, parameter) &&
                 !(relation->IsSubtypeOf(source, intrinsic) && relation->IsSubtypeOf(source, parameter))) {
-                checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, index->Start());
+                checker->LogError(diagnostic::INDEX_ACCESSOR_SIGNATURE_MISMATCH, {}, index->Start());
                 return checker->GlobalTypeError();
             }
         }
         auto *owner = receiver->AsObjectType();
         if (checker->IsClassStaticMethod(owner, signature)) {
-            checker->LogError(diagnostic::PROP_IS_STATIC, {compiler::Signatures::GET_INDEX_METHOD, owner->Name()},
-                              index->Start());
+            checker->LogError(diagnostic::STATIC_MEMBER_AS_INSTANCE,
+                              {compiler::Signatures::GET_INDEX_METHOD, owner->Name()}, index->Start());
             return checker->GlobalTypeError();
         }
         elements.push_back(UnionMethodResult(checker, receiver, signature, expr));
@@ -4180,13 +4180,13 @@ static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression
         return CheckIndexAccessMethod(checker, expr, extracted);
     }
 
-    checker->LogError(diagnostic::INDEX_ON_INVALID_TYPE, {}, expr->Object()->Start());
+    checker->LogError(diagnostic::INVALID_INDEX_RECEIVER, {}, expr->Object()->Start());
     return checker->GlobalTypeError();
 }
 
 static void TypeErrorOnMissingProperty(ir::MemberExpression *expr, checker::Type *baseType, checker::Checker *checker)
 {
-    std::ignore = checker->TypeError(expr, diagnostic::PROPERTY_NONEXISTENT,
+    std::ignore = checker->TypeError(expr, diagnostic::PROPERTY_NOT_FOUND,
                                      {expr->Property()->AsIdentifier()->Name(), baseType}, expr->Object()->Start());
 }
 
@@ -4353,7 +4353,7 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
                 return candidate.first;
             }
         }
-        checker->LogError(diagnostic::AMBIGUOUS_CALL_2, {name}, expr->Start());
+        checker->LogError(diagnostic::AMBIGUOUS_INTERSECTION_MEMBER, {name}, expr->Start());
         return checker->GlobalTypeError();
     }
     for (auto const &candidate : properties) {
@@ -4371,8 +4371,8 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
             return receiver;
         }
     }
-    checker->LogError(expr->IsComputed() ? diagnostic::AMBIGUOUS_CALL_2 : diagnostic::AMBIGUOUS_REFERENCE, {name},
-                      expr->Start());
+    checker->LogError(expr->IsComputed() ? diagnostic::AMBIGUOUS_INTERSECTION_MEMBER : diagnostic::AMBIGUOUS_REFERENCE,
+                      {name}, expr->Start());
     return checker->GlobalTypeError();
 }
 
@@ -4569,7 +4569,7 @@ checker::Type *NodeChecker::Check(ir::TemplateLiteral *expr)
     }
 
     if (expr->Quasis().size() != expr->Expressions().size() + 1U) {
-        checker->LogError(diagnostic::TEMPLATE_COUNT_MISMATCH, {}, expr->Start());
+        checker->LogError(diagnostic::TEMPLATE_PART_COUNT_MISMATCH, {}, expr->Start());
         return expr->SetTsType(checker->GlobalTypeError());
     }
 
@@ -4669,7 +4669,7 @@ checker::Type *NodeChecker::Check(ir::UpdateExpression *expr)
         // flow type of the write target is already null or undefined.
         auto *target = assertion->Expr()->TsType();
         if (checker->Relation()->IsNullishOnly(target) && !checker->Relation()->IsAssignableTo(operandType, target)) {
-            checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {operandType, target}, assertion->Start());
+            checker->LogError(diagnostic::ASSIGNMENT_TYPE_MISMATCH, {operandType, target}, assertion->Start());
             return expr->SetTsType(checker->GlobalTypeError());
         }
     } else if (expr->Argument()->IsMemberExpression()) {
@@ -4688,7 +4688,7 @@ checker::Type *NodeChecker::Check(ir::UpdateExpression *expr)
     }
 
     if (!checker->CheckIfNumeric(operandType)) {
-        checker->LogError(diagnostic::OPERAND_NOT_NUMERIC, {}, expr->Argument()->Start());
+        checker->LogError(diagnostic::NON_NUMERIC_OPERAND, {}, expr->Argument()->Start());
         return expr->SetTsType(checker->GlobalTypeError());
     }
 
@@ -4782,7 +4782,7 @@ Type *PreferredNumberType(Checker *checker, const lexer::Number &number, Type *e
         if (number.IsInteger() &&
             ((numeric->IsDoubleType() && !number.IntegerFitsFloating<double>()) ||
              (numeric->IsFloatType() && !number.IntegerFitsFloating<float>()))) {
-            checker->LogError(diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, {}, pos);
+            checker->LogError(diagnostic::UNREPRESENTABLE_NUMERIC_CONSTANT, {}, pos);
             return checker->GlobalTypeError();
         }
         return preferredType;
@@ -4852,7 +4852,7 @@ static void ValidateImportTypeUsage(Checker *checker, ir::ImportDeclaration *st,
         if (importSpec->Local()->IsIdentifier() && importSpec->Local()->AsIdentifier()->Variable() != nullptr) {
             auto var = importSpec->Local()->AsIdentifier()->Variable();
             if (var->Declaration() != nullptr && var->Declaration()->Node()->IsAnnotationDeclaration()) {
-                checker->LogError(diagnostic::IMPORT_TYPE_NOT_ALLOWED, {}, spec->Start());
+                checker->LogError(diagnostic::TYPE_ONLY_ANNOTATION_IMPORT, {}, spec->Start());
             }
         }
     }
@@ -4945,7 +4945,7 @@ static void CheckJumpStatement(ir::AstNode *st, Checker *checker)
         return enclosingMethod;
     };
     if (ident != nullptr && getEnclosingMethod(st) != getEnclosingMethod(target)) {
-        checker->LogError(diagnostic::CONTINUE_OR_BREAK_TARGET_OUTSIDE_FUNCTION, {}, st->Start());
+        checker->LogError(diagnostic::JUMP_ACROSS_FUNCTION_BOUNDARY, {}, st->Start());
     }
 }
 
@@ -5010,7 +5010,7 @@ static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassP
 {
     for (const auto &entry : fieldMap) {
         if (entry.second->Value() == nullptr) {
-            checker->LogError(diagnostic::ANNOT_FIELD_NO_VAL, {entry.first}, st->Start());
+            checker->LogError(diagnostic::MISSING_REQUIRED_ANNOTATION_FIELD, {entry.first}, st->Start());
             continue;
         }
     }
@@ -5035,7 +5035,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
     }
 
     if (baseName->Name().Is(compiler::Signatures::ANNO_UNSAFE_VARIANCE) && !util::Helpers::IsStdLib(st->Program())) {
-        checker->LogError(diagnostic::UNSAFE_VARIANCE_ONLY_IN_STDLIB, {}, st->Start());
+        checker->LogError(diagnostic::UNSAFE_VARIANCE_OUTSIDE_STDLIB, {}, st->Start());
     }
 
     auto *annoDecl = binding->Declaration()->Node()->AsAnnotationDeclaration();
@@ -5051,7 +5051,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
     }
 
     if (annoDecl->Properties().size() < st->Properties().size()) {
-        checker->LogError(diagnostic::ANNOTATION_ARG_COUNT_MISMATCH, {}, st->Start());
+        checker->LogError(diagnostic::TOO_MANY_ANNOTATION_ARGUMENTS, {}, st->Start());
         return nullptr;
     }
 
@@ -5182,7 +5182,7 @@ static IteratorProtocol CheckIterationSource(Checker *checker, Type *receiver, i
     auto const before = checker->SemanticErrorCount();
     auto selection = SelectIteration(checker, receiver, source);
     if (selection.element->IsTypeError() && checker->SemanticErrorCount() == before) {
-        checker->LogError(diagnostic::FOROF_SOURCE_NONITERABLE, {}, source->Start());
+        checker->LogError(diagnostic::NON_ITERABLE_FOR_OF_SOURCE, {}, source->Start());
     }
     return selection;
 }
@@ -5383,7 +5383,7 @@ static bool ValidateThisReturnOperand(ir::Expression *arg, ir::ReturnStatement *
             return operand == nullptr || ValidateThisReturnOperand(operand, st, checker);
         });
     }
-    checker->LogError(diagnostic::RETURN_THIS_OUTSIDE_METHOD, {}, st->Start());
+    checker->LogError(diagnostic::INVALID_THIS_RETURN_VALUE, {}, st->Start());
     return false;
 }
 
@@ -5396,7 +5396,7 @@ static bool CheckIsValidReturnTypeAnnotation(ir::ReturnStatement *st, ir::Script
         return true;
     }
     if (containingFunc->HasReceiver() && containingFunc->ReturnTypeAnnotation()->IsTSThisType()) {
-        checker->LogError(diagnostic::THIS_INCORRECTLY_USED_AS_TYPE_ANNOTAITON, {},
+        checker->LogError(diagnostic::THIS_RETURN_TYPE_ON_EXTENSION, {},
                           containingFunc->ReturnTypeAnnotation()->Start());
         return false;
     }
@@ -5412,7 +5412,7 @@ static bool CheckIsValidReturnTypeAnnotation(ir::ReturnStatement *st, ir::Script
         (containingFunc->HasReceiver() && (st->Argument() == nullptr || !st->Argument()->IsIdentifier() ||
                                            !st->Argument()->AsIdentifier()->IsReceiver()));
     if (inValidNormalFuncReturnThisType && inValidExtensionFuncReturnThisType) {
-        checker->LogError(diagnostic::RETURN_THIS_OUTSIDE_METHOD, {}, st->Start());
+        checker->LogError(diagnostic::INVALID_THIS_RETURN_VALUE, {}, st->Start());
         return false;
     }
 
@@ -5515,7 +5515,7 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
     if (containingFunc->IsConstructor()) {
         checker->Analyzer().State().EndPath();
         if (st->Argument() != nullptr) {
-            checker->LogError(diagnostic::NON_VOID_RETURN_IN_CONSTRUCTOR, {}, st->Start());
+            checker->LogError(diagnostic::VALUE_RETURNED_FROM_CONSTRUCTOR, {}, st->Start());
             return checker->GlobalTypeError();
         }
         return nullptr;
@@ -5979,7 +5979,7 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
     auto result = checker->Relation()->GetCastResult(source, target);
     if (result == TypeRelation::CastResult::REJECTED) {
         if (source->IsBuiltinNumeric() && target->IsBuiltinNumeric()) {
-            checker->LogError(diagnostic::IMPROPER_NUMERIC_CAST, {source, target}, expression->Start());
+            checker->LogError(diagnostic::INVALID_NUMERIC_CAST, {source, target}, expression->Start());
         } else {
             checker->LogError(diagnostic::INVALID_CAST_CONVERSION, {source, target}, expression->Start());
         }
@@ -6037,7 +6037,7 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
             return expr->SetTsType(targetType);
         }
         if (!ValueFitsTargetType(*number, expr->TypeAnnotation())) {
-            checker->LogError(diagnostic::TOO_LARGE_TO_CAST,
+            checker->LogError(diagnostic::CONSTANT_CAST_OUT_OF_RANGE,
                               {ir::NumberLiteral::Format(*number), DiagnosticSourceSpelling(expr->TypeAnnotation())},
                               castExpr->Start());
         }
@@ -6101,7 +6101,7 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
     auto *binding = ReadBinding(expr->Expr());
     bool nullish = checker->Relation()->IsNullishOnly(exprType);
     if (nullish) {
-        checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, {"ensure-not-nullish"}, expr->Expr()->Start());
+        checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, {"!"}, expr->Expr()->Start());
         // Check a following member or call against the binding's declared
         // read type. CanCompleteNormally uses the checked operand type to
         // determine whether the assertion throws before that use.
@@ -6109,8 +6109,7 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
             exprType = binding->TsType();
         }
     } else if (checker->Relation()->IsDisjointFromNullish(exprType)) {
-        checker->LogDiagnostic(diagnostic::NON_NULLISH_OPERAND, {"ensure-not-nullish"},
-                               OperandDiagnosticPosition(expr->Expr()));
+        checker->LogDiagnostic(diagnostic::NON_NULLISH_OPERAND, {"!"}, OperandDiagnosticPosition(expr->Expr()));
     }
     // Construction retains an immutable subtraction while declarations are
     // being published. A checked body expression must expose the current normal
@@ -6146,7 +6145,7 @@ checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
         varbinder::Variable *prop = object->GetProperty(checker, searchName, PropertySearchFlags::SEARCH_DECL, expr);
         // NOTE(dslynko): in debugger evaluation mode must lazily generate module's properties here.
         if (prop == nullptr) {
-            checker->LogError(diagnostic::NONEXISTENT_TYPE, {expr->Right()->Name()}, expr->Right()->Start());
+            checker->LogError(diagnostic::UNKNOWN_TYPE, {expr->Right()->Name()}, expr->Right()->Start());
             return checker->GlobalTypeError();
         }
 
@@ -6159,7 +6158,7 @@ checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
         return checker->GetTypeOfVariable(prop);
     }
 
-    checker->LogError(diagnostic::NONEXISTENT_TYPE, {expr->Right()->Name()}, expr->Right()->Start());
+    checker->LogError(diagnostic::UNKNOWN_TYPE, {expr->Right()->Name()}, expr->Right()->Start());
     return checker->GlobalTypeError();
 }
 
@@ -6216,8 +6215,9 @@ checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
     auto *callSig = exprType->AsArrowType()->ArrowSignature();
 
     if (callSig->TypeParams().empty()) {
-        checker->LogError(diagnostic::TYPE_ARGS_FOR_NON_GENERIC_SIGNATURE, {callSig, std::to_string(expr->TypeParams()->Params().size())},
-                          expr->Start());
+        auto const count = expr->TypeParams()->Params().size();
+        checker->LogError(diagnostic::TYPE_ARGUMENTS_ON_NONGENERIC_SIGNATURE,
+                          {callSig, util::TypeArgumentCount(count, count)}, expr->Start());
         return checker->InvalidateType(expr);
     }
 
@@ -6322,7 +6322,7 @@ void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, bool warnAtEntry)
     // A named feature flag can select an arm without making the other arm a source mistake.
     if (warnAtEntry && test != nullptr && !test->IsIdentifier() && checker_->ConstantValue(test).has_value() &&
         test->End().index < node->Start().index) {
-        checker_->LogDiagnostic(diagnostic::UNREACHABLE_STMT, node->Start());
+        checker_->LogDiagnostic(diagnostic::UNREACHABLE_STATEMENT, node->Start());
     }
     // The caller owns this disposable context. A queued visit already has its
     // own snapshot; cloning it again would double retained fact-map storage.

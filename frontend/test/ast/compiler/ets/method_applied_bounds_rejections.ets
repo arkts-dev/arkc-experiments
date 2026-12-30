@@ -35,4 +35,4 @@ class CannotWeaken<T> {
 /* @@@ text Error Semantic error ESE0228: Type argument 'Int' does not satisfy constraint 'String'. */
 /* @@@ integer Error Semantic error ESE0228: Type argument 'String' does not satisfy constraint 'Int'. */
 /* @@@ recursive Error Semantic error ESE0228: Type argument 'IntTag' does not satisfy constraint 'Tagged<String,IntTag>'. */
-/* @@@ weaken Error Semantic error ESE0091: Type 'T' is not compatible with the enclosing method's return type 'U' */
+/* @@@ weaken Error Semantic error ESE0091: Cannot return a value of type 'T' where 'U' is required. */

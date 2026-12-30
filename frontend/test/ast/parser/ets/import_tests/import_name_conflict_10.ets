@@ -21,4 +21,4 @@ function foo(): int {
 
 //Throw error: Variable 'foo' is already defined.
 
-/* @@@ label Error Semantic error ESE0350: Variable 'foo' is already defined with different type. */
+/* @@@ label Error Semantic error ESE0350: Variable 'foo' conflicts with another kind of declaration. */

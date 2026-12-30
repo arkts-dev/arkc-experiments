@@ -19,5 +19,5 @@
 function foo(a: /* @@ label1 */Anno) {}
 
 
-/* @@@ label Error Semantic error ESE0159: Annotations cannot be used as a type. */
-/* @@@ label1 Error Semantic error ESE0159: Annotations cannot be used as a type. */
+/* @@@ label Error Semantic error ESE0159: An annotation cannot be used as a type. */
+/* @@@ label1 Error Semantic error ESE0159: An annotation cannot be used as a type. */

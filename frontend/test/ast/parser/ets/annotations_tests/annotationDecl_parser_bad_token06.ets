@@ -20,6 +20,6 @@ Src.@MyAnno()
 class A{}
 
 
-/* @@? 19:5 Error Syntax error ESY0224: Identifier expected, got '@'. */
+/* @@? 19:5 Error Syntax error ESY0224: Expected an identifier, got '@'. */
 /* @@? 19:6 Error Syntax error ESY0227: Unexpected token 'MyAnno'. */
-/* @@? 19:6 Error Semantic error ESE0143: Unresolved reference MyAnno */
+/* @@? 19:6 Error Semantic error ESE0143: Cannot resolve name 'MyAnno'. */

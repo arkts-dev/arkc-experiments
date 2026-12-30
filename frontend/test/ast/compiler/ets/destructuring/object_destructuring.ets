@@ -23,17 +23,17 @@ function main() {
   let {str, x, y} = obj;
 }
 
-/* @@? 17:7 Error Semantic error ESE0174: Cannot infer type for obj because class composite needs an explicit target type */
-/* @@? 23:7 Error Syntax error ESY0224: Identifier expected, got '{'. */
+/* @@? 17:7 Error Semantic error ESE0174: Specify a type for 'obj'. The object literal needs a target type. */
+/* @@? 23:7 Error Syntax error ESY0224: Expected an identifier, got '{'. */
 /* @@? 23:8 Error Syntax error ESY0227: Unexpected token 'str'. */
-/* @@? 23:8 Error Semantic error ESE0143: Unresolved reference str */
+/* @@? 23:8 Error Semantic error ESE0143: Cannot resolve name 'str'. */
 /* @@? 23:11 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 23:13 Error Syntax error ESY0227: Unexpected token 'x'. */
-/* @@? 23:13 Error Semantic error ESE0143: Unresolved reference x */
+/* @@? 23:13 Error Semantic error ESE0143: Cannot resolve name 'x'. */
 /* @@? 23:14 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 23:16 Error Syntax error ESY0227: Unexpected token 'y'. */
-/* @@? 23:16 Error Semantic error ESE0143: Unresolved reference y */
+/* @@? 23:16 Error Semantic error ESE0143: Cannot resolve name 'y'. */
 /* @@? 23:19 Error Syntax error ESY0227: Unexpected token '='. */
 /* @@? 23:21 Error Syntax error ESY0227: Unexpected token 'obj'. */
-/* @@? 23:21 Error Semantic error ESE0143: Unresolved reference obj */
+/* @@? 23:21 Error Semantic error ESE0143: Cannot resolve name 'obj'. */
 /* @@? 24:1 Error Syntax error ESY0227: Unexpected token '}'. */

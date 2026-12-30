@@ -29,16 +29,16 @@ arr.toSpliced();
 arr.reverse();
 arr.with(0, 5);
 
-/* @@? 18:5 Error Semantic error ESE0087: Property 'extendTo' does not exist on type 'ReadonlyArray' */
-/* @@? 19:5 Error Semantic error ESE0087: Property 'shrinkTo' does not exist on type 'ReadonlyArray' */
-/* @@? 20:5 Error Semantic error ESE0087: Property 'sort' does not exist on type 'ReadonlyArray' */
-/* @@? 21:5 Error Semantic error ESE0087: Property 'shift' does not exist on type 'ReadonlyArray' */
-/* @@? 22:5 Error Semantic error ESE0087: Property 'pop' does not exist on type 'ReadonlyArray' */
-/* @@? 23:5 Error Semantic error ESE0087: Property 'push' does not exist on type 'ReadonlyArray' */
-/* @@? 24:5 Error Semantic error ESE0087: Property 'splice' does not exist on type 'ReadonlyArray' */
-/* @@? 25:5 Error Semantic error ESE0087: Property 'unshift' does not exist on type 'ReadonlyArray' */
-/* @@? 26:5 Error Semantic error ESE0087: Property 'copyWithin' does not exist on type 'ReadonlyArray' */
-/* @@? 27:5 Error Semantic error ESE0087: Property 'fill' does not exist on type 'ReadonlyArray' */
-/* @@? 28:5 Error Semantic error ESE0087: Property 'toSpliced' does not exist on type 'ReadonlyArray' */
-/* @@? 29:5 Error Semantic error ESE0087: Property 'reverse' does not exist on type 'ReadonlyArray' */
-/* @@? 30:5 Error Semantic error ESE0087: Property 'with' does not exist on type 'ReadonlyArray' */
+/* @@? 18:5 Error Semantic error ESE0087: Property 'extendTo' does not exist on type 'ReadonlyArray'. */
+/* @@? 19:5 Error Semantic error ESE0087: Property 'shrinkTo' does not exist on type 'ReadonlyArray'. */
+/* @@? 20:5 Error Semantic error ESE0087: Property 'sort' does not exist on type 'ReadonlyArray'. */
+/* @@? 21:5 Error Semantic error ESE0087: Property 'shift' does not exist on type 'ReadonlyArray'. */
+/* @@? 22:5 Error Semantic error ESE0087: Property 'pop' does not exist on type 'ReadonlyArray'. */
+/* @@? 23:5 Error Semantic error ESE0087: Property 'push' does not exist on type 'ReadonlyArray'. */
+/* @@? 24:5 Error Semantic error ESE0087: Property 'splice' does not exist on type 'ReadonlyArray'. */
+/* @@? 25:5 Error Semantic error ESE0087: Property 'unshift' does not exist on type 'ReadonlyArray'. */
+/* @@? 26:5 Error Semantic error ESE0087: Property 'copyWithin' does not exist on type 'ReadonlyArray'. */
+/* @@? 27:5 Error Semantic error ESE0087: Property 'fill' does not exist on type 'ReadonlyArray'. */
+/* @@? 28:5 Error Semantic error ESE0087: Property 'toSpliced' does not exist on type 'ReadonlyArray'. */
+/* @@? 29:5 Error Semantic error ESE0087: Property 'reverse' does not exist on type 'ReadonlyArray'. */
+/* @@? 30:5 Error Semantic error ESE0087: Property 'with' does not exist on type 'ReadonlyArray'. */

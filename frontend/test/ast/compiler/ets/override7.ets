@@ -24,4 +24,4 @@ abstract class A implements I {
 }
 
 
-/* @@? 23:21 Error Semantic error ESE985118: 'A.fn' returns 'Int', incompatible with the interface method 'J.fn' returning 'undefined'. */
+/* @@? 23:21 Error Semantic error ESE985118: 'A.fn' returns 'Int'. Interface method 'J.fn' requires a return type compatible with 'undefined'. */

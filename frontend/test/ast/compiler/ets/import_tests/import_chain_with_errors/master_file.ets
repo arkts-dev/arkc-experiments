@@ -19,7 +19,7 @@ let b = new B(10);
 
 // First level import with both types of error
 
-/* @@? import_1.ets:24:5 Error Syntax error ESY0224: Identifier expected, got '1'. */
+/* @@? import_1.ets:24:5 Error Syntax error ESY0224: Expected an identifier, got '1'. */
 
 /* @@? import_2.ets:20:5 Error Syntax error ESY0297: Use 'let' instead of 'var'. */
 

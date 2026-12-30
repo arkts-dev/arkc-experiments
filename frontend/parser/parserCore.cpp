@@ -254,11 +254,11 @@ ArenaVector<ir::Expression *> Parser::ParseFunctionParams()
         auto *param = parameter->IsParameterExpression() ? parameter->AsParameterExpression() : nullptr;
         const bool optional = param != nullptr && param->IsOptional();
         if (seenOptional && !optional && (param == nullptr || param->RestParameter() == nullptr)) {
-            LogError(diagnostic::REQUIRED_PARAM_AFTER_OPTIONAL, {}, parameter->Start());
+            LogError(diagnostic::REQUIRED_PARAMETER_AFTER_OPTIONAL, {}, parameter->Start());
         }
 
         if (param != nullptr && param->Ident()->IsReceiver() && !params.empty()) {
-            LogError(diagnostic::FUNC_PARAM_THIS_FIRST);
+            LogError(diagnostic::RECEIVER_NOT_FIRST);
             return false;
         }
 
@@ -323,7 +323,7 @@ ir::SpreadElement *Parser::ParseSpreadElement(ExpressionParseFlags flags)
     if (inPattern) {
         argument = ParsePatternElement(ExpressionParseFlags::IN_REST);
         if ((flags & ExpressionParseFlags::OBJECT_PATTERN) != 0 && !argument->IsIdentifier()) {
-            LogError(diagnostic::RESTPARAM_ID_IN_DEC_CONTEXT);
+            LogError(diagnostic::OBJECT_REST_REQUIRES_IDENTIFIER);
         }
     } else {
         argument = ParseExpression(flags);
@@ -345,14 +345,14 @@ void Parser::CheckRestrictedBinding()
 void Parser::CheckRestrictedBinding(lexer::TokenType keywordType)
 {
     if (keywordType == lexer::TokenType::KEYW_ARGUMENTS || keywordType == lexer::TokenType::KEYW_EVAL) {
-        LogError(diagnostic::EVAL_OR_ARGUMENTS_IN_STRICT_MODE, {}, lexer_->GetToken().Start());
+        LogError(diagnostic::STRICT_MODE_EVAL_OR_ARGUMENTS, {}, lexer_->GetToken().Start());
     }
 }
 
 void Parser::CheckRestrictedBinding(const util::StringView &ident, const lexer::SourcePosition &pos)
 {
     if (ident.Is("eval") || ident.Is("arguments")) {
-        LogError(diagnostic::EVAL_OR_ARGUMENTS_IN_STRICT_MODE, {}, pos);
+        LogError(diagnostic::STRICT_MODE_EVAL_OR_ARGUMENTS, {}, pos);
     }
 }
 
@@ -367,7 +367,7 @@ void Parser::ValidateLvalueAssignmentTarget(ir::Expression *node)
             break;
         }
         default: {
-            LogError(diagnostic::INVALID_LEFT_SIDE_IN_ASSIGNMENT);
+            LogError(diagnostic::INVALID_ASSIGNMENT_TARGET);
         }
     }
 }
@@ -411,7 +411,7 @@ void Parser::ValidateArrowParameterBindings(const ir::Expression *node)
             break;
         }
         default: {
-            LogError(diagnostic::UNEXPECTED_ARROWPARAM_ELEMENT);
+            LogError(diagnostic::INVALID_ARROW_PARAMETER_BINDING);
         }
     }
 }
@@ -438,9 +438,8 @@ bool Parser::ParsePunctuatorGreaterThan(bool throwError)
         }
         default: {
             if (throwError) {
-                LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM,
-                         {TokenToString(lexer::TokenType::PUNCTUATOR_GREATER_THAN),
-                          TokenToString(Lexer()->GetToken().Type())});
+                LogError(diagnostic::TOKEN_MISMATCH, {TokenToString(lexer::TokenType::PUNCTUATOR_GREATER_THAN),
+                                                      TokenToString(Lexer()->GetToken().Type())});
             }
             return false;
         }
@@ -498,7 +497,7 @@ ir::Statement *Parser::RejectOverloadList()
         return nullptr;
     }
 
-    LogError(diagnostic::EXPLICIT_OVERLOAD_LIST, {}, start);
+    LogError(diagnostic::UNSUPPORTED_OVERLOAD_LIST, {}, start);
     lexer_->NextToken();  // '{'
     lexer_->NextToken();
     while (token.Type() == TT::LITERAL_IDENT || token.Type() == TT::PUNCTUATOR_PERIOD ||
@@ -516,7 +515,7 @@ void Parser::RejectBracketedMember(const lexer::SourcePosition &start)
     const auto &token = lexer_->GetToken();
     const bool index = token.Type() == TT::PUNCTUATOR_COLON ||
                        (token.Type() == TT::LITERAL_IDENT && lexer_->Lookahead() == lexer::LEX_CHAR_COLON);
-    LogError(index ? diagnostic::INDEX_SIGNATURE : diagnostic::COMPUTED_MEMBER_NAME, {}, start);
+    LogError(index ? diagnostic::UNSUPPORTED_INDEX_SIGNATURE : diagnostic::UNSUPPORTED_COMPUTED_MEMBER_NAME, {}, start);
 
     size_t depth = 1;
     while (depth != 0) {
@@ -560,12 +559,12 @@ ir::Identifier *Parser::ValidateIdentifierAndReportErrors(const lexer::Token &to
         return AllocBrokenExpression(tokenStart);
     }
     if (!allowTypeParam && IsUtilityType(token)) {
-        LogError(diagnostic::USING_RESERVED_NAME_AS_VARIABLE_OR_TYPE_NAME, {token.Ident()}, tokenStart);
+        LogError(diagnostic::RESERVED_TYPE_OR_VARIABLE_NAME, {token.Ident()}, tokenStart);
         lexer_->NextToken();
         return AllocBrokenExpression(tokenStart);
     }
     if (token.IsDefinableTypeName() && isUserDefinedType) {
-        LogError(diagnostic::NOT_ALLOWED_USER_DEFINED_TYPE);
+        LogError(diagnostic::INVALID_USER_DEFINED_TYPE_NAME);
     }
     return nullptr;
 }
@@ -598,8 +597,8 @@ ir::Identifier *Parser::ExpectIdentifier([[maybe_unused]] bool isReference, bool
         if ((options & TypeAnnotationParsingOptions::REPORT_ERROR) == 0) {
             return nullptr;
         }
-        auto const &kind = !token.IsLiteral() && token.IsKeyword() ? diagnostic::HARD_KEYWORD_IDENT
-                                                                   : diagnostic::IDENTIFIER_EXPECTED_HERE;
+        auto const &kind = !token.IsLiteral() && token.IsKeyword() ? diagnostic::KEYWORD_AS_IDENTIFIER
+                                                                   : diagnostic::EXPECTED_IDENTIFIER_GOT_TOKEN;
         LogError(kind, {token.ToString()}, tokenStart);
         lexer_->NextToken();
         return AllocBrokenExpression(tokenStart);
@@ -625,9 +624,9 @@ void Parser::ExpectToken(lexer::TokenType tokenType, bool consumeToken)
     }
 
     if (tokenType != lexer::TokenType::LITERAL_IDENT) {
-        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {TokenToString(tokenType), TokenToString(actualType)});
+        LogError(diagnostic::TOKEN_MISMATCH, {TokenToString(tokenType), TokenToString(actualType)});
     } else {
-        LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+        LogError(diagnostic::EXPECTED_IDENTIFIER);
     }
 
     if (!consumeToken) {
@@ -650,25 +649,25 @@ void Parser::ExpectToken(lexer::TokenType tokenType, bool consumeToken)
 
 void Parser::LogUnexpectedToken(lexer::TokenType tokenType)
 {
-    LogError(diagnostic::UNEXPECTED_TOKEN_PARAM, {TokenToString(tokenType)});
+    LogError(diagnostic::UNEXPECTED_TOKEN_WITH_SPELLING, {TokenToString(tokenType)});
 }
 
 void Parser::LogUnexpectedToken(lexer::Token const &token)
 {
     if (token.ToString() != ERROR_LITERAL) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_PARAM, {token.ToString()});
+        LogError(diagnostic::UNEXPECTED_TOKEN_WITH_SPELLING, {token.ToString()});
     }
 }
 
 void Parser::LogExpectedToken(lexer::TokenType tokenType)
 {
     if (tokenType != lexer::TokenType::LITERAL_IDENT && tokenType != lexer::TokenType::LITERAL_STRING) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {TokenToString(tokenType)});
+        LogError(diagnostic::EXPECTED_TOKEN, {TokenToString(tokenType)});
     } else if (tokenType == lexer::TokenType::LITERAL_IDENT) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+        LogError(diagnostic::EXPECTED_IDENTIFIER);
         lexer_->GetToken().SetTokenStr(ERROR_LITERAL);
     } else if (tokenType == lexer::TokenType::LITERAL_STRING) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_STRING_LITERAL);
+        LogError(diagnostic::EXPECTED_STRING_LITERAL);
         lexer_->GetToken().SetTokenStr(ERROR_LITERAL);
     }
     lexer_->GetToken().SetTokenType(tokenType);
@@ -777,15 +776,14 @@ bool Parser::ParseList(lexer::TokenType termToken, lexer::NextTokenFlags flags,
         }
         if (termToken == Lexer()->GetToken().Type()) {
             if (hasSep && (parseListOptions & ParseListOptions::ALLOW_TRAILING_SEP) == 0U) {
-                LogError(diagnostic::TRAILING_COMMA_NOT_ALLOWED);
+                LogError(diagnostic::UNEXPECTED_TRAILING_COMMA);
             }
             break;
         }
         if (hasSep) {
             continue;
         }
-        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM_OR_PARAM,
-                 {lexer::TokenToString(sep), lexer::TokenToString(termToken)});
+        LogError(diagnostic::EXPECTED_ALTERNATIVE_TOKENS, {lexer::TokenToString(sep), lexer::TokenToString(termToken)});
         if (savedPos == lexer_->Save() || !CanRecoverMissingComma(Lexer())) {
             UpdateSourceEndIfNeeded(Lexer(), sourceEnd);
             return false;

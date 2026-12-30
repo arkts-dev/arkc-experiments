@@ -35,6 +35,6 @@ function unknown<T>(value: GenericInput<T>): Any {
 
 function validAfter(value: GenericMethod | IntegerMethod): Any { return value.f<int>(E.One); }
 
-/* @@@ classEnum Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ methodEnum Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ unknown Error Semantic error ESE0046: Type 'E' is not compatible with type 'T' at index 1 */
+/* @@@ classEnum Error Semantic error ESE0244: The member must have the same type in every member of the union. */
+/* @@@ methodEnum Error Semantic error ESE0244: The member must have the same type in every member of the union. */
+/* @@@ unknown Error Semantic error ESE0046: Argument 1 has type 'E'. Expected 'T'. */

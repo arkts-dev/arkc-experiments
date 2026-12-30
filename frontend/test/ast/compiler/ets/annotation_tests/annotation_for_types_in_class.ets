@@ -34,11 +34,11 @@ class MyClass<@Anno @Anno() T>{
 }
 
 
-/* @@? 20:22 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 22:16 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 25:29 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 28:20 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 28:45 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 31:17 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 31:39 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 31:59 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
+/* @@? 20:22 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 22:16 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 25:29 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 28:20 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 28:45 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 31:17 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 31:39 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 31:59 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */

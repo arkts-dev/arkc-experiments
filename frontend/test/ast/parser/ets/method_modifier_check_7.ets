@@ -18,4 +18,4 @@ class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0077: Invalid method modifier(s): a static method can't have abstract, final or override modifier. */
+/* @@@ label Error Semantic error ESE0077: A static method cannot be 'abstract', 'final' or 'override'. */

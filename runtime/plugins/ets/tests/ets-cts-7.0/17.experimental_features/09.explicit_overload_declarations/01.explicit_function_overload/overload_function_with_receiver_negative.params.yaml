@@ -16,9 +16,9 @@ cases:
   - call: |-
       let s: string = "1"
       s.bar()
-    expected_out: "Semantic error ESE0087: Property 'bar' does not exist on type 'String'"
+    expected_out: "Semantic error ESE0087: Property 'bar' does not exist on type 'String'."
 
   - call: |-
       let n: number = 1
       n.bar()
-    expected_out: "Semantic error ESE0087: Property 'bar' does not exist on type 'Double'"
+    expected_out: "Semantic error ESE0087: Property 'bar' does not exist on type 'Double'."

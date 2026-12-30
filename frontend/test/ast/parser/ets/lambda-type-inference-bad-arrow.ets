@@ -20,7 +20,7 @@ function main(): void {
     foo((x(() => {
 }
 
-/* @@? 20:10 Error Semantic error ESE0143: Unresolved reference x */
-/* @@? 27:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
-/* @@? 27:1 Error Syntax error ESY0228: Unexpected token, expected ')'. */
-/* @@? 27:1 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 20:10 Error Semantic error ESE0143: Cannot resolve name 'x'. */
+/* @@? 27:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
+/* @@? 27:1 Error Syntax error ESY0228: Expected ')'. */
+/* @@? 27:1 Error Syntax error ESY0229: Expected ',' or ')'. */

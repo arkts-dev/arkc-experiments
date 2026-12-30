@@ -16,7 +16,7 @@
 /*---
 desc: static method returning this, negative.
 tags: [negative, compile-only]
-expected_out: "Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions."
+expected_out: "Syntax error ESY0044: The 'this' type is not allowed here."
 ---*/
 
 class C {

@@ -19,4 +19,4 @@ export /* @@ label1 */= /* @@ label2 */Point
 /* @@@ label1 Error Syntax error ESY0307: ArkTS does not support 'export ='. */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token '='. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token 'Point'. */
-/* @@@ label2 Error Semantic error ESE0143: Unresolved reference Point */
+/* @@@ label2 Error Semantic error ESE0143: Cannot resolve name 'Point'. */

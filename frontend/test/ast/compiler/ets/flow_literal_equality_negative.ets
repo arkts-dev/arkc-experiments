@@ -41,7 +41,7 @@ function strictUnknownNil(value: Item | null | undefined, marker: null | undefin
     return new Item();
 }
 
-/* @@? 40:36 Error Semantic error ESE0091: Type 'Item|null|undefined' is not compatible with the enclosing method's return type 'Item' */
+/* @@? 40:36 Error Semantic error ESE0091: Cannot return a value of type 'Item|null|undefined' where 'Item' is required. */
 
 function normalizedJoin<T extends string>(value: T, choose: boolean): string {
     if (choose) {

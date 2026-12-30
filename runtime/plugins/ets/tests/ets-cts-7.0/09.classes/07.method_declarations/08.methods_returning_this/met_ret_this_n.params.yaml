@@ -27,7 +27,7 @@ cases:
       use: |-
           let x = A.foo()
       error: |-
-        Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions.
+        Syntax error ESY0044: The 'this' type is not allowed here.
 
     # case 1
     - decl: |-
@@ -43,7 +43,7 @@ cases:
       use: |-
           let x = new A().foo()
       error: |-
-        Semantic error ESE0281: A 'this' cannot be used as a part of union type.
+        Semantic error ESE0281: A union cannot include the type 'this'.
 
     # case 2
     - decl: |-
@@ -59,7 +59,7 @@ cases:
       use: |-
           let x = new A().foo()
       error: |-
-        Semantic error ESE0281: A 'this' cannot be used as a part of union type.
+        Semantic error ESE0281: A union cannot include the type 'this'.
 
     # case 3
     - decl: |-
@@ -75,7 +75,7 @@ cases:
       use: |-
           let x = new A().foo()
       error: |-
-        Semantic error ESE0282: A 'this' cannot be used as a part of tuple type.
+        Semantic error ESE0282: A tuple element cannot have type 'this'.
 
     # case 4
     - decl: |-
@@ -91,7 +91,7 @@ cases:
       use: |-
           let x = new A().foo()
       error: |-
-        Semantic error ESE0283: A 'this' cannot be used as type of array.
+        Semantic error ESE0283: An array element cannot have type 'this'.
 
     # case 5
     - decl: |-
@@ -115,7 +115,7 @@ cases:
       use: |-
           let x = new A().foo()
       error: |-
-        Semantic error ESE0141: 'A.foo' returns 'A', incompatible with the base method 'Super.foo' returning 'this'.
+        Semantic error ESE0141: 'A.foo' returns 'A'. Base method 'Super.foo' requires a return type compatible with 'this'.
 
     # case 6
     - decl: |-
@@ -139,7 +139,7 @@ cases:
       use: |-
           let x = new A().foo()
       error: |-
-        Semantic error ESE0141: 'A.foo' returns 'Super', incompatible with the base method 'Super.foo' returning 'this'.
+        Semantic error ESE0141: 'A.foo' returns 'Super'. Base method 'Super.foo' requires a return type compatible with 'this'.
 
     # case 7
     - decl: |-
@@ -155,7 +155,7 @@ cases:
       use: |-
           let x = new A().foo()
       error: |-
-        Semantic error ESE0031: Only extension function or a class method can return 'this'
+        Semantic error ESE0031: A method returning 'this' must return its receiver.
 
     # case 8
     - decl: |-
@@ -171,7 +171,7 @@ cases:
       use: |-
           let x = new A().instance
       error: |-
-        Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions.
+        Syntax error ESY0044: The 'this' type is not allowed here.
 
     # case 9
     - decl: |-
@@ -188,7 +188,7 @@ cases:
       use: |-
         let x = new A().instance
       error: |-
-        Semantic error ESE0031: Only extension function or a class method can return 'this'
+        Semantic error ESE0031: A method returning 'this' must return its receiver.
 
     # case 10
     - decl: |-
@@ -212,4 +212,4 @@ cases:
           arktest.assertEQ(a.foo().bar(10).foo(), a)
           arktest.assertEQ(a.fld, 13)
       error: |-
-        Semantic error ESE0087: Property 'foo' does not exist on type 'B'
+        Semantic error ESE0087: Property 'foo' does not exist on type 'B'.

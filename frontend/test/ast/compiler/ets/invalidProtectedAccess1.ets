@@ -25,4 +25,4 @@ function main(): void {
 }
 
 
-/* @@? 24:19 Error Semantic error ESE0293: Property a is not visible here. */
+/* @@? 24:19 Error Semantic error ESE0293: Property 'a' is not accessible here. */

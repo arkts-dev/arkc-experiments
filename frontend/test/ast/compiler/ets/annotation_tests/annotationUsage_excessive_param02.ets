@@ -24,5 +24,5 @@ class B{
 }
 
 
-/* @@@ label Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
-/* @@@ label1 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
+/* @@@ label Error Semantic error ESE0068: The annotation has more arguments than declared fields. */
+/* @@@ label1 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */

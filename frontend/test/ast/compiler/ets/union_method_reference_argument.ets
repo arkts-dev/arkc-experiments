@@ -18,4 +18,4 @@ class Second { get(value: Int): Int { return value; } }
 function consume(action: (value: Int) => Int): void {}
 function check(value: First | Second): void { consume(value.get); }
 
-/* @@? 19:55 Error Semantic error ESE186623: Union member method reference is not supported now */
+/* @@? 19:55 Error Semantic error ESE186623: Cannot use a method of a union type as a value. */

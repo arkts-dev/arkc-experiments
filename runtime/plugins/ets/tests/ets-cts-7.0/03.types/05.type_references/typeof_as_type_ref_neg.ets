@@ -16,7 +16,7 @@
  /*---
  desc: Using typeof operator result as type
  tags: [negative, compile-only]
- expected_out: "Syntax error ESY0309: Result of 'typeof' operator is not supported to be used as type annotation."
+ expected_out: "Syntax error ESY0309: A type annotation cannot use 'typeof'."
  ---*/
 
 let tof: typeof string

@@ -28,6 +28,6 @@ function main(){
 /* @@? 20:29 Error Syntax error ESY15348: An element access requires an index. */
 /* @@? 21:11 Error Syntax error ESY15348: An element access requires an index. */
 /* @@? 22:17 Error Syntax error ESY15348: An element access requires an index. */
-/* @@? 23:5 Error Syntax error ESY0301: Missing condition in while statement */
+/* @@? 23:5 Error Syntax error ESY0301: Expected a condition for 'while'. */
 /* @@? 23:14 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 24:14 Error Syntax error ESY0227: Unexpected token 'long'. */

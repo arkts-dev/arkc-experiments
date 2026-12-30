@@ -21,7 +21,7 @@ desc: >-
     Otherwise, a compile-time error occurs.
 tags: [compile-only, negative]
 expected_out: >-
-  Semantic error ESE0319: Type 'B1' is not compatible with type 'B2' at property 'f'
+  Semantic error ESE0319: Type 'B1' is not assignable to type 'B2' for property 'f'.
 ---*/
 
 // Two unrelated interfaces

@@ -21,4 +21,4 @@ function main(){
     }
 }
 
-/* @@@ label Error Semantic error ESE0264: A bare identifier cannot be a map key. Use Map.set for a computed key. */
+/* @@@ label Error Semantic error ESE0264: A bare identifier cannot be a map key. Use the map's 'set' method for a computed key. */

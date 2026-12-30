@@ -17,7 +17,7 @@ limitations under the License.
 desc: A name of an explicit function overload can be the same as the name of
       a function or implicitly overloaded functions in the same scope
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0351: Variable 'name' has already been declared."
+expected_out: "Semantic error ESE0351: The name 'name' is already declared in this scope."
 ---*/
 
 function foo(n: number): number { return 1 }

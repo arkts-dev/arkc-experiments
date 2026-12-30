@@ -44,6 +44,6 @@ namespace M {
 
 /* @@? 18:18 Error Syntax error ESY0227: Unexpected token 'const'. */
 /* @@? 23:14 Error Syntax error ESY0227: Unexpected token 'const'. */
-/* @@? 27:5 Error Semantic error ESE0143: Unresolved reference readonly */
+/* @@? 27:5 Error Semantic error ESE0143: Cannot resolve name 'readonly'. */
 /* @@? 27:14 Error Syntax error ESY0227: Unexpected token 'R'. */
-/* @@? 27:14 Error Semantic error ESE0143: Unresolved reference R */
+/* @@? 27:14 Error Semantic error ESE0143: Cannot resolve name 'R'. */

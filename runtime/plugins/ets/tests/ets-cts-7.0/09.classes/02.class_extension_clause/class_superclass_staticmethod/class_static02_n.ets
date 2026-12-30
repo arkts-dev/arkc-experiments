@@ -16,7 +16,7 @@
 /*---
 desc: A subclass calls a static method of its superclass through the super keyword.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0202: 'super' cannot be referenced from a static context"
+expected_out: "Semantic error ESE0202: Cannot use 'super' in a static context."
 ---*/
 
 class Parent {

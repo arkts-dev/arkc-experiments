@@ -13,350 +13,278 @@
 
 semantic:
 
-- name: ABSTRACT_CALL
-  id: 26
-  message: "Cannot call abstract method '{}' through 'super'."
-
 - name: ABSTRACT_INSTANTIATION
   id: 52
   message: "Cannot instantiate abstract class '{}'."
 
-- name: ABSTRACT_IN_CONCRETE
+- name: ABSTRACT_METHOD_IN_CONCRETE_CLASS
   id: 19
   message: "Abstract method '{}' requires an abstract class or interface."
 
-- name: ABSTRACT_IS_FINAL
-  id: 186
-  message: "Cannot use both 'final' and 'abstract' modifiers."
+- name: ABSTRACT_SUPER_CALL
+  id: 26
+  message: "Cannot call abstract method '{}' through 'super'."
 
-- name: ABSTRACT_METHOD_INVALID_MODIFIER
-  id: 47
-  message: "Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier."
-
-- name: ACCESSOR_OVERRIDE_PROP
+- name: ACCESSOR_OVERRIDES_FIELD
   id: 45073
-  message: "'{}' is defined as a property in class '{}', but is overridden here in '{}' as an accessor."
+  message: "Field '{}' in '{}' cannot be overridden by an accessor in '{}'."
 
-- name: ACCESS_MODIFIER_MISMATCH
-  id: 1600001
-  message: "Access modifier of field '{}' in class '{}' and in the base class '{}' must be the same."
-
-- name: ALREADY_EXPORTED
-  id: 685267
-  message: "Entity named '{}' is already exported"
-
-- name: AMBIENT_ANNOT_FIELD_INIT_MISMATCH
-  id: 36
-  message: "The initial value does not match the expected value."
-
-- name: AMBIENT_ANNOT_FIELD_MISMATCH
+- name: AMBIENT_ANNOTATION_FIELD_INITIALIZER_MISMATCH
   id: 39
-  message: "Initializer for field '{}' does not match the expected definition in the ambient annotation '{}'."
+  message: "The initializer for field '{}' differs from the one declared in annotation '{}'."
 
-- name: AMBIENT_ANNOT_FIELD_MISSING_IMPL
-  id: 40
-  message: "Field '{}' in annotation '{}' is declared in the ambient declaration but missing in the implementation."
-
-- name: AMBIENT_ANNOT_FIELD_TYPE_MISMATCH
+- name: AMBIENT_ANNOTATION_FIELD_TYPE_MISMATCH
   id: 38
-  message: "Field '{}' has a type mismatch with the ambient annotation '{}'."
+  message: "Field '{}' has a different type in the declaration of annotation '{}'."
 
-- name: AMBIENT_ANNOT_IMPL_OF_UNDEFINED_FIELD
-  id: 37
-  message: "Field '{}' is not defined in the ambient annotation '{}'"
+- name: AMBIENT_ANNOTATION_INITIALIZER_MISMATCH
+  id: 36
+  message: "The annotation initializer differs from its declared value."
 
 - name: AMBIGUOUS_ARRAY_LITERAL_TYPE
   id: 146473
-  message: "Cannot infer a specific type of the Array Expression, ambiguous between type `{}` and type `{}`."
-
-- name: AMBIGUOUS_CALL_2
-  id: 129
-  message: "Call to `{}` is ambiguous "
+  message: "The array literal could have type '{}' or '{}'. Specify the type."
 
 - name: AMBIGUOUS_EXPORT
   id: 362
   message: "Different declarations are exported as '{}'."
 
+- name: AMBIGUOUS_INTERSECTION_MEMBER
+  id: 129
+  message: "Member '{}' is ambiguous on this intersection type."
+
 - name: AMBIGUOUS_METHOD_IMPLEMENTATION
   id: 293852
   message: "Ambiguous implementation of member '{}' in '{}'."
 
+- name: AMBIGUOUS_NUMERIC_UNION_LITERAL
+  id: 101680
+  message: "The numeric literal '{}' fits more than one member of the union."
+
 - name: AMBIGUOUS_REFERENCE
   id: 61
-  message: "Ambiguous reference to '{}'"
+  message: "Reference to '{}' is ambiguous."
 
-- name: AMBIGUOUS_UNION_TYPE_OP
+- name: AMBIGUOUS_UNION_CONVERSION
   id: 255
-  message: "Ambiguous union type operation"
+  message: "The value can be converted to more than one member of the union."
 
-- name: AMBIGUOUS_UNION_VALUE
-  id: 101680
-  message: "Ambiguous value {}, fits into multiple types"
-
-- name: ANNOTATION_ARG_COUNT_MISMATCH
-  id: 68
-  message: "The number of arguments provided for the annotation exceeds the number of fields defined."
+- name: AMBIGUOUS_WILDCARD_REEXPORT
+  id: 685267
+  message: "Wildcard re-exports refer to different declarations named '{}'."
 
 - name: ANNOTATION_AS_TYPE
   id: 159
-  message: "Annotations cannot be used as a type."
-
-- name: ANNOTATION_FIELD_NONLITERAL
-  id: 12
-  message: "Invalid value for annotation field, expected a constant literal."
+  message: "An annotation cannot be used as a type."
 
 - name: ANNOTATION_INSTANTIATION
   id: 396
-  message: "{} is an annotation therefore cannot be instantiated."
+  message: "Cannot instantiate annotation '{}'."
 
-- name: ANNOTATION_ON_LAMBDA_LOCAL_TYPE
-  id: 5
-  message: "Annotations without 'SOURCE' cannot be used on lambda expressions, local declarations, or types."
-
-- name: ANNOTATION_POLICY_INVALID
-  id: 4
-  message: "Invalid value for 'policy' field. The policy must be one of the following:'SOURCE', 'BYTECODE', or 'RUNTIME'."
-
-- name: ANNOTATION_TARGET_DUPLICATE
-  id: 263981
-  message: "Annotation target '{}' is duplicated."
+- name: ANNOTATION_ON_OVERRIDDEN_FIELD
+  id: 489430
+  message: "Cannot annotate field '{}' inherited from '{}'."
 
 - name: ANNOTATION_TARGET_MISMATCH
   id: 495032
-  message: "Annotation '{}' cannot be used on {}. It is only allowed on: {}."
+  message: "Annotation '{}' cannot be applied to '{}'. Allowed targets are {}."
 
-- name: ANNOT_DUPLICATE
-  id: 41
-  message: "Duplicate annotations are not allowed. The annotation '{}' has already been applied to this element."
+- name: ARGUMENT_COUNT_MISMATCH
+  id: 124
+  message: "Expected {}, got {}."
 
-- name: ANNOT_FIELD_INVALID_TYPE
-  id: 42
-  message: "Type '{}' cannot be used for an annotation field."
-
-- name: ANNOT_FIELD_NO_VAL
-  id: 44
-  message: "The required field '{}' must be specified. Fields without default values cannot be omitted."
-
-- name: ANNOT_MULTIPLE_FIELD
-  id: 43
-  message: "Annotation '{}' requires multiple fields to be specified."
-
-- name: ANNOT_PROP_UNDEFINED
-  id: 45
-  message: "The parameter '{}' does not match any declared property in the annotation '{}'."
-
-- name: ANNOT_WITHOUT_AT
-  id: 230
-  message: "Annotation missing '@' symbol before annotation name."
-
-- name: ARG_IS_CLASS_ID
-  id: 122
-  message: "Class name can't be the argument of function or method."
-
-- name: ARKRUNTIME_INTERNAL_API_ACCESS
-  id: 154780
-  message: "Access to '{}' is restricted by '{}'"
-
-- name: ARRAY_ELEMENT_INIT_TYPE_INCOMPAT
+- name: ARRAY_ELEMENT_TYPE_MISMATCH
   id: 227
-  message: "Array element at index {} with type '{}' is not compatible with the target array element type '{}'"
+  message: "Array element at index {} has type '{}'. Expected '{}'."
 
 - name: ARRAY_LENGTH_MODIFICATION
   id: 24
-  message: "Setting the length of an array is not permitted"
+  message: "Cannot assign to the length of an array."
 
-- name: ARROW_TYPE_MISMATCH
-  id: 91
-  message: "Type '{}' is not compatible with the enclosing method's return type '{}'"
+- name: ARRAY_TYPE_INFERENCE_FAILED
+  id: 301
+  message: "Cannot infer the array type."
 
-- name: ASSIGN_TO_READONLY_PROP
+- name: ASSIGNMENT_TYPE_MISMATCH
+  id: 318
+  message: "Type '{}' is not assignable to type '{}'."
+
+- name: ASSIGN_TO_CONSTANT
+  id: 4001
+  message: "Cannot assign to constant '{}'."
+  code_fix_ids: [FixConvertConstToLet]
+
+- name: ASSIGN_TO_METHOD
+  id: 394
+  message: "Cannot assign to a method."
+
+- name: ASSIGN_TO_READONLY_FIELD
+  id: 4002
+  message: "Cannot assign to readonly field '{}'."
+
+- name: ASSIGN_TO_READONLY_PROPERTY
   id: 209
-  message: "Cannot assign to this property because it is readonly."
+  message: "Cannot assign to a readonly property."
 
-- name: ASYNC_CALL_IN_STATIC_INIT
+- name: ASYNC_CALL_IN_STATIC_INITIALIZER
   id: 1339359
-  message: "An async function call is not allowed in a static initializer"
+  message: "A static initializer cannot call an async function."
 
 - name: ASYNC_FUNCTION_RETURN_TYPE
   id: 1
-  message: "Return type of async function must be 'Promise'."
+  message: "An async function must return a 'Promise'."
   code_fix_ids: [FixReturnTypeInAsyncFunction]
 
 - name: AWAIT_OUTSIDE_ASYNC
   id: 173979
   message: "'await' requires an async function."
 
-- name: BINOP_INVALID_TYPE
-  id: 105
-  message: "Operator '{}' cannot be applied to types '{}' and '{}'."
-
-- name: BINOP_NONARITHMETIC_TYPE
-  id: 108
-  message: "Bad operand type, the types of the operands must be numeric type, enum or String."
-
 - name: BRIDGE_MEMBER_CONFLICT
   id: 293851
   message: "Bridge for member '{}' conflicts with a member of '{}'."
 
-- name: BUILTIN_TYPE_ARGUMENT
+- name: BUILTIN_TYPE_ARGUMENT_COUNT
   id: 223
   message: "Type '{}' requires exactly one type argument."
 
-- name: CALLEE_NONCONSTRUCTIBLE
-  id: 290
-  message: "Type '{}' is not constructible."
-
-- name: CANNOT_ANNOTATE
-  id: 489430
-  message: "Cannot annotate this overridden field {} in {}"
-
-- name: CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN
-  id: 985118
-  message: "'{}.{}' returns '{}', incompatible with the interface method '{}.{}' returning '{}'."
-
-- name: CANNOT_INFER_OBJ_LIT
-  id: 174
-  message: "Cannot infer type for {} because class composite needs an explicit target type"
-
-- name: CANNOT_OVERRIDE_INCOMPATIBLE_RETURN
-  id: 141
-  message: "'{}.{}' returns '{}', incompatible with the base method '{}.{}' returning '{}'."
-
-- name: CANNOT_OVERRIDE_INCOMPATIBLE_TYPEPARAM
-  id: 150729
-  message: "Method '{}' in '{}' must have the same type parameter constraints as the method in '{}'."
-
-- name: CANNOT_OVERRIDE_OVERRIDDEN_FINAL
-  id: 1324203
-  message: "Cannot override '{}' in '{}' because the overridden method is final in '{}'."
-
-- name: CANNOT_OVERRIDE_OVERRIDDEN_WEAKER
-  id: 873275
-  message: "Method '{}' in '{}' cannot reduce the visibility of the method in '{}'."
+- name: CALL_TYPE_ARGUMENT_COUNT_MISMATCH
+  id: 273
+  message: "Expected {} for this call, got {}."
 
 - name: CIRCULAR_DEPENDENCY
   id: 308
-  message: "Circular dependency detected for identifier: {}"
+  message: "Circular dependency involving '{}'."
 
-- name: CLASS_AS_OBJ
+- name: CLASS_AS_VALUE
   id: 132307
-  message: "Class '{}' cannot be used as object"
+  message: "Class '{}' cannot be used as a value."
 
-- name: CLASS_COMPOSITE_INVALID_KEY
-  id: 73
-  message: "Key in class composite should be identifier only"
+- name: CONFLICTING_ABSTRACT_AND_FINAL
+  id: 186
+  message: "A declaration cannot be both 'abstract' and 'final'."
 
-- name: CLASS_COMPOSITE_INVALID_TARGET
-  id: 63
-  message: "Target type for class composite needs to be an object type, found '{}'"
+- name: CONFLICTING_FUNCTION_SIGNATURES
+  id: 160
+  message: "Function '{}{}' conflicts with '{}{}'."
 
-- name: CLASS_COMPOSITE_UNKNOWN_TYPE
-  id: 62
-  message: "need to specify target type for class composite"
-
-- name: COALESCE_NOT_REF
-  id: 117
-  message: "Left-hand side of nullish-coalescing expression must be a reference type."
-
-- name: CONFLICTING_GENERIC_INTERFACE_IMPLS
+- name: CONFLICTING_INTERFACE_INSTANTIATIONS
   id: 181
-  message: "Implements generic interface '{}' with different instantiations."
+  message: "Interface '{}' is inherited with different type arguments."
 
-- name: CONSTANT_FLOATING_POINT_COVERSION
-  id: 344
-  message: "Invalid destination type for floating-point constant value"
+- name: CONFLICTING_STATIC_INVOKE_AND_INSTANTIATE
+  id: 221
+  message: "'{}' and '{}' cannot both be declared as static methods of '{}'."
 
-- name: CONSTANT_VALUE_OUT_OF_RANGE
-  id: 345
-  message: "Value is out of range"
+- name: CONSTANT_CAST_OUT_OF_RANGE
+  id: 1050320
+  message: "The value {} does not fit in '{}'."
 
-- name: CONTINUE_NON_LOOP
-  id: 843723
-  message: "The target of 'continue' must be a loop. Label '{}' names a different statement."
-
-- name: CONTINUE_OR_BREAK_TARGET_OUTSIDE_FUNCTION
-  id: 49316
-  message: "Continue or break target can't be outside the function"
-
-- name: CTOR_CALL_NOT_ROOT_LEVEL
-  id: 2077
-  message: "'{}' call must be a root-level statement in constructor"
-
-- name: CTOR_CLASS_NOT_FIRST
+- name: CONSTRUCTOR_CALL_NOT_FIRST
   id: 201
-  message: "Call to '{}' must be first statement in constructor"
+  message: "The call to '{}' must be the first statement in the constructor."
   code_fix_ids: [ClassSuperMustPrecedeThisAccess]
 
-- name: CTOR_MISSING_SUPER_CALL
-  id: 192
-  message: "Must call super constructor"
-  code_fix_ids: [ConstructorDerivedNeedSuper]
+- name: CONST_FOR_OF_BINDING
+  id: 97
+  message: "Cannot assign a loop value to constant '{}'."
 
-- name: CTOR_REF_INVALID_CTX_GLOBAL
-  id: 203
-  message: "Cannot reference '{}' in this context."
+- name: CONTINUE_TO_NON_LOOP
+  id: 843723
+  message: "Label '{}' does not name a loop. A 'continue' statement must target a loop."
 
-- name: CTOR_REF_IN_STATIC_CTX
-  id: 202
-  message: "'{}' cannot be referenced from a static context"
-
-- name: CYCLIC_ALIAS
-  id: 311
-  message: "Circular type alias reference"
-
-- name: CYCLIC_CALLEE
+- name: CYCLIC_CALL_RESOLUTION
   id: 381
-  message: "Circular call function"
+  message: "Cannot resolve this call because it depends on itself."
 
 - name: CYCLIC_INHERITANCE
   id: 310
-  message: "Cyclic inheritance involving {}."
+  message: "Cyclic inheritance involving '{}'."
 
-- name: DEFAULT_EXPORT_DIRECT_IMPORTED
+- name: CYCLIC_TYPE_ALIAS
+  id: 311
+  message: "A type alias cannot depend on itself."
+
+- name: CYCLIC_TYPE_PARAMETER_CONSTRAINT
+  id: 184
+  message: "Type parameter '{}' has a cyclic constraint."
+
+- name: CYCLIC_TYPE_PARAMETER_DEFAULT
+  id: 398
+  message: "The default type for this parameter depends on itself."
+
+- name: DEFAULT_EXPORT_AS_NAMED_IMPORT
   id: 353
-  message: "Use the default import syntax to import a default exported element"
+  message: "Use a default import for the module's default export."
 
-- name: DEFAULT_IMPORT_NOT_FOUND
-  id: 358
-  message: "Cannot find default imported element in the target"
-
-- name: DESTRUCTURING_SOURCE_TYPE
-  id: 324680
-  message: "Destructuring requires an array or tuple, got '{}'."
+- name: DESTRUCTURING_SIZE_MISMATCH
+  id: 1181350
+  message: "The tuple has {} elements. The pattern requires {}."
 
 - name: DUPLICATE_ACCESSOR
   id: 219
-  message: "Duplicate accessor definition"
+  message: "This accessor is already declared."
+
+- name: DUPLICATE_ANNOTATION
+  id: 41
+  message: "Annotation '{}' is already present here."
+
+- name: DUPLICATE_ANNOTATION_TARGET
+  id: 263981
+  message: "Duplicate annotation target '{}'."
+
+- name: DUPLICATE_BINDING
+  id: 351
+  message: "The name '{}' is already declared in this scope."
 
 - name: DUPLICATE_CATCH
   id: 34
-  message: "A try statement can have only one catch clause."
+  message: "A 'try' statement can have only one 'catch' clause."
 
-- name: DUPLICATE_SUPER_OR_THIS_CALL
+- name: DUPLICATE_CONSTRUCTOR_CALL
   id: 611
-  message: "Duplicate super()/this() call in constructor"
+  message: "A constructor can make only one call to 'this()' or 'super()'."
 
-- name: DUPLICATE_TYPE_PARAM
+- name: DUPLICATE_IMPORTED_DECLARATION
+  id: 349
+  message: "{} '{}' is already declared."
+
+- name: DUPLICATE_OBJECT_LITERAL_PROPERTY
+  id: 100
+  message: "An object literal cannot have multiple properties with the same name."
+
+- name: DUPLICATE_RUNTIME_SIGNATURE
+  id: 131
+  message: "Another overload of '{}' has the same runtime parameter types."
+
+- name: DUPLICATE_SOURCE_SIGNATURE
+  id: 130
+  message: "Another overload of '{}' has the same parameter types."
+
+- name: DUPLICATE_TYPE_PARAMETER
   id: 182
   message: "Duplicate type parameter '{}'."
 
-- name: ENUM_AS_OBJ
-  id: 154289
-  message: "Enum '{}' cannot be used as object"
+- name: ENCLOSING_PROPERTY_CAPTURE
+  id: 146
+  message: "Property '{}' of '{}' cannot be captured by local class '{}'."
 
-- name: ENUM_IMPLICIT_AFTER_NON_CONST_INIT
-  id: 545720
-  message: "After a non-constant enum initializer, each subsequent member requires an explicit initializer."
+- name: ENCLOSING_TYPE_PARAMETER_IN_STATIC_MEMBER
+  id: 170021
+  message: "A static member cannot use the enclosing type parameter '{}'."
+
+- name: ENUM_AS_VALUE
+  id: 154289
+  message: "Enum '{}' cannot be used as a value."
 
 - name: ENUM_INDEX_REQUIRES_TYPE_NAME
   id: 1473553
   message: "Enum indexing requires an enum type name."
 
-- name: ENUM_NON_INT_TYPE_ALL_ITEMS_INIT
-  id: 147809
-  message: "Every member of a non-integer enum requires an initializer."
+- name: ENUM_MEMBER_TYPE_MISMATCH
+  id: 342
+  message: "The enum member must have the enum's base type."
 
-- name: ENUM_TYPE_INFERENCE
+- name: ENUM_TYPE_INFERENCE_FAILED
   id: 211578
   message: "Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
 
@@ -364,266 +292,220 @@ semantic:
   id: 18871
   message: "Cannot check for an instance of erased type '{}'."
 
-- name: ERROR_ARKTS_NO_ENUM_MIXED_TYPES
-  id: 342
-  message: "Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the
-    same type."
-
-- name: ERROR_ARKTS_NO_UNTYPED_OBJ_LITERALS
-  id: 115343
-  message: "'Object', 'object', 'any' types cannot be initialized with object literals."
-
-- name: ERROR_ARKTS_SPREAD_ONLY_WITH_REST
-  id: 44192
-  message: "The function or method being called needs a rest parameter to accept arguments passed via the spread operator."
-
-- name: EXPECTED_TYPE_ARGUMENTS
-  id: 274
-  message: "Expected at least {} type arguments, but got {}."
+- name: EXPECTED_INTERFACE
+  id: 179
+  message: "Expected an interface."
 
 - name: EXPLICIT_TYPE_ARGUMENTS_REQUIRED
   id: 655063
-  message: Generic function {} requires explicit type arguments when used as a value.
-
-- name: EXPONENTIATION_BIGINT_NEGATIVE_EXPONENT
-  id: 655064
-  message: "Exponentiation expressions cannot have a negative bigint exponent."
-
-- name: EXPONENTIATION_TYPE_LIMITATION
-  id: 295768
-  message: "Exponentiation requires two numeric operands or two bigint operands."
+  message: "Generic function '{}' requires explicit type arguments when used as a value."
 
 - name: EXPORTED_TYPE_ANNOTATION_REQUIRED
   id: 71336
-  message: "Exported {} '{}' requires type annotation."
+  message: "Exported {} '{}' requires a type annotation."
 
-- name: EXPORT_INCORRECT
-  id: 361
-  message: "The source module has no export named '{}'."
-
-- name: EXPR_NONCONSTRUCTIBLE
-  id: 292
-  message: "This expression is not constructible."
-
-- name: EXPR_NOT_CALLABLE
-  id: 289
-  message: "This expression is not callable."
-
-- name: EXTENDING_FINAL
+- name: EXTENDS_FINAL_CLASS
   id: 178
-  message: "Cannot inherit with 'final' modifier."
+  message: "Cannot extend a final class."
 
-- name: EXTENDING_STRUCT
+- name: EXTENDS_STRUCT
   id: 177
-  message: "struct {} is not extensible."
+  message: "Cannot extend struct '{}'."
 
-- name: EXTENDING_UTILITY_TYPE
-  id: 176
-  message: "The super type of '{}' class is not extensible."
-  code_fix_ids: [extendsInterfaceBecomesImplements]
-
-- name: EXTENSION_ACCESSOR_INVALID_CALL
+- name: EXTENSION_ACCESSOR_AS_CALL
   id: 59
-  message: "Extension accessor can't be used as a method call or function call."
+  message: "An extension accessor cannot be called as a function."
 
-- name: EXTENSION_FUNC_NAME_CONFLICT_WITH_METH
-  id: 81
-  message: "The extension function '{}' has the same name with public method in class {}"
-
-- name: EXTENSION_NAME_CONFLICT_WITH_FIELD
-  id: 79
-  message: "The extension accessor or extension function '{}' has the same name with field of class {}"
-
-- name: EXTENSION_NAME_CONFLICT_WITH_METHOD
+- name: EXTENSION_ACCESSOR_CONFLICTS_WITH_METHOD
   id: 80
-  message: "The extension accessor '{}' has the same name with method in class {}"
+  message: "Extension accessor '{}' conflicts with a method of '{}'."
+
+- name: EXTENSION_CONFLICTS_WITH_FIELD
+  id: 79
+  message: "Extension '{}' conflicts with a field of '{}'."
+
+- name: EXTENSION_FUNCTION_CONFLICTS_WITH_METHOD
+  id: 81
+  message: "Extension function '{}' conflicts with a public method of '{}'."
 
 - name: EXTENSION_SETTER_VALUE
   id: 269
   message: "Assignment to an extension setter cannot be used as a value."
 
-- name: FIELD_ASSIGN_TO_CONST
-  id: 4001
-  message: "Cannot assign to a constant variable {}"
-  code_fix_ids: [FixConvertConstToLet]
+- name: FIELD_ACCESS_MODIFIER_MISMATCH
+  id: 1600001
+  message: "Field '{}' in '{}' must have the same access modifier as in '{}'."
 
-- name: FIELD_ASSIGN_TO_READONLY
-  id: 4002
-  message: "Cannot assign to a readonly field {}"
+- name: FIELD_ACCESS_THROUGH_SUPER
+  id: 377
+  message: "Cannot access inherited field '{}' through 'super'."
+
+- name: FIELD_OVERRIDES_ACCESSOR
+  id: 129829
+  message: "Accessor '{}' in '{}' cannot be overridden by a field in '{}'."
+
+- name: FIELD_OVERRIDE_TYPE_MISMATCH
+  id: 52491
+  message: "Field '{}' in '{}' has type '{}'. The inherited field in '{}' has type '{}'."
+
+- name: FIELD_OVERRIDE_WITHOUT_BASE_CLASS
+  id: 46316
+  message: "Cannot override a field because class '{}' has no explicit base class."
+
+- name: FIELD_OVERRIDE_WITHOUT_BASE_FIELD
+  id: 49702
+  message: "The base class '{}' has no corresponding field to override."
 
 - name: FIELD_REASSIGNMENT
   id: 297
-  message: "Cannot reassign {} {}"
+  message: "Cannot reassign {} '{}'."
   code_fix_ids: [FixConvertConstToLet]
 
-- name: FINAL_METHOD_INVALID_MODIFIER
-  id: 48
-  message: "Invalid method modifier(s): a final method can't have abstract or static modifier."
-
-- name: FIXED_ARRAY_ELEMENT_CLASS_UNKNOWN
-  id: 748216
-  message: "Cannot determine the runtime array class for '{}'."
-
-- name: FLOW_REDIRECTION_INVALID_CTX
-  id: 161
-  message: "A '{}' statement requires an enclosing {}."
-
-- name: FOROF_SOURCE_NONITERABLE
-  id: 76
-  message: "'For-of' statement source expression is not of iterable type."
-
-- name: FUNCTION_REDECLERATION
-  id: 160
-  message: "Function '{}{}' is redeclared with different signature '{}{}'"
-
-- name: FUNCTION_REDECL_BY_ASM_SIG
-  id: 131
-  message: "Function {} with this assembly signature already declared."
-
-- name: FUNCTION_REDECL_BY_TYPE_SIG
-  id: 130
-  message: "Function {} is already declared."
+- name: FINAL_METHOD_OVERRIDE
+  id: 1324203
+  message: "Cannot override '{}' in '{}' because the overridden method is final in '{}'."
 
 - name: FUNCTION_WITHOUT_BODY
   id: 17
   message: "A concrete function or method requires a body."
 
-- name: GENERIC_ALIAS_WITHOUT_PARAMS
-  id: 155
-  message: "Type alias declaration is generic, but too few type arguments were provided"
+- name: GETTER_SETTER_TYPE_MISMATCH
+  id: 321
+  message: "Getter return type '{}' is not assignable to setter parameter type '{}'."
 
-- name: GENERIC_TYPE_PARAM_COUNT_MISMATCH
-  id: 171
-  message: "Type '{}' has {} number of type parameters, but {} type arguments were provided."
-
-- name: GENERIC_TYPE_PARAM_INFERENCE_FAILED
-  id: 8745
-  message: "Type parameter '{}' can not be inferred for the call to '{}'. Specify the type argument explicitly."
-
-- name: GENERIC_WITHOUT_TYPE_PARAMS
-  id: 170
-  message: "Generic type '{}' requires type arguments."
-
-- name: GETTER_MISSING_IMPL
-  id: 188
-  message: "{} is not abstract and does not implement getter for {} property in {}"
-  code_fix_ids: [FixClassIncorrectlyImplementsInterfaceForSetter]
-
-- name: ID_IN_WRONG_CTX
-  id: 144
-  message: "{} name '{}' used in the wrong context"
-
-- name: ID_REDECLARED
+- name: IDENTIFIER_REDECLARED
   id: 369
   message: "Identifier '{}' has already been declared."
 
-- name: ID_WRONG_CTX
-  id: 330
-  message: "Identifier '{}' is used in wrong context."
-
-- name: ILLEGAL_UNARY_OP
-  id: 11
-  message: "Illegal unary operator."
+- name: IMPLICIT_ENUM_VALUE_AFTER_NON_CONSTANT
+  id: 545720
+  message: "An enum member after a non-constant initializer requires an explicit initializer."
 
 - name: IMPORTED_ENTRY_MISSING
   id: 293856
   message: "The binary for '{}' has no matching entry for '{}'."
 
-- name: IMPORTED_NOT_EXPORTED
-  id: 355
-  message: "Imported element not exported '{}'"
-  code_fix_ids: [FixImportNonExportedMember]
+- name: IMPORTED_MODULE_NOT_FOUND
+  id: 360
+  message: "Cannot find imported module '{}'."
 
-- name: IMPORT_NOT_FOUND
+- name: IMPORTED_NAME_NOT_FOUND
   id: 356
-  message: "Cannot find imported element '{}'"
+  message: "Cannot find imported name '{}'."
   code_fix_ids: [FixSpelling]
 
-- name: IMPORT_NOT_FOUND_2
-  id: 360
-  message: "Cannot find import: {}"
+- name: IMPORT_DECLARATION_KIND_CONFLICT
+  id: 350
+  message: "{} '{}' conflicts with another kind of declaration."
 
-- name: IMPORT_RENAMES_ANNOTATION
-  id: 357
-  message: "Cannot rename annotation '{}' in an import or export."
+- name: IMPORT_OF_UNEXPORTED_NAME
+  id: 355
+  message: "The imported module does not export '{}'."
+  code_fix_ids: [FixImportNonExportedMember]
 
-- name: IMPORT_TYPE_NOT_ALLOWED
-  id: 626389
-  message: "Use a regular import to import an annotation."
+- name: INACCESSIBLE_PROPERTY
+  id: 293
+  message: "Property '{}' is not accessible here."
 
-- name: IMPROPER_NUMERIC_CAST
-  id: 123811
-  message: "'As' expression for cast is deprecated for numeric types. Use explicit conversion function {}.to{}(...) instead."
+- name: INACCESSIBLE_SIGNATURE
+  id: 139
+  message: "Signature '{}{}' is not accessible here."
 
-- name: INCOMPATIBLE_TYPE_FOR_OVERRIDE
-  id: 52491
-  message: "Field '{}' in '{}' has type '{}'. The inherited field in '{}' has type '{}'."
+- name: INCONSISTENT_UNION_MEMBER_TYPE
+  id: 244
+  message: "The member must have the same type in every member of the union."
 
-- name: INDEX_ON_INVALID_TYPE
-  id: 252
-  message: "Indexed access is not supported for such expression type."
+- name: INDEX_ACCESSOR_SIGNATURE_MISMATCH
+  id: 251
+  message: "No index accessor has the required signature."
+
+- name: INDEX_SETTER_RETURN_TYPE
+  id: 94
+  message: "Method '{}' must return 'void'."
 
 - name: INFERRED_RETURN_REQUIRES_ANNOTATION
   id: 547006
   message: "Add a return type annotation. The inferred type '{}' cannot be written in source."
 
-- name: INFER_FAILURE_FUNC_PARAM
-  id: 132
-  message: "The type of parameter '{}' cannot be inferred"
-
-- name: INHERITED_CLASS_MODIFIERS_MISMATCH
-  id: 1484256
-  message: "Class {} cannot extend class {} because {} {} has readonly modifier."
-
 - name: INHERITED_CLASS_TYPE_MISMATCH
   id: 216
-  message: "Class {} cannot extend class {} because the overriding declaration type for {} {} is not compatible with the declaration
-    type required by the base class."
+  message: "Class '{}' cannot extend '{}' because {} '{}' has an incompatible type."
 
 - name: INHERITED_INTERFACE_TYPE_MISMATCH
   id: 215
-  message: "Class {} cannot implement interface {} because the declaration type for {} {} is not compatible with the declaration
-    type required by the interface."
+  message: "Class '{}' cannot implement '{}' because {} '{}' has an incompatible type."
 
-- name: INSTANCEOF_NONOBJECT
-  id: 296
-  message: "The left operand of 'instanceof' must be a reference. Its type is '{}'."
+- name: INHERITED_READONLY_MISMATCH
+  id: 1484256
+  message: "Class '{}' cannot extend '{}' because {} '{}' is readonly in only one declaration."
 
-- name: INTERFACE_AS_OBJ
+- name: INHERITED_STATIC_MEMBER_ACCESS
+  id: 854298
+  message: "Access static member '{}' through its declaring class '{}'."
+
+- name: INSTANCE_MEMBER_AS_STATIC
+  id: 208
+  message: "'{}' is an instance member of '{}'."
+
+- name: INTERFACE_AS_VALUE
   id: 165326
-  message: "Interface '{}' cannot be used as object"
+  message: "Interface '{}' cannot be used as a value."
 
 - name: INTERFACE_EXTENDS_CLASS
   id: 378
-  message: "Interfaces cannot extend classes, only other interfaces."
+  message: "An interface can extend only other interfaces."
 
 - name: INTERFACE_INSTANTIATION
   id: 275
-  message: "{} is an interface therefore cannot be instantiated."
+  message: "Cannot instantiate interface '{}'."
 
 - name: INTERFACE_PROPERTY_COLLISION
   id: 73710
-  message: "Property '{}' is declared in {} and {} interfaces."
+  message: "Property '{}' has conflicting declarations in interfaces '{}' and '{}'."
 
 - name: INTERFACE_PROPERTY_REQUIRES_SETTER
   id: 337
-  message: "Cannot implement interface {}: property '{}' must have a setter, but the implementation is readonly"
+  message: "Interface '{}' requires a setter for property '{}'. The implementation is readonly."
 
-- name: INTERFACE_PROP_NOT_PUBLIC
-  id: 217
-  message: "Interface property implementation cannot be generated as non-public"
+- name: INTERFACE_RETURN_TYPE_MISMATCH
+  id: 985118
+  message: "'{}.{}' returns '{}'. Interface method '{}.{}' requires a return type compatible with '{}'."
 
-- name: INVALID_ASSIGNMNENT
-  id: 318
-  message: "Type '{}' cannot be assigned to type '{}'"
+- name: INVALID_ABSTRACT_METHOD_MODIFIER
+  id: 47
+  message: "An abstract method cannot be 'private', 'override', 'static', 'final' or 'native'."
 
-- name: INVALID_ASSIGNMNENT_2
-  id: 321
-  message: "Type '{}' is not assignable to type '{}'."
+- name: INVALID_ADDITIVE_OPERANDS
+  id: 108
+  message: "These operands cannot be added."
+
+- name: INVALID_ANNOTATION_FIELD_TYPE
+  id: 42
+  message: "Type '{}' cannot be used for an annotation field."
+
+- name: INVALID_ANNOTATION_POLICY
+  id: 4
+  message: "The annotation policy must be 'SOURCE', 'BYTECODE' or 'RUNTIME'."
+
+- name: INVALID_ANNOTATION_RETENTION
+  id: 5
+  message: "Annotations on lambdas, local declarations and types require 'SOURCE' retention."
+
+- name: INVALID_ARRAY_LITERAL_TARGET
+  id: 72
+  message: "An array literal cannot initialize a value of type '{}'."
+
+- name: INVALID_BINARY_CONSTANT_OPERANDS
+  id: 346
+  message: "Invalid operands in a binary constant expression."
 
 - name: INVALID_BINARY_METADATA
   id: 702151
   message: "Invalid binary metadata in '{}'. Recompile the library."
+
+- name: INVALID_BINARY_OPERANDS
+  id: 105
+  message: "Operator '{}' cannot be applied to types '{}' and '{}'."
 
 - name: INVALID_CAPTURE
   id: 366
@@ -633,714 +515,815 @@ semantic:
   id: 326
   message: "Cannot cast from '{}' to '{}'."
 
-- name: INVALID_CONST_ASSIGNMENT
-  id: 97
-  message: "Cannot assign a value to a constant variable {}"
+- name: INVALID_DESTRUCTURING_SOURCE
+  id: 324680
+  message: "Expected an array or tuple for destructuring, got '{}'."
 
-- name: INVALID_DESTRUCTURING_INIT_SIZE
-  id: 1181350
-  message: "Tuple has {} elements, but this pattern needs {}."
+- name: INVALID_ENUM_INITIALIZER_TYPE
+  id: 152
+  message: "A value of enum type '{}' cannot initialize variable '{}'."
 
-- name: INVALID_EXPORT
+- name: INVALID_EXPONENTIATION_OPERANDS
+  id: 295768
+  message: "Exponentiation requires two numeric operands or two bigint operands."
+
+- name: INVALID_EXPORT_BINDING
   id: 367
-  message: "Invalid exported binding"
-
-- name: INVALID_EXPR_IN_RETURN
-  id: 148
-  message: "Invalid return statement expression"
+  message: "Invalid export binding."
 
 - name: INVALID_EXTENSION_RECEIVER
   id: 82
   message: "An extension receiver must be a class, interface, array or type parameter."
 
+- name: INVALID_FINAL_METHOD_MODIFIER
+  id: 48
+  message: "A final method cannot be 'abstract' or 'static'."
+
+- name: INVALID_FLOAT_CONSTANT_CONVERSION
+  id: 344
+  message: "Cannot convert this floating-point constant to the target type."
+
+- name: INVALID_IDENTIFIER_USE
+  id: 330
+  message: "Identifier '{}' cannot be used here."
+
+- name: INVALID_INDEX_RECEIVER
+  id: 252
+  message: "This type does not support indexed access."
+
 - name: INVALID_INDEX_TYPE
   id: 236
-  message: "Type '{}' cannot be used as an index type. Only primitive or unboxable integral types can be used as index."
+  message: "Type '{}' cannot be used as an index."
+
+- name: INVALID_ITERATOR_METHOD_RESULT
+  id: 96
+  message: "Method '{}' must return a type implementing 'Iterator'."
+
+- name: INVALID_ITERATOR_RETURN_TYPE
+  id: 261
+  message: "The iterator method must return an object implementing 'Iterator<T>'."
+
+- name: INVALID_JUMP_TARGET
+  id: 161
+  message: "A '{}' statement requires an enclosing {}."
 
 - name: INVALID_LAMBDA_PARAMETER
   id: 395
-  message: "Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'."
+  message: "Expected a parameter name, an optional parameter or a rest parameter."
 
 - name: INVALID_MAP_KEY
   id: 264
-  message: "A bare identifier cannot be a map key. Use Map.set for a computed key."
+  message: "A bare identifier cannot be a map key. Use the map's 'set' method for a computed key."
 
 - name: INVALID_MAP_SPREAD
   id: 393
-  message: "Only a Map can be spread into a map literal."
+  message: "Only a 'Map' can be spread into a map literal."
 
-- name: INVALID_READONLY_ASSIGNMENT
-  id: 98
-  message: "Cannot assign a value to a readonly variable {}"
+- name: INVALID_NAMED_DECLARATION_USE
+  id: 144
+  message: "{} '{}' cannot be used here."
 
-- name: INVALID_SPREAD_IN_TUPLE
-  id: 55
-  message: "'{}' cannot be spread in tuple."
+- name: INVALID_NUMERIC_CAST
+  id: 123811
+  message: "Cannot use 'as' for this numeric conversion. Use '{}.to{}(...)'."
 
-- name: INVALID_STANDARD_ANNOTATION
-  id: 1122645
-  message: "Annotation '@{}' can only be applied to annotation declarations."
+- name: INVALID_OBJECT_LITERAL_ENTRY
+  id: 64
+  message: "Expected a key-value pair in this object literal."
+
+- name: INVALID_OBJECT_LITERAL_KEY
+  id: 73
+  message: "An object literal key must be an identifier or a string literal."
+
+- name: INVALID_OBJECT_LITERAL_TARGET
+  id: 63
+  message: "Expected an object type for this object literal, got '{}'."
+
+- name: INVALID_REFERENCE
+  id: 329
+  message: "Invalid reference '{}'."
+
+- name: INVALID_REST_PARAMETER_TYPE
+  id: 1320121
+  message: "A rest parameter must have an array or tuple type."
+
+- name: INVALID_RETURN_TYPE_ARGUMENT
+  id: 36530
+  message: "Type '{}' is not a valid argument to 'ReturnType'."
+
+- name: INVALID_RETURN_VALUE
+  id: 148
+  message: "This value cannot be returned here."
+
+- name: INVALID_SPREAD_OPERAND
+  id: 49
+  message: "Cannot spread a value of type '{}'. Expected an iterable or tuple."
+
+- name: INVALID_STATIC_METHOD_MODIFIER
+  id: 77
+  message: "A static method cannot be 'abstract', 'final' or 'override'."
+
+- name: INVALID_THIS_RETURN_VALUE
+  id: 31
+  message: "A method returning 'this' must return its receiver."
 
 - name: INVALID_THROW_TYPE
   id: 205
   message: "Cannot throw a value of type '{}'. Expected 'Throwable'."
 
-- name: INVALID_TYPE_AS_VALUE
-  id: 134683
-  message: "'{}' only refers to a type, but is being used as a value here. "
+- name: INVALID_TUPLE_SPREAD
+  id: 55
+  message: "Cannot spread '{}' into a tuple."
 
-- name: INVALID_TYPE_REF
+- name: INVALID_TYPE_REFERENCE
   id: 299
   message: "Invalid type reference."
 
-- name: ITERATOR_DOESNT_RETURN_ITERABLE
-  id: 261
-  message: "Iterator method must return an object which implements Iterator<T>"
+- name: INVALID_UNARY_CONSTANT_OPERAND
+  id: 347
+  message: "Invalid operand in a unary constant expression."
+
+- name: INVALID_UNARY_OPERATOR
+  id: 11
+  message: "Invalid unary operator."
+
+- name: INVALID_UNION_MEMBER_RECEIVER
+  id: 245
+  message: "Cannot access this member on type '{}'."
+
+- name: INVALID_VALUE_ARRAY_ELEMENT_TYPE
+  id: 1547180
+  message: "A 'ValueArray' element must have a numeric, boolean or char type."
+
+- name: IN_PARAMETER_IN_OUTPUT_POSITION
+  id: 332
+  message: "Type parameter '{}' is declared 'in' but occurs in an 'out' position."
 
 - name: ITERATOR_ELEMENT_TYPE_MISMATCH
   id: 69
-  message: "Source element type '{}' is not assignable to the loop iterator type '{}'."
+  message: "Element type '{}' is not assignable to loop variable type '{}'."
 
 - name: ITERATOR_MISSING_NEXT
   id: 260
-  message: "Iterator object doesn't have proper next method."
+  message: "The iterator must have a 'next' method."
 
-- name: ITERATOR_TYPE_ABSENT
-  id: 99
-  message: "Cannot obtain iterator type in 'for-of' statement."
+- name: ITERATOR_SIGNATURE_MISMATCH
+  id: 259
+  message: "No iterator method has the required signature."
 
-- name: LAMBDA_MISSING_RETURN_STMT
+- name: JUMP_ACROSS_FUNCTION_BOUNDARY
+  id: 49316
+  message: "A 'break' or 'continue' statement cannot cross a function boundary."
+
+- name: LAMBDA_MISSING_RETURN
   id: 57199
-  message: "Lambda with a non-void return type must return a value."
+  message: "This lambda must return a value."
   code_fix_ids: [FixAddFunctionReturnStatement]
 
 - name: LAMBDA_PARAMETER_MISMATCH
   id: 639433
-  message: "Lambda parameters must match the number and rest form of '{}'."
-
-- name: LATE_INITIALIZATION_FIELD_HAS_INVALID_TYPE
-  id: 376
-  message: "Late-initialized field cannot be nullish types or possibly nullish types."
-
-- name: LOCAL_CLASS_INVALID_CTX
-  id: 191
-  message: "Local classes must be defined between balanced braces"
+  message: "The lambda must match the parameter count and rest parameter of '{}'."
 
 - name: LOCAL_CLASS_NATIVE_METHOD
   id: 278
   message: "Local class '{}' cannot declare native methods or constructors."
 
-- name: MEMBER_OF_OBJECT_LIT
-  id: 151
-  message: "Class composite must be constructed separately before referring their members."
+- name: LOCAL_CLASS_OUTSIDE_BLOCK
+  id: 191
+  message: "A local class must be declared in a block."
 
-- name: MEMBER_TYPE_MISMATCH_ACROSS_UNION
-  id: 244
-  message: "Member type must be the same for all union objects."
+- name: MEMBER_ACCESS_ON_OBJECT_LITERAL
+  id: 151
+  message: "Assign the object literal to a typed variable before accessing its members."
 
 - name: METHOD_ACCESSOR_COLLISION
   id: 218
-  message: "Method cannot use the same name as {} accessor property"
+  message: "A method cannot have the same name as accessor '{}'."
 
-- name: METHOD_ASSIGNMENT
-  id: 394
-  message: "Class methods cannot be overwritten."
+- name: METHOD_OVERRIDE_IN_OBJECT_LITERAL
+  id: 74
+  message: "Class methods cannot be overridden within an object literal."
 
-- name: METHOD_OVERLOAD_PROPERTY
+- name: METHOD_PROPERTY_CONFLICT
   id: 567795
-  message: "Method '{}' in {} cannot overload property {} in {}."
+  message: "Method '{}' in '{}' conflicts with property '{}' in '{}'."
+
+- name: MISPLACED_STANDARD_ANNOTATION
+  id: 1122645
+  message: "Annotation '@{}' applies only to annotation declarations."
+
+- name: MISSING_ABSTRACT_METHOD_IMPLEMENTATION
+  id: 190
+  message: "'{}' must implement abstract method '{}{}' from '{}'."
+  code_fix_ids: [FixClassNotImplementingInheritedMembers]
+
+- name: MISSING_ALIAS_TYPE_ARGUMENTS
+  id: 155
+  message: "Too few type arguments for this type alias."
+
+- name: MISSING_ANNOTATION_AT
+  id: 230
+  message: "Expected '@' before the annotation name."
+
+- name: MISSING_ANNOTATION_FIELD_IMPLEMENTATION
+  id: 40
+  message: "Field '{}' is missing from the implementation of annotation '{}'."
 
 - name: MISSING_ARRAY_SIZE
   id: 421701
   message: "Missing size for array '{}'."
 
+- name: MISSING_DEFAULT_EXPORT
+  id: 358
+  message: "The imported module has no default export."
+
 - name: MISSING_EXPORT_BINDING
   id: 293854
-  message: "Cannot find name '{}' to export."
+  message: "Cannot export an unknown name '{}'."
 
-- name: MISSING_INDEX_ACCESSOR_WITH_SIG
-  id: 251
-  message: "Cannot find index access method with the required signature."
+- name: MISSING_GETTER_IMPLEMENTATION
+  id: 188
+  message: "'{}' must implement the getter for property '{}' from '{}'."
+  code_fix_ids: [FixClassIncorrectlyImplementsInterfaceForSetter]
+
+- name: MISSING_INDEX_ACCESSOR
+  id: 250
+  message: "This type has no index accessor."
 
 - name: MISSING_ITERATOR_METHOD
   id: 258
-  message: "Object type doesn't have proper iterator method."
+  message: "The object has no iterator method."
 
-- name: MISSING_ITERATOR_METHOD_WITH_SIG
-  id: 259
-  message: "Cannot find iterator method with the required signature."
+- name: MISSING_MODULE_INDEX
+  id: 359
+  message: "Directory '{}' has no index file."
 
-- name: MISSING_OVERRIDE_OF_ABSTRACT_METH
-  id: 190
-  message: "{} is not abstract and does not override abstract method {}{} in {}"
-  code_fix_ids: [FixClassNotImplementingInheritedMembers]
+- name: MISSING_NON_INTEGER_ENUM_INITIALIZER
+  id: 147809
+  message: "Every member of a non-integer enum requires an initializer."
 
-- name: MISSING_RETURN_STMT
+- name: MISSING_OBJECT_LITERAL_TARGET
+  id: 62
+  message: "An object literal requires a target type."
+
+- name: MISSING_REEXPORT_TARGET
+  id: 361
+  message: "The source module has no export named '{}'."
+
+- name: MISSING_REQUIRED_ANNOTATION_FIELD
+  id: 44
+  message: "Missing required annotation field '{}'."
+
+- name: MISSING_RETURN_ON_SOME_PATHS
+  id: 104
+  message: "Not all code paths return a value."
+
+- name: MISSING_RETURN_STATEMENT
   id: 103
-  message: "Function with non-void/undefined return type must return a value."
+  message: "This function must return a value."
   code_fix_ids: [FixAddFunctionReturnStatement]
 
 - name: MISSING_RETURN_TYPE
   id: 18
-  message: "Native and ambient methods require an explicit return type."
+  message: "This declaration requires an explicit return type."
 
-- name: MODULE_INDEX_MISSING
-  id: 359
-  message: "Directory '{}' has no index file."
+- name: MISSING_SETTER_IMPLEMENTATION
+  id: 189
+  message: "'{}' must implement the setter for property '{}' from '{}'."
+  code_fix_ids: [FixClassIncorrectlyImplementsInterfaceForGetter]
+
+- name: MISSING_SUPER_CALL
+  id: 192
+  message: "An explicit 'super' call is required."
+  code_fix_ids: [ConstructorDerivedNeedSuper]
+
+- name: MISSING_TYPE_ARGUMENTS
+  id: 170
+  message: "Generic type '{}' requires type arguments."
 
 - name: MULTIPLE_DEFAULT_EXPORTS
   id: 374
-  message: "Only one default export is allowed in a module"
+  message: "A module can have only one default export."
 
 - name: MULTIPLE_MODULE_INITIALIZERS
   id: 1351145
   message: "Only one file in module '{}' may execute top-level code."
 
-- name: NAMESPACE_AS_OBJ
-  id: 43831
-  message: "Namespace '{}' cannot be used as object"
+- name: MULTIPLE_REQUIRED_ANNOTATION_FIELDS
+  id: 43
+  message: "Annotation '{}' requires values for multiple fields."
 
 - name: NAMESPACE_AS_TYPE
   id: 158
   message: "Namespace '{}' cannot be used as a type."
 
-- name: NAMESPACE_CALL
+- name: NAMESPACE_AS_VALUE
+  id: 43831
+  message: "Namespace '{}' cannot be used as a value."
+
+- name: NAMESPACE_NOT_CALLABLE
   id: 295
-  message: "Namespace style identifier {} is not callable."
+  message: "Namespace '{}' is not callable."
 
-- name: NATIVE_WITH_BODY
+- name: NATIVE_CONSTRUCTOR_WITH_BODY
   id: 84
-  message: "Native constructor declaration cannot have a body."
+  message: "A native constructor cannot have a body."
 
-- name: NONEXISTENT_TYPE
-  id: 70
-  message: "'{}' type does not exist."
+- name: NATIVE_OR_ABSTRACT_METHOD_WITH_BODY
+  id: 83
+  message: "A native or abstract method cannot have a body."
 
-- name: NONRETURNING_PATHS
-  id: 104
-  message: "Not all code paths return a value."
+- name: NEGATIVE_BIGINT_EXPONENT
+  id: 655064
+  message: "A bigint exponent cannot be negative."
 
-- name: NON_GENERIC_ALIAS_WITH_PARAMS
-  id: 156
-  message: "Type alias declaration is not generic, but type parameters were provided"
+- name: NESTED_CONSTRUCTOR_CALL
+  id: 2077
+  message: "A '{}' call must be a top-level statement in the constructor body."
 
-- name: NON_VOID_RETURN_IN_CONSTRUCTOR
-  id: 33
-  message: "Return statement with expression isn't allowed in constructor."
+- name: NONCALLABLE_EXPRESSION
+  id: 289
+  message: "This expression is not callable."
 
-- name: NOT_ALLOWED_THIS_IN_ARRAY_TYPE
-  id: 283
-  message: "A 'this' cannot be used as type of array."
+- name: NONCONSTRUCTIBLE_EXPRESSION
+  id: 292
+  message: "This expression is not constructible."
 
-- name: NOT_ALLOWED_THIS_IN_TUPLE_TYPE
-  id: 282
-  message: "A 'this' cannot be used as a part of tuple type."
+- name: NONCONSTRUCTIBLE_TYPE
+  id: 290
+  message: "Cannot construct a value of type '{}'."
 
-- name: NOT_ALLOWED_THIS_IN_UNION_TYPE
-  id: 281
-  message: "A 'this' cannot be used as a part of union type."
+- name: NONCONSTRUCTIBLE_UNION
+  id: 300
+  message: "Cannot construct a value of this union type."
+
+- name: NONEMPTY_LITERAL_FOR_OBJECT
+  id: 115343
+  message: "A nonempty object literal requires a more specific type than 'Object'."
+
+- name: NONEXTENSIBLE_BASE_TYPE
+  id: 176
+  message: "The base type of '{}' cannot be extended."
+  code_fix_ids: [extendsInterfaceBecomesImplements]
+
+- name: NONPUBLIC_INTERFACE_PROPERTY
+  id: 217
+  message: "An interface property must have a public implementation."
+
+- name: NONPUBLIC_METHOD_AS_VALUE
+  id: 306
+  message: "{} methods cannot be used as values."
+
+- name: NONSTANDARD_ANNOTATION_ON_ANNOTATION
+  id: 6
+  message: "Only standard annotations can be applied to an annotation declaration."
+
+- name: NON_CONSTANT_ANNOTATION_VALUE
+  id: 12
+  message: "An annotation value must be a compile-time constant."
+
+- name: NON_CONSTANT_TUPLE_INDEX
+  id: 199
+  message: "A tuple index must be a constant expression."
+
+- name: NON_GENERIC_TYPE
+  id: 169
+  message: "Type '{}' is not generic."
+
+- name: NON_INTEGER_TUPLE_INDEX
+  id: 200
+  message: "A tuple index must be an integer."
+
+- name: NON_ITERABLE_FOR_OF_SOURCE
+  id: 76
+  message: "A 'for...of' loop requires an iterable value."
+
+- name: NON_NUMERIC_OPERAND
+  id: 66
+  message: "This operator requires a numeric operand."
+
+- name: NON_NUMERIC_OPERANDS
+  id: 107
+  message: "This operator requires numeric operands."
+
+- name: NON_REFERENCE_COALESCING_OPERAND
+  id: 117
+  message: "The left operand of '??' must have a reference type."
+
+- name: NON_REFERENCE_INSTANCEOF_OPERAND
+  id: 296
+  message: "The left operand of 'instanceof' must be a reference. Its type is '{}'."
+
+- name: NON_VALUE_DECLARATION
+  id: 395839
+  message: "A {} cannot be used as a value."
 
 - name: NOT_AN_ANNOTATION
   id: 67
   message: "'{}' is not an annotation."
 
-- name: NOT_AS_OBJECT
-  id: 395839
-  message: "{} cannot be used as an object."
-
 - name: NOT_EXPORTED
   id: 206
-  message: "'{}' is not exported in '{}'"
+  message: "'{}' is not exported by '{}'."
 
-- name: NOT_GENERIC
-  id: 169
-  message: "Type '{}' is not generic."
-
-- name: NOT_INTERFACE
-  id: 179
-  message: "Interface expected here."
+- name: NO_ACCESSIBLE_CONSTRUCTOR
+  id: 204
+  message: "Type '{}' has no accessible constructor."
 
 - name: NO_CALL_SIGNATURE
   id: 2
   message: "Type '{}' has no call signatures."
   code_fix_ids: [FixAddMissingNewOperator, RemoveAccidentalCallParentheses]
 
-- name: NO_INDEX_ACCESS_METHOD
-  id: 250
-  message: "Object type doesn't have proper index access method."
-
-- name: NO_MATCHING_SIG
-  id: 127
-  message: "No matching {} signature for {}"
-
-- name: NO_MATCHING_SIG_2
+- name: NO_MATCHING_SIGNATURE
   id: 128
-  message: "No matching {} signature"
+  message: "No matching {} signature."
 
-- name: NO_PARAMLESS_CTOR
-  id: 291
-  message: "Type {} has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless
-    constructor. Declare the parameterless constructor explicitly or remove parametered constructors!"
+- name: NO_MATCHING_SIGNATURE_FOR_CALL
+  id: 127
+  message: "No matching {} signature for {}."
 
-- name: NO_SUCH_CTOR_SIG
-  id: 204
-  message: "Type '{}' has no accessible constructor."
-
-- name: NO_SUCH_SIG_WITH_TRAILING_LAMBDA
+- name: NO_MATCHING_TRAILING_LAMBDA_SIGNATURE
   id: 140
-  message: "No matching call signature with trailing lambda"
+  message: "No call signature matches this trailing lambda."
 
-- name: OBJECT_LITERAL_METHOD_KEY
-  id: 74
-  message: "Class methods cannot be overridden within an object literal."
+- name: NO_OBJECT_LITERAL_CONSTRUCTOR
+  id: 291
+  message: "An object literal of type '{}' requires an accessible constructor that accepts zero arguments."
+
+- name: NULLISH_LATE_FIELD
+  id: 376
+  message: "A late-initialized field must have a non-nullish type."
+
+- name: OBJECT_LITERAL_MISSING_INHERITED_PROPERTY
+  id: 401
+  message: "The object literal is missing property '{}' inherited from '{}' by '{}'."
 
 - name: OBJECT_LITERAL_MISSING_METHOD
   id: 381904
-  message: "Object literal must implement method {}{} from {}."
+  message: "The object literal must implement method '{}{}' from '{}'."
 
-- name: OBJECT_LITERAL_NON_OPTIONAL_PROP_LOST
+- name: OBJECT_LITERAL_MISSING_PROPERTY
   id: 400
-  message: "Non-optional property '{}' in type '{}' is missing in object literal."
+  message: "The object literal is missing required property '{}' of '{}'."
 
-- name: OBJECT_LITERAL_NON_OPTIONAL_PROP_OF_SUPER_LOST
-  id: 401
-  message: "Non-optional property '{}' in super type '{}' of type '{}' is missing in object literal."
+- name: OUT_PARAMETER_IN_INPUT_POSITION
+  id: 333
+  message: "Type parameter '{}' is declared 'out' but occurs in an 'in' position."
 
-- name: OBJECT_LITERAL_NOT_KV
-  id: 64
-  message: "The object literal properties must be key-value pairs"
-
-- name: OBJ_LIT_PROPERTY_REDECLARATION
-  id: 100
-  message: "An object literal cannot have multiple properties with the same name."
-
-- name: ONLY_ARRAY_OR_TUPLE_FOR_REST
-  id: 1320121
-  message: "A rest parameter must have an array or tuple type."
-
-- name: OPERAND_NOT_NUMERIC
-  id: 66
-  message: "Bad operand type, the type of the operand must be numeric type."
-
-- name: OP_NONNUMERIC
-  id: 107
-  message: "Bad operand type, the types of the operands must be numeric type."
-
-- name: OVERLOADED_FUNCS_MUST_BE_IN_SAME_SCOPE
-  id: 503573
-  message: "All overloaded functions must be declared in the same module or namespace scope."
-
-- name: OVERLOADED_METHOD_AS_VALUE
+- name: OVERLOADED_CALLABLE_AS_VALUE
   id: 307
-  message: "Overloaded method is used as value"
+  message: "An overloaded function or method cannot be used as a value."
 
-- name: OVERRIDE_DOESNT_OVERRIDE
-  id: 136
-  message: "Method {}{} in {} not overriding any method"
-  code_fix_ids: [RemoveOverrideModifier]
+- name: OVERLOADS_IN_DIFFERENT_SCOPES
+  id: 503573
+  message: "Overloads must be declared in the same module or namespace."
 
-- name: OVERRIDE_FIELD_MISSING_INITIALIZER
-  id: 1049305
-  message: "An overridden field '{}' must be initialized explicitly, either by using an initializer or in a constructor."
-
-- name: OVERRIDE_NOT_EXTENDS
-  id: 46316
-  message: "The 'override' modifier is invalid here because class '{}' does not extends another class."
-
-- name: OVERRIDE_NOT_IN_BASE
-  id: 49702
-  message: "The 'override' modifier is invalid here because the base class '{}' does not declare this member."
-
-- name: OVERRIDE_PARAMETER_DESCRIPTOR
+- name: OVERRIDE_PARAMETER_DESCRIPTOR_MISMATCH
   id: 293853
   message: "Override of '{}' in '{}' must preserve the parameter descriptors declared by '{}'."
 
-- name: PARAM_COUNT_MISMATCH
-  id: 124
-  message: "Expected {}, got {}."
+- name: OVERRIDE_REDUCES_VISIBILITY
+  id: 873275
+  message: "Method '{}' in '{}' cannot reduce the visibility of the method in '{}'."
 
-- name: POSSIBLY_NULLISH
+- name: OVERRIDE_RETURN_TYPE_MISMATCH
+  id: 141
+  message: "'{}.{}' returns '{}'. Base method '{}.{}' requires a return type compatible with '{}'."
+
+- name: OVERRIDE_TYPE_PARAMETER_MISMATCH
+  id: 150729
+  message: "Method '{}' in '{}' must have the same type parameter constraints as the method in '{}'."
+
+- name: OVERRIDE_WITHOUT_BASE_METHOD
+  id: 136
+  message: "Method '{}{}' in '{}' does not override any method."
+  code_fix_ids: [RemoveOverrideModifier]
+
+- name: PARAMETER_TYPE_INFERENCE_FAILED
+  id: 132
+  message: "Cannot infer the type of parameter '{}'."
+
+- name: POSITIONAL_TYPE_MISMATCH
+  id: 46
+  message: "{} has type '{}'. Expected '{}'."
+
+- name: POSSIBLY_NULLISH_VALUE
   id: 10
-  message: "Value is possibly nullish."
+  message: "This value may be 'null' or 'undefined'."
 
-- name: PRIVATE_FIELD_MISMATCH
-  id: 1566490
-  message: "Private field '{}' must be declared in an enclosing class."
-
-- name: PRIVATE_OR_PROTECTED_METHOD_AS_VALUE
-  id: 306
-  message: "{} method is used as value"
-
-- name: PROPERTY_CAPTURE
-  id: 146
-  message: "Property '{}' of enclosing class '{}' is not allowed to be captured from the local class '{}'"
-
-- name: PROPERTY_MAYBE_MISSING_INIT
-  id: 280
-  message: "Property '{}' might not have been initialized."
-  code_fix_ids: [AddMissingDeclareProperty]
-
-- name: PROPERTY_NONEXISTENT
+- name: PROPERTY_NOT_FOUND
   id: 87
-  message: "Property '{}' does not exist on type '{}'"
+  message: "Property '{}' does not exist on type '{}'."
   code_fix_ids: [AddLocalVariableForClass, FixSpellingForProperty]
 
-- name: PROP_ACCESS_WITHOUT_THIS
+- name: PROPERTY_REQUIRES_THIS
   id: 145
-  message: "Property '{}' must be accessed through 'this'"
+  message: "Property '{}' must be accessed through 'this'."
   code_fix_ids: [ForgottenThisPropertyAccess]
 
-- name: PROP_INCOMPAT
+- name: PROPERTY_TYPE_MISMATCH
   id: 319
-  message: "Type '{}' is not compatible with type '{}' at property '{}'"
-
-- name: PROP_INVISIBLE
-  id: 293
-  message: "Property {} is not visible here."
-
-- name: PROP_IS_STATIC
-  id: 207
-  message: "'{}' is a static property of '{}'"
-
-- name: PROP_NOT_STATIC
-  id: 208
-  message: "'{}' is an instance property of '{}'"
-
-- name: PROP_OVERRIDE_ACCESSOR
-  id: 129829
-  message: "'{}' is defined as an accessor in class '{}', but is overridden here in '{}' as an instance property."
+  message: "Type '{}' is not assignable to type '{}' for property '{}'."
 
 - name: PUBLIC_FIELD_REDECLARATION
   id: 1357366
   message: "Cannot redeclare public field '{}' inherited from '{}'."
 
-- name: READONLY_ARRAYLIKE_MODIFICATION
+- name: READONLY_ELEMENT_WRITE
   id: 58
-  message: "Cannot modify an array or tuple content that has the readonly parameter"
+  message: "Cannot assign to an element of a readonly array or tuple."
 
-- name: READONLY_PROPERTY_REASSIGN
-  id: 338
-  message: "The 'Readonly' property cannot be reassigned."
+- name: READONLY_FOR_OF_BINDING
+  id: 98
+  message: "Cannot assign a loop value to readonly variable '{}'."
 
-- name: READ_FROM_WRITEONLY_PROP
+- name: READ_WITHOUT_GETTER
   id: 211
-  message: "Cannot read from this property because it is writeonly."
+  message: "This property has no getter."
 
-- name: RECURSIVE_CTOR
+- name: RECEIVER_BEFORE_CONSTRUCTOR_CALL
+  id: 679
+  message: "Cannot reference '{}' before 'super()' or 'this()'."
+
+- name: RECEIVER_IN_CONSTRUCTOR_CALL_ARGUMENT
+  id: 235
+  message: "Cannot use '{}' in an argument to 'super()' or 'this()'."
+
+- name: RECURSIVE_CONSTRUCTOR_CALL
   id: 309
-  message: "Recursive constructor invocation"
+  message: "Recursive constructor call."
 
-- name: RECURSIVE_RETURN_TYPE
+- name: RECURSIVE_RETURN_TYPE_INFERENCE
   id: 292623
-  message: "An explicit return type is required for recursive function '{}'."
+  message: "Recursive function '{}' requires an explicit return type."
 
-- name: REDEFINITION
-  id: 349
-  message: "{} '{}' is already defined."
+- name: RENAMED_ANNOTATION
+  id: 357
+  message: "Cannot rename annotation '{}' in an import or export."
 
-- name: REDEFINITION_DIFF_TYPE
-  id: 350
-  message: "{} '{}' is already defined with different type."
+- name: RESTRICTED_RUNTIME_API
+  id: 154780
+  message: "Access to '{}' is restricted by '{}'."
 
-- name: REF_INVALID
-  id: 329
-  message: "Invalid reference '{}'."
-
-- name: REST_PARAM_INCOMPAT_AT
+- name: REST_ARGUMENT_TYPE_MISMATCH
   id: 323
-  message: "Type '{}' is not compatible with rest parameter type '{}' at index {}"
+  message: "Argument {} has type '{}'. Expected '{}' for the rest parameter."
 
-- name: RETURN_ISNT_ITERATOR
-  id: 96
-  message: "Method '{}' must return a type that implements Iterator."
-
-- name: RETURN_THIS_OUTSIDE_METHOD
-  id: 31
-  message: "Only extension function or a class method can return 'this'"
-
-- name: RETURN_TYPE_UTILITY_INCORRECT_PARAM
-  id: 36530
-  message: "Type '{}' cannot be used as type parameter for ReturnType utility type"
+- name: RETURN_TYPE_MISMATCH
+  id: 91
+  message: "Cannot return a value of type '{}' where '{}' is required."
 
 - name: RETURN_WITHOUT_VALUE
   id: 32
   message: "Missing return value."
 
-- name: RTYPE_PARAM_COUNT_MISMATCH
-  id: 273
-  message: "Expected {} type arguments, got {} ."
-
 - name: RUNTIME_OVERRIDE_CONFLICT
   id: 293850
   message: "Method '{}' in '{}' conflicts with an inherited method at runtime."
 
-- name: SETTER_MISSING_IMPL
-  id: 189
-  message: "{} is not abstract and does not implement setter for {} property in {}"
-  code_fix_ids: [FixClassIncorrectlyImplementsInterfaceForGetter]
-
-- name: SIG_INVISIBLE
-  id: 139
-  message: "Signature {}{} is not visible here."
-
-- name: SIG_UNAVAILABLE
-  id: 137
-  message: "Signature is not available here."
-
-- name: SPREAD_OF_INVALID_TYPE
-  id: 49
-  message: "The spread expression of type '{}' must be of iterable or tuple type."
-
-- name: SPREAD_ONTO_SINGLE_PARAM
+- name: SPREAD_TO_FIXED_PARAMETER
   id: 121
-  message: "Spread argument cannot be passed for ordinary parameter."
+  message: "A spread argument cannot be passed to a non-rest parameter."
 
-- name: STANDARD_ANNOTATION_REQUIRED
-  id: 6
-  message: "Only standard annotations are allowed to be applied on annotations."
+- name: SPREAD_WITHOUT_REST_PARAMETER
+  id: 44192
+  message: "A spread argument requires a rest parameter."
 
-- name: STATIC_INIT_IN_NESTED_CLASS
+- name: STATIC_INITIALIZER_IN_INNER_CLASS
   id: 14
-  message: "Static initializer is not allowed in inner class."
+  message: "An inner class cannot have a static initializer."
 
-- name: STATIC_METHOD_CANNOT_REFERENCE_CLASS_TYPE
-  id: 170021
-  message: "Static members cannot reference class type parameters '{}'"
+- name: STATIC_MEMBER_AS_INSTANCE
+  id: 207
+  message: "'{}' is a static member of '{}'."
 
-- name: STATIC_METHOD_INVALID_MODIFIER
-  id: 77
-  message: "Invalid method modifier(s): a static method can't have abstract, final or override modifier."
-
-- name: STATIC_METH_IN_CLASS_AND_INTERFACE
-  id: 221
-  message: "Static {} method and static {} method both exist in class/interface {} is not allowed."
-
-- name: STATIC_OVERRIDE
-  id: 225047
-  message: "Static field {} cannot override base field."
-
-- name: STATIC_PROP_INHERITANCE
-  id: 854298
-  message: "Class static member {} must be accessed with the class name {} qualification only."
-
-- name: STATIC_PROP_INVALID_CTX
+- name: STATIC_MEMBER_THROUGH_INSTANCE
   id: 173
   message: "Access static member '{}' through class '{}'."
 
-- name: STATIC_REF_TO_NONSTATIC
-  id: 288
-  message: "Cannot make a static reference to the non-static type {}"
-
-- name: STATIC_UNION
+- name: STATIC_UNION_MEMBER_ACCESS
   id: 335
-  message: "Static union member expression cannot be interpreted."
+  message: "Cannot access a static member through a union."
 
-- name: SUPER_NOT_ACCESSIBLE
-  id: 377
-  message: "Class field '{}' defined by the parent class is not accessible in the child class via super."
-
-- name: TEMPLATE_COUNT_MISMATCH
+- name: TEMPLATE_PART_COUNT_MISMATCH
   id: 28
-  message: "Invalid string template expression"
+  message: "Invalid string template expression."
 
-- name: TEMPORAL_DEADZONE
-  id: 365
-  message: "Variable '{}' is accessed before it's initialization."
+- name: THIS_AS_ARRAY_ELEMENT_TYPE
+  id: 283
+  message: "An array element cannot have type 'this'."
 
-- name: THIS_BEFORE_THIS_OR_SUPER
-  id: 679
-  message: "'{}' cannot be referenced before super() call or this() call."
+- name: THIS_IN_TUPLE_TYPE
+  id: 282
+  message: "A tuple element cannot have type 'this'."
 
-- name: THIS_INCORRECTLY_USED_AS_TYPE_ANNOTAITON
+- name: THIS_IN_UNION_TYPE
+  id: 281
+  message: "A union cannot include the type 'this'."
+
+- name: THIS_OR_SUPER_IN_STATIC_CONTEXT
+  id: 202
+  message: "Cannot use '{}' in a static context."
+
+- name: THIS_OR_SUPER_OUTSIDE_CLASS
+  id: 203
+  message: "Cannot use '{}' here."
+
+- name: THIS_RETURN_TYPE_ON_EXTENSION
   id: 392
-  message: "type 'this' can be used only as a method return type."
+  message: "An extension function cannot use 'this' as the return type here."
 
-- name: THIS_OR_SUPER_IN_CTOR
-  id: 235
-  message: "Using {} is not allowed in constructor"
+- name: TOO_MANY_ANNOTATION_ARGUMENTS
+  id: 68
+  message: "The annotation has more arguments than declared fields."
 
-- name: TOO_LARGE_TO_CAST
-  id: 1050320
-  message: "{} won't fit in a {}"
-
-- name: TUPLE_INDEX_NONCONST
-  id: 199
-  message: "Only constant expression allowed for element access on tuples."
-
-- name: TUPLE_INDEX_NOT_INT
-  id: 200
-  message: "Only integer type allowed for element access on tuples."
-
-- name: TUPLE_INDEX_OOB
-  id: 198
-  message: "Element accessor value is out of tuple size bounds."
-
-- name: TUPLE_SIZE_MISMATCH
+- name: TOO_MANY_TUPLE_ELEMENTS
   id: 56
-  message: "Too many elements in array initializer for tuple with size of {}"
+  message: "Too many elements for a tuple of length {}."
+
+- name: TUPLE_ELEMENT_TYPE_MISMATCH
+  id: 57
+  message: "The initializer at index {} is incompatible with the corresponding tuple element type."
+
+- name: TUPLE_INDEX_OUT_OF_BOUNDS
+  id: 198
+  message: "The tuple index is out of bounds."
+
+- name: TUPLE_INITIALIZER_LENGTH_MISMATCH
+  id: 231
+  message: "The initializer has {} elements. The tuple requires {}."
 
 - name: TUPLE_TOO_LARGE
   id: 1261423
   message: "A tuple can have at most {} elements."
 
-- name: TUPLE_UNASSIGNABLE_ARRAY
-  id: 57
-  message: "Array initializer's type is not assignable to tuple type at index: {}"
+- name: TYPE_ALIAS_ARGUMENT_COUNT_MISMATCH
+  id: 274
+  message: "Expected {} for this type alias, got {}."
 
-- name: TUPLE_WRONG_NUMBER_OF_ELEMS
-  id: 231
-  message: "Initializer has {} elements, but tuple requires {}"
+- name: TYPE_ARGUMENTS_ON_NONGENERIC_ALIAS
+  id: 156
+  message: "This type alias does not accept type arguments."
 
-- name: TYPEARG_TYPEPARAM_SUBTYPING
+- name: TYPE_ARGUMENTS_ON_NONGENERIC_SIGNATURE
+  id: 72257
+  message: "Signature '{}' is not generic. Received {}."
+
+- name: TYPE_ARGUMENT_CONSTRAINT_VIOLATION
   id: 228
   message: "Type argument '{}' does not satisfy constraint '{}'."
 
-- name: TYPES_CANNOT_BE_MODIFIED_AT_RUNTIME
-  id: 55815
-  message: "Types cannot be modified at runtime with '{}'."
+- name: TYPE_ARGUMENT_COUNT_MISMATCH
+  id: 171
+  message: "Expected {} for type '{}', got {}."
 
-- name: TYPE_ARGS_FOR_NON_GENERIC_SIGNATURE
-  id: 72257
-  message: "Signature '{}' is not generic, but {} type argument(s) were passed"
+- name: TYPE_ARGUMENT_INFERENCE_FAILED
+  id: 8745
+  message: "Cannot infer the type argument for '{}' in the call to '{}'. Specify it explicitly."
 
-- name: TYPE_MISMATCH_AT_IDX
-  id: 46
-  message: "Type '{}' is not compatible with type '{}' at index {}"
+- name: TYPE_AS_INSTANCEOF_OPERAND
+  id: 1035737
+  message: "The left operand of 'instanceof' cannot be a type."
 
-- name: TYPE_MISMATCH_ENUM
-  id: 152
-  message: "Cannot assign type '{}' for variable {}."
+- name: TYPE_NAME_AS_ARGUMENT
+  id: 122
+  message: "Cannot pass a type name as an argument."
+
+- name: TYPE_NAME_AS_VALUE
+  id: 134683
+  message: "'{}' names a type and cannot be used as a value."
 
 - name: TYPE_NOT_FOUND
   id: 371
   message: "Cannot find type '{}'."
   code_fix_ids: [FixSpellingForType]
 
-- name: TYPE_PARAM_CIRCULAR_CONSTRAINT
-  id: 184
-  message: "Type parameter '{}' has circular constraint dependency."
+- name: TYPE_ONLY_ANNOTATION_IMPORT
+  id: 626389
+  message: "An annotation requires a regular import instead of 'import type'."
 
-- name: TYPE_PARAM_CIRCULAR_DEFAULT_TYPE
-  id: 398
-  message: "Default type of type parameter has circular dependency."
-
-- name: TYPE_PARAM_USE_BEFORE_DEFINE
+- name: TYPE_PARAMETER_USED_BEFORE_DECLARATION
   id: 183
-  message: "Type Parameter {} should be defined before use."
+  message: "Type parameter '{}' must be declared before it is used."
 
-- name: UNDEFINED_PROPERTY
-  id: 65
-  message: "type {} has no property named {}"
+- name: UNAVAILABLE_SIGNATURE
+  id: 137
+  message: "No signature is available here."
 
-- name: UNEXPECTED_ARRAY
-  id: 72
-  message: "Expected type for array literal should be an array type, got {}"
+- name: UNDECLARED_ANNOTATION_FIELD
+  id: 37
+  message: "Field '{}' is absent from the declaration of annotation '{}'."
 
-- name: UNEXPECTED_FUNC_BODY
-  id: 83
-  message: "Native and abstract methods cannot have a body."
+- name: UNDECLARED_PRIVATE_FIELD
+  id: 1566490
+  message: "No enclosing class declares private field '{}'."
 
-- name: UNEXPECTED_NONVOID
-  id: 94
-  message: "Method '{}' must return void."
-
-- name: UNEXPECTED_STRUCT
-  id: 364
-  message: "Structs are only used to define UI components, it should be translated at 'plugin after parser' phase."
-
-- name: UNEXPECTED_VOID
-  id: 93
-  message: "Method '{}' must return a value."
+- name: UNEXPORTED_TYPE_IN_PUBLIC_API
+  id: 1236581
+  message: "An exported declaration refers to the unexported type '{}' declared at {}:{}:{}."
 
 - name: UNHANDLED_THROW_IN_INITIALIZER
   id: 293855
   message: "A throw in a namespace initializer must be caught."
 
+- name: UNINITIALIZED_FIELD
+  id: 280
+  message: "Field '{}' is not initialized."
+  code_fix_ids: [AddMissingDeclareProperty]
+
 - name: UNINITIALIZED_FIXED_ARRAY_ELEMENT
   id: 461884
-  message: "Unfilled FixedArray requires element type '{}', got '{}'."
+  message: "Expected element type '{}' for a 'FixedArray' without an initializer, got '{}'."
 
-- name: UNION_MEMBER_ILLEGAL_TYPE
-  id: 245
-  message: "Type {} is illegal in union member expression."
+- name: UNINITIALIZED_OVERRIDDEN_FIELD
+  id: 1049305
+  message: "Overridden field '{}' requires an initializer or an assignment in the constructor."
 
-- name: UNION_MEMBER_METHOD_REFERENCE
+- name: UNION_METHOD_AS_VALUE
   id: 186623
-  message: "Union member method reference is not supported now"
+  message: "Cannot use a method of a union type as a value."
 
-- name: UNION_NONCONSTRUCTIBLE
-  id: 300
-  message: "The union type is not constructible."
+- name: UNKNOWN_ANNOTATION_FIELD
+  id: 45
+  message: "Field '{}' is not declared in annotation '{}'."
 
 - name: UNKNOWN_CALLABLE_KIND
   id: 293857
-  message: "Binary metadata refers to unknown callable kind '{}'."
+  message: "The binary metadata contains an unknown callable kind '{}'."
 
-- name: UNRESOLVABLE_ARRAY
-  id: 301
-  message: "Can't resolve array type"
+- name: UNKNOWN_FIXED_ARRAY_ELEMENT_CLASS
+  id: 748216
+  message: "Cannot determine the runtime array class for '{}'."
 
-- name: UNRESOLVED_REF
+- name: UNKNOWN_OBJECT_LITERAL_PROPERTY
+  id: 65
+  message: "Type '{}' has no property named '{}'."
+
+- name: UNKNOWN_TYPE
+  id: 70
+  message: "Type '{}' does not exist."
+
+- name: UNREPRESENTABLE_NUMERIC_CONSTANT
+  id: 345
+  message: "This constant cannot be represented exactly in the target type."
+
+- name: UNRESOLVED_ITERATOR_TYPE
+  id: 99
+  message: "Cannot determine the iterator type for this 'for...of' loop."
+
+- name: UNRESOLVED_REFERENCE
   id: 143
-  message: "Unresolved reference {}"
+  message: "Cannot resolve name '{}'."
   code_fix_ids: [FixSpelling, AddLocalVariable, FixImportSource]
 
 - name: UNRESOLVED_UNION_MEMBER
   id: 1010340
   message: "Cannot resolve access to '{}' for receiver type '{}'."
 
-
-- name: UNSAFE_VARIANCE_ONLY_IN_STDLIB
+- name: UNSAFE_VARIANCE_OUTSIDE_STDLIB
   id: 154779
-  message: "The type annotation '@SkipVarianceCheckDontUseItWillBeRemoved' can be only used inside stdlib"
+  message: "Only the standard library can use '@SkipVarianceCheckDontUseItWillBeRemoved'."
 
 - name: UNSUPPORTED_ENUM_TYPE
   id: 769229
   message: "An enum requires a numeric or string base type."
 
-- name: USED_TYPE_IS_NOT_EXPORTED
-  id: 1236581
-  message: "Exported declaration refers to non-exported type '{}' declared at {}:{}:{}."
+- name: UNSUPPORTED_UTILITY_TYPE
+  id: 225
+  message: "ArkTS does not support this utility type."
 
-- name: USE_BEFORE_INIT
+- name: UNTRANSFORMED_STRUCT
+  id: 364
+  message: "A 'struct' declaration requires a UI compiler plugin."
+
+- name: UNTYPED_OBJECT_LITERAL_INITIALIZER
+  id: 174
+  message: "Specify a type for '{}'. The object literal needs a target type."
+
+- name: USE_BEFORE_ASSIGNMENT
   id: 375
   message: "{} '{}' is used before being assigned."
 
-- name: UTILITY_TYPE_UNIMPLEMENTED
-  id: 225
-  message: "This utility type is not yet implemented."
+- name: VALUE_RETURNED_FROM_CONSTRUCTOR
+  id: 33
+  message: "A constructor cannot return a value."
 
-- name: VALUE_ARRAY_PRIMITIVE_REQUIRED
-  id: 1547180
-  message: "ValueArray requires a primitive type argument: numeric, boolean or char type."
+- name: VARIABLE_ACCESS_BEFORE_INITIALIZATION
+  id: 365
+  message: "Variable '{}' is accessed before initialization."
 
-- name: VARIABLE_REDECLARED
-  id: 351
-  message: "Variable '{}' has already been declared."
-
-- name: VARIANCE_TPARAM_IN_OUT
-  id: 332
-  message: "Type parameter '{}' is declared 'in' but occurs in an 'out' position."
-
-- name: VARIANCE_TPARAM_OUT_IN
-  id: 333
-  message: "Type parameter '{}' is declared 'out' but occurs in an 'in' position."
-
-- name: VARIANT_PARAM_IN_INVARIANT_POSITION
+- name: VARIANT_PARAMETER_IN_INVARIANT_POSITION
   id: 331
   message: "Type parameter '{}' is declared '{}' but occurs in an invariant position."
 
-- name: WRONG_LEFT_OF_INSTANCEOF
-  id: 1035737
-  message: "The left operand of 'instanceof' cannot be a type."
+- name: VOID_INDEX_GETTER
+  id: 93
+  message: "Method '{}' must return a value."
 
-- name: WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION
-  id: 346
-  message: "Wrong type of operands for binary expression"
-
-- name: WRONG_OPERAND_TYPE_FOR_UNARY_EXPRESSION
-  id: 347
-  message: "Wrong operand type for unary expression"
+- name: WRITE_THROUGH_READONLY_RECEIVER
+  id: 338
+  message: "Cannot assign to a property of a readonly value."
 
 graveyard:
 - 7
@@ -1457,6 +1440,7 @@ graveyard:
 - 285
 - 286
 - 287
+- 288
 - 294
 - 298
 - 302
@@ -1512,6 +1496,7 @@ graveyard:
 - 33781
 - 38251
 - 53205
+- 55815
 - 61055
 - 67633
 - 79074
@@ -1523,6 +1508,7 @@ graveyard:
 - 153545
 - 173103
 - 201875
+- 225047
 - 593372
 - 593373
 - 602430

@@ -65,7 +65,7 @@ private:
 };
 
 % Diagnostic::diagnostics.each do |desc|
-inline constexpr DiagnosticKind <%= desc.name %> {util::DiagnosticType::<%= desc.type.upcase %>, <%= desc.id %>, "<%= desc.message %>"};
+inline constexpr DiagnosticKind <%= desc.name %> {util::DiagnosticType::<%= desc.type.upcase %>, <%= desc.id %>, R"diag(<%= desc.message %>)diag"};
 % end
 
 inline bool IsLintWarning(uint32_t id)

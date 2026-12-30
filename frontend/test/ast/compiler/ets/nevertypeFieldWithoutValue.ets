@@ -22,4 +22,4 @@ class A {
 
 bar(new A().x)
 
-/* @@@ label Error Semantic error ESE0280: Property 'x' might not have been initialized. */
+/* @@@ label Error Semantic error ESE0280: Field 'x' is not initialized. */

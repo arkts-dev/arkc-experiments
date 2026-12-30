@@ -16,8 +16,11 @@
 async WeakMap => ...delete const { }
 
 
-/* @@? 16:7 Error Syntax error ESY0202: At the top level, 'async' applies only to functions. */
-/* @@? 16:15 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 16:15 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 16:28 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 16:28 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
+/* @@? 16:1 Error Syntax error ESY0202: At the top level, 'async' applies only to functions. */
+/* @@? 16:7 Error Semantic error ESE0132: Cannot infer the type of parameter 'WeakMap'. */
+/* @@? 16:18 Error Syntax error ESY0227: Unexpected token '...'. */
+/* @@? 16:21 Error Syntax error ESY0227: Unexpected token 'delete'. */
+/* @@? 16:21 Error Semantic error ESE0143: Cannot resolve name 'delete'. */
+/* @@? 16:28 Error Syntax error ESY0227: Unexpected token 'const'. */
+/* @@? 16:34 Error Syntax error ESY0224: Expected an identifier, got '{'. */
+/* @@? 16:36 Error Syntax error ESY0227: Unexpected token '}'. */

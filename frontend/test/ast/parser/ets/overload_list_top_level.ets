@@ -16,4 +16,4 @@
 function readNumber(x: int): int { return x; }
 overload read { readNumber }
 
-/* @@? 17:1 Error Syntax error ESY496052: Explicit overload lists are not supported. Declare the overloads with the same name. */
+/* @@? 17:1 Error Syntax error ESY496052: ArkTS does not support explicit overload lists. Declare the overloads with the same name. */

@@ -44,13 +44,13 @@ function main() {
 }
 
 
-/* @@? 17:16 Warning Warning W0010: The instance field initializer expression cannot use the this. */
-/* @@? 18:12 Error Semantic error ESE0308: Circular dependency detected for identifier: b */
-/* @@? 18:16 Warning Warning W0010: The instance field initializer expression cannot use the this. */
-/* @@? 23:19 Error Semantic error ESE0308: Circular dependency detected for identifier: b */
-/* @@? 31:15 Error Semantic error ESE0143: Unresolved reference globalb */
-/* @@? 34:5 Error Semantic error ESE0308: Circular dependency detected for identifier: globald */
-/* @@? 37:7 Error Semantic error ESE0308: Circular dependency detected for identifier: constb */
-/* @@? 40:17 Error Semantic error ESE0143: Unresolved reference mainb */
-/* @@? 42:17 Error Semantic error ESE0365: Variable 'maind' is accessed before it's initialization. */
-/* @@? 43:9 Error Semantic error ESE0308: Circular dependency detected for identifier: maind */
+/* @@? 17:16 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */
+/* @@? 18:12 Error Semantic error ESE0308: Circular dependency involving 'b'. */
+/* @@? 18:16 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */
+/* @@? 23:19 Error Semantic error ESE0308: Circular dependency involving 'b'. */
+/* @@? 31:15 Error Semantic error ESE0143: Cannot resolve name 'globalb'. */
+/* @@? 34:5 Error Semantic error ESE0308: Circular dependency involving 'globald'. */
+/* @@? 37:7 Error Semantic error ESE0308: Circular dependency involving 'constb'. */
+/* @@? 40:17 Error Semantic error ESE0143: Cannot resolve name 'mainb'. */
+/* @@? 42:17 Error Semantic error ESE0365: Variable 'maind' is accessed before initialization. */
+/* @@? 43:9 Error Semantic error ESE0308: Circular dependency involving 'maind'. */

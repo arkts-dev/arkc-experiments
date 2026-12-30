@@ -19,7 +19,7 @@ assert: >-
     A variable with the readonly modifier may only be initialized once,
     its value could not be modified after initialization.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE4002: Cannot assign to a readonly field x"
+expected_out: "Semantic error ESE4002: Cannot assign to readonly field 'x'."
 ---*/
 
 class A {

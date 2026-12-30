@@ -17,6 +17,4 @@ class A {
     [index : number /* @@ label */: /* @@ label1 */string
 }
 
-/* @@@ label Error Syntax error ESY0019: ] expected in index signature. */
-/* @@@ label1 Error Syntax error ESY0020: An index signature must have a type annotation. */
-/* @@@ label1 Error Syntax error ESY0230: Expected ':', got 'identification literal'. */
+/* @@@ label Error Syntax error ESY0019: Expected ']' after the index type. */

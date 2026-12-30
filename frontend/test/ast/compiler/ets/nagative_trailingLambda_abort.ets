@@ -30,8 +30,8 @@
 /* @@? 16:1 Error Syntax error ESY0227: Unexpected token '*'. */
 /* @@? 16:2 Error Syntax error ESY0227: Unexpected token '22'. */
 /* @@? 16:4 Error Syntax error ESY0227: Unexpected token 'Array'. */
-/* @@? 16:4 Error Semantic error ESE0140: No matching call signature with trailing lambda */
-/* @@? 20:74 Error Syntax error ESY0230: Expected '}', got 'identification literal'. */
-/* @@? 27:5 Error Semantic error ESE0346: Wrong type of operands for binary expression */
+/* @@? 16:4 Error Semantic error ESE0140: No call signature matches this trailing lambda. */
+/* @@? 20:74 Error Syntax error ESY0230: Expected '}', got 'identifier'. */
+/* @@? 27:5 Error Semantic error ESE0346: Invalid operands in a binary constant expression. */
 /* @@? 27:22 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 37:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 37:79 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

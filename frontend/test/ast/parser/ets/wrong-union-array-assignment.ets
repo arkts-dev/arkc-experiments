@@ -25,4 +25,4 @@ function main()
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'Bad' cannot be assigned to type 'Array<Int|Double|String>' */
+/* @@@ label Error Semantic error ESE0318: Type 'Bad' is not assignable to type 'Array<Int|Double|String>'. */

@@ -22,4 +22,4 @@ sum(10, 20, /* @@ label2 */"one")
 
 
 
-/* @@@ label2 Error Semantic error ESE0323: Type 'String' is not compatible with rest parameter type 'Double' at index 3 */
+/* @@@ label2 Error Semantic error ESE0323: Argument 3 has type 'String'. Expected 'Double' for the rest parameter. */

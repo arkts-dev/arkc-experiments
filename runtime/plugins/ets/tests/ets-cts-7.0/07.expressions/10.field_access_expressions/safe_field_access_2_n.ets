@@ -17,7 +17,7 @@ limitations under the License.
 desc: Safe access to field
 assert: A field access in which objectReference contains ‘?.’ is called safe field access because it handles null safely.
 tags: [negative, compile-only]
-expected_out: "Syntax error ESY0072: Invalid left-hand side in assignment expression."
+expected_out: "Syntax error ESY0072: Invalid assignment target."
 ---*/
 
 class A {

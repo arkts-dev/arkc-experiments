@@ -35,5 +35,5 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0216: Class B cannot extend class C because the overriding declaration type for field x is not compatible with the declaration type required by the base class. */
+/* @@@ label Error Semantic error ESE0216: Class 'B' cannot extend 'C' because field 'x' has an incompatible type. */
 /* @@@ label1 Error Semantic error ESE0002: Type 'Boolean' has no call signatures. */

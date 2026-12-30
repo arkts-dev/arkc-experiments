@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: The forms using the keyword super are valid in instance methods, constructors of a class or in the initializer of an instance variable of a class. Compile-time error occurs otherwise.
 tags: [negative, compile-only]
-expected_out: "Syntax error ESY0316: Hard keyword 'super' cannot be used as identifier"
+expected_out: "Syntax error ESY0316: The keyword 'super' cannot be used as an identifier."
 ---*/
 
 class A {

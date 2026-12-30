@@ -25,4 +25,4 @@ function main(){
     a_obj.foo<C>(/* @@ label1 */y)
 }
 
-/* @@@ label1 Error Semantic error ESE0046: Type 'D' is not compatible with type 'C' at index 1 */
+/* @@@ label1 Error Semantic error ESE0046: Argument 1 has type 'D'. Expected 'C'. */

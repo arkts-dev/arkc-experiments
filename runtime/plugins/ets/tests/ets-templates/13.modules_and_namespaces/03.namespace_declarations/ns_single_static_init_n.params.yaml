@@ -21,7 +21,7 @@ cases:
             static {}
           }
       expected_out: |-
-          Syntax error ESY0034: Only one static block is allowed in one namespace or class.
+          Syntax error ESY0034: A namespace or class can have only one static block.
 
     - decl: |-
           namespace A.B {
@@ -31,7 +31,7 @@ cases:
             static {}
           }
       expected_out: |-
-          Syntax error ESY0034: Only one static block is allowed in one namespace or class.
+          Syntax error ESY0034: A namespace or class can have only one static block.
 
     - decl: |-
           namespace A {
@@ -43,5 +43,5 @@ cases:
             static {}
           }
       expected_out: |-
-          Syntax error ESY0034: Only one static block is allowed in one namespace or class.
-          Syntax error ESY0006: Unable to merge namespaces 'B', because their modifiers are different.
+          Syntax error ESY0034: A namespace or class can have only one static block.
+          Syntax error ESY0006: Declarations of namespace 'B' have different modifiers.

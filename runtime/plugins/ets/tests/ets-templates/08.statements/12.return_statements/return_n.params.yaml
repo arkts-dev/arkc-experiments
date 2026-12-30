@@ -21,22 +21,22 @@ block_statements:
           return 5
         }
       }
-    exp_out: "Syntax error ESY0287: Unexpected return value."
+    exp_out: "Syntax error ESY0287: A class initializer cannot return a value."
   - decl: |
       class A {
         constructor() {
           return 5
         }
       }
-    exp_out: "Semantic error ESE0033: Return statement with expression isn't allowed in constructor."
+    exp_out: "Semantic error ESE0033: A constructor cannot return a value."
   - decl: |
       class A {
         foo(): void { return 5 }
       }
-    exp_out: "Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'undefined'"
+    exp_out: "Semantic error ESE0091: Cannot return a value of type 'Int' where 'undefined' is required."
   - decl: |
       function foo(): void { return 5 }
-    exp_out: "Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'undefined'"
+    exp_out: "Semantic error ESE0091: Cannot return a value of type 'Int' where 'undefined' is required."
   - decl: |
       class A {
         foo(): int { return }
@@ -46,7 +46,7 @@ block_statements:
       class A {
         foo(): int { return false }
       }
-    exp_out: "Semantic error ESE0091: Type 'Boolean' is not compatible with the enclosing method's return type 'Int'"
+    exp_out: "Semantic error ESE0091: Cannot return a value of type 'Boolean' where 'Int' is required."
   - decl: |
       class A {
         return
@@ -54,14 +54,14 @@ block_statements:
     exp_out: "Syntax error ESY0227: Unexpected token 'return'."
   - decl: |
       return
-    exp_out: "Syntax error ESY0163: return keyword should be used in function body."
+    exp_out: "Syntax error ESY0163: Cannot use 'return' outside a function."
   - decl: |
       {
         return
       }
-    exp_out: "Syntax error ESY0163: return keyword should be used in function body."
+    exp_out: "Syntax error ESY0163: Cannot use 'return' outside a function."
   - decl: |
       namespace NS {
         return
       }
-    exp_out: "Syntax error ESY0163: return keyword should be used in function body."
+    exp_out: "Syntax error ESY0163: Cannot use 'return' outside a function."

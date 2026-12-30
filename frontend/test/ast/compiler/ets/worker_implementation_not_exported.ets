@@ -16,6 +16,6 @@
 import { /* @@ internal */InternalWorker, /* @@ main */MainWorker } from "std/core";
 import { /* @@ ani */NativeAsyncWorkHelper } from "std/concurrency";
 
-/* @@@ internal Error Semantic error ESE0356: Cannot find imported element 'InternalWorker' */
-/* @@@ main Error Semantic error ESE0356: Cannot find imported element 'MainWorker' */
-/* @@@ ani Error Semantic error ESE0356: Cannot find imported element 'NativeAsyncWorkHelper' */
+/* @@@ internal Error Semantic error ESE0356: Cannot find imported name 'InternalWorker'. */
+/* @@@ main Error Semantic error ESE0356: Cannot find imported name 'MainWorker'. */
+/* @@@ ani Error Semantic error ESE0356: Cannot find imported name 'NativeAsyncWorkHelper'. */

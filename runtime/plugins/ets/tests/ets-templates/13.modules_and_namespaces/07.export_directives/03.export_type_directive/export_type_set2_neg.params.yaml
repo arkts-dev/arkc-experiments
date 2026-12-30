@@ -18,18 +18,18 @@ cases:
       - 'class D {}'
     export_ex:
       - 'default {C, type D}'    
-    expected_out: 'Syntax error ESY0005: export default is not allowed to export multiple specifiers.'
+    expected_out: 'Syntax error ESY0005: A default export must name a single binding.'
   - description: '1. Default Multiple Export type. Expect error.'
     data:
       - 'class C {}'
       - 'class D {}'
     export_ex:
       - 'default type {C, D}'
-    expected_out: "Semantic error ESE293854: Cannot find name 'type' to export."
+    expected_out: "Semantic error ESE293854: Cannot export an unknown name 'type'."
   - description: '2. Only one default export is allowed in a module.'
     data:
       - 'class D {}'
     export_ex:
       - 'default type N = D'
       - 'default type S = D'
-    expected_out: 'Semantic error ESE0374: Only one default export is allowed in a module'
+    expected_out: 'Semantic error ESE0374: A module can have only one default export.'

@@ -35,9 +35,9 @@ function fallthroughSkipsTest(tag: string): int {
     }
     return 0;
 }
-/* @@@ unmatched Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ default Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ fallthrough Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ unmatched Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ default Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ fallthrough Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 async function replacedDuringCase(input: string | undefined): Promise<int> {
     let value: string | undefined = input;
@@ -52,7 +52,7 @@ async function replacedDuringCase(input: string | undefined): Promise<int> {
     value = undefined;
     return await pending;
 }
-/* @@@ suspended Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ suspended Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function onlyB(value: string): string { return value; }
 function replacedBeforeNextLabel(value: string): int {

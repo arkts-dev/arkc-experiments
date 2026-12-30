@@ -24,5 +24,5 @@ class A{
 }
 
 
-/* @@@ label Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
-/* @@@ label1 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
+/* @@@ label Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@@ label1 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */

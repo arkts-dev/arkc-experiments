@@ -31,4 +31,4 @@ function main() : void {
 }
 
 
-/* @@? 24:22 Error Semantic error ESE0207: 'korte' is a static property of 'A' */
+/* @@? 24:22 Error Semantic error ESE0207: 'korte' is a static member of 'A'. */

@@ -20,7 +20,7 @@ desc: >-
     - The call is not a root-level statement within a constructor;
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0192: Must call super constructor
+    Semantic error ESE0192: An explicit 'super' call is required.
 ---*/
 
 class A {

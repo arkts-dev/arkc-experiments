@@ -26,5 +26,5 @@ interface TestInterface {
 // TYPE_ALIAS
 @anno
 type TypeAlias = number;
-/* @@? 16:79 Error Semantic error ESE263981: Annotation target 'TYPE_ALIAS' is duplicated. */
-/* @@? 22:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_PROPERTY. It is only allowed on: TYPE_ALIAS, INTERFACE. */
+/* @@? 16:79 Error Semantic error ESE263981: Duplicate annotation target 'TYPE_ALIAS'. */
+/* @@? 22:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are TYPE_ALIAS, INTERFACE. */

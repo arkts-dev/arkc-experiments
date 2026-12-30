@@ -24,4 +24,4 @@ function f1(thing: string) {
 
 
 /* @@? 16:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 18:1 Error Semantic error ESE0131: Function path with this assembly signature already declared. */
+/* @@? 18:1 Error Semantic error ESE0131: Another overload of 'path' has the same runtime parameter types. */

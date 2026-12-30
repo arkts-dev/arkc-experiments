@@ -22,6 +22,6 @@ function bar(): number {
 
 let c: FixedArray<int> = new FixedArray<int>(bar(), 0)
 
-/* @@? 16:34 Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Int' at index 1 */
-/* @@? 17:46 Error Semantic error ESE0236: Type 'Double' cannot be used as an index type. Only primitive or unboxable integral types can be used as index. */
-/* @@? 23:46 Error Semantic error ESE0236: Type 'Double' cannot be used as an index type. Only primitive or unboxable integral types can be used as index. */
+/* @@? 16:34 Error Semantic error ESE0046: Array length has type 'Double'. Expected 'Int'. */
+/* @@? 17:46 Error Semantic error ESE0236: Type 'Double' cannot be used as an index. */
+/* @@? 23:46 Error Semantic error ESE0236: Type 'Double' cannot be used as an index. */

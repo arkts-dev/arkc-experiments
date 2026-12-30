@@ -25,5 +25,5 @@ class B extends A implements C{
     AAA = 2
 }
 
-/* @@? 25:5 Error Semantic error ESE0319: Type 'Int' is not compatible with type 'Double' at property 'AAA' */
+/* @@? 25:5 Error Semantic error ESE0319: Type 'Int' is not assignable to type 'Double' for property 'AAA'. */
 /* @@? 25:5 Error Semantic error ESE1357366: Cannot redeclare public field 'AAA' inherited from 'A'. */

@@ -24,4 +24,4 @@ abstract class A implements I {
 }
 
 
-/* @@@ label Error Semantic error ESE985118: 'A.foo' returns 'A', incompatible with the interface method 'I.foo' returning 'this'. */
+/* @@@ label Error Semantic error ESE985118: 'A.foo' returns 'A'. Interface method 'I.foo' requires a return type compatible with 'this'. */

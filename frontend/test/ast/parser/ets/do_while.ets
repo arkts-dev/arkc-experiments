@@ -16,5 +16,5 @@
 do a 
 
 
-/* @@? 16:4 Error Semantic error ESE0143: Unresolved reference a */
-/* @@? 20:80 Error Syntax error ESY0228: Unexpected token, expected 'while'. */
+/* @@? 16:4 Error Semantic error ESE0143: Cannot resolve name 'a'. */
+/* @@? 20:62 Error Syntax error ESY0228: Expected 'while'. */

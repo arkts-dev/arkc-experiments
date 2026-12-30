@@ -18,4 +18,4 @@ class Broken {
 }
 function main(): void { new Broken().value = 1; }
 
-/* @@? 17:14 Error Syntax error ESY0063: Setter must have exactly one formal parameter. */
+/* @@? 17:14 Error Syntax error ESY0063: A setter must have exactly one parameter. */

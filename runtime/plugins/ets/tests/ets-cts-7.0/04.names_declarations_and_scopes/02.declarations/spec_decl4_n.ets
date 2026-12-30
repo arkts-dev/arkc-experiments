@@ -16,7 +16,7 @@
 /*---
 desc: Declarations must be distinguishable in a declaration space.
 tags: [compile-only, negative]
-expected_out: 'Semantic error ESE0130: Function foo is already declared.'
+expected_out: 'Semantic error ESE0130: Another overload of ''foo'' has the same parameter types.'
 ---*/
 
 // Functions have override-equivalent signatures

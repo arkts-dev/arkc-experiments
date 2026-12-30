@@ -44,13 +44,13 @@ function falseTruthiness(value: string | null): int {
     if (!value) { return /* @@ falsy */value.length; }
     return 0;
 }
-/* @@@ ternary Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ coalesce Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ recurrent Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ doBody Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ forBody Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ destructure Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ falsy Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ ternary Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ coalesce Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ recurrent Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ doBody Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ forBody Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ destructure Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ falsy Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function zeroIterations(flag: boolean): int {
     let x: string | null = "before";
@@ -72,9 +72,9 @@ function globalLoopWrite(): int {
     }
     return 0;
 }
-/* @@@ zero Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ captured Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ globalLoop Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ zero Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ captured Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ globalLoop Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function bodyReturnDoesNotTerminateLoop(flag: boolean, other: boolean): int {
     let x: string | null = null;
@@ -86,4 +86,4 @@ function bodyReturnDoesNotTerminateLoop(flag: boolean, other: boolean): int {
     }
     return /* @@ bodyReturn */x.length;
 }
-/* @@@ bodyReturn Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ bodyReturn Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

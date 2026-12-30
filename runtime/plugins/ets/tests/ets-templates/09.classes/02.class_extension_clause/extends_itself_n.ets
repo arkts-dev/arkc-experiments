@@ -17,7 +17,7 @@
 desc: Class extends itself.
 assert: It is a compile-time error if a class depends on itself.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0310: Cyclic inheritance involving A."
+expected_out: "Semantic error ESE0310: Cyclic inheritance involving 'A'."
 ---*/
 
 class A extends A {

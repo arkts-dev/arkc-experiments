@@ -19,7 +19,7 @@ desc: >-
     'never', even though both share the same assembly descriptor.
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0190: A is not abstract and does not override abstract method foo(p: undefined): Int in I
+    Semantic error ESE0190: 'A' must implement abstract method 'foo(p: undefined): Int' from 'I'.
 ---*/
 
 interface I {

@@ -59,7 +59,7 @@ static bool CheckCatchClause(const ir::AstNode *ast, const ir::AstNode *node)
     }
     const auto encloseScope = scope->EnclosingVariableScope();
     if (encloseScope == nullptr) {
-        AddCheckMessage("NO_ENCLOSING_VAR_SCOPE", *ast);
+        AddCheckMessage("The local scope has no enclosing variable scope.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
     const auto node = scope->Node();
@@ -70,12 +70,12 @@ static bool CheckCatchClause(const ir::AstNode *ast, const ir::AstNode *node)
         }
 
         result = {CheckDecision::INCORRECT, CheckAction::CONTINUE};
-        AddCheckMessage("VARIABLE_NOT_ENCLOSE_SCOPE", *ast);
+        AddCheckMessage("The identifier is outside the node that declares its scope.", *ast);
     }
 
     if (!IsContainedIn<varbinder::Scope>(scope, encloseScope)) {
         result = {CheckDecision::INCORRECT, CheckAction::CONTINUE};
-        AddCheckMessage("VARIABLE_NOT_ENCLOSE_SCOPE", *ast);
+        AddCheckMessage("The enclosing variable scope is missing from the scope chain.", *ast);
     }
 
     return result;

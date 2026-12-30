@@ -19,5 +19,5 @@ let foa:(c:string, ...args:number[])=>void = (c:number, ...args:number[])=>{}
 
 let foc:(c:string, ...args:number[])=>string = (c:number, ...args:string[]):string=>{}
 
-/* @@? 16:46 Error Semantic error ESE0318: Type '((p1: Double, ...p2: Array<Double>) => undefined)' cannot be assigned to type '((p1: String, ...p2: Array<Double>) => undefined)' */
-/* @@? 20:48 Error Semantic error ESE0318: Type '((p1: Double, ...p2: Array<String>) => String)' cannot be assigned to type '((p1: String, ...p2: Array<Double>) => String)' */
+/* @@? 16:46 Error Semantic error ESE0318: Type '((p1: Double, ...p2: Array<Double>) => undefined)' is not assignable to type '((p1: String, ...p2: Array<Double>) => undefined)'. */
+/* @@? 20:48 Error Semantic error ESE0318: Type '((p1: Double, ...p2: Array<String>) => String)' is not assignable to type '((p1: String, ...p2: Array<Double>) => String)'. */

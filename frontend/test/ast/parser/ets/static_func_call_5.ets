@@ -24,4 +24,4 @@ function main() {
   bb.foo()
 }
 
-/* @@? 24:6 Error Semantic error ESE0207: 'foo' is a static property of 'A' */
+/* @@? 24:6 Error Semantic error ESE0207: 'foo' is a static member of 'A'. */

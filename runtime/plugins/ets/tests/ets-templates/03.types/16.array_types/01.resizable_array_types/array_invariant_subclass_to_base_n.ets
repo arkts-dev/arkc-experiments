@@ -16,7 +16,7 @@
 /*---
 desc: Arrays are invariant
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'Array<B>' cannot be assigned to type 'Array<A>'"
+expected_out: "Semantic error ESE0318: Type 'Array<B>' is not assignable to type 'Array<A>'."
 ---*/
 
 class A {}

@@ -22,4 +22,4 @@ class A {
 }
 
 
-/* @@? 20:21 Error Semantic error ESE0207: 'classVal' is a static property of 'A' */
+/* @@? 20:21 Error Semantic error ESE0207: 'classVal' is a static member of 'A'. */

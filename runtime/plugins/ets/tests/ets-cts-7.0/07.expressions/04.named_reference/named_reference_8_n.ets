@@ -19,7 +19,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0087: Property 'j' does not exist on type 'A'
+    Semantic error ESE0087: Property 'j' does not exist on type 'A'.
 ---*/
 
 class A {

@@ -21,4 +21,4 @@
 class A{}
 
 
-/* @@@ label Error Syntax error ESY0026: Invalid argument passed to 'testProperty2'. */
+/* @@@ label Error Syntax error ESY0026: Missing value for annotation field 'testProperty2'. */

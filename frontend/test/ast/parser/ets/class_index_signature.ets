@@ -18,4 +18,4 @@ class Example {
     value: int = 0;
 }
 
-/* @@@ key Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@@ key Error Syntax error ESY97169: Index signatures are not supported here. */

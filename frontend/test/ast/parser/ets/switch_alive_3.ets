@@ -27,4 +27,4 @@ function main(): int {
 }
 
 
-/* @@@ label Warning Warning W0020: Possible fall-through into case */
+/* @@@ label Warning Warning W0020: This case may fall through to the next one. */

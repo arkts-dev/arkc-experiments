@@ -17,6 +17,6 @@ class A {
     [index : number]:/* @@ label */?
 }
 
-/* @@@ label Error Syntax error ESY0138: Invalid Type. */
-/* @@@ label Error Syntax error ESY0021: Return type of index signature from exported class or interface need to be identifier. */
+/* @@@ label Error Syntax error ESY0138: Expected a type. */
+
 /* @@@ label Error Syntax error ESY0227: Unexpected token '?'. */

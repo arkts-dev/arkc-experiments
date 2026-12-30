@@ -28,6 +28,6 @@ function test(i: I) {
   let b = C.sgen;
   let d = i.gen;
 }
-/* @@? 27:11 Error Semantic error ESE655063: Generic function gen requires explicit type arguments when used as a value. */
-/* @@? 28:11 Error Semantic error ESE655063: Generic function sgen requires explicit type arguments when used as a value. */
-/* @@? 29:11 Error Semantic error ESE655063: Generic function gen requires explicit type arguments when used as a value. */
+/* @@? 27:11 Error Semantic error ESE655063: Generic function 'gen' requires explicit type arguments when used as a value. */
+/* @@? 28:11 Error Semantic error ESE655063: Generic function 'sgen' requires explicit type arguments when used as a value. */
+/* @@? 29:11 Error Semantic error ESE655063: Generic function 'gen' requires explicit type arguments when used as a value. */

@@ -25,4 +25,4 @@ function main(): void {
 }
 
 
-/* @@? 20:32 Error Semantic error ESE0208: 'toString' is an instance property of 'Color' */
+/* @@? 20:32 Error Semantic error ESE0208: 'toString' is an instance member of 'Color'. */

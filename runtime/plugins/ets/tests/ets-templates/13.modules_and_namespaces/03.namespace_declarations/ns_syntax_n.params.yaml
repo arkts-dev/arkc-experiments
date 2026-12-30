@@ -18,12 +18,12 @@ cases:
         namespace A {}
         namespace B {}
         A = B
-    expected: "Semantic error ESE395839: Namespace cannot be used as an object."
+    expected: "Semantic error ESE395839: A namespace cannot be used as a value."
 
   - doc: Namespace identifier is not a string literal
     decl: |-
         namespace A\u0027 {}
-    expected: "Syntax error ESY0263: Invalid identifier part."
+    expected: "Syntax error ESY0263: Invalid character in identifier."
 
   - doc: Comma-separated namespace declaration is not allowed
     decl: |-

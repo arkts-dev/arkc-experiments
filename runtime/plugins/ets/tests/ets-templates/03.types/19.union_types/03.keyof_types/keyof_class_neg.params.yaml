@@ -22,7 +22,7 @@ cases:
     check:
       - '"j"'
     stdout: |-
-      " Semantic error ESE0318: Type '\"j\"' cannot be assigned to type '\"i\"'"  
+      " Semantic error ESE0318: Type '\"j\"' is not assignable to type '\"i\"'."
 
   # Not included
   - def: |-
@@ -31,28 +31,28 @@ cases:
     check: 
       - never
     stdout: |-
-      "Semantic error ESE395839: Class cannot be used as an object."
+      "Semantic error ESE395839: A class cannot be used as a value."
 
   - def: |-
       constructor() {}
     check:
       - '"constructor"'
     stdout: |-
-      "Semantic error ESE0318: Type '\"constructor\"' cannot be assigned to type 'never'" 
+      "Semantic error ESE0318: Type '\"constructor\"' is not assignable to type 'never'."
 
   - def: |-
       static {}
     check: 
       - never
     stdout: |-
-      "Semantic error ESE395839: Class cannot be used as an object."
+      "Semantic error ESE395839: A class cannot be used as a value."
 
   - def: |-
       static {}
     check:
       - '"static"'
     stdout: |-
-      "Semantic error ESE0318: Type '\"static\"' cannot be assigned to type 'never'" 
+      "Semantic error ESE0318: Type '\"static\"' is not assignable to type 'never'."
 
   # Access modifiers
   - def: |-
@@ -67,7 +67,7 @@ cases:
     check:
       - '"var2"'
     stdout: |-
-      "Semantic error ESE0318: Type '\"var2\"' cannot be assigned to type '\"bar\"|\"foo\"|\"var1\"'" 
+      "Semantic error ESE0318: Type '\"var2\"' is not assignable to type '\"bar\"|\"foo\"|\"var1\"'."
 
   - def: |-
       public var1 = 1
@@ -81,7 +81,7 @@ cases:
     check:
       - '"var3"'
     stdout: |-
-      "Semantic error ESE0318: Type '\"var3\"' cannot be assigned to type '\"bar\"|\"foo\"|\"var1\"'" 
+      "Semantic error ESE0318: Type '\"var3\"' is not assignable to type '\"bar\"|\"foo\"|\"var1\"'."
 
   - def: |-
       public var1 = 1
@@ -95,7 +95,7 @@ cases:
     check:
       - '"jay"'
     stdout: |-
-      "Semantic error ESE0318: Type '\"jay\"' cannot be assigned to type '\"bar\"|\"foo\"|\"var1\"'" 
+      "Semantic error ESE0318: Type '\"jay\"' is not assignable to type '\"bar\"|\"foo\"|\"var1\"'."
 
   - def: |-
       public var1 = 1
@@ -109,4 +109,4 @@ cases:
     check:
       - '"raf"'
     stdout: |-
-      "Semantic error ESE0318: Type '\"raf\"' cannot be assigned to type '\"bar\"|\"foo\"|\"var1\"'" 
+      "Semantic error ESE0318: Type '\"raf\"' is not assignable to type '\"bar\"|\"foo\"|\"var1\"'."

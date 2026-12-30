@@ -18,7 +18,7 @@ desc: >-
     An explicit generic instantiation is a language construct, which provides a list of type arguments
     that specify real types or type parameters to substitute corresponding type parameters of a generic.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0171: Type 'I<T,U>' has 2 number of type parameters, but 1 type arguments were provided."
+expected_out: "Semantic error ESE0171: Expected 2 type arguments for type 'I<T,U>', got 1."
 ---*/
 
 class A {}

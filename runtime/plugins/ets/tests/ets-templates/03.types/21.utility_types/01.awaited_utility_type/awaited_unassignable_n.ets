@@ -17,7 +17,7 @@
 desc: >-
     Assign generic to Awaited type
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'T' cannot be assigned to type 'Awaited<T>'"
+expected_out: "Semantic error ESE0318: Type 'T' is not assignable to type 'Awaited<T>'."
 ---*/
 
 function foo<T> (p: T) {

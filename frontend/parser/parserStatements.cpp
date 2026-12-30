@@ -132,13 +132,13 @@ static ir::Statement *ValidateExportableStatement(Parser *parser, ir::Statement 
         }
         if (stmt->IsAnnotationDeclaration()) {
             if ((memberModifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0U) {
-                parser->LogError(diagnostic::INVALID_EXPORT_DEFAULT, {}, stmt->Start());
+                parser->LogError(diagnostic::DEFAULT_EXPORT_OF_ANNOTATION, {}, stmt->Start());
             }
         }
         stmt->AddModifiers(memberModifiers);
     } else {
         if ((memberModifiers & (ir::ModifierFlags::EXPORT | ir::ModifierFlags::DEFAULT_EXPORT)) != 0U) {
-            parser->LogError(diagnostic::EXPORT_NON_DECLARATION, {}, pos);
+            parser->LogError(diagnostic::EXPORT_OF_NON_DECLARATION, {}, pos);
         }
     }
 
@@ -254,7 +254,7 @@ ir::Statement *Parser::ParseInitModuleStatement()
     ir::CallExpression *expr = ParseCallExpression(callee, false);
     expr->SetRange({startLoc, Lexer()->GetToken().End()});
     if (expr->Arguments().size() != 1 || !expr->Arguments().front()->IsStringLiteral()) {
-        LogError(diagnostic::ONLY_STRING_LITERAL_IN_INIT_MODULE, {}, expr->Start());
+        LogError(diagnostic::INVALID_INIT_MODULE_ARGUMENT, {}, expr->Start());
         return AllocBrokenStatement(startLoc);
     }
     // In order to build relationship between the current program and initModule program.
@@ -298,20 +298,20 @@ bool Parser::ValidateLabeledStatement(lexer::TokenType type)
 
 bool Parser::ValidateForInStatement()
 {
-    LogError(diagnostic::ERROR_ARKTS_NO_FOR_IN_LOOP);
+    LogError(diagnostic::UNSUPPORTED_FOR_IN);
     return false;
 }
 
 ir::Statement *Parser::ParseDebuggerStatement()
 {
-    LogError(diagnostic::ERROR_ARKTS_NO_DEBUGGER_STATEMENT);
+    LogError(diagnostic::UNSUPPORTED_DEBUGGER_STATEMENT);
     return AllocBrokenStatement(Lexer()->GetToken().Loc());
 }
 
 ir::Statement *Parser::ParseFunctionStatement(const StatementParsingFlags flags)
 {
     ES2PANDA_ASSERT((flags & StatementParsingFlags::GLOBAL) == 0);
-    LogError(diagnostic::NESTED_FUNCTIONS_NOT_ALLOWED);
+    LogError(diagnostic::NESTED_FUNCTION_DECLARATION);
     Parser::ParseFunctionStatementCommon(flags);  // Try to parse function body but skip result.
     return AllocBrokenStatement(Lexer()->GetToken().Loc());
 }
@@ -337,7 +337,7 @@ ir::Statement *Parser::ParseTryStatement()
     }
 
     if (catchClauses.empty() && finalizer == nullptr) {
-        LogError(diagnostic::MISSING_CATCH_OR_FINALLY_AFTER_TRY, {}, startLoc);
+        LogError(diagnostic::MISSING_CATCH_OR_FINALLY, {}, startLoc);
         return AllocBrokenStatement(startLoc);
     }
 
@@ -357,7 +357,8 @@ ir::Statement *Parser::ParseClassStatement([[maybe_unused]] StatementParsingFlag
 {
     modFlags |= ParseClassModifiers();
     const auto &rangeClass = Lexer()->GetToken().Loc();
-    LogError(diagnostic::ILLEGAL_START_STRUCT_CLASS, {"CLASS"}, rangeClass.start);
+    const auto *kind = Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS ? "Class" : "Type";
+    LogError(diagnostic::MISPLACED_TYPE_DECLARATION, {kind}, rangeClass.start);
     // Try to parse class and drop the result.
     ParseClassDeclaration(modifiers | ir::ClassDefinitionModifiers::ID_REQUIRED |
                               ir::ClassDefinitionModifiers::CLASS_DECL | ir::ClassDefinitionModifiers::LOCAL,
@@ -370,7 +371,7 @@ ir::Statement *Parser::ParseStructStatement([[maybe_unused]] StatementParsingFla
                                             ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags modFlags)
 {
     const auto &rangeStruct = Lexer()->GetToken().Loc();
-    LogError(diagnostic::ILLEGAL_START_STRUCT_CLASS, {"STRUCT"}, rangeStruct.start);
+    LogError(diagnostic::MISPLACED_TYPE_DECLARATION, {"Struct"}, rangeStruct.start);
     // Try to parse struct and drop the result.
     ParseClassDeclaration(modifiers | ir::ClassDefinitionModifiers::ID_REQUIRED |
                               ir::ClassDefinitionModifiers::CLASS_DECL | ir::ClassDefinitionModifiers::LOCAL,
@@ -381,7 +382,7 @@ ir::Statement *Parser::ParseStructStatement([[maybe_unused]] StatementParsingFla
 ir::Statement *Parser::ParseInterfaceStatement([[maybe_unused]] StatementParsingFlags flags)
 {
     auto &rangeClass = Lexer()->GetToken().Loc();
-    LogError(diagnostic::ILLEGAL_START_STRUCT_CLASS, {"INTERFACE"}, Lexer()->GetToken().Start());
+    LogError(diagnostic::MISPLACED_TYPE_DECLARATION, {"Interface"}, Lexer()->GetToken().Start());
     ParseInterfaceDeclaration(false);
     return AllocBrokenStatement(rangeClass);
 }
@@ -389,7 +390,7 @@ ir::Statement *Parser::ParseInterfaceStatement([[maybe_unused]] StatementParsing
 ir::Statement *Parser::ParseEnumStatement([[maybe_unused]] StatementParsingFlags flags)
 {
     auto &rangeClass = Lexer()->GetToken().Loc();
-    LogError(diagnostic::ILLEGAL_START_STRUCT_CLASS, {"ENUM"}, Lexer()->GetToken().Start());
+    LogError(diagnostic::MISPLACED_TYPE_DECLARATION, {"Enum"}, Lexer()->GetToken().Start());
     ParseEnumDeclaration();
     return AllocBrokenStatement(rangeClass);
 }
@@ -401,7 +402,7 @@ ir::Statement *Parser::ParseTypeAliasStatement()
     if (ParseTypeAliasDeclaration() == nullptr) {
         return nullptr;
     }
-    LogError(diagnostic::ILLEGAL_START_STRUCT_CLASS, {"Type Alias"}, start);
+    LogError(diagnostic::MISPLACED_TYPE_DECLARATION, {"Type alias"}, start);
     return AllocBrokenStatement(rangeClass);
 }
 

@@ -16,7 +16,7 @@
 /*---
 desc: Pass partial object literal with private field to Partial<Readonly> type with different public field types, expect compile error
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0293: Property f is not visible here."
+expected_out: "Semantic error ESE0293: Property 'f' is not accessible here."
 ---*/
 
 class A {

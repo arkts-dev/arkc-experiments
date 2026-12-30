@@ -31,7 +31,7 @@ cases:
       use: |-
           console.log(u.s)  // compile-time error, field types are not equal
       stdout: |-
-          "Semantic error ESE0244: Member type must be the same for all union objects."  
+          "Semantic error ESE0244: The member must have the same type in every member of the union."
 
     - decl: |-
           class A {

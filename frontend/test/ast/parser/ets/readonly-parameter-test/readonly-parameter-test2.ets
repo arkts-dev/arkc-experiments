@@ -19,4 +19,4 @@ function foo (x: readonly [int, string]) {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'readonly [Int, String]' cannot be assigned to type '[Int, String]' */
+/* @@@ label Error Semantic error ESE0318: Type 'readonly [Int, String]' is not assignable to type '[Int, String]'. */

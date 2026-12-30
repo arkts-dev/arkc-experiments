@@ -20,7 +20,7 @@ cases:
     nu: |-
       null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'Object'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'Object'.
   - type: |-
       Object|null
     value: |-
@@ -28,7 +28,7 @@ cases:
     nu: |-
       undefined
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Object'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'Object'.
   - type: |-
       string|null|undefined
     value: |-
@@ -36,7 +36,7 @@ cases:
     nu: |-
       null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'String'.
   - type: |-
       string|null|undefined
     value: |-
@@ -44,4 +44,4 @@ cases:
     nu: |-
       undefined
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'String'.

@@ -28,6 +28,6 @@ function main() {
 }
 
 
-/* @@? 24:15 Error Semantic error ESE0207: '$_get' is a static property of 'A' */
-/* @@? 26:15 Error Semantic error ESE0207: '$_get' is a static property of 'A' */
-/* @@? 27:13 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 24:15 Error Semantic error ESE0207: '$_get' is a static member of 'A'. */
+/* @@? 26:15 Error Semantic error ESE0207: '$_get' is a static member of 'A'. */
+/* @@? 27:13 Error Semantic error ESE395839: A class cannot be used as a value. */

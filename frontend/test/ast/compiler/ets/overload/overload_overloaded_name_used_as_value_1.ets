@@ -22,4 +22,4 @@ class E {
     }
 }
 
-/* @@? 21:22 Error Semantic error ESE0307: Overloaded method is used as value */
+/* @@? 21:22 Error Semantic error ESE0307: An overloaded function or method cannot be used as a value. */

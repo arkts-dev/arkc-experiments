@@ -59,14 +59,14 @@ enum MissingLeftBrace
 
 
 
-/* @@? 16:5 Error Syntax error ESY0126: Variable declaration expected. */
+/* @@? 16:5 Error Syntax error ESY0126: Expected a variable declaration. */
 /* @@? 22:22 Error Syntax error ESY0230: Expected '{', got '('. */
 /* @@? 56:3 Error Syntax error ESY0230: Expected '{', got 'Member1'. */
 /* @@? 32:1 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 32:1 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@? 32:1 Error Syntax error ESY0229: Expected ',' or '}'. */
 /* @@? 38:1 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@? 40:1 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@? 40:1 Error Syntax error ESY0229: Expected ',' or '}'. */
 /* @@? 43:10 Error Syntax error ESY0227: Unexpected token '?'. */
-/* @@? 48:3 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
-/* @@? 48:3 Error Semantic error ESE0143: Unresolved reference Member2 */
+/* @@? 48:3 Error Syntax error ESY0229: Expected ',' or '}'. */
+/* @@? 48:3 Error Semantic error ESE0143: Cannot resolve name 'Member2'. */
 /* @@? 49:1 Error Syntax error ESY0227: Unexpected token '}'. */

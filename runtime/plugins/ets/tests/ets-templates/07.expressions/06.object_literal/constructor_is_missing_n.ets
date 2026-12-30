@@ -17,7 +17,7 @@
 desc: Compilation error if parameterless constructor is missing
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0291: Type MyClass has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless constructor. Declare the parameterless constructor explicitly or remove parametered constructors!
+    Semantic error ESE0291: An object literal of type 'MyClass' requires an accessible constructor that accepts zero arguments.
 ---*/
 
 class MyClass {

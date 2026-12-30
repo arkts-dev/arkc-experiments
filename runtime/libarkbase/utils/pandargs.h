@@ -244,12 +244,12 @@ public:
     bool Add(PandArgBase *arg)
     {
         if (arg == nullptr) {
-            errstr_ += "pandargs: Can't add `nullptr` as an argument\n";
+            errstr_ += "Cannot register a null option.\n";
             return false;
         }
         bool success = args_.insert(arg).second;
         if (!success) {
-            errstr_ += "pandargs: Argument " + arg->GetName() + " has duplicate\n";
+            errstr_ += "Option '--" + arg->GetName() + "' is already registered.\n";
         }
         return success;
     }
@@ -257,11 +257,11 @@ public:
     bool PushBackTail(PandArgBase *arg)
     {
         if (arg == nullptr) {
-            errstr_ += "pandargs: Can't add `nullptr` as a tail argument\n";
+            errstr_ += "Cannot register a null positional argument.\n";
             return false;
         }
         if (std::find(tailArgs_.begin(), tailArgs_.end(), arg) != tailArgs_.end()) {
-            errstr_ += "pandargs: Tail argument " + arg->GetName() + " is already in tail arguments list\n";
+            errstr_ += "Positional argument '" + arg->GetName() + "' is already registered.\n";
             return false;
         }
         tailArgs_.emplace_back(arg);
@@ -271,7 +271,7 @@ public:
     bool PopBackTail()
     {
         if (tailArgs_.empty()) {
-            errstr_ += "pandargs: Nothing to pop back from tail arguments\n";
+            errstr_ += "There is no positional argument to remove.\n";
             return false;
         }
         tailArgs_.pop_back();
@@ -434,7 +434,7 @@ public:
                     break;
                 }
                 default:
-                    errstr_ += "Invalid argument type \"" + i->GetName() + "\"\n";
+                    errstr_ += "Unknown type for option '--" + i->GetName() + "'.\n";
                     break;
             }
             argsStr += DOUBLE_DASH + i->GetName() + "=" + value + "\n";
@@ -537,9 +537,7 @@ private:
     {
         auto argIt = args_.find(argName);
         if (argIt == args_.end()) {
-            errstr_.append("pandargs: Invalid option \"");
-            errstr_.append(argName);
-            errstr_.append("\"\n");
+            errstr_ += "Unknown option '--" + std::string(argName) + "'.\n";
             return nullptr;
         }
         return *argIt;
@@ -551,9 +549,7 @@ private:
         std::string_view argName = str.substr(0, assignPos);
         auto arg = parentArg->FindSubArg(argName);
         if (arg == nullptr) {
-            errstr_.append("pandargs: Invalid sub-argument \"");
-            errstr_.append(argName);
-            errstr_.append("\"\n");
+            errstr_ += "Unknown option '--" + parentArg->GetName() + ":" + std::string(argName) + "'.\n";
             return false;
         }
 
@@ -565,9 +561,7 @@ private:
             }
         } else {
             if (arg->GetType() != PandArgType::BOOL) {
-                errstr_.append("pandargs: Only boolean arguments might have no value \"");
-                errstr_.append(argName);
-                errstr_.append("\"\n");
+                errstr_ += "Option '--" + parentArg->GetName() + ":" + std::string(argName) + "' requires a value.\n";
                 return false;
             }
             static_cast<PandArg<bool> *>(arg)->SetValue(true);
@@ -580,17 +574,16 @@ private:
     {
         auto argName = argstr.substr(0, sepPos);
 
-        auto arg = static_cast<PandArgCompound *>(FindArg(argName));
-        if (arg == nullptr) {
+        auto *option = FindArg(argName);
+        if (option == nullptr) {
             return nullptr;
         }
-        if (arg->GetType() != PandArgType::COMPOUND) {
-            errstr_.append("pandargs: Following argument is not compound one or syntax error: \"");
-            errstr_.append(argName);
-            errstr_.append("\"\n");
+        if (option->GetType() != PandArgType::COMPOUND) {
+            errstr_ += "Option '--" + option->GetName() + "' does not accept suboptions.\n";
             return nullptr;
         }
 
+        auto *arg = static_cast<PandArgCompound *>(option);
         arg->SetValue(true);
 
         auto subArgsStr = argstr.substr(sepPos + 1);
@@ -646,9 +639,7 @@ private:
         if (arg->GetType() == PandArgType::COMPOUND) {
             // It is forbidden to explicitly set compound option, e.g. `--compound=true`, must be `--compound`.
             if (sepFound != std::string::npos) {
-                errstr_.append("pandargs: Compound option can not be explicitly set \"");
-                errstr_.append(argName);
-                errstr_.append("\"\n");
+                errstr_ += "Option '--" + argName + "' does not take a value.\n";
                 return nullptr;
             }
             static_cast<PandArgCompound *>(arg)->SetValue(true);
@@ -673,10 +664,7 @@ private:
         if (dashesFound == 0 && argstr.size() == DASH_COUNT) {
             // remainder argument
             if (!remainderFlag_) {
-                errstr_.append("pandargs: Remainder arguments are not enabled\n");
-                errstr_.append("pandargs: Remainder found at literal \"");
-                errstr_.append(argstr);
-                errstr_.append("\"\n");
+                errstr_ += "This command does not accept '--'.\n";
                 return nullptr;
             }
 
@@ -685,27 +673,22 @@ private:
         } else if (dashesFound > 0) {
             // tail argument, N.B. std::string::npos > 0
             if (!tailFlag_) {
-                errstr_.append("pandargs: Tail arguments are not enabled\n");
-                errstr_.append("pandargs: Tail found at literal \"");
-                errstr_.append(argstr);
-                errstr_.append("\"\n");
+                errstr_ += "Unexpected positional argument '" + argstr + "'.\n";
                 return nullptr;
             }
             if (tailParsedFlag_) {
-                errstr_.append("pandargs: Too many tail arguments\n");
+                errstr_.append("Too many positional arguments.\n");
                 return nullptr;
             }
             ParseTail();
 
             if (argvIndex_ < argvVec_.size()) {
                 if (argvVec_[argvIndex_] != DOUBLE_DASH && !remainderFlag_) {
-                    errstr_ += "pandargs: Too many tail arguments given\n";
+                    errstr_ += "Too many positional arguments.\n";
                 }
             }
         } else {
-            errstr_.append("pandargs: Invalid option \"");
-            errstr_.append(argstr);
-            errstr_.append("\"\n");
+            errstr_ += "Invalid option '" + argstr + "'.\n";
             UNREACHABLE();
         }
         return arg;
@@ -738,9 +721,7 @@ private:
                     argvIndex_ += ParseListArgParam(static_cast<PandArg<arg_list_t> *>(tailArg), argvVec_[argvIndex_]);
                     break;
                 default:
-                    errstr_.append("pandargs: Invalid tail option type: \"");
-                    errstr_.append(tailArg->GetName());
-                    errstr_.append("\"\n");
+                    errstr_ += "Unknown type for positional argument '" + tailArg->GetName() + "'.\n";
                     UNREACHABLE();
                     break;
             }
@@ -781,9 +762,7 @@ private:
             case PandArgType::COMPOUND:
                 return argstr.empty() ? 1 : 0;
             case PandArgType::NOTYPE:
-                errstr_.append("pandargs: Invalid option type: \"");
-                errstr_.append(arg->GetName());
-                errstr_.append("\"\n");
+                errstr_ += "Unknown type for option '--" + arg->GetName() + "'.\n";
                 UNREACHABLE();
                 break;
             default:
@@ -815,8 +794,7 @@ private:
 
             int num = static_cast<int>(result);
             if (num != result || errno == ERANGE) {
-                errstr_ +=
-                    "pandargs: \"" + arg->GetName() + "\" argument has invalid parameter value \"" + paramStr + "\"\n";
+                InvalidValue(arg, paramStr, "The value is out of range.");
 
                 return 1;
             }
@@ -824,12 +802,10 @@ private:
             if (IsIntegerArgInRange(arg, num)) {
                 arg->SetValue(num);
             } else {
-                errstr_ += "pandargs: \"" + arg->GetName() + "\" argument has out of range parameter value \"" +
-                           paramStr + "\"\n";
+                InvalidValue(arg, paramStr, "The value is out of range.");
             }
         } else {
-            errstr_ +=
-                "pandargs: \"" + arg->GetName() + "\" argument has out of range parameter value \"" + paramStr + "\"\n";
+            InvalidValue(arg, paramStr, "Expected an integer.");
         }
         return 1;
     }
@@ -840,8 +816,7 @@ private:
         if (IsRationalNumber(paramStr)) {
             arg->SetValue(strtod(paramStr.data(), nullptr));
         } else {
-            errstr_ +=
-                "pandargs: \"" + arg->GetName() + "\" argument has invalid parameter value \"" + paramStr + "\"\n";
+            InvalidValue(arg, paramStr, "Expected a number.");
         }
         return 1;
     }
@@ -898,9 +873,7 @@ private:
                 arg->SetValue(true);
             }
         } else {
-            errstr_ +=
-                "pandargs: Tail argument " + arg->GetName() + " has unexpected parameter value " + paramStr + "\n";
-            arg->ResetDefaultValue();
+            SetBoolUnexpectedValueError(arg, paramStr);
         }
 
         return 0;
@@ -920,8 +893,7 @@ private:
                 num = std::strtoull(paramStr.c_str(), nullptr, dec);
             }
             if (errno == ERANGE) {
-                errstr_ +=
-                    "pandargs: \"" + arg->GetName() + "\" argument has invalid parameter value \"" + paramStr + "\"\n";
+                InvalidValue(arg, paramStr, "The value is out of range.");
 
                 return 1;
             }
@@ -929,12 +901,10 @@ private:
             if (IsIntegerArgInRange<uint64_t>(arg, num)) {
                 arg->SetValue(num);
             } else {
-                errstr_ += "pandargs: \"" + arg->GetName() + "\" argument has out of range parameter value \"" +
-                           paramStr + "\"\n";
+                InvalidValue(arg, paramStr, "The value is out of range.");
             }
         } else {
-            errstr_ +=
-                "pandargs: \"" + arg->GetName() + "\" argument has invalid parameter value \"" + paramStr + "\"\n";
+            InvalidValue(arg, paramStr, "Expected an unsigned integer.");
         }
         return 1;
     }
@@ -955,8 +925,7 @@ private:
 
             auto num = static_cast<uint32_t>(result);
             if (num != result || errno == ERANGE) {
-                errstr_ +=
-                    "pandargs: \"" + arg->GetName() + "\" argument has invalid parameter value \"" + paramStr + "\"\n";
+                InvalidValue(arg, paramStr, "The value is out of range.");
 
                 return 1;
             }
@@ -964,12 +933,10 @@ private:
             if (IsIntegerArgInRange<uint32_t>(arg, num)) {
                 arg->SetValue(num);
             } else {
-                errstr_ += "pandargs: \"" + arg->GetName() + "\" argument has out of range parameter value \"" +
-                           paramStr + "\"\n";
+                InvalidValue(arg, paramStr, "The value is out of range.");
             }
         } else {
-            errstr_ +=
-                "pandargs: \"" + arg->GetName() + "\" argument has invalid parameter value \"" + paramStr + "\"\n";
+            InvalidValue(arg, paramStr, "Expected an unsigned integer.");
         }
         return 1;
     }
@@ -1076,9 +1043,30 @@ private:
         return std::equal(needle.begin(), needle.end(), haystack.begin());
     }
 
-    void SetBoolUnexpectedValueError(PandArg<bool> *arg, const std::string &wrongvalue)
+    std::string ArgumentName(const PandArgBase *arg) const
     {
-        errstr_ += "pandargs: Bool argument " + arg->GetName() + " has unexpected parameter value " + wrongvalue + "\n";
+        if (std::find(tailArgs_.begin(), tailArgs_.end(), arg) != tailArgs_.end()) {
+            return arg->GetName();
+        }
+        for (auto *option : args_) {
+            if (option->GetType() == PandArgType::COMPOUND) {
+                const auto &children = static_cast<const PandArgCompound *>(option)->GetSubArgs();
+                if (std::find(children.begin(), children.end(), arg) != children.end()) {
+                    return "--" + option->GetName() + ":" + arg->GetName();
+                }
+            }
+        }
+        return "--" + arg->GetName();
+    }
+
+    void InvalidValue(const PandArgBase *arg, const std::string &value, const char *reason)
+    {
+        errstr_ += "Invalid value '" + value + "' for '" + ArgumentName(arg) + "'. " + reason + "\n";
+    }
+
+    void SetBoolUnexpectedValueError(PandArg<bool> *arg, const std::string &value)
+    {
+        InvalidValue(arg, value, "Expected 'true', 'false', 'on', 'off', '1' or '0'.");
         arg->ResetDefaultValue();
     }
 

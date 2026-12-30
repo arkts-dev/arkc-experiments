@@ -29,4 +29,4 @@ arktest.assertTrue(b instanceof Array)
 
 
 
-/* @@? 26:16 Error Semantic error ESE0349: Class 'Array' is already defined. */
+/* @@? 26:16 Error Semantic error ESE0349: Class 'Array' is already declared. */

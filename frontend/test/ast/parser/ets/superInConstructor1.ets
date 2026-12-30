@@ -35,4 +35,4 @@ class B extends A {
 }
 
 
-/* @@@ label Error Semantic error ESE0235: Using super is not allowed in constructor */
+/* @@@ label Error Semantic error ESE0235: Cannot use 'super' in an argument to 'super()' or 'this()'. */

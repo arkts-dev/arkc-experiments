@@ -21,4 +21,4 @@ function read(value: Object): int {
     return 0;
 }
 
-/* @@? 20:43 Error Semantic error ESE0087: Property 'read' does not exist on type 'Object' */
+/* @@? 20:43 Error Semantic error ESE0087: Property 'read' does not exist on type 'Object'. */

@@ -24,4 +24,4 @@ class Child extends Parent {
 function dispatch(parent: Parent, value: Derived): Base { return parent.f(value); }
 arktest.assertTrue(dispatch(new Child(), new Derived()) instanceof Derived);
 
-/* @@? 22:15 Error Semantic error ESE0136: Method f(value: Base): Derived in Child not overriding any method */
+/* @@? 22:15 Error Semantic error ESE0136: Method 'f(value: Base): Derived' in 'Child' does not override any method. */

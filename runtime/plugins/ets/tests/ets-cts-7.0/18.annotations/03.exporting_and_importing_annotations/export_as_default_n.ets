@@ -21,7 +21,7 @@ name: Export As Default
 tags:
 - compile-only
 - negative
-expected_out: "Syntax error ESY0042: Can not export annotation default."
+expected_out: "Syntax error ESY0042: An annotation cannot be a default export."
 ---*/
 
 export default @interface MyAnnotationExportDefault {} //  SyntaxError: Can not export annotation default.

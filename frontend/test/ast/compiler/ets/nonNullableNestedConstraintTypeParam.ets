@@ -25,5 +25,5 @@ nestedNonNull<Object | null | undefined, Object | undefined>(undefined);
 
 function main(): void {}
 
-/* @@? 23:57 Error Semantic error ESE0046: Type 'null' is not compatible with type 'Object' at index 1 */
-/* @@? 24:62 Error Semantic error ESE0046: Type 'undefined' is not compatible with type 'Object' at index 1 */
+/* @@? 23:57 Error Semantic error ESE0046: Argument 1 has type 'null'. Expected 'Object'. */
+/* @@? 24:62 Error Semantic error ESE0046: Argument 1 has type 'undefined'. Expected 'Object'. */

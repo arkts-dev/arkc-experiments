@@ -28,7 +28,7 @@ cases:
       x++
     expected_out:
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
 
   - desc: |-
       >-
@@ -46,7 +46,7 @@ cases:
       A.x++
     expected_out:
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
 
   - desc: |-
       >-
@@ -124,25 +124,25 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
 
   - desc: |-
       >-
@@ -220,25 +220,25 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'A'"
+        "Semantic error ESE0208: 'x' is an instance member of 'A'."
 
   - desc: |-
       >-
@@ -257,7 +257,7 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
 
   - desc: |-
       >-
@@ -276,7 +276,7 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0208: 'x' is an instance property of 'I'"
+        "Semantic error ESE0208: 'x' is an instance member of 'I'."
 
   - desc: |-
       >-
@@ -375,25 +375,25 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
 
   - desc: |-
       >-
@@ -443,13 +443,13 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
 
   - desc: |-
       >-
@@ -511,13 +511,13 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."
 
   - desc: |-
       >-
@@ -588,10 +588,10 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+        "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
       - |-
-        "Semantic error ESE0143: Unresolved reference x"
+        "Semantic error ESE0143: Cannot resolve name 'x'."

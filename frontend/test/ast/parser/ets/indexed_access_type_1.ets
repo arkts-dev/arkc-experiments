@@ -17,5 +17,5 @@ type Point = /* @@ label1 */{x: number = 0; y: number = 0}
 type N = Point/* @@ label2 */["x"]
 
 
-/* @@@ label1 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@@ label2 Error Syntax error ESY49888: Indexed access types are not supported. */
+/* @@@ label1 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@@ label2 Error Syntax error ESY49888: ArkTS does not support indexed access types. */

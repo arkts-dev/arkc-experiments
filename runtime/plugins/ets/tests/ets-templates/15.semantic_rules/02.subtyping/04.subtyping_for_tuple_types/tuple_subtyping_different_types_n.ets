@@ -19,7 +19,7 @@ desc: >-
     where n >= m, i.e., a tuple type is a subtype of a tuple type with
     fewer identical constituent types.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type '[Double]' cannot be assigned to type '[String, Double]'"
+expected_out: "Semantic error ESE0318: Type '[Double]' is not assignable to type '[String, Double]'."
 ---*/
 
 function main(): void {

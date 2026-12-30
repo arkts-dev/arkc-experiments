@@ -17,8 +17,8 @@
 desc: The method with the same name has the same type and number of parameters, but a method has readonly parameters.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0190: ChildClass is not abstract
-    and does not override abstract method update(data: I1): undefined in Parent1
+    Semantic error ESE0190: 'ChildClass' must implement abstract method 'update(data: I1): undefined' from 'Parent1'.
+
 ---*/
 
 interface I1 {

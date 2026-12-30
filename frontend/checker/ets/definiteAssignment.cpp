@@ -689,11 +689,11 @@ void AssignmentAnalysis::AnalyzeClassDef(const ir::ClassDefinition *classDef)
         auto pos = field->Id()->Start();
         bool overrides = field->BasePropertyVar() != nullptr;
         if (definite) {
-            checker_->LogError(overrides ? diagnostic::OVERRIDE_FIELD_MISSING_INITIALIZER
-                                         : diagnostic::PROPERTY_MAYBE_MISSING_INIT, {name}, pos);
+            checker_->LogError(overrides ? diagnostic::UNINITIALIZED_OVERRIDDEN_FIELD : diagnostic::UNINITIALIZED_FIELD,
+                               {name}, pos);
         } else {
-            Warning(overrides ? diagnostic::OVERRIDE_FIELD_MUST_HAVE_INITIALIZER
-                              : diagnostic::POSSIBLY_UNINITIALIZED_FIELD, {name}, pos);
+            Warning(overrides ? diagnostic::POSSIBLY_UNINITIALIZED_OVERRIDE : diagnostic::POSSIBLY_UNINITIALIZED_FIELD,
+                    {name}, pos);
         }
     }
 }
@@ -994,9 +994,9 @@ void AssignmentAnalysis::LetInit(const ir::AstNode *node)
 
         if ((classDef_ != nullptr && classDef_->IsGlobal()) || (adr < classFirstAdr_ || adr >= firstAdr_)) {
             if (declNode->IsClassProperty() && classDef_ != declNode->Parent()) {
-                Warning(diagnostic::ASSIGN_TO_READONLY, {name}, pos);
+                Warning(diagnostic::READONLY_PROPERTY_WRITE, {name}, pos);
             } else if (!uninits_.IsMember(adr)) {
-                Warning(diagnostic::MAYBE_REASSIGNED, {Capitalize(type).c_str(), name}, pos);
+                Warning(diagnostic::POSSIBLE_REASSIGNMENT, {Capitalize(type).c_str(), name}, pos);
             } else {
                 uninit(adr);
             }
@@ -1094,7 +1094,7 @@ void AssignmentAnalysis::ReportUseBeforeInit(const ir::AstNode *node, const ir::
         (indirectInit_ || !uninits_.IsMember(GetSlot(declNode)))) {
         Warning(diagnostic::POSSIBLY_UNINITIALIZED_FIELD_READ, {name}, pos);
     } else {
-        checker_->LogError(diagnostic::USE_BEFORE_INIT, {Capitalize(type), name}, pos);
+        checker_->LogError(diagnostic::USE_BEFORE_ASSIGNMENT, {Capitalize(type), name}, pos);
     }
 }
 

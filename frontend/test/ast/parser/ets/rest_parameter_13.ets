@@ -40,6 +40,6 @@ function main() {
 
 
 
-/* @@@ label1 Error Semantic error ESE0127: No matching construct signature for rest_parameter_13.C() */
-/* @@? 33:37 Error Semantic error ESE0046: Type 'A<Long>' is not compatible with type 'Int' at index 1 */
-/* @@? 34:37 Error Semantic error ESE0046: Type 'A<Long>' is not compatible with type 'Int' at index 1 */
+/* @@@ label1 Error Semantic error ESE0127: No matching construct signature for rest_parameter_13.C(). */
+/* @@? 33:37 Error Semantic error ESE0046: Argument 1 has type 'A<Long>'. Expected 'Int'. */
+/* @@? 34:37 Error Semantic error ESE0046: Argument 1 has type 'A<Long>'. Expected 'Int'. */

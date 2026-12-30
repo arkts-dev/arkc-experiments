@@ -21,5 +21,5 @@ function main() {
   let g = id;
 }
 
-/* @@? 18:31 Error Semantic error ESE655063: Generic function id requires explicit type arguments when used as a value. */
-/* @@? 21:11 Error Semantic error ESE655063: Generic function id requires explicit type arguments when used as a value. */
+/* @@? 18:31 Error Semantic error ESE655063: Generic function 'id' requires explicit type arguments when used as a value. */
+/* @@? 21:11 Error Semantic error ESE655063: Generic function 'id' requires explicit type arguments when used as a value. */

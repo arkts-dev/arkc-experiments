@@ -33,13 +33,13 @@ cases:
         enum Enum: [check_type] { first = false }
     stdout:
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
     test_suffix: "wit"
 
   - desc: |-
@@ -59,9 +59,9 @@ cases:
         enum Enum: [check_type] { first = "abc", second = 1 }
     stdout:
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
     test_suffix: "mot"
 
   - desc: |-
@@ -79,7 +79,7 @@ cases:
         enum Bounds: [check_type] { first, second, third = [c_value] }
     stdout:
       - |-
-        "Semantic error ESE0345: Value is out of range"
+        "Semantic error ESE0345: This constant cannot be represented exactly in the target type."
     test_suffix: "oor"
 
   - desc: |-
@@ -91,7 +91,7 @@ cases:
         enum Bounds: [check_type] { first, second, third = [c_value] }
     stdout:
       - |-
-        "Syntax error ESY0249: Invalid number."
+        "Syntax error ESY0249: Cannot represent this numeric literal."
     test_suffix: "oor"
 
   - desc: |-
@@ -115,11 +115,11 @@ cases:
         enum Bounds: [check_type] { first, second, third = [c_value] as [init_value_type] }
     stdout:
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
       - |-
-        "Semantic error ESE0345: Value is out of range"
+        "Semantic error ESE0345: This constant cannot be represented exactly in the target type."
     test_suffix: "navt"
 
   - desc: |-
@@ -153,7 +153,7 @@ cases:
       let v: Enum2 = Enum1.first
     stdout:
       - |-
-        "Semantic error ESE0318: Type 'Enum1' cannot be assigned to type 'Enum2'"
+        "Semantic error ESE0318: Type 'Enum1' is not assignable to type 'Enum2'."
     test_suffix: "wt"
 
   - desc: |-
@@ -174,9 +174,9 @@ cases:
       e = Enum.second
     stdout:
       - |-
-        "Semantic error ESE4001: Cannot assign to a constant variable e"
+        "Semantic error ESE4001: Cannot assign to constant 'e'."
       - |-
-        "Semantic error ESE4001: Cannot assign to a constant variable e"
+        "Semantic error ESE4001: Cannot assign to constant 'e'."
     test_suffix: "mcvoet"
 
   - desc: |-

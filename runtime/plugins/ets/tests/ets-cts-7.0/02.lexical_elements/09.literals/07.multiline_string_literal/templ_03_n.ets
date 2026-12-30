@@ -19,7 +19,7 @@ desc: >-
     are called Template literals.
     A template literal with embedded expression is a template string.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0230: Expected '}', got 'identification literal'."
+expected_out: "Syntax error ESY0230: Expected '}', got 'identifier'."
 ---*/
 
 function main() {

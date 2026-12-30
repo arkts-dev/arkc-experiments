@@ -28,5 +28,5 @@ function foo(): number {
 
 
 
-/* @@? 26:12 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
-/* @@? 18:9 Warning Warning W378312: This test is always false. */
+/* @@? 26:12 Warning Warning W0014: The operand of '!' is always 'null' or 'undefined'. */
+/* @@? 18:9 Warning Warning W378312: This condition is always false. */

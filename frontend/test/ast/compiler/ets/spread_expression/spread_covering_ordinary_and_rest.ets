@@ -30,5 +30,5 @@ function main() {
     foo(...[1, 2, 3])
 }
 
-/* @@? 29:9 Error Semantic error ESE0121: Spread argument cannot be passed for ordinary parameter. */
-/* @@? 30:9 Error Semantic error ESE0121: Spread argument cannot be passed for ordinary parameter. */
+/* @@? 29:9 Error Semantic error ESE0121: A spread argument cannot be passed to a non-rest parameter. */
+/* @@? 30:9 Error Semantic error ESE0121: A spread argument cannot be passed to a non-rest parameter. */

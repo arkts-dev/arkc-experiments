@@ -118,27 +118,27 @@ class GenericClass<@anno T > {
 function genericFunction<T>(@anno param: T): void { }
 
 let lambdaParameter = (@anno a: number, @anno b: number): number => a + b;
-/* @@? 25:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on NAMESPACE. It is only allowed on: FUNCTION. */
-/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on VARIABLE. It is only allowed on: FUNCTION. */
-/* @@? 32:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on VARIABLE. It is only allowed on: FUNCTION. */
-/* @@? 36:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on TYPE_ALIAS. It is only allowed on: FUNCTION. */
-/* @@? 40:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on ENUMERATION. It is only allowed on: FUNCTION. */
-/* @@? 55:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on FUNCTION_WITH_RECEIVER. It is only allowed on: FUNCTION. */
-/* @@? 59:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS. It is only allowed on: FUNCTION. */
-/* @@? 62:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_FIELD. It is only allowed on: FUNCTION. */
-/* @@? 66:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_METHOD. It is only allowed on: FUNCTION. */
-/* @@? 70:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_GETTER. It is only allowed on: FUNCTION. */
-/* @@? 76:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_SETTER. It is only allowed on: FUNCTION. */
-/* @@? 81:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE. It is only allowed on: FUNCTION. */
-/* @@? 84:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_PROPERTY. It is only allowed on: FUNCTION. */
-/* @@? 88:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_METHOD. It is only allowed on: FUNCTION. */
-/* @@? 92:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_GETTER. It is only allowed on: FUNCTION. */
-/* @@? 96:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_SETTER. It is only allowed on: FUNCTION. */
-/* @@? 101:1 Error Semantic error ESE0364: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 101:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS. It is only allowed on: FUNCTION. */
-/* @@? 109:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on LAMBDA. It is only allowed on: FUNCTION. */
-/* @@? 113:21 Error Semantic error ESE495032: Annotation 'anno' cannot be used on TYPE. It is only allowed on: FUNCTION. */
-/* @@? 114:20 Error Semantic error ESE495032: Annotation 'anno' cannot be used on TYPE. It is only allowed on: FUNCTION. */
-/* @@? 118:30 Error Semantic error ESE495032: Annotation 'anno' cannot be used on PARAMETER. It is only allowed on: FUNCTION. */
-/* @@? 120:25 Error Semantic error ESE495032: Annotation 'anno' cannot be used on PARAMETER. It is only allowed on: FUNCTION. */
-/* @@? 120:42 Error Semantic error ESE495032: Annotation 'anno' cannot be used on PARAMETER. It is only allowed on: FUNCTION. */
+/* @@? 25:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'NAMESPACE'. Allowed targets are FUNCTION. */
+/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'VARIABLE'. Allowed targets are FUNCTION. */
+/* @@? 32:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'VARIABLE'. Allowed targets are FUNCTION. */
+/* @@? 36:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'TYPE_ALIAS'. Allowed targets are FUNCTION. */
+/* @@? 40:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'ENUMERATION'. Allowed targets are FUNCTION. */
+/* @@? 55:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'FUNCTION_WITH_RECEIVER'. Allowed targets are FUNCTION. */
+/* @@? 59:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS'. Allowed targets are FUNCTION. */
+/* @@? 62:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_FIELD'. Allowed targets are FUNCTION. */
+/* @@? 66:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_METHOD'. Allowed targets are FUNCTION. */
+/* @@? 70:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_GETTER'. Allowed targets are FUNCTION. */
+/* @@? 76:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_SETTER'. Allowed targets are FUNCTION. */
+/* @@? 81:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE'. Allowed targets are FUNCTION. */
+/* @@? 84:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are FUNCTION. */
+/* @@? 88:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_METHOD'. Allowed targets are FUNCTION. */
+/* @@? 92:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_GETTER'. Allowed targets are FUNCTION. */
+/* @@? 96:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_SETTER'. Allowed targets are FUNCTION. */
+/* @@? 101:1 Error Semantic error ESE0364: A 'struct' declaration requires a UI compiler plugin. */
+/* @@? 101:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS'. Allowed targets are FUNCTION. */
+/* @@? 109:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'LAMBDA'. Allowed targets are FUNCTION. */
+/* @@? 113:21 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'TYPE'. Allowed targets are FUNCTION. */
+/* @@? 114:20 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'TYPE'. Allowed targets are FUNCTION. */
+/* @@? 118:30 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'PARAMETER'. Allowed targets are FUNCTION. */
+/* @@? 120:25 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'PARAMETER'. Allowed targets are FUNCTION. */
+/* @@? 120:42 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'PARAMETER'. Allowed targets are FUNCTION. */

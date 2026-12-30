@@ -25,4 +25,4 @@ class Derived extends Base {
     }
 }
 
-/* @@? 23:17 Error Semantic error ESE0141: 'Derived.foo' returns 'Object', incompatible with the base method 'Base.foo' returning 'Base'. */
+/* @@? 23:17 Error Semantic error ESE0141: 'Derived.foo' returns 'Object'. Base method 'Base.foo' requires a return type compatible with 'Base'. */

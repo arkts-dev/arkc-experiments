@@ -39,7 +39,7 @@ interface TestInterface {
 
 @anno
 let topLevelVar: number = 1;
-/* @@? 16:120 Error Semantic error ESE263981: Annotation target 'INTERFACE_GETTER' is duplicated. */
-/* @@? 21:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE. It is only allowed on: VARIABLE, INTERFACE_GETTER, INTERFACE_SETTER. */
-/* @@? 24:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_PROPERTY. It is only allowed on: VARIABLE, INTERFACE_GETTER, INTERFACE_SETTER. */
-/* @@? 28:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_METHOD. It is only allowed on: VARIABLE, INTERFACE_GETTER, INTERFACE_SETTER. */
+/* @@? 16:120 Error Semantic error ESE263981: Duplicate annotation target 'INTERFACE_GETTER'. */
+/* @@? 21:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE'. Allowed targets are VARIABLE, INTERFACE_GETTER, INTERFACE_SETTER. */
+/* @@? 24:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are VARIABLE, INTERFACE_GETTER, INTERFACE_SETTER. */
+/* @@? 28:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_METHOD'. Allowed targets are VARIABLE, INTERFACE_GETTER, INTERFACE_SETTER. */

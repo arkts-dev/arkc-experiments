@@ -26,6 +26,6 @@ let nll: @Anno @Anno() null
 // annotations for undefined
 let ud: @Anno @Anno() undefined
 
-/* @@? 21:15 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 24:17 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 27:16 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
+/* @@? 21:15 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 24:17 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 27:16 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */

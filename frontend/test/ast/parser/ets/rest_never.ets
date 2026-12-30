@@ -20,5 +20,5 @@ function main() {
     sum(...null!)
 }
 
-/* @@? 20:9 Error Semantic error ESE0049: The spread expression of type 'never' must be of iterable or tuple type. */
-/* @@? 20:12 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
+/* @@? 20:9 Error Semantic error ESE0049: Cannot spread a value of type 'never'. Expected an iterable or tuple. */
+/* @@? 20:12 Warning Warning W0014: The operand of '!' is always 'null' or 'undefined'. */

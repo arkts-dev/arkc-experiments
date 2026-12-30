@@ -24,4 +24,4 @@ function main() {
     a.f()
 }
 
-/* @@? 24:7 Error Semantic error ESE0087: Property 'f' does not exist on type 'A' */
+/* @@? 24:7 Error Semantic error ESE0087: Property 'f' does not exist on type 'A'. */

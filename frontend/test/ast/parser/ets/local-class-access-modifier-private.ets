@@ -21,4 +21,4 @@ function foo()
     }
 }
 
-/* @@@ label Error Syntax error ESY0030: Local class or interface declaration members can not have access modifies. */
+/* @@@ label Error Syntax error ESY0030: Access modifiers are not allowed on local classes, local interfaces or their members. */

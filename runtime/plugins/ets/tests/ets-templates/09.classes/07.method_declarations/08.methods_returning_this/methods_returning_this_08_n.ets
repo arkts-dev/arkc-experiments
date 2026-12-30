@@ -16,7 +16,7 @@
 /*---
 desc: methods return type is this or object, return this, negative.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0281: A 'this' cannot be used as a part of union type."
+expected_out: "Semantic error ESE0281: A union cannot include the type 'this'."
 ---*/
 
 class C {

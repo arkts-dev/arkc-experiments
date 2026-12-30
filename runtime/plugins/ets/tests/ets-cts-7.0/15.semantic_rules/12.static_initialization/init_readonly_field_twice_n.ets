@@ -19,7 +19,7 @@ desc: >-
     namespace (see Namespace Declarations), or module (see Modules).
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0297: Cannot reassign readonly i
+    Semantic error ESE0297: Cannot reassign readonly field 'i'.
 ---*/
 
  class C {

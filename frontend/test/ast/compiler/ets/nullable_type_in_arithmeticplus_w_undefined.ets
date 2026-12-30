@@ -20,4 +20,4 @@
 }
 
 
-/* @@@ label Error Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String. */
+/* @@@ label Error Semantic error ESE0108: These operands cannot be added. */

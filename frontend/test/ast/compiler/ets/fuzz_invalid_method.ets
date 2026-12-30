@@ -29,9 +29,9 @@ class A<T> {
 }
 
 
-/* @@? 22:8 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 22:8 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 23:9 Error Syntax error ESY0227: Unexpected token 'return'. */
 /* @@? 23:16 Error Syntax error ESY0227: Unexpected token 'this'. */
 /* @@? 23:20 Error Syntax error ESY0227: Unexpected token '.'. */
-/* @@? 23:43 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 23:43 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 25:5 Error Syntax error ESY103145: Call signatures are not supported in object types. */

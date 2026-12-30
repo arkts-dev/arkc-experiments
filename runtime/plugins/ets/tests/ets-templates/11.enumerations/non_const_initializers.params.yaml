@@ -42,7 +42,7 @@ cases:
     - decl: |-
           enum E: long { A = (5).toLong(), B = (10).toLong() }
       expected_out: |-
-          Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type.
+          Semantic error ESE0342: The enum member must have the enum's base type.
 
     - decl: |-
           function foo(): short {
@@ -51,4 +51,4 @@ cases:
 
           enum E: short { A = foo(), B = foo() + 1 }
       expected_out: |-
-          Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type.
+          Semantic error ESE0342: The enum member must have the enum's base type.

@@ -19,5 +19,5 @@ export function foo(a:A<number>):void
 export function foo(a:A<string>):number {}
 
 
-/* @@? 19:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
-/* @@? 19:41 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
+/* @@? 19:1 Error Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types. */
+/* @@? 19:41 Error Syntax error ESY0331: An ambient declaration cannot include an implementation. */

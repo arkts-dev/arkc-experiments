@@ -35,5 +35,5 @@ function main(): void {
     arktest.assertEQ(res, 6);
 }
 
-/* @@? 18:15 Error Semantic error ESE0096: Method '$_iterator' must return a type that implements Iterator. */
-/* @@? 34:19 Error Semantic error ESE0261: Iterator method must return an object which implements Iterator<T> */
+/* @@? 18:15 Error Semantic error ESE0096: Method '$_iterator' must return a type implementing 'Iterator'. */
+/* @@? 34:19 Error Semantic error ESE0261: The iterator method must return an object implementing 'Iterator<T>'. */

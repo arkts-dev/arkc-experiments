@@ -18,7 +18,7 @@ desc: >-
     An explicit generic instantiation is a language construct, which provides a list of type arguments
     that specify real types or type parameters to substitute corresponding type parameters of a generic.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'Cls<A,A>' cannot be assigned to type 'Cls<A,Object>'"
+expected_out: "Semantic error ESE0318: Type 'Cls<A,A>' is not assignable to type 'Cls<A,Object>'."
 ---*/
 
 class A {}

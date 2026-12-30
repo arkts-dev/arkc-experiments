@@ -20,4 +20,4 @@ let x: readonly Array<int>
 foo(/* @@ label1 */x)
 
 
-/* @@@ label1 Error Semantic error ESE0046: Type 'readonly Array<Int>' is not compatible with type 'Array<Int>' at index 1 */
+/* @@@ label1 Error Semantic error ESE0046: Argument 1 has type 'readonly Array<Int>'. Expected 'Array<Int>'. */

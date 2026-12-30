@@ -16,7 +16,7 @@
 /*---
 desc: Verifying compatibility in mixed inheritance (class and interface).
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0141: 'Derived.methodOne' returns '[String, Double]|MyEnum', incompatible with the base method 'Base.methodOne' returning '[Double, String]|MyEnum'."
+expected_out: "Semantic error ESE0141: 'Derived.methodOne' returns '[String, Double]|MyEnum'. Base method 'Base.methodOne' requires a return type compatible with '[Double, String]|MyEnum'."
 ---*/
 
 enum MyEnum {

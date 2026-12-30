@@ -36,4 +36,4 @@ class TestFieldOverrideErr extends TestFieldOverride {
 }
 
 /* !@@? 30:13 Warning Warning W122948: Cannot annotate this overriden field x in TestFieldOverride */
-/* @@? 35:13 Error Semantic error ESE489430: Cannot annotate this overridden field x in TestFieldOverride */
+/* @@? 35:13 Error Semantic error ESE489430: Cannot annotate field 'x' inherited from 'TestFieldOverride'. */

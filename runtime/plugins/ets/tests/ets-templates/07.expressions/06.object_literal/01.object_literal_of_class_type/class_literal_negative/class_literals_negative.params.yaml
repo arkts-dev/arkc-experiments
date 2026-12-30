@@ -24,7 +24,7 @@ cases:
       A
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0293: Property a is not visible here.
+      Semantic error ESE0293: Property 'a' is not accessible here.
 
   - decl: |-
       class A {
@@ -37,7 +37,7 @@ cases:
       A
     literal: "{foo(a: string): string { return a }}"
     expected: |-
-      Semantic error ESE0139: Signature foo(a: String): String is not visible here.
+      Semantic error ESE0139: Signature 'foo(a: String): String' is not accessible here.
     call: |-
       foo("a")
 
@@ -58,7 +58,7 @@ cases:
       A | B
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0061: Ambiguous reference to 'A|B'
+      Semantic error ESE0061: Reference to 'A|B' is ambiguous.
 
   - decl: |-
       class A {
@@ -69,8 +69,8 @@ cases:
       }
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0174: Cannot infer type for classLiteralAsVar because
-       class composite needs an explicit target type
+      Semantic error ESE0174: Specify a type for 'classLiteralAsVar'. The object literal needs a target type.
+
   - decl: |-
       class A {
         a: string = 'default'
@@ -83,7 +83,7 @@ cases:
       NoClass
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0065: type String has no property named a
+      Semantic error ESE0065: Type 'String' has no property named 'a'.
 
   - decl: |-
       class A {
@@ -96,7 +96,7 @@ cases:
       A
     literal: "{a: 'a', b: 'b'}"
     expected: |-
-      Semantic error ESE0065: type A has no property named b
+      Semantic error ESE0065: Type 'A' has no property named 'b'.
 
   - decl: |-
       class A {
@@ -109,7 +109,7 @@ cases:
       A
     literal: "{a: 1}"
     expected: |-
-      Semantic error ESE0319: Type 'Int' is not compatible with type 'String' at property 'a'
+      Semantic error ESE0319: Type 'Int' is not assignable to type 'String' for property 'a'.
 
   - decl: |-
       class A {
@@ -123,7 +123,7 @@ cases:
       A
     literal: "{b: 'b'}"
     expected: |-
-      Semantic error ESE0319: Type '"b"' is not compatible with type 'Double' at property 'b'
+      Semantic error ESE0319: Type '"b"' is not assignable to type 'Double' for property 'b'.
 
   - decl: |-
       class A {
@@ -136,9 +136,9 @@ cases:
       A
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0291: Type A has no parameterless constructor.
-       Initialization with literals is not supported if the type has no parameterless constructor.
-       Declare the parameterless constructor explicitly or remove parametered constructors!
+      Semantic error ESE0291: An object literal of type 'A' requires an accessible constructor that accepts zero arguments.
+
+
 
   - decl: |-
       class A {
@@ -149,7 +149,7 @@ cases:
       A
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0139: Signature constructor(): undefined is not visible here.
+      Semantic error ESE0139: Signature 'constructor(): undefined' is not accessible here.
 
   - decl: |-
       class A {
@@ -162,7 +162,7 @@ cases:
       A
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0139: Signature constructor(): undefined is not visible here.
+      Semantic error ESE0139: Signature 'constructor(): undefined' is not accessible here.
 
   - decl: |-
       class A {
@@ -172,4 +172,4 @@ cases:
       A
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0209: Cannot assign to this property because it is readonly.
+      Semantic error ESE0209: Cannot assign to a readonly property.

@@ -18,5 +18,5 @@ let lam2 = async () : Promise<void> => {}
 let lam3 = () : Promise<undefined> => {}
 let lam4 = async () : Promise<undefined> => {}
 
-/* @@? 16:12 Error Semantic error ESE57199: Lambda with a non-void return type must return a value. */
-/* @@? 18:12 Error Semantic error ESE57199: Lambda with a non-void return type must return a value. */
+/* @@? 16:12 Error Semantic error ESE57199: This lambda must return a value. */
+/* @@? 18:12 Error Semantic error ESE57199: This lambda must return a value. */

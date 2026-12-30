@@ -19,5 +19,5 @@ class B {
 };
 
 
-/* @@? 18:6 Error Syntax error ESY0304: Late-initialized field cannot have default value. */
-/* @@? 18:9 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 18:6 Error Syntax error ESY0304: A late-initialized field cannot have an initializer. */
+/* @@? 18:9 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */

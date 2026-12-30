@@ -17,14 +17,14 @@ assertions:
             let fr = foo //  TypeError: Overloaded method is used as value
           }
       expected_out: |-
-          Semantic error ESE0307: Overloaded method is used as value
+          Semantic error ESE0307: An overloaded function or method cannot be used as a value.
 
     - assertion: |-
           function main() {
             let fr = (() => foo )()
           }
       expected_out: |-
-          Semantic error ESE0307: Overloaded method is used as value
+          Semantic error ESE0307: An overloaded function or method cannot be used as a value.
 
     - assertion: |-
           function returnFun(): Function {
@@ -34,19 +34,19 @@ assertions:
             let fr = returnFun()
           }
       expected_out: |-
-          Semantic error ESE0307: Overloaded method is used as value
+          Semantic error ESE0307: An overloaded function or method cannot be used as a value.
 
     - assertion: |-
           const ref = foo
       expected_out: |-
-          Semantic error ESE0307: Overloaded method is used as value
+          Semantic error ESE0307: An overloaded function or method cannot be used as a value.
 
     - assertion: |-
           class TestFR {
             cfoo = foo
           }
       expected_out: |-
-          Semantic error ESE0307: Overloaded method is used as value
+          Semantic error ESE0307: An overloaded function or method cannot be used as a value.
 
     - assertion: |-
           class TestFR {
@@ -56,4 +56,4 @@ assertions:
             TestFR.cfoo = foo
           }
       expected_out: |-
-          Semantic error ESE0307: Overloaded method is used as value
+          Semantic error ESE0307: An overloaded function or method cannot be used as a value.

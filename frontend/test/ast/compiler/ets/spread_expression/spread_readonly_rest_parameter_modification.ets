@@ -31,4 +31,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
+/* @@@ label Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */

@@ -18,7 +18,7 @@
 /*---
 desc: Compatible functions have same number of arguments. Arguments and return values should follow the variance rule.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type '{{c.type}}' cannot be assigned to type '((p1: Int) => Int)'"
+expected_out: "Semantic error ESE0318: Type '{{c.type}}' is not assignable to type '((p1: Int) => Int)'."
 ---*/
 
 function foo(i: int) {

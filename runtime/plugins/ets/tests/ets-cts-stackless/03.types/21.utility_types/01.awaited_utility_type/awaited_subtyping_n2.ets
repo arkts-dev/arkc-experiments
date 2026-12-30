@@ -18,7 +18,7 @@ desc: >-
     If T in Awaited<T> is a type parameter, then subtyping for Awaited<T> is based on the subtyping for T.
     In other words, Awaited<T> is a subtype of Awaited<U> if T is a subtype of U.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0046: Type 'Base' is not compatible with type 'Derived' at index 1"
+expected_out: "Semantic error ESE0046: Argument 1 has type 'Base'. Expected 'Derived'."
 ---*/
 
 class Base {}

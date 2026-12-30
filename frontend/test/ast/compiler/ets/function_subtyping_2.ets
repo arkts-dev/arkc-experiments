@@ -19,4 +19,4 @@ class B extends A {}
 function main(): void {
     let x: (p: B) => B = /* @@ label */(p: A): A => { return new B() }
 }
-/* @@@ label Error Semantic error ESE0318: Type '((p1: A) => A)' cannot be assigned to type '((p1: B) => B)' */
+/* @@@ label Error Semantic error ESE0318: Type '((p1: A) => A)' is not assignable to type '((p1: B) => B)'. */

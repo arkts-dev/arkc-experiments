@@ -17,7 +17,7 @@
 /*---
 desc: Checking for initialization with field initializer with call methods of super.
 expected_out: >- 
-    Warning W0010: The instance field initializer expression cannot use the super.
+    Warning W0010: The field initializer uses 'super' before construction is complete.
 ---*/
 
 class Base {

@@ -20,4 +20,4 @@ import {flt as /* @@ label */floatingPointNumber} from "./imported_module_2.ets"
 function main() {}
 
 
-/* @@@ label Error Semantic error ESE0349: Variable 'floatingPointNumber' is already defined. */
+/* @@@ label Error Semantic error ESE0349: Variable 'floatingPointNumber' is already declared. */

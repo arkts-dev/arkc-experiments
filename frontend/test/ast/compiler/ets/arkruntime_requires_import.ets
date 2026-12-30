@@ -23,10 +23,10 @@ function main(): void {
     /* @@ internalAnnotation */__es2panda_internal__arkruntime_import_alias_annotation;
 }
 
-/* @@@ runtime Error Semantic error ESE0143: Unresolved reference Runtime */
-/* @@@ debug Error Semantic error ESE0143: Unresolved reference CoroutineExtras */
-/* @@@ memory Error Semantic error ESE0143: Unresolved reference memory */
-/* @@@ reflect Error Semantic error ESE0143: Unresolved reference reflect */
-/* @@@ internalBox Error Semantic error ESE0143: Unresolved reference __es2panda_internal__arkruntime_import_alias_Box */
-/* @@@ internalStub Error Semantic error ESE0143: Unresolved reference __es2panda_internal__arkruntime_import_alias_stub */
-/* @@@ internalAnnotation Error Semantic error ESE0143: Unresolved reference __es2panda_internal__arkruntime_import_alias_annotation */
+/* @@@ runtime Error Semantic error ESE0143: Cannot resolve name 'Runtime'. */
+/* @@@ debug Error Semantic error ESE0143: Cannot resolve name 'CoroutineExtras'. */
+/* @@@ memory Error Semantic error ESE0143: Cannot resolve name 'memory'. */
+/* @@@ reflect Error Semantic error ESE0143: Cannot resolve name 'reflect'. */
+/* @@@ internalBox Error Semantic error ESE0143: Cannot resolve name '__es2panda_internal__arkruntime_import_alias_Box'. */
+/* @@@ internalStub Error Semantic error ESE0143: Cannot resolve name '__es2panda_internal__arkruntime_import_alias_stub'. */
+/* @@@ internalAnnotation Error Semantic error ESE0143: Cannot resolve name '__es2panda_internal__arkruntime_import_alias_annotation'. */

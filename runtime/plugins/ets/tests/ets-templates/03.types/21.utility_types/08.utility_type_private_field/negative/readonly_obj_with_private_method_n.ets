@@ -17,7 +17,7 @@
 desc: Pass object literal with private field to Readonly type with class method, expect compile error
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0293: Property c is not visible here.
+    Semantic error ESE0293: Property 'c' is not accessible here.
     Semantic error ESE0074: Class methods cannot be overridden within an object literal.
 ---*/
 

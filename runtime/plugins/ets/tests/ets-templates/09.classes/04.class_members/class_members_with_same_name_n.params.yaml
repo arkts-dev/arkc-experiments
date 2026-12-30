@@ -16,16 +16,16 @@ class_members:
   - original: "public foo() {};"
     replicated: "public foo(): int {};"
     exp_out: |-
-      "Semantic error ESE0130: Function foo is already declared."
+      "Semantic error ESE0130: Another overload of 'foo' has the same parameter types."
   - original: "public foo(): int {};"
     replicated: "protected foo(): int {};"
     exp_out: |-
-      "Semantic error ESE0130: Function foo is already declared."
+      "Semantic error ESE0130: Another overload of 'foo' has the same parameter types."
   - original: "private foo(): int {};"
     replicated: "foo: int;"
     exp_out: |-
-      "Semantic error ESE0351: Variable 'foo' has already been declared."
+      "Semantic error ESE0351: The name 'foo' is already declared in this scope."
   - original: "static foo: int;"
     replicated: "static foo() {};"
     exp_out: |-
-      "Semantic error ESE0351: Variable 'foo' has already been declared."
+      "Semantic error ESE0351: The name 'foo' is already declared in this scope."

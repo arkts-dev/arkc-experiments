@@ -69,22 +69,22 @@ function replacedOnBreak(value: Item | undefined): int {
 }
 
 // A saved Boolean describes the value its initializer tested.
-/* @@@ stale Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ replaced Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ different_value Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ loop Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ replaced_on_break Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ stale Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ replaced Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ different_value Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ loop Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ replaced_on_break Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 // Excluding nullish values from an unconstrained binder supplies no Object membership.
-/* @@@ generic Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>' */
+/* @@@ generic Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>'. */
 // False payloads are not nullish values.
-/* @@@ false_payload Error Semantic error ESE0091: Type 'Boolean|undefined' is not compatible with the enclosing method's return type 'undefined' */
-/* @@@ unrelated Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ false_payload Error Semantic error ESE0091: Cannot return a value of type 'Boolean|undefined' where 'undefined' is required. */
+/* @@@ unrelated Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function closureAfterArgumentWrite(): int {
     let value: Item | undefined = new Item();
     return ((unused: Item | undefined): int => /* @@ replaced_capture */value.read())(value = undefined);
 }
-/* @@@ replaced_capture Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ replaced_capture Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function closureBeforeValueReplacement(): int {
     let value: Item | undefined = new Item();
@@ -92,7 +92,7 @@ function closureBeforeValueReplacement(): int {
     value = undefined;
     return read();
 }
-/* @@@ replaced_later Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ replaced_later Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function guardBeforeReplacement(value: Item | undefined): int {
     if (value instanceof Item && (value = undefined) === undefined && false) {
@@ -101,4 +101,4 @@ function guardBeforeReplacement(value: Item | undefined): int {
     return 0;
 }
 
-/* @@@ replaced_before_false Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ replaced_before_false Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

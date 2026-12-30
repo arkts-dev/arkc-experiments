@@ -16,7 +16,7 @@
 /*---
 desc: A subclass calls a static method of its superclass, and the superclass method returns a static property.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+expected_out: "Semantic error ESE0202: Cannot use 'this' in a static context."
 ---*/
 
 class Parent {

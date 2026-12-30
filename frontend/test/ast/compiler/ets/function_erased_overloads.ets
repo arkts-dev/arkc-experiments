@@ -22,6 +22,6 @@ function pair(f: (...xs: [int, int]) => int): int { return 2; }
 function large(f: (p0: int, p1: int, p2: int, p3: int, p4: int, p5: int, p6: int, p7: int, p8: int, p9: int, p10: int, p11: int, p12: int, p13: int, p14: int, p15: int) => int): int { return 1; }
 function large(f: (p0: int, p1: int, p2: int, p3: int, p4: int, p5: int, p6: int, p7: int, p8: int, p9: int, p10: int, p11: int, p12: int, p13: int, p14: int, p15: int, p16: int) => int): int { return 2; }
 
-/* @@? 17:1 Error Semantic error ESE0131: Function collide with this assembly signature already declared. */
-/* @@? 20:1 Error Semantic error ESE0131: Function pair with this assembly signature already declared. */
-/* @@? 23:1 Error Semantic error ESE0131: Function large with this assembly signature already declared. */
+/* @@? 17:1 Error Semantic error ESE0131: Another overload of 'collide' has the same runtime parameter types. */
+/* @@? 20:1 Error Semantic error ESE0131: Another overload of 'pair' has the same runtime parameter types. */
+/* @@? 23:1 Error Semantic error ESE0131: Another overload of 'large' has the same runtime parameter types. */

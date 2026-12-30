@@ -18,4 +18,4 @@ export { val as default };
 
 export { default } from '../default_export/export_default1';
 
-/* @@? 19:1 Error Semantic error ESE0374: Only one default export is allowed in a module */
+/* @@? 19:1 Error Semantic error ESE0374: A module can have only one default export. */

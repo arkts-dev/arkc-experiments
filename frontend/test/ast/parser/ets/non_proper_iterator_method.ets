@@ -24,4 +24,4 @@ function main(): void {
 }
 
 
-/* @@? 22:20 Error Semantic error ESE0258: Object type doesn't have proper iterator method. */
+/* @@? 22:20 Error Semantic error ESE0258: The object has no iterator method. */

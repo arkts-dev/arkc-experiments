@@ -24,5 +24,5 @@ function main() {
   [d, str] = new A().str;
 }
 
-/* @@? 23:15 Error Semantic error ESE324680: Destructuring requires an array or tuple, got 'Double'. */
-/* @@? 24:14 Error Semantic error ESE324680: Destructuring requires an array or tuple, got 'String'. */
+/* @@? 23:15 Error Semantic error ESE324680: Expected an array or tuple for destructuring, got 'Double'. */
+/* @@? 24:14 Error Semantic error ESE324680: Expected an array or tuple for destructuring, got 'String'. */

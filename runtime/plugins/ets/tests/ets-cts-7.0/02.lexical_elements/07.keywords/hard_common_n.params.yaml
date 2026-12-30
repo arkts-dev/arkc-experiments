@@ -26,10 +26,10 @@ cases:
     - {keyword: default}
     - {keyword: do}
     - {keyword: else}
-    - {keyword: enum, specific_error: 'Syntax error ESY0126: Variable declaration expected.'}
+    - {keyword: enum, specific_error: 'Syntax error ESY0126: Expected a variable declaration.'}
     - {keyword: export}
     - {keyword: extends}
-    - {keyword: 'false', specific_error: 'Syntax error ESY0224: Identifier expected, got ''false''.'}
+    - {keyword: 'false', specific_error: 'Syntax error ESY0224: Expected an identifier, got ''false''.'}
     - {keyword: final}
     - {keyword: for}
     - {keyword: function}
@@ -42,7 +42,7 @@ cases:
     - {keyword: let}
     - {keyword: native}
     - {keyword: new}
-    - {keyword: 'null', specific_error: 'Syntax error ESY0224: Identifier expected, got ''null''.'}
+    - {keyword: 'null', specific_error: 'Syntax error ESY0224: Expected an identifier, got ''null''.'}
     - {keyword: overload}
     - {keyword: override}
     - {keyword: private}
@@ -54,7 +54,7 @@ cases:
     - {keyword: switch}
     - {keyword: this}
     - {keyword: throw}
-    - {keyword: 'true', specific_error: '[hard_n_41.ets:35:5] Syntax error ESY0224: Identifier expected, got ''true''.'}
+    - {keyword: 'true', specific_error: '[hard_n_41.ets:35:5] Syntax error ESY0224: Expected an identifier, got ''true''.'}
     - {keyword: try}
     - {keyword: typeof}
     - {keyword: undefined}

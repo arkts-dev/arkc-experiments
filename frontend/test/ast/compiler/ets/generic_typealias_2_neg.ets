@@ -21,4 +21,4 @@ function main(): void {
 }
 
 
-/* @@? 20:12 Error Semantic error ESE0155: Type alias declaration is generic, but too few type arguments were provided */
+/* @@? 20:12 Error Semantic error ESE0155: Too few type arguments for this type alias. */

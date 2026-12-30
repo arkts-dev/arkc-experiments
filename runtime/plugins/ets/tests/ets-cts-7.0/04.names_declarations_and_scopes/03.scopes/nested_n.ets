@@ -19,7 +19,7 @@ desc: >-
   in this case access to the outer name is not accessible because the
   name with the innermost declaration takes precedence.
 tags: [compile-only, negative]
-expected_out: 'Semantic error ESE0143: Unresolved reference x'
+expected_out: 'Semantic error ESE0143: Cannot resolve name ''x''.'
 ---*/
 
 function main() {

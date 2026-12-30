@@ -62,7 +62,8 @@ bool ProjectSources::Collect(const ArkTsConfig &config, const std::vector<std::s
     // One file may be selected by several patterns, or passed through a symlink.
     for (const auto &file : files) {
         auto path = ark::os::GetAbsolutePath(file);
-        if (!config.Check(!path.empty() && ark::os::file::File::IsRegularFile(path), diagnostic::NO_FILE, {file})) {
+        if (!config.Check(!path.empty() && ark::os::file::File::IsRegularFile(path), diagnostic::FILE_NOT_FOUND,
+                          {file})) {
             return false;
         }
         files_.emplace(std::move(path), nullptr);
@@ -71,7 +72,7 @@ bool ProjectSources::Collect(const ArkTsConfig &config, const std::vector<std::s
     EHeap::Scope scope;
     for (auto &[path, module] : files_) {
         auto name = path == inputPath ? lexer::Lexer::ReadModuleName(input) : ReadHeader(path);
-        if (!config.Check(name.has_value(), diagnostic::FAILED_TO_OPEN_FILE, {path})) {
+        if (!config.Check(name.has_value(), diagnostic::CONFIG_FILE_OPEN_FAILED, {path})) {
             return false;
         }
         if (name->empty()) {
@@ -79,7 +80,8 @@ bool ProjectSources::Collect(const ArkTsConfig &config, const std::vector<std::s
         }
         auto dependency = config.Dependencies().find(*name);
         if (dependency != config.Dependencies().end()) {
-            return config.Check(false, diagnostic::FILE_RUNTIME_NAME_CLASH, {path, dependency->second.Path(), *name});
+            return config.Check(false, diagnostic::DUPLICATE_RUNTIME_FILE_NAME,
+                                {path, dependency->second.Path(), *name});
         }
         auto &group = IsDeclaration(path) ? declarations_ : implementations_;
         auto item = group.try_emplace(std::move(*name)).first;

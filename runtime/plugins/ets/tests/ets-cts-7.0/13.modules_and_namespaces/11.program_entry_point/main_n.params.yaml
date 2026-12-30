@@ -40,7 +40,7 @@ cases:
               }
               return
           }
-      expected: "Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'undefined'"
+      expected: "Semantic error ESE0091: Cannot return a value of type 'Int' where 'undefined' is required."
 #3
     - tags: compile-only
       use: |-
@@ -51,7 +51,7 @@ cases:
                   throw new Error()
               }
           }
-      expected: "Semantic error ESE0103: Function with non-void/undefined return type must return a value."
+      expected: "Semantic error ESE0103: This function must return a value."
 #4
     - tags: compile-only
       use: |-
@@ -74,7 +74,7 @@ cases:
           export function main(): int {
               return tp
           }
-      expected: "Semantic error ESE0091: Type 'Int|Boolean' is not compatible with the enclosing method's return type 'Int'"
+      expected: "Semantic error ESE0091: Cannot return a value of type 'Int|Boolean' where 'Int' is required."
 
     # invalid return type
 #6
@@ -84,7 +84,7 @@ cases:
           function main(): void {
               return res == '' ? 0 : 1 // CTE, wrong return type
           }
-      expected: "Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'undefined'"
+      expected: "Semantic error ESE0091: Cannot return a value of type 'Int' where 'undefined' is required."
 #7
     - tags: compile-only
       use: |-
@@ -93,7 +93,7 @@ cases:
           function main(): void {
               return res == '' ? Color.Red : Color.Green // CTE, wrong return type
           }
-      expected: "Semantic error ESE0091: Type 'Color' is not compatible with the enclosing method's return type 'undefined'"
+      expected: "Semantic error ESE0091: Cannot return a value of type 'Color' where 'undefined' is required."
 #8
     - use: |-
           function main() {
@@ -106,7 +106,7 @@ cases:
           function main(): int {
               return 0.0  // wrong return type
           }
-      expected: "Semantic error ESE0091: Type 'Double' is not compatible with the enclosing method's return type 'Int'"
+      expected: "Semantic error ESE0091: Cannot return a value of type 'Double' where 'Int' is required."
 #10
     - tags: compile-only
       use: |-
@@ -133,7 +133,7 @@ cases:
               }
               return 0
           }
-      expected: "Semantic error ESE0091: Type 'Int|String' is not compatible with the enclosing method's return type 'Int'"
+      expected: "Semantic error ESE0091: Cannot return a value of type 'Int|String' where 'Int' is required."
 
     # overloading
 #13

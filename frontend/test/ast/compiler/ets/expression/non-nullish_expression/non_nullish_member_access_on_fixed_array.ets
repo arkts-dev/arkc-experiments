@@ -23,5 +23,5 @@ function main() {
     let s = v!.toString()
 }
 
-/* @@? 20:13 Warning Warning W0015: Operand of the ensure-not-nullish expression is always non-nullish. */
-/* @@? 23:13 Warning Warning W0015: Operand of the ensure-not-nullish expression is always non-nullish. */
+/* @@? 20:13 Warning Warning W0015: The operand of '!' cannot be 'null' or 'undefined'. */
+/* @@? 23:13 Warning Warning W0015: The operand of '!' cannot be 'null' or 'undefined'. */

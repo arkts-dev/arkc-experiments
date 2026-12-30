@@ -18,7 +18,7 @@ cases:
     - use: |-
         let cls = new Cls<Derived>(new Base())
       stdout: |-
-        "Semantic error ESE0046: Type 'Base' is not compatible with type 'Derived' at index 1"
+        "Semantic error ESE0046: Argument 1 has type 'Base'. Expected 'Derived'."
     #1
     - use: |-
         let cls = new Cls<fooSubtype>(fooBase)
@@ -28,44 +28,44 @@ cases:
     - use: |-
         let cls = new Cls<[Derived, fooBaseType]>([new Base(), fooBase])
       stdout: |-
-        "Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 0"
+        "Semantic error ESE0057: The initializer at index 0 is incompatible with the corresponding tuple element type."
     #3
     - use: |-
         let cls = new Cls<[Derived, fooSubtypeType]>([new Derived(), fooBase])
       stdout: |-
-        "Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 1"
+        "Semantic error ESE0057: The initializer at index 1 is incompatible with the corresponding tuple element type."
     #4
     - use: |-
         let cls = new Cls<FixedArray<Derived>>([new Base()])
       stdout: |-
-        "Semantic error ESE0046: Type 'Array<Base>' is not compatible with type 'FixedArray<Derived>' at index 1"
+        "Semantic error ESE0046: Argument 1 has type 'Array<Base>'. Expected 'FixedArray<Derived>'."
     #5
     - use: |-
         let cls = new Cls<Derived | fooBaseType>(new Base())
       stdout: |-
-        "Semantic error ESE0046: Type 'Base' is not compatible with type 'Derived|(((p1: Derived, p2: Derived) => Base))' at index 1"
+        "Semantic error ESE0046: Argument 1 has type 'Base'. Expected 'Derived|(((p1: Derived, p2: Derived) => Base))'."
     #6
     - use: |-
         let cls = new Cls<Base | fooSubtypeType>(fooBase)
       stdout: |-
-        "Semantic error ESE0046: Type '((p1: Derived, p2: Derived) => Base)' is not compatible with type 'Base|(((p1: Derived, p2: Base) => Derived))' at index 1"
+        "Semantic error ESE0046: Argument 1 has type '((p1: Derived, p2: Derived) => Base)'. Expected 'Base|(((p1: Derived, p2: Base) => Derived))'."
     #7
     - use: |-
         let cls = new Cls<Array<Derived>>([new Base()])
       stdout: |-
-        "Semantic error ESE0046: Type 'Array<Base>' is not compatible with type 'Array<Derived>' at index 1"
+        "Semantic error ESE0046: Argument 1 has type 'Array<Base>'. Expected 'Array<Derived>'."
     #8
     - use: |-
         let cls = new Cls<Array<fooSubtypeType>>([fooBase])
       stdout: |-
-        "Semantic error ESE0046: Type 'Array<((p1: Derived, p2: Derived) => Base)>' is not compatible with type 'Array<((p1: Derived, p2: Base) => Derived)>' at index 1"
+        "Semantic error ESE0046: Argument 1 has type 'Array<((p1: Derived, p2: Derived) => Base)>'. Expected 'Array<((p1: Derived, p2: Base) => Derived)>'."
     #9
     - use: |-
         let cls = new Cls<Derived[]>([new Base()])
       stdout: |-
-        "Semantic error ESE0046: Type 'Array<Base>' is not compatible with type 'Array<Derived>' at index 1"
+        "Semantic error ESE0046: Argument 1 has type 'Array<Base>'. Expected 'Array<Derived>'."
     #10
     - use: |-
         let cls = new Cls<fooSubtypeType[]>([fooBase])
       stdout: |-
-        "Semantic error ESE0046: Type 'Array<((p1: Derived, p2: Derived) => Base)>' is not compatible with type 'Array<((p1: Derived, p2: Base) => Derived)>' at index 1"
+        "Semantic error ESE0046: Argument 1 has type 'Array<((p1: Derived, p2: Derived) => Base)>'. Expected 'Array<((p1: Derived, p2: Base) => Derived)>'."

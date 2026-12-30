@@ -17,5 +17,5 @@ class Base { foo(): Object { return 1 } }
 class Derived extends Base { override foo(): Any { return 2 } }
 
 
-/* @@? 17:42 Error Semantic error ESE0141: 'Derived.foo' returns 'Any', incompatible with the base method 'Base.foo' returning 'Object'. */
+/* @@? 17:42 Error Semantic error ESE0141: 'Derived.foo' returns 'Any'. Base method 'Base.foo' requires a return type compatible with 'Object'. */
 

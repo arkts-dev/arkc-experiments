@@ -23,7 +23,7 @@ CheckResult NodeHasSourceRange::operator()(const ir::AstNode *ast)
     const auto hasRange =
         ast->Start().line != 0 || ast->Start().index != 0 || ast->End().line != 0 || ast->End().index != 0;
     if (!hasRange) {
-        AddCheckMessage("NULL_RANGE", *ast);
+        AddCheckMessage("The node has no source range.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
     return {CheckDecision::CORRECT, CheckAction::CONTINUE};

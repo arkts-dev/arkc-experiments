@@ -27,4 +27,4 @@ function capture(): () => int {
     }
 }
 
-/* @@? 24:27 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 24:27 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

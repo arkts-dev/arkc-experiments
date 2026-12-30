@@ -19,5 +19,5 @@ interface Test {
 }
 
 
-/* @@? 18:5 Error Semantic error ESE0130: Function proc is already declared. */
+/* @@? 18:5 Error Semantic error ESE0130: Another overload of 'proc' has the same parameter types. */
 /* @@? 18:11 Error Syntax error ESY0227: Unexpected token '('. */

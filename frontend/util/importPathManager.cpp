@@ -112,8 +112,8 @@ parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, 
     auto *importedProgram = LookupImportDataAndIntroduceProgram(&importInfo);
     if (importedProgram != nullptr && importedProgram == SearchResolved(importer->GetImportInfo()) &&
         !ctx_.options->IsGenStdlib()) {
-        DE()->LogDiagnostic(diagnostic::IMPORT_ITSELF, util::DiagnosticMessageParams {importInfo.ResolvedSource()},
-                            srcPos_);
+        DE()->LogDiagnostic(diagnostic::SELF_IMPORT, DiagnosticMessageParams {}, srcPos_);
+        return nullptr;
     }
     return importedProgram;
 }
@@ -269,7 +269,7 @@ ImportInfo ImportPathManager::ResolveNamedImport(std::string_view name) const
             return resolveDependency(key, dependency);
         }
     }
-    DE()->LogDiagnostic(diagnostic::IMPORT_CANT_FIND_PREFIX,
+    DE()->LogDiagnostic(diagnostic::MISSING_IMPORT_PREFIX,
                         DiagnosticMessageParams {StringView(name), StringView(config.ConfigPath())}, srcPos_);
     return {};
 }
@@ -376,8 +376,8 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     if (auto file = FindSourceFile(path); !file.empty()) {
         return {*this, file};
     }
-    DE()->LogDiagnostic(ark::os::file::File::IsDirectory(path) ? diagnostic::MODULE_INDEX_MISSING
-                                                              : diagnostic::UNSUPPORTED_PATH,
+    DE()->LogDiagnostic(ark::os::file::File::IsDirectory(path) ? diagnostic::MISSING_MODULE_INDEX
+                                                               : diagnostic::UNSUPPORTED_IMPORT_PATH,
                         DiagnosticMessageParams {path}, srcPos_);
     return {};
 }
@@ -474,7 +474,7 @@ void ImportPathManager::CollectProjectSources()
         ctx_.sourceFileNames = sources_.Implementations();
     }
     if (ctx_.sourceFileNames.empty()) {
-        DE()->LogDiagnostic(diagnostic::NO_INPUT, DiagnosticMessageParams {});
+        DE()->LogDiagnostic(diagnostic::NO_INPUT_FILES, DiagnosticMessageParams {});
     }
 }
 
@@ -557,7 +557,8 @@ bool ImportPathManager::LoadStandardLibrary()
             return false;
         }
         if (building && program->Is<ModuleKind::CACHE_DECL>()) {
-            DE()->LogDiagnostic(diagnostic::GEN_STDLIB_DECLS, DiagnosticMessageParams {info.ResolvedSource()}, srcPos_);
+            DE()->LogDiagnostic(diagnostic::STDLIB_SOURCE_IS_DECLARATION,
+                                DiagnosticMessageParams {info.ResolvedSource()}, srcPos_);
         }
         if (prelude) {
             prelude_.push_back(program);
@@ -606,7 +607,7 @@ std::string ImportPathManager::FormAbcFilePath([[maybe_unused]] const ImportInfo
         }
 
         if (!ark::os::file::File::IsDirectory(opts->GetOutput())) {
-            DE()->LogDiagnostic(diagnostic::SIMULTANEOUS_INCREMENTAL_OUTPUT, util::DiagnosticMessageParams {});
+            DE()->LogDiagnostic(diagnostic::OUTPUT_IGNORED_IN_INCREMENTAL_BUILD, util::DiagnosticMessageParams {});
             return "";
         }
 
@@ -641,7 +642,7 @@ parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInf
             return IntroduceProgram<ModuleKind::CACHE_DECL>(importInfo);
         case ModuleKind::METADATA_DECL:
             if (!ctx_.options->IsReadMetadata()) {
-                DE()->LogDiagnostic(diagnostic::UNSUPPORTED_IMPORT_WITH_METADATA,
+                DE()->LogDiagnostic(diagnostic::UNSUPPORTED_METADATA_IMPORT,
                                     DiagnosticMessageParams {importInfo.AbcPath()});
                 return nullptr;
             }
@@ -700,7 +701,7 @@ public:
             ES2PANDA_ASSERT(modulePrograms.implProg != program);
             auto absPath1 = program->GetImportInfo().TextSource();
             auto absPath2 = modulePrograms.implProg->GetImportInfo().TextSource();
-            de->LogDiagnostic(diagnostic::FILE_RUNTIME_NAME_CLASH,
+            de->LogDiagnostic(diagnostic::DUPLICATE_RUNTIME_FILE_NAME,
                               util::DiagnosticMessageParams {absPath1, absPath2, mname});
         }
         modulePrograms.implProg = program;
@@ -979,7 +980,7 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
     }
     const auto &declarations = info->extModuleData_->Declarations();
     if (declarations.empty() && abc->file == nullptr) {
-        DE()->LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
+        DE()->LogDiagnostic(diagnostic::FILE_OPEN_FAILED, DiagnosticMessageParams {path});
         return nullptr;
     }
     if (declarations != abc->declarationsPath || (!declarations.empty() && abc->index == nullptr)) {
@@ -1027,7 +1028,8 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
             info->moduleName_ = module->first;
         }
         if (name == info->ModuleName()) {
-            DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()}, srcPos_);
+            DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE_NAME, DiagnosticMessageParams {info->ResolvedSource()},
+                                srcPos_);
             return nullptr;
         }
         info->SetKey(UString(path + "/" + std::string(info->ModuleName()), ctx_.Allocator()).View().Utf8());
@@ -1039,7 +1041,8 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
     auto text = declaration != nullptr ? std::string(declaration->begin(), declaration->end())
                                        : ReadDeclaration(*abc->file, module->second);
     if (text.empty()) {
-        DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()}, srcPos_);
+        DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE_NAME, DiagnosticMessageParams {info->ResolvedSource()},
+                            srcPos_);
         return nullptr;
     }
     auto source = FormEtscacheFilePath(std::string(info->ModuleName()), path);
@@ -1129,7 +1132,7 @@ static ArenaString FormModuleName(const ImportPathManager &ipm, const ImportInfo
         if (HasPathPrefix(source, root)) {
             return OhmurlToMname(RebasePathOhmurl(source, root, ""));
         }
-        ipm.Context()->diagnosticEngine->LogDiagnostic(diagnostic::SOURCE_OUTSIDE_PATH,
+        ipm.Context()->diagnosticEngine->LogDiagnostic(diagnostic::SOURCE_OUTSIDE_ETS_PATH,
                                                        DiagnosticMessageParams {source}, ipm.SrcPos());
     }
     if (HasPathPrefix(source, config.CacheDir())) {
@@ -1167,7 +1170,7 @@ static void CheckNoColonInName(std::string_view name, util::DiagnosticEngine *di
 {
     if (name.find(':') != std::string_view::npos) {
         util::DiagnosticMessageParams diagParams = {name};
-        diagnosticEngine->LogDiagnostic(diagnostic::UNSUPPORTED_FILE_NAME, diagParams);
+        diagnosticEngine->LogDiagnostic(diagnostic::COLON_IN_MODULE_NAME, diagParams);
     }
 }
 
@@ -1175,7 +1178,7 @@ static void CheckModuleName(const ImportPathManager &ipm, const ImportInfo &imd)
 {
     CheckNoColonInName(imd.ModuleName(), ipm.Context()->diagnosticEngine);
     if (imd.ModuleName().empty()) {
-        ipm.Context()->diagnosticEngine->LogDiagnostic(diagnostic::UNRESOLVED_MODULE,
+        ipm.Context()->diagnosticEngine->LogDiagnostic(diagnostic::UNRESOLVED_MODULE_NAME,
                                                        DiagnosticMessageParams {imd.TextSource()});
     }
 }

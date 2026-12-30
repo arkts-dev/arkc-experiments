@@ -18,4 +18,4 @@ class Dog extends Animal {}
 class Cat extends Animal {}
 function replace(...rows: Array<Array<Animal>>): void { rows[0][0] = new Cat(); }
 function nestedStorage(nested: Iterable<Array<Dog>>): void { /* @@ call */replace(...nested); }
-/* @@@ call Error Semantic error ESE0127: No matching call signature for replace(Iterable<Array<Dog>>) */
+/* @@@ call Error Semantic error ESE0127: No matching call signature for replace(Iterable<Array<Dog>>). */

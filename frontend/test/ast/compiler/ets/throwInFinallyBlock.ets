@@ -25,4 +25,4 @@ function main(): void {
 }
 
 
-/* @@@ label Warning Warning W0021: Finally clause cannot complete normally */
+/* @@@ label Warning Warning W0021: The 'finally' clause cannot complete normally. */

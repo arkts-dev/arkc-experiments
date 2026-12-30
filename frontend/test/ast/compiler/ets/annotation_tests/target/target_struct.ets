@@ -118,28 +118,28 @@ class GenericClass<@anno T > {
 function genericFunction<T>(@anno param: T): void { }
 
 let lambdaParameter = (@anno a: number, @anno b: number): number => a + b;
-/* @@? 25:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on NAMESPACE. It is only allowed on: STRUCT. */
-/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on VARIABLE. It is only allowed on: STRUCT. */
-/* @@? 32:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on VARIABLE. It is only allowed on: STRUCT. */
-/* @@? 36:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on TYPE_ALIAS. It is only allowed on: STRUCT. */
-/* @@? 40:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on ENUMERATION. It is only allowed on: STRUCT. */
-/* @@? 47:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on FUNCTION. It is only allowed on: STRUCT. */
-/* @@? 55:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on FUNCTION_WITH_RECEIVER. It is only allowed on: STRUCT. */
-/* @@? 59:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS. It is only allowed on: STRUCT. */
-/* @@? 62:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_FIELD. It is only allowed on: STRUCT. */
-/* @@? 66:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_METHOD. It is only allowed on: STRUCT. */
-/* @@? 70:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_GETTER. It is only allowed on: STRUCT. */
-/* @@? 76:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_SETTER. It is only allowed on: STRUCT. */
-/* @@? 81:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE. It is only allowed on: STRUCT. */
-/* @@? 84:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_PROPERTY. It is only allowed on: STRUCT. */
-/* @@? 88:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_METHOD. It is only allowed on: STRUCT. */
-/* @@? 92:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_GETTER. It is only allowed on: STRUCT. */
-/* @@? 96:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_SETTER. It is only allowed on: STRUCT. */
-/* @@? 101:1 Error Semantic error ESE0364: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 101:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS. It is only allowed on: STRUCT. */
-/* @@? 109:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on LAMBDA. It is only allowed on: STRUCT. */
-/* @@? 113:21 Error Semantic error ESE495032: Annotation 'anno' cannot be used on TYPE. It is only allowed on: STRUCT. */
-/* @@? 114:20 Error Semantic error ESE495032: Annotation 'anno' cannot be used on TYPE. It is only allowed on: STRUCT. */
-/* @@? 118:30 Error Semantic error ESE495032: Annotation 'anno' cannot be used on PARAMETER. It is only allowed on: STRUCT. */
-/* @@? 120:25 Error Semantic error ESE495032: Annotation 'anno' cannot be used on PARAMETER. It is only allowed on: STRUCT. */
-/* @@? 120:42 Error Semantic error ESE495032: Annotation 'anno' cannot be used on PARAMETER. It is only allowed on: STRUCT. */
+/* @@? 25:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'NAMESPACE'. Allowed targets are STRUCT. */
+/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'VARIABLE'. Allowed targets are STRUCT. */
+/* @@? 32:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'VARIABLE'. Allowed targets are STRUCT. */
+/* @@? 36:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'TYPE_ALIAS'. Allowed targets are STRUCT. */
+/* @@? 40:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'ENUMERATION'. Allowed targets are STRUCT. */
+/* @@? 47:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'FUNCTION'. Allowed targets are STRUCT. */
+/* @@? 55:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'FUNCTION_WITH_RECEIVER'. Allowed targets are STRUCT. */
+/* @@? 59:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS'. Allowed targets are STRUCT. */
+/* @@? 62:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_FIELD'. Allowed targets are STRUCT. */
+/* @@? 66:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_METHOD'. Allowed targets are STRUCT. */
+/* @@? 70:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_GETTER'. Allowed targets are STRUCT. */
+/* @@? 76:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_SETTER'. Allowed targets are STRUCT. */
+/* @@? 81:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE'. Allowed targets are STRUCT. */
+/* @@? 84:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are STRUCT. */
+/* @@? 88:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_METHOD'. Allowed targets are STRUCT. */
+/* @@? 92:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_GETTER'. Allowed targets are STRUCT. */
+/* @@? 96:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_SETTER'. Allowed targets are STRUCT. */
+/* @@? 101:1 Error Semantic error ESE0364: A 'struct' declaration requires a UI compiler plugin. */
+/* @@? 101:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS'. Allowed targets are STRUCT. */
+/* @@? 109:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'LAMBDA'. Allowed targets are STRUCT. */
+/* @@? 113:21 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'TYPE'. Allowed targets are STRUCT. */
+/* @@? 114:20 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'TYPE'. Allowed targets are STRUCT. */
+/* @@? 118:30 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'PARAMETER'. Allowed targets are STRUCT. */
+/* @@? 120:25 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'PARAMETER'. Allowed targets are STRUCT. */
+/* @@? 120:42 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'PARAMETER'. Allowed targets are STRUCT. */

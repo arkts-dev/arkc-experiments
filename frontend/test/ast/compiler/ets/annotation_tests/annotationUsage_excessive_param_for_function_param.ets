@@ -25,5 +25,5 @@ function foo(@MyAnno({testProperty1:"", testProperty2: "", testProperty3: "", te
 }
 
 
-/* @@? 22:15 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
-/* @@? 23:15 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
+/* @@? 22:15 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */
+/* @@? 23:15 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */

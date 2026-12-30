@@ -41,4 +41,4 @@ class Test5{
     constructor con1(){}
 }
 
-/* @@@ label Error Semantic error ESE0130: Function con1 is already declared. */
+/* @@@ label Error Semantic error ESE0130: Another overload of 'con1' has the same parameter types. */

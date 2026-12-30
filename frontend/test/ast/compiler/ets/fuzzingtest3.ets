@@ -16,11 +16,11 @@
 // the test case is from fuzzer.
 
 
-/* @@? 26:1 Error Semantic error ESE0143: Unresolved reference abcdefghijklmnopqrstuvwxyzABC */
+/* @@? 26:1 Error Semantic error ESE0143: Cannot resolve name 'abcdefghijklmnopqrstuvwxyzABC'. */
 /* @@? 26:30 Error Syntax error ESY0227: Unexpected token '`'. */
 
-/* @@? 26:31 Error Syntax error ESY0253: Unterminated string. */
-/* @@? 26:31 Error Syntax error ESY0259: Unexpected token, expected '${' or '`' */
-/* @@? 26:31 Error Syntax error ESY0228: Unexpected token, expected '`'. */
+/* @@? 26:31 Error Syntax error ESY0253: Unterminated string literal. */
+/* @@? 26:31 Error Syntax error ESY0259: Expected '${' or '`'. */
+/* @@? 26:31 Error Syntax error ESY0228: Expected '`'. */
 
 abcdefghijklmnopqrstuvwxyzABC`DEF\n�

@@ -20,7 +20,7 @@ generic_types:
   #1
   - case: {decl: "class OneGeneric<T> {}", bad_param: "OneGeneric<Object, String>"}
     stdout: |-
-      "Semantic error ESE0171: Type 'OneGeneric<T>' has 1 number of type parameters, but 2 type arguments were provided."
+      "Semantic error ESE0171: Expected 1 type argument for type 'OneGeneric<T>', got 2."
   #2
   - case: {decl: "class TwoGenerics<T,U> {}", bad_param: "TwoGenerics"}
     stdout: |-
@@ -28,11 +28,11 @@ generic_types:
   #3
   - case: {decl: "class TwoGenerics<T,U> {}", bad_param: "TwoGenerics<Object>"}
     stdout: |-
-      "Semantic error ESE0171: Type 'TwoGenerics<T,U>' has 2 number of type parameters, but 1 type arguments were provided."
+      "Semantic error ESE0171: Expected 2 type arguments for type 'TwoGenerics<T,U>', got 1."
   #4
   - case: {decl: "class TwoGenerics<T,U> {}", bad_param: "TwoGenerics<String, Object, String>"}
     stdout: |-
-      "Semantic error ESE0171: Type 'TwoGenerics<T,U>' has 2 number of type parameters, but 3 type arguments were provided."
+      "Semantic error ESE0171: Expected 2 type arguments for type 'TwoGenerics<T,U>', got 3."
   #5
   - case: {decl: "function OneGeneric<T>(): void {}", bad_param: "OneGeneric"}
     stdout: |-
@@ -58,7 +58,7 @@ generic_types:
   #11
   - case: {decl: "interface OneGeneric<T> {}", bad_param: "OneGeneric<Object, String>"}
     stdout: |-
-      "Semantic error ESE0171: Type 'OneGeneric<T>' has 1 number of type parameters, but 2 type arguments were provided."
+      "Semantic error ESE0171: Expected 1 type argument for type 'OneGeneric<T>', got 2."
   #12
   - case: {decl: "interface TwoGenerics<T,U> {}", bad_param: "TwoGenerics"}
     stdout: |-
@@ -66,8 +66,8 @@ generic_types:
   #13
   - case: {decl: "interface TwoGenerics<T,U> {}", bad_param: "TwoGenerics<Object>"}
     stdout: |-
-      "Semantic error ESE0171: Type 'TwoGenerics<T,U>' has 2 number of type parameters, but 1 type arguments were provided."
+      "Semantic error ESE0171: Expected 2 type arguments for type 'TwoGenerics<T,U>', got 1."
   #14
   - case: {decl: "interface TwoGenerics<T,U> {}", bad_param: "TwoGenerics<String, Object, String>"}
     stdout: |-
-      "Semantic error ESE0171: Type 'TwoGenerics<T,U>' has 2 number of type parameters, but 3 type arguments were provided."
+      "Semantic error ESE0171: Expected 2 type arguments for type 'TwoGenerics<T,U>', got 3."

@@ -19,7 +19,7 @@ desc: >-
     two interfaces with the same-named constants with different types.
 tags: [compile-only, negative]
 expected_error: >-
-    Semantic error ESE0319: Type 'Double' is not compatible with type 'String' at property 'f'
+    Semantic error ESE0319: Type 'Double' is not assignable to type 'String' for property 'f'.
 ---*/
 
 interface InterfaceA {

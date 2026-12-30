@@ -18,7 +18,7 @@ J* @@?
 }
 
 
-/* @@? 17:2 Error Syntax error ESY0119: Interface fields must have type annotation. */
+/* @@? 17:2 Error Syntax error ESY0119: An interface field requires a type annotation. */
 /* @@? 17:4 Error Syntax error ESY0227: Unexpected token '@@'. */
-/* @@? 17:6 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 17:6 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 17:6 Error Syntax error ESY0138: Expected a type. */
+/* @@? 17:6 Error Syntax error ESY0228: Expected ','. */

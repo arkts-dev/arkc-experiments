@@ -17,4 +17,4 @@ try /* @@ label */} catch (/* @@ label1 */) {}
 
 
 /* @@@ label Error Syntax error ESY0230: Expected '{', got '}'. */
-/* @@@ label1 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@@ label1 Error Syntax error ESY0112: Expected an identifier. */

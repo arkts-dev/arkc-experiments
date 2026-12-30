@@ -18,4 +18,4 @@ function foo(){
    let a  = Type.from<>();
   }
 
-/* @@? 18:13 Error Semantic error ESE0273: Expected 1 type arguments, got 0 . */
+/* @@? 18:13 Error Semantic error ESE0273: Expected 1 type argument for this call, got 0. */

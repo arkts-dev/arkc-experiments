@@ -17,7 +17,7 @@ limitations under the License.
 desc: check unsigned right shift operation for bigint
 tags: [compile-only, negative]
 expected_out: |
-  Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.
+  Semantic error ESE0107: This operator requires numeric operands.
 ---*/
 
 function main(): void {

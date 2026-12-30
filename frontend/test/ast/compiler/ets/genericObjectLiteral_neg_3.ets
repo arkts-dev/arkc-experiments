@@ -23,4 +23,4 @@ function main(): void {
 }
 
 /* @@@ label Error Semantic error ESE0228: Type argument 'Double' does not satisfy constraint 'String'. */
-/* @@@ label1 Error Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'age' */
+/* @@@ label1 Error Semantic error ESE0319: Type 'String' is not assignable to type 'Double' for property 'age'. */

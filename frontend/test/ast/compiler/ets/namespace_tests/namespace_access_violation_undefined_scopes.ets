@@ -22,4 +22,4 @@ namespace ParentSpace {
 let result = ParentSpace.ChildSpace.value; // Error: 'ChildSpace' is not defined
 
 
-/* @@? 22:26 Error Semantic error ESE0087: Property 'ChildSpace' does not exist on type 'ParentSpace' */
+/* @@? 22:26 Error Semantic error ESE0087: Property 'ChildSpace' does not exist on type 'ParentSpace'. */

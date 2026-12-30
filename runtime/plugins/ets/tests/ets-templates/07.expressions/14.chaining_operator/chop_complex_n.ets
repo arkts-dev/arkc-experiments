@@ -16,7 +16,7 @@
 /*---
 desc: Chaining operator, chaining operator with complex nested structures test.
 tags: [compile-only, negative]
-expected_out: 'Semantic error ESE0010: Value is possibly nullish.'
+expected_out: 'Semantic error ESE0010: This value may be ''null'' or ''undefined''.'
 ---*/
 
 class Address {

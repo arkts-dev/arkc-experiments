@@ -24,9 +24,9 @@ function foo(bar: () => int) {
 
 
 /* @@? 18:13 Error Syntax error ESY0105: A variable declaration requires a type or an initializer. */
-/* @@? 18:13 Error Semantic error ESE0351: Variable 'bar' has already been declared. */
+/* @@? 18:13 Error Semantic error ESE0351: The name 'bar' is already declared in this scope. */
 /* @@? 18:9 Error Syntax error ESY0105: A variable declaration requires a type or an initializer. */
 /* @@? 18:16 Error Syntax error ESY0227: Unexpected token '('. */
 /* @@? 18:17 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 18:18 Error Syntax error ESY0228: Unexpected token, expected ')'. */
-/* @@? 22:8 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Int)' at index 1 */
+/* @@? 18:18 Error Syntax error ESY0228: Expected ')'. */
+/* @@? 22:8 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => Int)'. */

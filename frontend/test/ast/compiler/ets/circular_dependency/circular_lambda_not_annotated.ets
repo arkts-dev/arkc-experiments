@@ -23,4 +23,4 @@ let f = (n: number) => {
     f(5) 
 }
 
-/* @@? 22:5 Error Semantic error ESE0308: Circular dependency detected for identifier: f */
+/* @@? 22:5 Error Semantic error ESE0308: Circular dependency involving 'f'. */

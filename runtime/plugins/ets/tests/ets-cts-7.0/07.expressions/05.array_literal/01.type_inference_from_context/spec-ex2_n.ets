@@ -22,7 +22,7 @@ desc: >-
     compile-time error occurs.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0318: Type 'Array<Int|String>' cannot be assigned to type 'Array<Double>|Array<String>'
+    Semantic error ESE0318: Type 'Array<Int|String>' is not assignable to type 'Array<Double>|Array<String>'.
 ---*/
 
 function main() {

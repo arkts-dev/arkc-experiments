@@ -74,7 +74,7 @@ public:
 
     inline void LogEscapedKeyword() const
     {
-        LogError(diagnostic::ESCAPE_SEQUENCES_IN_KEYWORD);
+        LogError(diagnostic::ESCAPE_IN_KEYWORD);
     }
 
     inline void SetKeyword(KeywordString kws) const

@@ -32,28 +32,28 @@ class A implements I {
 function mdin() {    let a = new A();
     ass
 
-/* @@? 16:4 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 16:4 Error Semantic error ESE0143: Unresolved reference Geit */
+/* @@? 16:4 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 16:4 Error Semantic error ESE0143: Cannot resolve name 'Geit'. */
 /* @@? 16:9 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 17:2 Error Semantic error ESE0143: Unresolved reference t */
+/* @@? 17:2 Error Semantic error ESE0143: Cannot resolve name 't'. */
 /* @@? 17:4 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 17:5 Error Semantic error ESE0143: Unresolved reference name */
+/* @@? 17:5 Error Semantic error ESE0143: Cannot resolve name 'name'. */
 /* @@? 17:11 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 19:1 Error Syntax error ESY0040: Illegal start of INTERFACE expression. */
-/* @@? 20:5 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 22:1 Error Semantic error ESE0143: Unresolved reference inter */
-/* @@? 24:1 Error Syntax error ESY0040: Illegal start of CLASS expression. */
+/* @@? 19:1 Error Syntax error ESY0040: Interface declarations are not allowed here. */
+/* @@? 20:5 Error Syntax error ESY0122: Expected a member name. */
+/* @@? 22:1 Error Semantic error ESE0143: Cannot resolve name 'inter'. */
+/* @@? 24:1 Error Syntax error ESY0040: Class declarations are not allowed here. */
 /* @@? 26:19 Error Syntax error ESY0227: Unexpected token '�ls'. */
-/* @@? 26:19 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 26:19 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 27:5 Error Syntax error ESY0227: Unexpected token 'A'. */
 /* @@? 27:7 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 28:5 Error Syntax error ESY0316: Hard keyword 'constructor' cannot be used as identifier */
-/* @@? 29:18 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 28:5 Error Syntax error ESY0316: The keyword 'constructor' cannot be used as an identifier. */
+/* @@? 29:18 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 31:2 Error Syntax error ESY0227: Unexpected token '*'. */
-/* @@? 60:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
-/* @@? 28:5 Error Syntax error ESY125879: No white space or line separator is allowed between '@' and the annotation name. */
+/* @@? 60:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
+/* @@? 28:5 Error Syntax error ESY125879: Whitespace is not allowed between '@' and the annotation name. */
 /* @@? 28:5 Error Syntax error ESY0329: Invalid annotation name. */
-/* @@? 28:16 Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */
+/* @@? 28:16 Error Syntax error ESY0028: This declaration cannot have annotations. */
 /* @@? 28:17 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 28:19 Error Syntax error ESY0228: Unexpected token, expected ')'. */
+/* @@? 28:19 Error Syntax error ESY0228: Expected ')'. */
 /* @@? 32:1 Error Syntax error ESY0227: Unexpected token 'function'. */

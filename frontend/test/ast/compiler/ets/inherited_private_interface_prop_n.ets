@@ -23,4 +23,4 @@ interface I {
 
 class MyCL extends X implements I {}
 
-/* @@? 24:35 Error Semantic error ESE0188: MyCL is not abstract and does not implement getter for code_ property in I */
+/* @@? 24:35 Error Semantic error ESE0188: 'MyCL' must implement the getter for property 'code_' from 'I'. */

@@ -27,5 +27,5 @@ class Test {
 }
 
 
-/* @@? 20:24 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 2 */
-/* @@? 23:21 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 2 */
+/* @@? 20:24 Error Semantic error ESE0046: Argument 2 has type 'Int'. Expected 'String'. */
+/* @@? 23:21 Error Semantic error ESE0046: Argument 2 has type 'Int'. Expected 'String'. */

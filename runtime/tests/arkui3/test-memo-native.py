@@ -87,8 +87,11 @@ def main(build):
         compile_module('negative', [FIXTURES / 'negative.ets'], dependencies,
                        errors={'ESE0046': 2, 'ESE0091': 1, 'ESE0131': 1, 'ESE0136': 1, 'ESE0244': 1}, contains='@memo')
         compile_module('invalid-entries', [FIXTURES / 'invalid-entries.ets'], dependencies,
-                       errors={'EP0003': 3, 'requires __memo_context': 1, 'requires __memo_id': 1,
-                               'cannot also take implicit arguments': 1})
+                       errors={'EP0003': 3,
+                               "A memo entry requires a parameter '__memo_context' of type '__memo_context_type' "
+                               "or a subtype.": 1,
+                               "A memo entry requires a parameter '__memo_id' of type 'int'.": 1,
+                               "A memo entry cannot also take implicit arguments.": 1})
         compile_module('overload', [FIXTURES / 'overload.ets'], dependencies, errors={'EP0001': 1})
         compile_module('override', [FIXTURES / 'override.ets'], dependencies, errors={'ESE293850': 1})
 

@@ -28,4 +28,4 @@ class ABC {
 }
 
 
-/* @@@ label Error Semantic error ESE4002: Cannot assign to a readonly field date */
+/* @@@ label Error Semantic error ESE4002: Cannot assign to readonly field 'date'. */

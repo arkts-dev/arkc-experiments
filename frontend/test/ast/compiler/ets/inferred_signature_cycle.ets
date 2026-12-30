@@ -26,6 +26,6 @@ class MutualReturnCycle {
     second() { return this.first; }
 }
 
-/* @@? 17:5 Error Semantic error ESE292623: An explicit return type is required for recursive function 'read'. */
-/* @@? 21:9 Error Semantic error ESE292623: An explicit return type is required for recursive function 'value'. */
-/* @@? 25:5 Error Semantic error ESE292623: An explicit return type is required for recursive function 'first'. */
+/* @@? 17:5 Error Semantic error ESE292623: Recursive function 'read' requires an explicit return type. */
+/* @@? 21:9 Error Semantic error ESE292623: Recursive function 'value' requires an explicit return type. */
+/* @@? 25:5 Error Semantic error ESE292623: Recursive function 'first' requires an explicit return type. */

@@ -19,7 +19,7 @@ desc: >-
     through a series of one or more explicit constructor calls using this.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0309: Recursive constructor invocation
+    Semantic error ESE0309: Recursive constructor call.
 ---*/
 
 class A {

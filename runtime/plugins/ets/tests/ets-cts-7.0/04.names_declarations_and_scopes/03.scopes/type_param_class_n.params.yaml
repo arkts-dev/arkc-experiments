@@ -17,17 +17,17 @@ cases:
       static {
           t: T = new Number()
       }
-    expected_out: "Semantic error ESE0330: Identifier 'T' is used in wrong context."
+    expected_out: "Semantic error ESE0330: Identifier 'T' cannot be used here."
   - decl: |-
       static t: T = new Number()
-    expected_out: "Semantic error ESE170021: Static members cannot reference class type parameters 'T'"
+    expected_out: "Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'."
   - decl: |-
       static foo() {
           let t: T = new Number()
       }
-    expected_out: "Semantic error ESE170021: Static members cannot reference class type parameters 'T'"
+    expected_out: "Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'."
   - decl: |-
       static foo(i: T): T {
           return i
       }
-    expected_out: "Semantic error ESE170021: Static members cannot reference class type parameters 'T'"
+    expected_out: "Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'."

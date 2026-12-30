@@ -16,7 +16,7 @@
 /*---
 desc: Circularly declared classes.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0310: Cyclic inheritance involving A."
+expected_out: "Semantic error ESE0310: Cyclic inheritance involving 'A'."
 ---*/
 
 class A extends D {}

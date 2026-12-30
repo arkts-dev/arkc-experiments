@@ -23,4 +23,4 @@ let rectangle = class {
 }
 
 
-/* @@? 16:17 Error Syntax error ESY427078: Class expressions are not supported. */
+/* @@? 16:17 Error Syntax error ESY427078: ArkTS does not support class expressions. */

@@ -35,6 +35,6 @@ function foo1(a: number) {
 foo1(NS.age)
 NS.bar()
 
-/* @@? 23:24 Error Semantic error ESE0206: 'age' is not exported in 'NS' */
-/* @@? 24:34 Error Semantic error ESE0206: 'age' is not exported in 'NS' */
-/* @@? 35:9 Error Semantic error ESE0206: 'age' is not exported in 'NS' */
+/* @@? 23:24 Error Semantic error ESE0206: 'age' is not exported by 'NS'. */
+/* @@? 24:34 Error Semantic error ESE0206: 'age' is not exported by 'NS'. */
+/* @@? 35:9 Error Semantic error ESE0206: 'age' is not exported by 'NS'. */

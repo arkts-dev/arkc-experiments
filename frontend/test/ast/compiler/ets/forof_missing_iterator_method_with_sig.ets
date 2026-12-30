@@ -32,5 +32,5 @@ function main(): int {
 }
 
 /* @@? 17:3 Error Syntax error ESY0223: Method '$_iterator' cannot have parameters. */
-/* @@? 17:13 Error Semantic error ESE0096: Method '$_iterator' must return a type that implements Iterator. */
-/* @@? 26:17 Error Semantic error ESE0259: Cannot find iterator method with the required signature. */
+/* @@? 17:13 Error Semantic error ESE0096: Method '$_iterator' must return a type implementing 'Iterator'. */
+/* @@? 26:17 Error Semantic error ESE0259: No iterator method has the required signature. */

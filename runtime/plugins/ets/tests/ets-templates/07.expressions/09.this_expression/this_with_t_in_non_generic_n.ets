@@ -17,7 +17,7 @@
 desc: A compile-time error occurs if the qualified this expression occurs in a class or interface which is not class T or an inner class of class T.
 tags: [compile-only, negative]
 expected_out: 
-  - "Syntax error ESY0316: Hard keyword 'this' cannot be used as identifier"
+  - "Syntax error ESY0316: The keyword 'this' cannot be used as an identifier."
 ---*/
 
 class T {}

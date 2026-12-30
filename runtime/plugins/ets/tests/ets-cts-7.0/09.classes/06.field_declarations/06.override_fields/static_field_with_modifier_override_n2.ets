@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if: field declaration contains
     the modifier static along with the modifier override.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY69198: Not allowed to contain the modifier 'static' along with the modifier 'override'."
+expected_out: "Syntax error ESY69198: A static member cannot use 'override'."
 ---*/
 
 class Base {

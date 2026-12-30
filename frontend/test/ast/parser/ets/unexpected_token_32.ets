@@ -16,6 +16,6 @@
 class G<T, S extends T /* @@ label */{/* @@ label1 */}
 
 
-/* @@label2 *//* @@@ label Error Syntax error ESY0228: Unexpected token, expected '>'. */
+/* @@label2 *//* @@@ label Error Syntax error ESY0228: Expected '>'. */
 /* @@@ label1 Error Syntax error ESY0230: Expected '{', got '}'. */
-/* @@? 21:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 21:77 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

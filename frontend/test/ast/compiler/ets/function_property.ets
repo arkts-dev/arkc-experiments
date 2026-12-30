@@ -20,4 +20,4 @@ function readImage(path: string) { }
 }
 
 
-/* @@? 17:15 Error Semantic error ESE0087: Property 'sync' does not exist on type 'Function' */
+/* @@? 17:15 Error Semantic error ESE0087: Property 'sync' does not exist on type 'Function'. */

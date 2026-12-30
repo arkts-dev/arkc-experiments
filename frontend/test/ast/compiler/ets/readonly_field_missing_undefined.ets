@@ -18,5 +18,5 @@ class Present implements Label {
     readonly name: string = "present"
 }
 
-/* @@? 18:14 Error Semantic error ESE0319: Type 'String' is not compatible with type 'String|undefined' at property 'name' */
+/* @@? 18:14 Error Semantic error ESE0319: Type 'String' is not assignable to type 'String|undefined' for property 'name'. */
 /* @@? 16:28 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

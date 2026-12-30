@@ -14,58 +14,57 @@
 cases:
    - logic: "let a = new HandlerReq[30](handlerCInt)"
      out:
-        - "Semantic error ESE0046: Type '((p1: C, p2: Int) => B)' is not compatible with type 
- '((p1: B, p2: Int) => B)' at index 2"
+        - "Semantic error ESE0046: Array initializer has type '((p1: C, p2: Int) => B)'. Expected '((p1: B, p2: Int) => B)'."
+
 
    - logic: "let a = new HandlerReq[30](handlerBInt)"
      out:
-        - "Semantic error ESE0046: Type '((p1: B, p2: Int) => A)' is not compatible with type
- '((p1: B, p2: Int) => B)' at index 2"
+        - "Semantic error ESE0046: Array initializer has type '((p1: B, p2: Int) => A)'. Expected '((p1: B, p2: Int) => B)'."
+
 
    - logic: "let a = new HandlerReq[30](handlerB)"
      out:
-        - "Semantic error ESE0046: Type '((p1: B) => A)' is not compatible with type '((p1: B, p2: Int) => B)' at index 2"
+        - "Semantic error ESE0046: Array initializer has type '((p1: B) => A)'. Expected '((p1: B, p2: Int) => B)'."
 
    - logic: "let a = new HandlerReq[30](handlerBIntInt)"
      out:
-        - "Semantic error ESE0046: Type '((p1: B, p2: Int, p3: Int) => B)' is not compatible with type
- '((p1: B, p2: Int) => B)' at index 2"
+        - "Semantic error ESE0046: Array initializer has type '((p1: B, p2: Int, p3: Int) => B)'. Expected '((p1: B, p2: Int) => B)'."
+
 
    - logic: "let a = new HandlerReq[30](handlerNothing)"
      out:
-        - "Semantic error ESE0046: Type '(() => C)' is not compatible with type '((p1: B, p2: Int) => B)' at index 2"
+        - "Semantic error ESE0046: Array initializer has type '(() => C)'. Expected '((p1: B, p2: Int) => B)'."
 
    - logic: "let a = new HandlerReq[30]((inx: int) => handlerCInt)"
      out:
         - "Semantic error ESE0127: No matching construct signature for std.core.Array(Int, ((p1: Int) =>
- ((p1: B, p2: Int) => B)))"
-        - "Semantic error ESE0091: Type '((p1: C, p2: Int) => B)' is not compatible with the enclosing method's
- return type '((p1: B, p2: Int) => B)'"
+ ((p1: B, p2: Int) => B)))."
+        - "Semantic error ESE0091: Cannot return a value of type '((p1: C, p2: Int) => B)' where '((p1: B, p2: Int) => B)' is required."
+
 
    - logic: "let a = new HandlerReq[30]((inx: int) => handlerBInt)"
      out:
         - "Semantic error ESE0127: No matching construct signature for std.core.Array(Int, ((p1: Int) =>
- ((p1: B, p2: Int) => B)))"
-        - "Semantic error ESE0091: Type '((p1: B, p2: Int) => A)' is not compatible with the enclosing method's
- return type '((p1: B, p2: Int) => B)'"
+ ((p1: B, p2: Int) => B)))."
+        - "Semantic error ESE0091: Cannot return a value of type '((p1: B, p2: Int) => A)' where '((p1: B, p2: Int) => B)' is required."
+
 
    - logic: "let a = new HandlerReq[30]((inx: int) => handlerB)"
      out:
         - "Semantic error ESE0127: No matching construct signature for std.core.Array(Int, ((p1: Int) =>
- ((p1: B, p2: Int) => B)))"
-        - "Semantic error ESE0091: Type '((p1: B) => A)' is not compatible with the enclosing method's return type
- '((p1: B, p2: Int) => B)'"
+ ((p1: B, p2: Int) => B)))."
+        - "Semantic error ESE0091: Cannot return a value of type '((p1: B) => A)' where '((p1: B, p2: Int) => B)' is required."
+
 
    - logic: "let a = new HandlerReq[30]((inx: int) => handlerBIntInt)"
      out:
         - "Semantic error ESE0127: No matching construct signature for std.core.Array(Int, ((p1: Int) =>
- ((p1: B, p2: Int) => B)))"
-        - "Semantic error ESE0091: Type '((p1: B, p2: Int, p3: Int) => B)' is not compatible with the enclosing
- method's return type '((p1: B, p2: Int) => B)'"
+ ((p1: B, p2: Int) => B)))."
+        - "Semantic error ESE0091: Cannot return a value of type '((p1: B, p2: Int, p3: Int) => B)' where '((p1: B, p2: Int) => B)' is required."
+
 
    - logic: "let a = new HandlerReq[30]((inx: int) => handlerNothing)"
      out:
         - "Semantic error ESE0127: No matching construct signature for std.core.Array(Int, ((p1: Int) =>
- ((p1: B, p2: Int) => B)))"
-        - "Semantic error ESE0091: Type '(() => C)' is not compatible with the enclosing method's return type
- '((p1: B, p2: Int) => B)'"
+ ((p1: B, p2: Int) => B)))."
+        - "Semantic error ESE0091: Cannot return a value of type '(() => C)' where '((p1: B, p2: Int) => B)' is required."

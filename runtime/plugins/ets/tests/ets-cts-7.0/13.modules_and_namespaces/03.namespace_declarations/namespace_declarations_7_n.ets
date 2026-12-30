@@ -17,7 +17,7 @@
 desc: ES2PANDA_FAIL TypeError 'returnConst' is not exported in 'myNamespace'
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0206: 'returnConst' is not exported in 'myNamespace'
+    Semantic error ESE0206: 'returnConst' is not exported by 'myNamespace'.
 ---*/
 
 namespace myNamespace {

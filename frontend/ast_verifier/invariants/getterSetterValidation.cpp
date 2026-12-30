@@ -68,13 +68,13 @@ bool GetterSetterValidation::ValidateGetter(ir::MethodDefinition const *const me
 
     // Check getter flag
     if (!function->IsGetter()) {
-        report("GETTER METHOD DOES NOT HAVE GETTER FLAG");
+        report("The getter function is missing the getter flag.");
     }
 
     // Check number of arguments
     auto const &params = function->Params();
     if (!params.empty()) {
-        report("GETTER METHOD HAS INCORRECT NUMBER OF ARGUMENTS");
+        report("A getter must have no parameters.");
     }
 
     return result;
@@ -96,18 +96,18 @@ bool GetterSetterValidation::ValidateSetter(ir::MethodDefinition const *const me
 
     // Check setter flag
     if (!function->IsSetter()) {
-        report("SETTER METHOD DOES NOT HAVE SETTER FLAG");
+        report("The setter function is missing the setter flag.");
     }
 
     // Check return type annotation
     if (function->ReturnTypeAnnotation() != nullptr) {
-        report("SETTER METHOD MUST NOT HAVE RETURN TYPE");
+        report("A setter cannot have a return type annotation.");
     }
 
     // Check number of arguments
     auto const &params = function->Params();
     if (params.size() != 1) {
-        report("SETTER METHOD HAS INCORRECT NUMBER OF ARGUMENTS");
+        report("A setter must have exactly one parameter.");
     }
 
     return result;

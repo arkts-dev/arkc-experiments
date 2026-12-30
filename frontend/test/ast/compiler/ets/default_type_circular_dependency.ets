@@ -19,10 +19,10 @@ class Racer {
 
 
 /* @@? 17:9 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 17:22 Error Semantic error ESE0070: 'f' type does not exist. */
-/* @@? 17:23 Error Syntax error ESY0228: Unexpected token, expected '>'. */
-/* @@? 17:24 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 17:25 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 17:22 Error Semantic error ESE0070: Type 'f' does not exist. */
+/* @@? 17:23 Error Syntax error ESY0228: Expected '>'. */
+/* @@? 17:24 Error Syntax error ESY0228: Expected '('. */
+/* @@? 17:25 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 17:25 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 17:25 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 17:25 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 17:25 Error Syntax error ESY0227: Unexpected token '>'. */

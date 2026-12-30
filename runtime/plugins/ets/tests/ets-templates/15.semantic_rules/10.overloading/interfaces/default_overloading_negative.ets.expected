@@ -11,5 +11,5 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-Semantic error ESE0127: No matching call signature for foo("sss")
-Semantic error ESE0046: Type '"sss"' is not compatible with type 'Double' at index 1
+Semantic error ESE0127: No matching call signature for foo("sss").
+Semantic error ESE0046: Argument 1 has type '"sss"'. Expected 'Double'.

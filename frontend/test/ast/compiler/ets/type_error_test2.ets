@@ -16,14 +16,14 @@
 let f:(c:string, ...abe])=>void = (c:be ...abe])=>{}
 
 /* @@? 16:24 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 16:24 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
-/* @@? 16:48 Error Semantic error ESE0395: Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'. */
+/* @@? 16:24 Error Syntax error ESY0067: A rest element must come last. */
+/* @@? 16:48 Error Semantic error ESE0395: Expected a parameter name, an optional parameter or a rest parameter. */
 /* @@? 16:38 Error Semantic error ESE0371: Cannot find type 'be'. */
 /* @@? 16:41 Error Syntax error ESY0230: Expected '=>', got '...'. */
 /* @@? 16:41 Error Syntax error ESY0227: Unexpected token '...'. */
-/* @@? 16:41 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 16:41 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 16:44 Error Syntax error ESY0227: Unexpected token 'abe'. */
-/* @@? 16:44 Error Semantic error ESE0143: Unresolved reference abe */
+/* @@? 16:44 Error Semantic error ESE0143: Cannot resolve name 'abe'. */
 /* @@? 16:47 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 16:48 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 16:49 Error Syntax error ESY0227: Unexpected token '=>'. */

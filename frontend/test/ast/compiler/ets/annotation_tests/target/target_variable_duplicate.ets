@@ -29,6 +29,6 @@ type TypeAlias = number;
 
 @anno
 let topLevelVar: number = 1;
-/* @@? 16:77 Error Semantic error ESE263981: Annotation target 'INTERFACE' is duplicated. */
-/* @@? 16:106 Error Semantic error ESE263981: Annotation target 'VARIABLE' is duplicated. */
-/* @@? 22:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_PROPERTY. It is only allowed on: VARIABLE, INTERFACE, TYPE_ALIAS. */
+/* @@? 16:77 Error Semantic error ESE263981: Duplicate annotation target 'INTERFACE'. */
+/* @@? 16:106 Error Semantic error ESE263981: Duplicate annotation target 'VARIABLE'. */
+/* @@? 22:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are VARIABLE, INTERFACE, TYPE_ALIAS. */

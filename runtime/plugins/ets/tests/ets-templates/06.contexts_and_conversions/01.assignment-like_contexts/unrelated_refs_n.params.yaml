@@ -14,29 +14,29 @@
 ---
 cases:
 #0
-  - { src_type: 'A<X>', dst_type: 'A<Y>', expected: "Semantic error ESE0318: Type 'A<X>' cannot be assigned to type 'A<Y>'" }
+  - { src_type: 'A<X>', dst_type: 'A<Y>', expected: "Semantic error ESE0318: Type 'A<X>' is not assignable to type 'A<Y>'." }
 #1
-  - { src_type: 'A<Y>', dst_type: 'A<X>', expected: "Semantic error ESE0318: Type 'A<Y>' cannot be assigned to type 'A<X>'" }
+  - { src_type: 'A<Y>', dst_type: 'A<X>', expected: "Semantic error ESE0318: Type 'A<Y>' is not assignable to type 'A<X>'." }
 #2
   - { src_type: 'A<X>', dst_type: 'A<out Y>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }
 #3
   - { src_type: 'A<Y>', dst_type: 'A<in X>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }
 #4
-  - { src_type: 'Aout<X>', dst_type: 'Aout<Y>', expected: "Semantic error ESE0318: Type 'Aout<X>' cannot be assigned to type 'Aout<Y>'" }
+  - { src_type: 'Aout<X>', dst_type: 'Aout<Y>', expected: "Semantic error ESE0318: Type 'Aout<X>' is not assignable to type 'Aout<Y>'." }
 #5
   - { src_type: 'Aout<X>', dst_type: 'Aout<out Y>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }
 #6
-  - { src_type: 'Ain<Y>', dst_type: 'Ain<X>', expected: "Semantic error ESE0318: Type 'Ain<Y>' cannot be assigned to type 'Ain<X>'" }
+  - { src_type: 'Ain<Y>', dst_type: 'Ain<X>', expected: "Semantic error ESE0318: Type 'Ain<Y>' is not assignable to type 'Ain<X>'." }
 #7
   - { src_type: 'Ain<Y>', dst_type: 'Ain<in X>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }
 #8
-  - { src_type: 'A<X>', dst_type: 'B<X>', expected: "Semantic error ESE0318: Type 'A<X>' cannot be assigned to type 'B<X>'" }
+  - { src_type: 'A<X>', dst_type: 'B<X>', expected: "Semantic error ESE0318: Type 'A<X>' is not assignable to type 'B<X>'." }
 #9
-  - { src_type: 'A<Y>', dst_type: 'B<X>', expected: "Semantic error ESE0318: Type 'A<Y>' cannot be assigned to type 'B<X>'" }
+  - { src_type: 'A<Y>', dst_type: 'B<X>', expected: "Semantic error ESE0318: Type 'A<Y>' is not assignable to type 'B<X>'." }
 #10
-  - { src_type: 'A<X>', dst_type: 'B<Y>', expected: "Semantic error ESE0318: Type 'A<X>' cannot be assigned to type 'B<Y>'" }
+  - { src_type: 'A<X>', dst_type: 'B<Y>', expected: "Semantic error ESE0318: Type 'A<X>' is not assignable to type 'B<Y>'." }
 #11
-  - { src_type: 'A<Y>', dst_type: 'B<Y>', expected: "Semantic error ESE0318: Type 'A<Y>' cannot be assigned to type 'B<Y>'" }
+  - { src_type: 'A<Y>', dst_type: 'B<Y>', expected: "Semantic error ESE0318: Type 'A<Y>' is not assignable to type 'B<Y>'." }
 #12
   - { src_type: 'A<X>', dst_type: 'B<out X>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }
 #13
@@ -54,18 +54,18 @@ cases:
 #19
   - { src_type: 'A<Y>', dst_type: 'B<in Y>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }
 #20
-  - { src_type: 'B<Y>', dst_type: 'A<X>', expected: "Semantic error ESE0318: Type 'B<Y>' cannot be assigned to type 'A<X>'" }
+  - { src_type: 'B<Y>', dst_type: 'A<X>', expected: "Semantic error ESE0318: Type 'B<Y>' is not assignable to type 'A<X>'." }
 #21
   - { src_type: 'B<Y>', dst_type: 'A<in X>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }
 #22
-  - { src_type: 'B<X>', dst_type: 'A<Y>', expected: "Semantic error ESE0318: Type 'B<X>' cannot be assigned to type 'A<Y>'" }
+  - { src_type: 'B<X>', dst_type: 'A<Y>', expected: "Semantic error ESE0318: Type 'B<X>' is not assignable to type 'A<Y>'." }
 #23
   - { src_type: 'B<X>', dst_type: 'A<out Y>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }
 #24
-  - { src_type: 'Bout<X>', dst_type: 'Aout<Y>', expected: "Semantic error ESE0318: Type 'Bout<X>' cannot be assigned to type 'Aout<Y>'" }
+  - { src_type: 'Bout<X>', dst_type: 'Aout<Y>', expected: "Semantic error ESE0318: Type 'Bout<X>' is not assignable to type 'Aout<Y>'." }
 #25
   - { src_type: 'Bout<X>', dst_type: 'Aout<out Y>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }
 #26
-  - { src_type: 'Bin<Y>', dst_type: 'Ain<X>', expected: "Semantic error ESE0318: Type 'Bin<Y>' cannot be assigned to type 'Ain<X>'" }
+  - { src_type: 'Bin<Y>', dst_type: 'Ain<X>', expected: "Semantic error ESE0318: Type 'Bin<Y>' is not assignable to type 'Ain<X>'." }
 #27
   - { src_type: 'Bin<Y>', dst_type: 'Ain<in X>', expected: "Syntax error ESY0098: A variance modifier is not allowed here." }

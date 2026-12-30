@@ -32,4 +32,4 @@ function main(): void {
   }
 }
 
-/* @@? 30:26 Error Semantic error ESE0069: Source element type 'Double' is not assignable to the loop iterator type 'Float'. */
+/* @@? 30:26 Error Semantic error ESE0069: Element type 'Double' is not assignable to loop variable type 'Float'. */

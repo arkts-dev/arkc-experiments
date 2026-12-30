@@ -27,4 +27,4 @@ function main() {
    let arr: FixedArray<[int, string]> = [[1, "a"]]
 }
 
-/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Tuple2<*,*>|undefined', got '[Int, String]'. */
+/* @@@ allocation Error Semantic error ESE461884: Expected element type 'Tuple2<*,*>|undefined' for a 'FixedArray' without an initializer, got '[Int, String]'. */

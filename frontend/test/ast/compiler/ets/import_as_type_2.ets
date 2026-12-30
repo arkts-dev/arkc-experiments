@@ -15,4 +15,4 @@ import type { ClassAnnotation } from "./to_export_2"
 * limitations under the License.
 */
 
-/* @@? 1:15 Error Semantic error ESE626389: Use a regular import to import an annotation. */
+/* @@? 1:15 Error Semantic error ESE626389: An annotation requires a regular import instead of 'import type'. */

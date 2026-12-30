@@ -25,6 +25,6 @@ function check(values: readonly Array<int>): void {
     onlyInt(/* @@ onlyArg */values[0] = 1);
 }
 
-/* @@@ textArg Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
-/* @@@ intArg Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
-/* @@@ onlyArg Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
+/* @@@ textArg Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */
+/* @@@ intArg Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */
+/* @@@ onlyArg Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */

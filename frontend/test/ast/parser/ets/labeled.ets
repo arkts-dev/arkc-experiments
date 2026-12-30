@@ -24,10 +24,10 @@ class LabeledTest  {
 }
 
 
-/* @@@ label Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@@ label1 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@@ label2 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@@ label3 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@@ label4 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@@ label5 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@@ label6 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@@ label Error Syntax error ESY0038: A label must precede a loop. */
+/* @@@ label1 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@@ label2 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@@ label3 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@@ label4 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@@ label5 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@@ label6 Error Syntax error ESY0038: A label must precede a loop. */

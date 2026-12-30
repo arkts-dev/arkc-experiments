@@ -29,4 +29,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0319: Type '(p1: I, p2: Int) => Int' is not compatible with type '(x: Int) => Int' at property 'f' */
+/* @@@ label Error Semantic error ESE0319: Type '(p1: I, p2: Int) => Int' is not assignable to type '(x: Int) => Int' for property 'f'. */

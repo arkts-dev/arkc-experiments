@@ -27,5 +27,5 @@ class MyCL extends X {
     }
 }
 
-/* @@? 26:28 Error Semantic error ESE0377: Class field 'code_' defined by the parent class is not accessible in the child class via super. */
+/* @@? 26:28 Error Semantic error ESE0377: Cannot access inherited field 'code_' through 'super'. */
 

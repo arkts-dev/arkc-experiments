@@ -27,4 +27,4 @@ function test() {
     })
 }
 
-/* @@? 26:21 Error Semantic error ESE0046: Type '((p1: String, p2: Double) => undefined)' is not compatible with type '((p1: String, p2: Int) => undefined)' at index 2 */
+/* @@? 26:21 Error Semantic error ESE0046: Argument 2 has type '((p1: String, p2: Double) => undefined)'. Expected '((p1: String, p2: Int) => undefined)'. */

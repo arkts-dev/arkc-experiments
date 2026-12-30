@@ -19,4 +19,4 @@ class Parent {
 }
 class Child extends Parent implements Entry /* @@ bound */{}
 
-/* @@@ bound Error Semantic error ESE0190: Child is not abstract and does not override abstract method read<T>(value: T): T in Entry */
+/* @@@ bound Error Semantic error ESE0190: 'Child' must implement abstract method 'read<T>(value: T): T' from 'Entry'. */

@@ -17,7 +17,7 @@
 desc: ES2PANDA_FAIL - 'foo1' is not exported in 'NS15'
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0206: 'foo1' is not exported in 'NS15'
+    Semantic error ESE0206: 'foo1' is not exported by 'NS15'.
 ---*/
 
 namespace NS15 {

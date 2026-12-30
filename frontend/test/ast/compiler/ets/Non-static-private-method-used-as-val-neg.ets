@@ -26,4 +26,4 @@ class C {
 }
 
 
-/* @@? 24:19 Error Semantic error ESE0306: Private method is used as value */
+/* @@? 24:19 Error Semantic error ESE0306: Private methods cannot be used as values. */

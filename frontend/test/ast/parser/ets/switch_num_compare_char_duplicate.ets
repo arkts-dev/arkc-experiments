@@ -23,4 +23,4 @@ function main() {
     }
 }
 
-/* @@@ different Warning Warning W378312: This test is always false. */
+/* @@@ different Warning Warning W378312: This condition is always false. */

@@ -22,9 +22,9 @@ cases:
       arktest.assertTrue(dst instanceof byte)
       arktest.assertEQ(dst, 1)
 #1
-  - { tags: compile-only, stype: boolean, sval: 'false', dtype2: .toInt(), expected: "Semantic error ESE0087: Property 'toInt' does not exist on type 'Boolean'"}
+  - { tags: compile-only, stype: boolean, sval: 'false', dtype2: .toInt(), expected: "Semantic error ESE0087: Property 'toInt' does not exist on type 'Boolean'."}
 #2
-  - { tags: compile-only, stype: boolean, sval: 'true', dtype2: .toDouble(), expected: "Semantic error ESE0087: Property 'toDouble' does not exist on type 'Boolean'"}
+  - { tags: compile-only, stype: boolean, sval: 'true', dtype2: .toDouble(), expected: "Semantic error ESE0087: Property 'toDouble' does not exist on type 'Boolean'."}
 #3
   - stype: short
     sval: (1).toShort()
@@ -50,9 +50,9 @@ cases:
       arktest.assertTrue(dst instanceof boolean);
       arktest.assertEQ(dst, true)
 #6
-  - { tags: compile-only, stype: Boolean, sval: new Boolean(), dtype2: .toShort(), expected: "Semantic error ESE0087: Property 'toShort' does not exist on type 'Boolean'" }
+  - { tags: compile-only, stype: Boolean, sval: new Boolean(), dtype2: .toShort(), expected: "Semantic error ESE0087: Property 'toShort' does not exist on type 'Boolean'." }
 #7
-  - { tags: compile-only, stype: Boolean, sval: new Boolean(), dtype2: .toLong(), expected: "Semantic error ESE0087: Property 'toLong' does not exist on type 'Boolean'" }
+  - { tags: compile-only, stype: Boolean, sval: new Boolean(), dtype2: .toLong(), expected: "Semantic error ESE0087: Property 'toLong' does not exist on type 'Boolean'." }
 #8
   - { tags: compile-only, stype: Boolean, sval: new Boolean(), dtype2: f, expected: "Syntax error ESY0227: Unexpected token 'f'." }
 #9
@@ -87,7 +87,7 @@ cases:
     asserts: |
       arktest.assertTrue(dst instanceof string);
 #13
-  - { tags: compile-only, stype: string, sval: '"1"', dtype2: .toInt(), expected: "Semantic error ESE0087: Property 'toInt' does not exist on type 'String'" }
+  - { tags: compile-only, stype: string, sval: '"1"', dtype2: .toInt(), expected: "Semantic error ESE0087: Property 'toInt' does not exist on type 'String'." }
 #14
   - stype: Boolean
     sval: new Boolean()
@@ -163,7 +163,7 @@ cases:
     stype: func
     sval: '(a: int, b: int): int => { return a + b; }'
     dtype2: .toInt()
-    expected: "Semantic error ESE0087: Property 'toInt' does not exist on type 'Function'"
+    expected: "Semantic error ESE0087: Property 'toInt' does not exist on type 'Function'."
 #14
   - defs: |-
       class A {}
@@ -171,7 +171,7 @@ cases:
     stype: Object
     sval: new A()
     dtype2: .toDouble()
-    expected: "Semantic error ESE0087: Property 'toDouble' does not exist on type 'A'"
+    expected: "Semantic error ESE0087: Property 'toDouble' does not exist on type 'A'."
 #15
   - defs: |-
       interface I {}

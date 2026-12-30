@@ -89,11 +89,11 @@ function foo6<T>() {
 /* @@? 23:13 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */
 /* @@? 31:14 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 35:14 Error Semantic error ESE0292: This expression is not constructible. */
-/* @@? 40:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
+/* @@? 40:5 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
 /* @@? 41:14 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 42:9 Error Semantic error ESE0371: Cannot find type 'U'. */
 /* @@? 42:18 Error Semantic error ESE0371: Cannot find type 'U'. */
-/* @@? 76:30 Error Semantic error ESE0046: Type 'undefined' is not compatible with type '[T|undefined]' at index 2 */
-/* @@? 77:24 Error Semantic error ESE0046: Type 'Int' is not compatible with type '[T|Int]' at index 2 */
-/* @@? 82:26 Error Semantic error ESE0046: Type 'undefined' is not compatible with type '[T|undefined]' at index 2 */
-/* @@? 83:23 Error Semantic error ESE0046: Type 'Object' is not compatible with type '[T|Object]' at index 2 */
+/* @@? 76:30 Error Semantic error ESE0046: Array initializer has type 'undefined'. Expected '[T|undefined]'. */
+/* @@? 77:24 Error Semantic error ESE0046: Array initializer has type 'Int'. Expected '[T|Int]'. */
+/* @@? 82:26 Error Semantic error ESE0046: Array initializer has type 'undefined'. Expected '[T|undefined]'. */
+/* @@? 83:23 Error Semantic error ESE0046: Array initializer has type 'Object'. Expected '[T|Object]'. */

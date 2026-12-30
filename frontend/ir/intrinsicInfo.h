@@ -66,7 +66,7 @@ protected:
 
     checker::Type *InvalidateIntrinsic(checker::Checker *checker, IntrinsicNode *intrin) const
     {
-        checker->LogError(diagnostic::INVALID_INTRINSIC, {}, intrin->Start());
+        checker->LogError(diagnostic::UNKNOWN_INTRINSIC, {}, intrin->Start());
         return intrin->SetTsType(checker->GlobalTypeError());
     }
 

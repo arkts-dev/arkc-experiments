@@ -27,11 +27,11 @@ function main() {
 }
 
 /* @@? 18:16 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 18:31 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
+/* @@? 18:31 Error Syntax error ESY0067: A rest element must come last. */
 /* @@? 18:39 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 18:41 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 19:9 Error Syntax error ESY0227: Unexpected token 'this'. */
 /* @@? 19:13 Error Syntax error ESY0227: Unexpected token '.'. */
-/* @@? 19:14 Error Semantic error ESE0351: Variable 'fld' has already been declared. */
-/* @@? 19:20 Error Semantic error ESE0143: Unresolved reference p */
+/* @@? 19:14 Error Semantic error ESE0351: The name 'fld' is already declared in this scope. */
+/* @@? 19:20 Error Semantic error ESE0143: Cannot resolve name 'p'. */
 /* @@? 21:1 Error Syntax error ESY0227: Unexpected token '}'. */

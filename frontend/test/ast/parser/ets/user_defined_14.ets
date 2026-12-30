@@ -18,4 +18,4 @@ class /* @@ label */typeof {
 }
 
 
-/* @@@ label Error Syntax error ESY0316: Hard keyword 'typeof' cannot be used as identifier */
+/* @@@ label Error Syntax error ESY0316: The keyword 'typeof' cannot be used as an identifier. */

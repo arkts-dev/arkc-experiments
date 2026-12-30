@@ -22,7 +22,7 @@ assert: >-
     If the superconstructor requires a non-empty list of arguments,
     then a compile-time error occurs.
 expected_out: |-
-    Semantic error ESE0192: Must call super constructor
+    Semantic error ESE0192: An explicit 'super' call is required.
 tags: [compile-only, negative]
 ---*/
 

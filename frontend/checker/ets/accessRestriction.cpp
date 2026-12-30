@@ -328,7 +328,7 @@ private:
             }
             auto const &restriction = entry->second;
             if (restriction && !IsAccessibleFromModule(*restriction, module_)) {
-                checker_->LogError(diagnostic::ARKRUNTIME_INTERNAL_API_ACCESS,
+                checker_->LogError(diagnostic::RESTRICTED_RUNTIME_API,
                                    {GetRestrictedEntityName(declaration), restriction->annotationName},
                                    GetReportPosition(use));
                 return;

@@ -34,5 +34,5 @@ function testMixedProperties() {
     obj.readOnlyOptional = false;
 }
 
-/* @@? 34:9 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
+/* @@? 34:9 Error Semantic error ESE0209: Cannot assign to a readonly property. */
 /* @@? 17:14 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

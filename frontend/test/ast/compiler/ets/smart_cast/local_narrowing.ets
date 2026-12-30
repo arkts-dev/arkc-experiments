@@ -53,12 +53,12 @@ function afterAssertion(x: One): string {
     return /* @@ asserted */x.text;
 }
 
-/* @@@ field Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@@ reread Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@@ asserted Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@@ called Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@@ uncalled Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@? 29:25 Error Semantic error ESE0087: Property 'value' does not exist on type 'Two' */
+/* @@@ field Error Semantic error ESE0091: Cannot return a value of type 'String|undefined' where 'String' is required. */
+/* @@@ reread Error Semantic error ESE0091: Cannot return a value of type 'String|undefined' where 'String' is required. */
+/* @@@ asserted Error Semantic error ESE0091: Cannot return a value of type 'String|undefined' where 'String' is required. */
+/* @@@ called Error Semantic error ESE0091: Cannot return a value of type 'String|undefined' where 'String' is required. */
+/* @@@ uncalled Error Semantic error ESE0091: Cannot return a value of type 'String|undefined' where 'String' is required. */
+/* @@? 29:25 Error Semantic error ESE0087: Property 'value' does not exist on type 'Two'. */
 
 function replacedAfterSelection(x: string | undefined, flag: boolean): string {
     const saved = (flag ? x : undefined) === "yes";
@@ -67,7 +67,7 @@ function replacedAfterSelection(x: string | undefined, flag: boolean): string {
     return "";
 }
 
-/* @@@ replaced Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
+/* @@@ replaced Error Semantic error ESE0091: Cannot return a value of type 'undefined' where 'String' is required. */
 
 function missing(): undefined { return undefined; }
 
@@ -78,4 +78,4 @@ function replacedAfterComparison(x: string | undefined): string {
     return "";
 }
 
-/* @@@ replacedAfterComparison Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
+/* @@@ replacedAfterComparison Error Semantic error ESE0091: Cannot return a value of type 'undefined' where 'String' is required. */

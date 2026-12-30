@@ -14,5 +14,5 @@
  */
 
 type RD<T = RD> = T
-/* @@? 16:13 Error Semantic error ESE0398: Default type of type parameter has circular dependency. */
+/* @@? 16:13 Error Semantic error ESE0398: The default type for this parameter depends on itself. */
 

@@ -27,5 +27,5 @@ function main() {
     B.foo()
 }
 
-/* @@? 26:19 Error Semantic error ESE854298: Class static member x must be accessed with the class name A qualification only. */
-/* @@? 27:7 Error Semantic error ESE854298: Class static member foo must be accessed with the class name A qualification only. */
+/* @@? 26:19 Error Semantic error ESE854298: Access static member 'x' through its declaring class 'A'. */
+/* @@? 27:7 Error Semantic error ESE854298: Access static member 'foo' through its declaring class 'A'. */

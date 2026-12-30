@@ -23,4 +23,4 @@ class B extends A {
     }
 }
 
-/* @@? 22:16 Error Semantic error ESE0143: Unresolved reference x */
+/* @@? 22:16 Error Semantic error ESE0143: Cannot resolve name 'x'. */

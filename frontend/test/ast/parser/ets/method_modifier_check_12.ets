@@ -18,4 +18,4 @@ class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0083: Native and abstract methods cannot have a body. */
+/* @@@ label Error Semantic error ESE0083: A native or abstract method cannot have a body. */

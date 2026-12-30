@@ -18,5 +18,5 @@
  }
 
  
-/* @@@ label1  Error Semantic error ESE0350: Class 'Set' is already defined with different type. */
-/* @@@ label Error Syntax error ESY0063: Setter must have exactly one formal parameter. */
+/* @@@ label1  Error Semantic error ESE0350: Class 'Set' conflicts with another kind of declaration. */
+/* @@@ label Error Syntax error ESY0063: A setter must have exactly one parameter. */

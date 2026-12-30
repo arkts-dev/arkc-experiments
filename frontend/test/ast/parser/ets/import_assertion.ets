@@ -18,6 +18,6 @@ import * as Pt from "mod" /* @@ label1 */assert /* @@ label2 */{ type: /* @@ lab
 
 
 /* @@@ label1 Error Syntax error ESY0313: ArkTS does not support import assertions. */
-/* @@@ label1 Error Semantic error ESE0143: Unresolved reference assert */
+/* @@@ label1 Error Semantic error ESE0143: Cannot resolve name 'assert'. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@@ label3 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@@ label3 Error Syntax error ESY0038: A label must precede a loop. */

@@ -19,4 +19,4 @@ function main(){
     let a :B = new B()
 }
 
-/* @@@ label Error Semantic error ESE0356: Cannot find imported element 'B' */
+/* @@@ label Error Semantic error ESE0356: Cannot find imported name 'B'. */

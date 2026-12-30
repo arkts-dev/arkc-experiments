@@ -16,7 +16,7 @@
 /*---
 desc: The test parent interface cannot contain optional methods.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY129375: Optional methods are not supported."
+expected_out: "Syntax error ESY129375: ArkTS does not support optional methods."
 ---*/
 
 interface ParentInterface {

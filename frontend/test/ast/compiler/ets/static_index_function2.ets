@@ -27,5 +27,5 @@ function main(): int {
 }
 
 
-/* @@@ label Error Semantic error ESE0207: '$_set' is a static property of 'A' */
-/* @@@ label1 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@@ label Error Semantic error ESE0207: '$_set' is a static member of 'A'. */
+/* @@@ label1 Error Semantic error ESE395839: A class cannot be used as a value. */

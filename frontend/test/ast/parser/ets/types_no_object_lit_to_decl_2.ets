@@ -16,5 +16,5 @@
 type S = Set</* @@ label */{x: number/* @@ label2 */, y: number}>
 
 
-/* @@@ label Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@@ label Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token ','. */

@@ -21,4 +21,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'Color2' cannot be assigned to type 'Color' */
+/* @@@ label Error Semantic error ESE0318: Type 'Color2' is not assignable to type 'Color'. */

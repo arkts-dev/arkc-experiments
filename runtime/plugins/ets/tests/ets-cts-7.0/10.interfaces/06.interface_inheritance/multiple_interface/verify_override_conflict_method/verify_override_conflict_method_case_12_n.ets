@@ -19,8 +19,8 @@ desc: >-
     with the same name but different types causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0188: TestClass is not abstract and does not implement getter for
-    CONSTANT property in InterfaceA
+    Semantic error ESE0188: 'TestClass' must implement the getter for property 'CONSTANT' from 'InterfaceA'.
+
 ---*/
 
 interface InterfaceA {

@@ -18,4 +18,4 @@ class A {}
 interface BInterface extends /* @@ label */A {}
 
 
-/* @@@ label Error Semantic error ESE0378: Interfaces cannot extend classes, only other interfaces. */
+/* @@@ label Error Semantic error ESE0378: An interface can extend only other interfaces. */

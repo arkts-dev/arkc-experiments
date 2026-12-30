@@ -121,7 +121,7 @@ cases:
         arktest.assertEQ(Enum.C.valueOf(), a)
         arktest.assertEQ(Enum.D.valueOf(), 1)
     test_suffix: "phnacei1"
-    expected: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+    expected: "Semantic error ESE0342: The enum member must have the enum's base type."
     ids: "16"
 
   - desc: |-
@@ -280,5 +280,5 @@ cases:
         arktest.assertEQ(Enum.E, 9)
         arktest.assertEQ(Enum.F, 13)
     test_suffix: "phnacei3"
-    expected: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+    expected: "Semantic error ESE0342: The enum member must have the enum's base type."
     ids: "19"

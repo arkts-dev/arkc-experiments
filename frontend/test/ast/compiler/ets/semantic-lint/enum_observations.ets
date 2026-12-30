@@ -27,6 +27,6 @@ function check(code: Code, token: Token, other: Code, value: Any) {
     const silent = 1 == code;
 }
 
-/* @@@ numeric Warning Warning W378312: This test is always false. */
-/* @@@ text Warning Warning W378312: This test is always true. */
-/* @@@ tag Warning Warning W378312: This test is always false. */
+/* @@@ numeric Warning Warning W378312: This condition is always false. */
+/* @@@ text Warning Warning W378312: This condition is always true. */
+/* @@@ tag Warning Warning W378312: This condition is always false. */

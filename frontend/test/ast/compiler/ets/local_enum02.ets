@@ -25,6 +25,6 @@ function main() {
     arktest.assertEQ(Foo.Bar.toInt(), 0)
 }
 
-/* @@? 21:7 Error Syntax error ESY0040: Illegal start of ENUM expression. */
-/* @@? 22:32 Error Semantic error ESE0087: Property 'toInt' does not exist on type 'Foo' */
-/* @@? 25:30 Error Semantic error ESE0087: Property 'toInt' does not exist on type 'Foo' */
+/* @@? 21:7 Error Syntax error ESY0040: Enum declarations are not allowed here. */
+/* @@? 22:32 Error Semantic error ESE0087: Property 'toInt' does not exist on type 'Foo'. */
+/* @@? 25:30 Error Semantic error ESE0087: Property 'toInt' does not exist on type 'Foo'. */

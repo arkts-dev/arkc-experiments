@@ -22,4 +22,4 @@ function foo(this: A) {
     return this.foo
 }
 
-/* @@? 22:17 Error Semantic error ESE0087: Property 'foo' does not exist on type 'A' */
+/* @@? 22:17 Error Semantic error ESE0087: Property 'foo' does not exist on type 'A'. */

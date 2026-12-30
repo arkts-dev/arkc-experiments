@@ -19,7 +19,7 @@ foo(1, "2")
 foo(1, 1)
 foo(1, () => { return "1" })
 
-/* @@? 18:8 Error Semantic error ESE0046: Type 'String' is not compatible with type '((() => undefined))|undefined' at index 2 */
-/* @@? 19:8 Error Semantic error ESE0046: Type 'Int' is not compatible with type '((() => undefined))|undefined' at index 2 */
-/* @@? 20:8 Error Semantic error ESE0046: Type '(() => String)' is not compatible with type '((() => undefined))|undefined' at index 2 */
-/* @@? 20:23 Error Semantic error ESE0091: Type 'String' is not compatible with the enclosing method's return type 'undefined' */
+/* @@? 18:8 Error Semantic error ESE0046: Argument 2 has type 'String'. Expected '((() => undefined))|undefined'. */
+/* @@? 19:8 Error Semantic error ESE0046: Argument 2 has type 'Int'. Expected '((() => undefined))|undefined'. */
+/* @@? 20:8 Error Semantic error ESE0046: Argument 2 has type '(() => String)'. Expected '((() => undefined))|undefined'. */
+/* @@? 20:23 Error Semantic error ESE0091: Cannot return a value of type 'String' where 'undefined' is required. */

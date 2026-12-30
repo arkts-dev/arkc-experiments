@@ -34,9 +34,9 @@ export const updateIfChanged = (t: Map<string, Object>) => {
   };
 };
 
-/* @@? 19:14 Error Semantic error ESE71336: Exported variable 'updateIfChanged' requires type annotation. */
+/* @@? 19:14 Error Semantic error ESE71336: Exported variable 'updateIfChanged' requires a type annotation. */
 
-/* @@? 21:19 Error Semantic error ESE0143: Unresolved reference u */
-/* @@? 25:23 Error Semantic error ESE0143: Unresolved reference u */
+/* @@? 21:19 Error Semantic error ESE0143: Cannot resolve name 'u'. */
+/* @@? 25:23 Error Semantic error ESE0143: Cannot resolve name 'u'. */
 /* @@? 28:11 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 30:16 Error Semantic error ESE0143: Unresolved reference update */
+/* @@? 30:16 Error Semantic error ESE0143: Cannot resolve name 'update'. */

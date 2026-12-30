@@ -24,5 +24,5 @@ namespace A{
     namespace B{}
 }
 
-/* @@? 23:5 Error Syntax error ESY0006: Unable to merge namespaces 'B', because their modifiers are different. */
-/* @@? 23:5 Error Syntax error ESY0007: Annotation conflict! Multiple namespace declarations for 'B' cannot each have annotations. */
+/* @@? 23:5 Error Syntax error ESY0006: Declarations of namespace 'B' have different modifiers. */
+/* @@? 23:5 Error Syntax error ESY0007: Only one declaration of namespace 'B' can have annotations. */

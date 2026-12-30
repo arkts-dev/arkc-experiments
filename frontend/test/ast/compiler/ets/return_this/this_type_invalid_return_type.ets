@@ -20,4 +20,4 @@ class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0031: Only extension function or a class method can return 'this' */
+/* @@@ label Error Semantic error ESE0031: A method returning 'this' must return its receiver. */

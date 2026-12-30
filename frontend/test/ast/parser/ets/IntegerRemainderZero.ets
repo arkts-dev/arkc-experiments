@@ -17,4 +17,4 @@ function index(t: [int, string]): int {
     return t[/* @@ label */1 % 0]
 }
 
-/* @@@ label Error Semantic error ESE0199: Only constant expression allowed for element access on tuples. */
+/* @@@ label Error Semantic error ESE0199: A tuple index must be a constant expression. */

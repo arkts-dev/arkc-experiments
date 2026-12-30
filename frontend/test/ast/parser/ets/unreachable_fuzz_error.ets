@@ -22,12 +22,12 @@
 classtext: string, reviver: ((key: string, value: Any) => Any) | undefined, type: Type
 
 
-/* @@? 16:13 Error Semantic error ESE0143: Unresolved reference z */
-/* @@? 22:12 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 16:13 Error Semantic error ESE0143: Cannot resolve name 'z'. */
+/* @@? 22:12 Error Syntax error ESY0038: A label must precede a loop. */
 /* @@? 22:18 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 22:20 Error Syntax error ESY0227: Unexpected token 'reviver'. */
-/* @@? 22:29 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 22:29 Error Syntax error ESY0038: A label must precede a loop. */
 /* @@? 22:75 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 22:77 Error Syntax error ESY0227: Unexpected token 'type'. */
-/* @@? 22:83 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 33:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 22:83 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 33:77 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

@@ -15,7 +15,7 @@
 
 function /* @@ loop */loop() { return loop(); }
 
-/* @@@ loop Error Semantic error ESE292623: An explicit return type is required for recursive function 'loop'. */
+/* @@@ loop Error Semantic error ESE292623: Recursive function 'loop' requires an explicit return type. */
 
 function /* @@ base */base(n: int) {
     if (n <= 0) { return 0; }
@@ -27,5 +27,5 @@ function /* @@ recurse */recurse(n: int) {
     return 0;
 }
 
-/* @@@ base Error Semantic error ESE292623: An explicit return type is required for recursive function 'base'. */
-/* @@@ recurse Error Semantic error ESE292623: An explicit return type is required for recursive function 'recurse'. */
+/* @@@ base Error Semantic error ESE292623: Recursive function 'base' requires an explicit return type. */
+/* @@@ recurse Error Semantic error ESE292623: Recursive function 'recurse' requires an explicit return type. */

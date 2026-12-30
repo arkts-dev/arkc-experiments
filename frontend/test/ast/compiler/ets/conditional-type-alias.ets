@@ -17,4 +17,4 @@
 type X<T> = T extends number ? T : string
 
 
-/* @@? 17:15 Error Syntax error ESY234660: Conditional types are not supported. */
+/* @@? 17:15 Error Syntax error ESY234660: ArkTS does not support conditional types. */

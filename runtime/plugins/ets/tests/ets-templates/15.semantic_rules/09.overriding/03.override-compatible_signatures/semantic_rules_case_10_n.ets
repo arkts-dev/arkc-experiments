@@ -16,7 +16,7 @@
 /*---
 desc: Verifying compatibility in mixed inheritance (class and interface).
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0141: 'Derived.methodOne' returns 'Array<Double>', incompatible with the base method 'Base.methodOne' returning 'Array<String>'."
+expected_out: "Semantic error ESE0141: 'Derived.methodOne' returns 'Array<Double>'. Base method 'Base.methodOne' requires a return type compatible with 'Array<String>'."
 ---*/
 
 class Base {

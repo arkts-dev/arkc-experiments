@@ -15,4 +15,4 @@
 
 export fun
 
-/* @@? 16:8 Error Semantic error ESE293854: Cannot find name 'fun' to export. */
+/* @@? 16:8 Error Semantic error ESE293854: Cannot export an unknown name 'fun'. */

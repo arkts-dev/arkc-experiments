@@ -16,7 +16,7 @@
 /*---
 desc: The child overrides the parent method and uses the parent's private method.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0087: Property 'privateGreet' does not exist on type 'Parent'"
+expected_out: "Semantic error ESE0087: Property 'privateGreet' does not exist on type 'Parent'."
 ---*/
 
 class Parent {

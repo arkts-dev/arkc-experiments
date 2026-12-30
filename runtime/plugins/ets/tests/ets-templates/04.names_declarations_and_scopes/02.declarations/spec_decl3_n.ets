@@ -16,7 +16,7 @@
 /*---
 desc: Declarations must be distinguishable in a declaration space.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0351: Variable 'counter' has already been declared."
+expected_out: "Semantic error ESE0351: The name 'counter' is already declared in this scope."
 ---*/
 
 // The field and the method have the same name.

@@ -16,6 +16,6 @@
 type 5 = number;
 
 
-/* @@? 16:1 Error Semantic error ESE0143: Unresolved reference type */
+/* @@? 16:1 Error Semantic error ESE0143: Cannot resolve name 'type'. */
 /* @@? 16:6 Error Syntax error ESY0227: Unexpected token '5'. */
-/* @@? 16:8 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 16:8 Error Syntax error ESY0072: Invalid assignment target. */

@@ -24,4 +24,4 @@ function foo(x?: C | I) {
     /* @@ label */x?.foo();
 }
 
-/* @@? 24:22 Error Semantic error ESE0087: Property 'foo' does not exist on type 'C' */
+/* @@? 24:22 Error Semantic error ESE0087: Property 'foo' does not exist on type 'C'. */

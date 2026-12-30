@@ -20,4 +20,4 @@ function main(): void {
     let b: NonNullable<Any> = a
 }
 
-/* @@? 20:31 Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'NonNullable<Any>' */
+/* @@? 20:31 Error Semantic error ESE0318: Type 'null' is not assignable to type 'NonNullable<Any>'. */

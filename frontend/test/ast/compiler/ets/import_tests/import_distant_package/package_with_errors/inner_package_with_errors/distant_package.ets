@@ -22,6 +22,6 @@ export let importantInfo = "All good!"
 export const notInit ;
 
 
-/* @@? 20:12 Error Semantic error ESE71336: Exported variable 'importantInfo' requires type annotation. */
-/* @@? 22:14 Error Semantic error ESE71336: Exported variable 'notInit' requires type annotation. */
+/* @@? 20:12 Error Semantic error ESE71336: Exported variable 'importantInfo' requires a type annotation. */
+/* @@? 22:14 Error Semantic error ESE71336: Exported variable 'notInit' requires a type annotation. */
 /* @@? 22:14 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */

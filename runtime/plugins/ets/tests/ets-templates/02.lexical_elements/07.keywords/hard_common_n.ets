@@ -22,7 +22,7 @@ expected_out: |-
     {% if c.specific_error %}
         {{c.specific_error}}
     {% else %}
-        Syntax error ESY0316: Hard keyword '{{c.keyword}}' cannot be used as identifier
+        Syntax error ESY0316: The keyword '{{c.keyword}}' cannot be used as an identifier.
     {%- endif %}
 ---*/
 

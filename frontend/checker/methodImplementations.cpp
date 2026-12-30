@@ -398,7 +398,7 @@ MethodImplementations::DeclarationPlan const &MethodImplementations::Plan(Object
                     if (!type->IsInterface() && owner->IsInterface() &&
                         !definition->HasAnyModifier(ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::DECLARE) &&
                         (type->SuperType() == nullptr || !checker_->Relation()->IsSubtypeOf(type->SuperType(), owner))) {
-                        checker_->LogError(diagnostic::MISSING_OVERRIDE_OF_ABSTRACT_METH,
+                        checker_->LogError(diagnostic::MISSING_ABSTRACT_METHOD_IMPLEMENTATION,
                                            {type->Name(), name, required, owner->Name()}, definition->Start());
                         return plan;
                     }

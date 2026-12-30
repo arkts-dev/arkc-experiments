@@ -19,7 +19,7 @@ desc: >-
     and its object literal contains same-name methods with override-compatible signatures
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0046: Type 'Base' is not compatible with type 'Derived' at index 1
+    Semantic error ESE0046: Argument 1 has type 'Base'. Expected 'Derived'.
 ---*/
 
 class Base {}

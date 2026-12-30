@@ -17,4 +17,4 @@ export default function TestFunc(): void {}
 export default /* @@ label */function TestFuncToo(): void {}
 
 
-/* @@? 17:1 Error Semantic error ESE0374: Only one default export is allowed in a module */
+/* @@? 17:1 Error Semantic error ESE0374: A module can have only one default export. */

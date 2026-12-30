@@ -15,8 +15,8 @@
 cases:
     - main: |-
           let v = new String(x)
-      expected_out: 'Semantic error ESE0143: Unresolved reference x'
+      expected_out: 'Semantic error ESE0143: Cannot resolve name ''x''.'
 
     - main: |-
           let v = new String(x.fld)
-      expected_out: 'Semantic error ESE0143: Unresolved reference x'
+      expected_out: 'Semantic error ESE0143: Cannot resolve name ''x''.'

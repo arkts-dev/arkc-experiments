@@ -27,4 +27,4 @@ function main() {
 }
 
 
-/* @@? 21:21 Error Semantic error ESE0087: Property 'id' does not exist on type 'Banana' */
+/* @@? 21:21 Error Semantic error ESE0087: Property 'id' does not exist on type 'Banana'. */

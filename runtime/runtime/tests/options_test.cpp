@@ -56,8 +56,7 @@ TEST_F(RuntimeOptionsTest, TestIncorrectOptions)
     std::vector<std::string> invalidOptions;
     invalidOptions.emplace_back("--InvalidOptionThatNotExistAndNeverWillBeAdded=true");
     ASSERT_FALSE(GetParser()->Parse(invalidOptions));
-    ASSERT_EQ(GetParser()->GetErrorString(),
-              "pandargs: Invalid option \"InvalidOptionThatNotExistAndNeverWillBeAdded\"\n");
+    ASSERT_EQ(GetParser()->GetErrorString(), "Unknown option '--InvalidOptionThatNotExistAndNeverWillBeAdded'.\n");
 }
 
 TEST_F(RuntimeOptionsTest, TestTailArgumets)
@@ -72,13 +71,12 @@ TEST_F(RuntimeOptionsTest, TestTailArgumets)
 
     optionsVector.emplace_back("tail2");
     ASSERT_FALSE(GetParser()->Parse(optionsVector));
-    ASSERT_EQ(GetParser()->GetErrorString(), "pandargs: Too many tail arguments given\n");
+    ASSERT_EQ(GetParser()->GetErrorString(), "Too many positional arguments.\n");
 
     GetParser()->DisableTail();
     optionsVector.pop_back();
     ASSERT_FALSE(GetParser()->Parse(optionsVector));
-    ASSERT_EQ(GetParser()->GetErrorString(),
-              "pandargs: Tail arguments are not enabled\npandargs: Tail found at literal \"tail1\"\n");
+    ASSERT_EQ(GetParser()->GetErrorString(), "Unexpected positional argument 'tail1'.\n");
 }
 
 TEST_F(RuntimeOptionsTest, TestLangSpecificOptions)

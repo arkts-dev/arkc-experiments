@@ -105,11 +105,11 @@ function replacedCapture(): CaptureRoot {
     return result;
 }
 
-/* @@@ header_clear Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ guard_killed Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ nested_clear Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ declared_result Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ nullable_iteration Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ replaced_alias Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ field_target Error Semantic error ESE0099: Cannot obtain iterator type in 'for-of' statement. */
-/* @@? 102:44 Error Semantic error ESE0087: Property 'read' does not exist on type 'CaptureRoot' */
+/* @@@ header_clear Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ guard_killed Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ nested_clear Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ declared_result Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ nullable_iteration Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ replaced_alias Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ field_target Error Semantic error ESE0099: Cannot determine the iterator type for this 'for...of' loop. */
+/* @@? 102:44 Error Semantic error ESE0087: Property 'read' does not exist on type 'CaptureRoot'. */

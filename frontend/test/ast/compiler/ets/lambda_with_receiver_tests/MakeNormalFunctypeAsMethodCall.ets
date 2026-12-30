@@ -30,5 +30,5 @@ a.f1();
 a.f2();
 
 
-/* @@? 29:3 Error Semantic error ESE0087: Property 'f1' does not exist on type 'A' */
-/* @@? 30:3 Error Semantic error ESE0087: Property 'f2' does not exist on type 'A' */
+/* @@? 29:3 Error Semantic error ESE0087: Property 'f1' does not exist on type 'A'. */
+/* @@? 30:3 Error Semantic error ESE0087: Property 'f2' does not exist on type 'A'. */

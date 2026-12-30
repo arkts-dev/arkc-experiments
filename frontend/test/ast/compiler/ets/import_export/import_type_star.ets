@@ -20,6 +20,6 @@ let bad1 : TEST.CallBack = () => {
 }
 let bad2 : TEST.A = new TEST.A()
 
-/* @@? 19:12 Error Semantic error ESE0091: Type 'String' is not compatible with the enclosing method's return type 'Int' */
+/* @@? 19:12 Error Semantic error ESE0091: Cannot return a value of type 'String' where 'Int' is required. */
 /* @@? 21:21 Error Semantic error ESE0124: Expected 1 argument, got 0. */
-/* @@? 18:28 Error Semantic error ESE0318: Type '(() => String)' cannot be assigned to type '(() => Int)' */
+/* @@? 18:28 Error Semantic error ESE0318: Type '(() => String)' is not assignable to type '(() => Int)'. */

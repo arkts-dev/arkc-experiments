@@ -1209,9 +1209,9 @@
     }
   }
 }
-[package_module_1.ets:19:10] Semantic error ESE0143: Unresolved reference myvar3
+[package_module_1.ets:19:10] Semantic error ESE0143: Cannot resolve name 'myvar3'.
 [package_module_1.ets:23:12] Semantic error ESE0371: Cannot find type 'TestClass'.
 [package_module_1.ets:23:28] Semantic error ESE0371: Cannot find type 'TestClass'.
-[package_module_1.ets:26:21] Semantic error ESE0143: Unresolved reference myvar3
-[package_module_1.ets:27:21] Semantic error ESE0143: Unresolved reference myexported
-[package_module_1.ets:28:21] Semantic error ESE0143: Unresolved reference bar
+[package_module_1.ets:26:21] Semantic error ESE0143: Cannot resolve name 'myvar3'.
+[package_module_1.ets:27:21] Semantic error ESE0143: Cannot resolve name 'myexported'.
+[package_module_1.ets:28:21] Semantic error ESE0143: Cannot resolve name 'bar'.

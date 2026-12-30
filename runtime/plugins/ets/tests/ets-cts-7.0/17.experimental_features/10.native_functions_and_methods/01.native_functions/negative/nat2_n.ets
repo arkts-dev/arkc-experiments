@@ -16,7 +16,7 @@
 /*---
 desc: A compile-time error occurs if a native function has a body.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0083: Native and abstract methods cannot have a body."
+expected_out: "Semantic error ESE0083: A native or abstract method cannot have a body."
 ---*/
 
 native function foo(): void {}

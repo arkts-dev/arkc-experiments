@@ -22,5 +22,5 @@ function main() {
     let mc = new TH<number, string, boolean>
 }
 
-/* @@? 17:38 Error Semantic error ESE170021: Static members cannot reference class type parameters 'B' */
-/* @@? 17:41 Error Semantic error ESE170021: Static members cannot reference class type parameters 'C' */
+/* @@? 17:38 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'B'. */
+/* @@? 17:41 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'C'. */

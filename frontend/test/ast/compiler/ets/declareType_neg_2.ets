@@ -22,6 +22,6 @@ type type_utility = Issue;
 let a : type_utility = {description : 1234}
 
 
-/* @@? 22:39 Error Semantic error ESE0319: Type 'Int' is not compatible with type 'String|undefined' at property 'description' */
+/* @@? 22:39 Error Semantic error ESE0319: Type 'Int' is not assignable to type 'String|undefined' for property 'description'. */
 /* @@? 17:2 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
 /* @@? 18:2 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

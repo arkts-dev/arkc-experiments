@@ -29,9 +29,9 @@ class BoundA { f<T extends string>(value: T): T { return value; } }
 class BoundB { f<U extends Object>(value: U): U { return value; } }
 function bound(value: BoundA | BoundB): Any { return /* @@ bound */value.f<int>(1); }
 
-/* @@@ inferred Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ optional Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ rest Error Semantic error ESE0244: Member type must be the same for all union objects. */
+/* @@@ inferred Error Semantic error ESE0244: The member must have the same type in every member of the union. */
+/* @@@ optional Error Semantic error ESE0244: The member must have the same type in every member of the union. */
+/* @@@ rest Error Semantic error ESE0244: The member must have the same type in every member of the union. */
 /* @@@ bound Error Semantic error ESE0228: Type argument 'Int' does not satisfy constraint 'String'. */
 
 class ObjectFirst {
@@ -43,4 +43,4 @@ class ObjectFirst {
 function overloadOrder(value: ObjectFirst | Integer): Any {
     return /* @@ overload_order */value.f(E.One);
 }
-/* @@@ overload_order Error Semantic error ESE0244: Member type must be the same for all union objects. */
+/* @@@ overload_order Error Semantic error ESE0244: The member must have the same type in every member of the union. */

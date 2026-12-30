@@ -25,5 +25,5 @@ enum B {
 
 
 
-/* @@? 17:9 Error Semantic error ESE0346: Wrong type of operands for binary expression */
+/* @@? 17:9 Error Semantic error ESE0346: Invalid operands in a binary constant expression. */
 /* @@? 22:9 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */

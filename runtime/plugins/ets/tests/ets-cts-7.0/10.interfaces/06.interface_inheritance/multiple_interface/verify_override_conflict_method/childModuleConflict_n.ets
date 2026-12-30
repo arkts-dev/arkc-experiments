@@ -20,7 +20,7 @@ tags:
 - not-a-test
 - negative
 expected_out: >-
-    Semantic error ESE985118: 'Child.greet' returns 'Double', incompatible with the interface method 'Parent.greet' returning 'String'.
+    Semantic error ESE985118: 'Child.greet' returns 'Double'. Interface method 'Parent.greet' requires a return type compatible with 'String'.
 ---*/
 
 import { Parent } from "./parentModule.ets";

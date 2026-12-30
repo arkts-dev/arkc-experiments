@@ -17,4 +17,4 @@ import A from "./src03"
 
 A.foo()
 
-/* @@? namespace_default_import.ets:18:3 Error Semantic error ESE0206: 'foo' is not exported in 'A' */
+/* @@? namespace_default_import.ets:18:3 Error Semantic error ESE0206: 'foo' is not exported by 'A'. */

@@ -17,7 +17,7 @@
 desc: Checking access of a private field inside a composite class outside the class
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0065: type Person has no property named name
+    Semantic error ESE0065: Type 'Person' has no property named 'name'.
 ---*/
 
 class Person {

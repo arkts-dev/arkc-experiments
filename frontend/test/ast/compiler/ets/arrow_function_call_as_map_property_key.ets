@@ -26,5 +26,5 @@ const b: Map<number, (x: string) => number> = {
 
 /* @@? 17:5 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 21:5 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 21:34 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
+/* @@? 21:34 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
 /* @@? 24:5 Error Syntax error ESY0016: Unexpected token. */

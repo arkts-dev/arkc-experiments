@@ -34,8 +34,8 @@ function main(){
     a.foo111([123,123,123]);
 }
 
-/* @@? 31:15 Error Semantic error ESE0227: Array element at index 0 with type 'String' is not compatible with the target array element type 'Double' */
-/* @@? 31:21 Error Semantic error ESE0227: Array element at index 1 with type 'String' is not compatible with the target array element type 'Double' */
-/* @@? 32:15 Error Semantic error ESE0227: Array element at index 0 with type 'String' is not compatible with the target array element type 'Double' */
-/* @@? 32:21 Error Semantic error ESE0227: Array element at index 1 with type 'String' is not compatible with the target array element type 'Double' */
-/* @@? 32:27 Error Semantic error ESE0227: Array element at index 2 with type 'Boolean' is not compatible with the target array element type 'Double' */
+/* @@? 31:15 Error Semantic error ESE0227: Array element at index 0 has type 'String'. Expected 'Double'. */
+/* @@? 31:21 Error Semantic error ESE0227: Array element at index 1 has type 'String'. Expected 'Double'. */
+/* @@? 32:15 Error Semantic error ESE0227: Array element at index 0 has type 'String'. Expected 'Double'. */
+/* @@? 32:21 Error Semantic error ESE0227: Array element at index 1 has type 'String'. Expected 'Double'. */
+/* @@? 32:27 Error Semantic error ESE0227: Array element at index 2 has type 'Boolean'. Expected 'Double'. */

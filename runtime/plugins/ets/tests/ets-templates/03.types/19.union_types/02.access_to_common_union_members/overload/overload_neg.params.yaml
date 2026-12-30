@@ -87,4 +87,4 @@ cases:
           arktest.assertEQ(u2.meth(new Object()), 3, "u2.meth(new Object())")
       tags: compile-only, negative
       stdout: |-
-          "Semantic error ESE0244: Member type must be the same for all union objects."
+          "Semantic error ESE0244: The member must have the same type in every member of the union."

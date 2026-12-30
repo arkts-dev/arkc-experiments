@@ -15,11 +15,11 @@
 type type_tuple_union = [string, boolean, number] | (this.mnum === other.mnum && this.mden === other.mden
 )[]
 
-/* @@? 15:54 Error Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
-/* @@? 15:58 Error Syntax error ESY0228: Unexpected token, expected ')'. */
+/* @@? 15:54 Error Syntax error ESY0044: The 'this' type is not allowed here. */
+/* @@? 15:58 Error Syntax error ESY0228: Expected ')'. */
 /* @@? 15:59 Error Syntax error ESY0227: Unexpected token 'mnum'. */
-/* @@? 15:59 Error Semantic error ESE0143: Unresolved reference mnum */
-/* @@? 15:68 Error Semantic error ESE0143: Unresolved reference other */
-/* @@? 15:96 Error Semantic error ESE0143: Unresolved reference other */
-/* @@? 15:82 Error Semantic error ESE0202: 'this' cannot be referenced from a static context */
+/* @@? 15:59 Error Semantic error ESE0143: Cannot resolve name 'mnum'. */
+/* @@? 15:68 Error Semantic error ESE0143: Cannot resolve name 'other'. */
+/* @@? 15:96 Error Semantic error ESE0143: Cannot resolve name 'other'. */
+/* @@? 15:82 Error Semantic error ESE0202: Cannot use 'this' in a static context. */
 /* @@? 16:1 Error Syntax error ESY0227: Unexpected token ')'. */

@@ -19,4 +19,4 @@ class A {
     }
 }
 
-/* @@? 18:9 Error Semantic error ESE0145: Property 'f' must be accessed through 'this' */
+/* @@? 18:9 Error Semantic error ESE0145: Property 'f' must be accessed through 'this'. */

@@ -23,6 +23,6 @@ function main(): void {
     arrow.name;
 }
 
-/* @@? 20:12 Error Semantic error ESE0087: Property 'name' does not exist on type 'Function' */
-/* @@? 21:11 Error Semantic error ESE0087: Property 'name' does not exist on type 'Function' */
-/* @@? 23:11 Error Semantic error ESE0087: Property 'name' does not exist on type 'Function' */
+/* @@? 20:12 Error Semantic error ESE0087: Property 'name' does not exist on type 'Function'. */
+/* @@? 21:11 Error Semantic error ESE0087: Property 'name' does not exist on type 'Function'. */
+/* @@? 23:11 Error Semantic error ESE0087: Property 'name' does not exist on type 'Function'. */

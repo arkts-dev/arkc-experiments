@@ -18,7 +18,7 @@ desc: Keyword this in lambda.
 assert: >-
     It may be used in a lambda expression only if it is allowed in the context in which the lambda expression appears.
 tags: [compile-only,negative]
-expected_out: 'Warning W0010: The instance field initializer expression cannot use the this.'
+expected_out: 'Warning W0010: The field initializer uses ''this'' before construction is complete.'
 ---*/
 
 class A { 

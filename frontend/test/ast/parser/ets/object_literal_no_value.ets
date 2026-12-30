@@ -20,7 +20,7 @@ class C {
 
 let x: C = {/* @@ label1 */"v1": /* @@ label2 */"zzz", /* @@ label3 */"v2"/* @@ label4 */}
 
-/* @@@ label2 Error Semantic error ESE0319: Type 'String' is not compatible with type 'Int' at property 'v1' */
-/* @@@ label4 Error Syntax error ESY0228: Unexpected token, expected ':'. */
-/* @@? 27:1 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
+/* @@@ label2 Error Semantic error ESE0319: Type 'String' is not assignable to type 'Int' for property 'v1'. */
+/* @@@ label4 Error Syntax error ESY0228: Expected ':'. */
+/* @@? 27:1 Error Syntax error ESY0227: Unexpected token 'end of file'. */
 /* @@? 27:1 Error Syntax error ESY0016: Unexpected token. */

@@ -21,4 +21,4 @@ function test1(): A<String>|null {
 }
 
 
-/* @@@ label Error Semantic error ESE0091: Type 'A<Int>|null' is not compatible with the enclosing method's return type 'A<String>|null' */
+/* @@@ label Error Semantic error ESE0091: Cannot return a value of type 'A<Int>|null' where 'A<String>|null' is required. */

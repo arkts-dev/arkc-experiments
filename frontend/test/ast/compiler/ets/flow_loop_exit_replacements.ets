@@ -79,19 +79,19 @@ function readonlyStore(limit: int): void {
     values[0] = 2;
 }
 
-/* @@? 21:12 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 21:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
-/* @@? 31:12 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 31:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
-/* @@? 40:12 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 40:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
-/* @@? 49:12 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 49:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
-/* @@? 61:12 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 61:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
-/* @@? 73:12 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 73:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
-/* @@? 79:5 Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
+/* @@? 79:5 Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */
 
 namespace Outer {
     export namespace Inner {
@@ -114,6 +114,6 @@ namespace Outer {
     }
 }
 
-/* @@? 107:20 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 107:20 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
-/* @@? 112:20 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 112:20 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

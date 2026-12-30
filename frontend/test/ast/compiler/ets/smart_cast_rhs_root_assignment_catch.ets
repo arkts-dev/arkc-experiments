@@ -25,4 +25,4 @@ function main(): void {
     }
 }
 
-/* @@@ nullable Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ nullable Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

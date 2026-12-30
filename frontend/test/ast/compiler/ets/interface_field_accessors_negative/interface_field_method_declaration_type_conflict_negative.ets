@@ -21,5 +21,5 @@ class NameProviderImpl implements INameProvider {
     name: string = "impl"
 }
 
-/* @@? 16:1 Error Semantic error ESE0215: Class NameProviderImpl cannot implement interface INameProvider because the declaration type for field name is not compatible with the declaration type required by the interface. */
-/* @@? 20:49 Error Semantic error ESE0190: NameProviderImpl is not abstract and does not override abstract method name(): String in INameProvider */
+/* @@? 16:1 Error Semantic error ESE0215: Class 'NameProviderImpl' cannot implement 'INameProvider' because field 'name' has an incompatible type. */
+/* @@? 20:49 Error Semantic error ESE0190: 'NameProviderImpl' must implement abstract method 'name(): String' from 'INameProvider'. */

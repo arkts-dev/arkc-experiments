@@ -18,7 +18,7 @@ desc: Enum values from different enum types are considered incompatible.
 tags: [negative, compile-only]
 expected_out: 
   compiler:
-   - "Semantic error ESE0318: Type 'Month' cannot be assigned to type 'Day'"
+   - "Semantic error ESE0318: Type 'Month' is not assignable to type 'Day'."
 ---*/
 
 enum Day {

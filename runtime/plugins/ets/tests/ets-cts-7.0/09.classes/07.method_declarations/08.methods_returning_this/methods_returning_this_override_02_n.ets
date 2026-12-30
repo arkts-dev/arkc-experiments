@@ -16,7 +16,7 @@
 /*---
 desc: methods returning this, override return type is object, negative.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0141: 'D.foo' returns 'Object', incompatible with the base method 'C.foo' returning 'this'."
+expected_out: "Semantic error ESE0141: 'D.foo' returns 'Object'. Base method 'C.foo' requires a return type compatible with 'this'."
 ---*/
 
 class C {

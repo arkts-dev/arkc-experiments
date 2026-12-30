@@ -30,4 +30,4 @@ class B extends A {
 }
 
 /* @@? 28:9 Error Semantic error ESE0124: Expected 0 arguments, got 1. */
-/* @@? 28:14 Error Semantic error ESE0235: Using super is not allowed in constructor */
+/* @@? 28:14 Error Semantic error ESE0235: Cannot use 'super' in an argument to 'super()' or 'this()'. */

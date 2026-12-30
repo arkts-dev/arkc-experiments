@@ -22,4 +22,4 @@ class A {
 }
 
 
-/* @@? 20:18 Error Semantic error ESE0208: 'instanceVal' is an instance property of 'A' */
+/* @@? 20:18 Error Semantic error ESE0208: 'instanceVal' is an instance member of 'A'. */

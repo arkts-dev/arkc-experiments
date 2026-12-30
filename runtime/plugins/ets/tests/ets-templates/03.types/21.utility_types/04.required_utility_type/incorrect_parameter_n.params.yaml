@@ -20,15 +20,15 @@ types:
 cases:
   - argument: "{i: 1.9, j: 42}"
     doc: "extra parameter"
-    out: "Semantic error ESE0065: type C has no property named i"
+    out: "Semantic error ESE0065: Type ''C'' has no property named ''i''."
 
   - argument: "{j: false}"
     doc: "invalid parameter type"
-    out: "Semantic error ESE0319: Type ''Boolean'' is not compatible with type ''Int|undefined'' at property ''j''"
+    out: "Semantic error ESE0319: Type ''Boolean'' is not assignable to type ''Int|undefined'' for property ''j''."
 
   - argument: "{j: \"some str\"}"
     doc: "invalid parameter type"
-    out: "Semantic error ESE0319: Type ''\"some str\"'' is not compatible with type ''Int|undefined'' at property ''j''"
+    out: "Semantic error ESE0319: Type ''\"some str\"'' is not assignable to type ''Int|undefined'' for property ''j''."
 
   - argument: "{i: 1.9}"
     doc: "invalid variable name"

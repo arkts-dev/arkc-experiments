@@ -11,5 +11,5 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-Syntax error ESY0072: Invalid left-hand side in assignment expression.
-Semantic error ESE0010: Value is possibly nullish.
+Syntax error ESY0072: Invalid assignment target.
+Semantic error ESE0010: This value may be 'null' or 'undefined'.

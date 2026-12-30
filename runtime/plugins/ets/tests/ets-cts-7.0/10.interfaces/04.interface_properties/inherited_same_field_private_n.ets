@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Implementing class has private field of same name and type in superclass.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0188: MyCL is not abstract and does not implement getter for code_ property in I"
+expected_out: "Semantic error ESE0188: 'MyCL' must implement the getter for property 'code_' from 'I'."
 ---*/
 
 class X {

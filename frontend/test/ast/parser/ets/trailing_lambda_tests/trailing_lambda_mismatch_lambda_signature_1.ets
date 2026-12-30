@@ -23,5 +23,5 @@ function main() {
     }
 }
 
-/* @@@ lambda Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => undefined)' at index 1 */
-/* @@@ label Error Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'undefined' */
+/* @@@ lambda Error Semantic error ESE0046: Argument 1 has type '(() => Int)'. Expected '(() => undefined)'. */
+/* @@@ label Error Semantic error ESE0091: Cannot return a value of type 'Int' where 'undefined' is required. */

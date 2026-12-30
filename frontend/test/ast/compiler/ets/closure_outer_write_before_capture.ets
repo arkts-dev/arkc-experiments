@@ -23,4 +23,4 @@ function read(value: Item | undefined): int {
     return /* @@ invalid */f();
 }
 
-/* @@@ captured Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ captured Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

@@ -29,13 +29,13 @@ WeakSet [12] = new undefined()
 
 
 
-/* @@? 16:9 Error Semantic error ESE0290: Type 'null' is not constructible. */
-/* @@? 17:1 Error Semantic error ESE0290: Type 'null' is not constructible. */
-/* @@? 18:1 Error Semantic error ESE0290: Type 'undefined' is not constructible. */
-/* @@? 19:1 Error Semantic error ESE0290: Type 'never' is not constructible. */
+/* @@? 16:9 Error Semantic error ESE0290: Cannot construct a value of type 'null'. */
+/* @@? 17:1 Error Semantic error ESE0290: Cannot construct a value of type 'null'. */
+/* @@? 18:1 Error Semantic error ESE0290: Cannot construct a value of type 'undefined'. */
+/* @@? 19:1 Error Semantic error ESE0290: Cannot construct a value of type 'never'. */
 /* @@? 20:1 Error Semantic error ESE0292: This expression is not constructible. */
-/* @@? 23:1 Error Semantic error ESE0300: The union type is not constructible. */
-/* @@? 26:1 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 23:1 Error Semantic error ESE0300: Cannot construct a value of this union type. */
+/* @@? 26:1 Error Semantic error ESE395839: A class cannot be used as a value. */
 
-/* @@? 26:16 Error Semantic error ESE0290: Type 'undefined' is not constructible. */
-/* @@? 25:1 Error Semantic error ESE0300: The union type is not constructible. */
+/* @@? 26:16 Error Semantic error ESE0290: Cannot construct a value of type 'undefined'. */
+/* @@? 25:1 Error Semantic error ESE0300: Cannot construct a value of this union type. */

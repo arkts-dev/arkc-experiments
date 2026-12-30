@@ -18,5 +18,5 @@ type DescribableFunction = /* @@ label1 */{
 }
 
 
-/* @@@ label1 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@@ label1 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@@ label2 Error Syntax error ESY103145: Call signatures are not supported in object types. */

@@ -20,5 +20,5 @@ function main()
 }
 
 
-/* @@? 18:5 Error Semantic error ESE0290: Type 'undefined' is not constructible. */
-/* @@? 19:5 Error Semantic error ESE0290: Type 'null' is not constructible. */
+/* @@? 18:5 Error Semantic error ESE0290: Cannot construct a value of type 'undefined'. */
+/* @@? 19:5 Error Semantic error ESE0290: Cannot construct a value of type 'null'. */

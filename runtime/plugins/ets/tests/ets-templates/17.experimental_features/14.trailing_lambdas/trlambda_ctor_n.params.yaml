@@ -29,7 +29,7 @@ cases:
             A.global = 3.0
         }
         arktest.assertEQ( A.global, 13.0 )
-      expected_out: "Semantic error ESE0127: No matching construct signature for trlambda_ctor_n_0.A(Double)"
+      expected_out: "Semantic error ESE0127: No matching construct signature for trlambda_ctor_n_0.A(Double)."
 
     - decl: |-
         class A {

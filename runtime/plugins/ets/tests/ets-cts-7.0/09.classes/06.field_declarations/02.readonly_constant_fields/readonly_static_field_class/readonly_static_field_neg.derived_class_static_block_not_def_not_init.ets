@@ -21,7 +21,7 @@ desc: >-
     Checking the uninitialized readonly field when trying to assign a value to it in a derived class. 
     (static block, not init static field, no default init value)
 expected_out: >- 
-    Semantic error ESE0280: Property 'fieldA' might not have been initialized.
+    Semantic error ESE0280: Field 'fieldA' is not initialized.
 tags: [compile-only, negative]
 ---*/
 

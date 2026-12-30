@@ -16,5 +16,5 @@
 let tup : [[string | boolean, 1 | true]] = [['arkTs', 1]];
 
 
-/* @@? 16:31 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 16:35 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 16:31 Error Syntax error ESY0138: Expected a type. */
+/* @@? 16:35 Error Syntax error ESY0138: Expected a type. */

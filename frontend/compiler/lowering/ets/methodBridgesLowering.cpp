@@ -218,7 +218,7 @@ static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition,
                            ? nullptr
                            : CreateEntryLayout(context, method->Function(), *context->bodyTransforms);
         if (layout == nullptr) {
-            checker->LogError(diagnostic::POSTCOND_FAILED, {"bridge entry"}, method->Start());
+            checker->LogError(diagnostic::POSTCONDITION_FAILED, {"bridge entry"}, method->Start());
             return;
         }
         context->entryLayouts.emplace(method->Function(), layout);

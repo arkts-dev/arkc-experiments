@@ -27,4 +27,4 @@ cases:
     use: |-
       let x: PA<int> = new PA<>();
     stdout: |-
-      "Semantic error ESE0171: Type 'PA<T>' has 1 number of type parameters, but 0 type arguments were provided."
+      "Semantic error ESE0171: Expected 1 type argument for type 'PA<T>', got 0."

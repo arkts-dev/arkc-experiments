@@ -56,18 +56,18 @@ function loose(x: Any): undefined {
     return undefined;
 }
 
-/* @@@ nullish Error Semantic error ESE0091: Type 'Object|null' is not compatible with the enclosing method's return type 'Object' */
+/* @@@ nullish Error Semantic error ESE0091: Cannot return a value of type 'Object|null' where 'Object' is required. */
 /* @@@ call Error Semantic error ESE0002: Type 'Function' has no call signatures. */
 /* @@@ tagged Error Semantic error ESE0289: This expression is not callable. */
 /* @@@ saved Error Semantic error ESE0289: This expression is not callable. */
-/* @@@ integer Error Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'Function' */
-/* @@@ width Error Semantic error ESE0091: Type 'Int|Double' is not compatible with the enclosing method's return type 'Double' */
-/* @@@ miss Error Semantic error ESE0091: Type 'String|Int' is not compatible with the enclosing method's return type 'Int' */
-/* @@@ loose Error Semantic error ESE0091: Type 'undefined|null' is not compatible with the enclosing method's return type 'undefined' */
+/* @@@ integer Error Semantic error ESE0091: Cannot return a value of type 'Int' where 'Function' is required. */
+/* @@@ width Error Semantic error ESE0091: Cannot return a value of type 'Int|Double' where 'Double' is required. */
+/* @@@ miss Error Semantic error ESE0091: Cannot return a value of type 'String|Int' where 'Int' is required. */
+/* @@@ loose Error Semantic error ESE0091: Cannot return a value of type 'undefined|null' where 'undefined' is required. */
 
 function singleton(value: Any): Object {
     if (value instanceof Null) { return /* @@ singleton */value; }
     return new Object();
 }
 
-/* @@@ singleton Error Semantic error ESE0091: Type 'null' is not compatible with the enclosing method's return type 'Object' */
+/* @@@ singleton Error Semantic error ESE0091: Cannot return a value of type 'null' where 'Object' is required. */

@@ -16,7 +16,7 @@
 /*---
 desc: Verifying that an interface type variable cannot be assigned to a class type variable.
 tags: [compile-only, negative]
-expected_out: ["Semantic error ESE0318: Type 'MyInterface' cannot be assigned to type 'MyClass'"]
+expected_out: ["Semantic error ESE0318: Type 'MyInterface' is not assignable to type 'MyClass'."]
 ---*/
 
 interface MyInterface {

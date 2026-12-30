@@ -28,4 +28,4 @@ console.log(p["x"])
 /* @@? 21:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Long): void` */
 /* @@? 21:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Float): void` */
 /* @@? 21:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Double): void` */
-/* @@? 21:13 Error Semantic error ESE0250: Object type doesn't have proper index access method. */
+/* @@? 21:13 Error Semantic error ESE0250: This type has no index accessor. */

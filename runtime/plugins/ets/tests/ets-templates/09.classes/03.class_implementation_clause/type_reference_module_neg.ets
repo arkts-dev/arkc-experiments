@@ -20,7 +20,7 @@ files:
     - ./modules/interfaces.ets
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0070: 'II' type does not exist.
+    Semantic error ESE0070: Type 'II' does not exist.
 ---*/
 
 import * as M from "./modules/interfaces.ets";

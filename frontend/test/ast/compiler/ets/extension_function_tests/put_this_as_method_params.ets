@@ -21,4 +21,4 @@ class Banana {
 }
 
 
-/* @@@ label Error Syntax error ESY0240: Unexpected 'this' keyword in non-receiver context. */
+/* @@@ label Error Syntax error ESY0240: A 'this' parameter is not allowed here. */

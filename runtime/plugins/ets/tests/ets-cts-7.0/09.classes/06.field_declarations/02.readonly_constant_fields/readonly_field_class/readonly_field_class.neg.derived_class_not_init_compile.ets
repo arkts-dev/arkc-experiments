@@ -17,7 +17,7 @@
 /*---
 desc: Checking for changing the value in derived class (not initialization field).
 expected_out: >- 
-    Semantic error ESE4002: Cannot assign to a readonly field fieldA
+    Semantic error ESE4002: Cannot assign to readonly field 'fieldA'.
 tags: [compile-only, negative]
 ---*/
 

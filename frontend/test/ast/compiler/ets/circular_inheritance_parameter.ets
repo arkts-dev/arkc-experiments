@@ -18,4 +18,4 @@ class D{
 }
 
 
-/* @@? 17:22 Error Semantic error ESE0070: 'f7' type does not exist. */
+/* @@? 17:22 Error Semantic error ESE0070: Type 'f7' does not exist. */

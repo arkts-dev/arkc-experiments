@@ -18,4 +18,4 @@ interface I {
 }
 
 
-/* @@? 17:13 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 17:13 Error Syntax error ESY0122: Expected a member name. */

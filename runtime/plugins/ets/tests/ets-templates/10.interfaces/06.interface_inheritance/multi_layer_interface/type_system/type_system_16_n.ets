@@ -17,7 +17,7 @@
 desc: Verify the correctness of the type system through complex generic interfaces and class implementations.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type 'Int' is not compatible with type 'String' at property 'first'
+    Semantic error ESE0319: Type 'Int' is not assignable to type 'String' for property 'first'.
 ---*/
 
 interface Pair<T, U> {

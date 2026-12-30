@@ -25,4 +25,4 @@ function main(): void {
     Test.hidden(1);
 }
 
-/* @@? 25:10 Error Semantic error ESE0206: 'hidden' is not exported in 'Test' */
+/* @@? 25:10 Error Semantic error ESE0206: 'hidden' is not exported by 'Test'. */

@@ -16,7 +16,7 @@
 /*---
  desc: Wrong number of type arguments
  tags: [negative, compile-only]
- expected_out: "Semantic error ESE0171: Type 'A<T>' has 1 number of type parameters, but 2 type arguments were provided."
+ expected_out: "Semantic error ESE0171: Expected 1 type argument for type 'A<T>', got 2."
 ---*/
 
 class A<T> {}

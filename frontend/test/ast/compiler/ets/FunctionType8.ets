@@ -37,8 +37,8 @@ function main(): void {
 }
 
 
-/* @@? 22:34 Warning Warning W0010: The instance field initializer expression cannot use the this. */
-/* @@? 30:26 Warning Warning W0010: The instance field initializer expression cannot use the this. */
-/* @@? 30:31 Error Semantic error ESE0307: Overloaded method is used as value */
+/* @@? 22:34 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */
+/* @@? 30:26 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */
+/* @@? 30:31 Error Semantic error ESE0307: An overloaded function or method cannot be used as a value. */
 /* @@? 36:3 Error Semantic error ESE0124: Expected 1 argument, got 2. */
 /* @@? 30:3 Error Semantic error ESE1357366: Cannot redeclare public field 'cb' inherited from 'B'. */

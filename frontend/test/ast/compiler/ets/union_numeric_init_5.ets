@@ -25,4 +25,4 @@ const a = 32767;
 let b: Short | Int = /* @@ label */ a;
 
 
-/* @@? 25:37 Error Semantic error ESE101680: Ambiguous value 32767, fits into multiple types */
+/* @@? 25:37 Error Semantic error ESE101680: The numeric literal '32767' fits more than one member of the union. */

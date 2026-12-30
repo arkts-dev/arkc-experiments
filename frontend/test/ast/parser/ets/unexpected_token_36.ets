@@ -32,9 +32,9 @@ export class AccessNSieve {
   }
 }
 
-/* @@? 29:10 Error Semantic error ESE0143: Unresolved reference le */
-/* @@? 29:13 Error Syntax error ESY0230: Expected ';', got 'identification literal'. */
-/* @@? 29:13 Error Semantic error ESE0143: Unresolved reference i */
+/* @@? 29:10 Error Semantic error ESE0143: Cannot resolve name 'le'. */
+/* @@? 29:13 Error Syntax error ESY0230: Expected ';', got 'identifier'. */
+/* @@? 29:13 Error Semantic error ESE0143: Cannot resolve name 'i'. */
 /* @@? 29:14 Error Syntax error ESY0230: Expected ';', got ':'. */
 /* @@? 29:14 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 29:16 Error Syntax error ESY0230: Expected ')', got 'int'. */

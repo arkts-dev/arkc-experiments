@@ -19,4 +19,4 @@ import {flt as /* @@ label */floatingPointNumber} from "import_tests/packages";
 // Throw error because floatingPointNumber is for multiple value.
 
 
-/* @@@ label Error Semantic error ESE0349: Variable 'floatingPointNumber' is already defined. */
+/* @@@ label Error Semantic error ESE0349: Variable 'floatingPointNumber' is already declared. */

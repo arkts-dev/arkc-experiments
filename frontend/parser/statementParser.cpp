@@ -92,7 +92,7 @@ ir::Statement *Parser::ParseStatementPunctuatorsHelper(StatementParsingFlags fla
 {
     TrackRecursive trackRecursive(RecursiveCtx());
     if (!trackRecursive) {
-        LogError(diagnostic::DEEP_NESTING);
+        LogError(diagnostic::NESTING_LIMIT_EXCEEDED);
         while (Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
             Lexer()->NextToken();
         }
@@ -189,7 +189,7 @@ ir::Statement *Parser::ParseStatementBasedOnTokenType(StatementParsingFlags flag
             }
             return ParseStatementLiteralIdentHelper(flags);
         case lexer::TokenType::KEYW_WITH:
-            LogError(diagnostic::WITH_DEPRECATED);
+            LogError(diagnostic::UNSUPPORTED_WITH_STATEMENT);
             lexer_->NextToken();
             return nullptr;
         case lexer::TokenType::KEYW_ENUM:
@@ -215,7 +215,7 @@ ir::Statement *Parser::ParseVarStatement()
 ir::Statement *Parser::ParseLetStatement(StatementParsingFlags flags)
 {
     if ((flags & StatementParsingFlags::ALLOW_LEXICAL) == 0) {
-        LogError(diagnostic::LEXICAL_DEC_NOT_ALLOWED_IN_SINGLE_STATEMENT_CONTEXT);
+        LogError(diagnostic::LEXICAL_DECLARATION_OUTSIDE_BLOCK);
     }
 
     auto *variableDecl = ParseVariableDeclaration(VariableParsingFlags::LET);
@@ -231,7 +231,7 @@ ir::Statement *Parser::ParseLetStatement(StatementParsingFlags flags)
 ir::Statement *Parser::ParseConstStatement(StatementParsingFlags flags)
 {
     if ((flags & StatementParsingFlags::ALLOW_LEXICAL) == 0) {
-        LogError(diagnostic::LEXICAL_DEC_NOT_ALLOWED_IN_SINGLE_STATEMENT_CONTEXT);
+        LogError(diagnostic::LEXICAL_DECLARATION_OUTSIDE_BLOCK);
     }
 
     lexer::SourcePosition constVarStar = lexer_->GetToken().Start();
@@ -326,16 +326,16 @@ ir::Statement *Parser::ParseClassDeclaration(ir::ClassDefinitionModifiers modifi
 void Parser::CheckFunctionDeclaration(StatementParsingFlags flags)
 {
     if ((flags & StatementParsingFlags::LABELLED) != 0) {
-        LogError(diagnostic::STRICT_MODE_FUNC_DECL);
+        LogError(diagnostic::MISPLACED_FUNCTION_DECLARATION);
     }
 
     if ((flags & StatementParsingFlags::ALLOW_LEXICAL) == 0) {
         if ((flags & (StatementParsingFlags::IF_ELSE | StatementParsingFlags::LABELLED)) == 0) {
-            LogError(diagnostic::LEXICAL_DEC_NOT_ALLOWED_IN_SINGLE_STATEMENT_CONTEXT);
+            LogError(diagnostic::LEXICAL_DECLARATION_OUTSIDE_BLOCK);
         }
 
         if (lexer_->Lookahead() == lexer::LEX_CHAR_ASTERISK) {
-            LogError(diagnostic::GENERATORS_ONLY_TOP_LEVEL_OR_INSIDE_BLOCK);
+            LogError(diagnostic::MISPLACED_GENERATOR_DECLARATION);
         }
     }
 }
@@ -385,7 +385,7 @@ bool Parser::ParseDirective(ArenaVector<ir::Statement *> *statements)
     const auto status = static_cast<ParserStatus>(
         context_.Status() & (ParserStatus::CONSTRUCTOR_FUNCTION | ParserStatus::HAS_COMPLEX_PARAM));
     if (status == ParserStatus::HAS_COMPLEX_PARAM && str.Is("use strict")) {
-        LogError(diagnostic::ILLEGAL_USE_STRICT);
+        LogError(diagnostic::USE_STRICT_WITH_NON_SIMPLE_PARAMETERS);
     }
 
     ir::Expression *exprNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
@@ -467,7 +467,7 @@ ir::Statement *Parser::ParseDoWhileStatement()
 
     if (lexer_->GetToken().Type() == lexer::TokenType::EOS ||
         lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {"while"});
+        LogError(diagnostic::EXPECTED_TOKEN, {"while"});
         auto *loop = AllocNode<ir::DoWhileStatement>(body, AllocBrokenExpression(lexer_->GetToken().Loc()));
         loop->SetRange({startLoc, body->End()});
         return loop;
@@ -475,7 +475,7 @@ ir::Statement *Parser::ParseDoWhileStatement()
     if (lexer_->GetToken().Type() != lexer::TokenType::KEYW_WHILE) {
         if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
             // do {} (true)
-            LogError(diagnostic::UNEXPECTED_TOKEN_WHILE);  // just skip the token
+            LogError(diagnostic::EXPECTED_WHILE);  // just skip the token
         } else {
             // do {} whle (true)
             LogExpectedToken(lexer::TokenType::KEYW_WHILE);
@@ -539,7 +539,7 @@ ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, P
             return funcDecl;
         }
         // test exists for ts extension
-        LogError(diagnostic::UNEXPECTED_TOKEN_ID_FUN);
+        LogError(diagnostic::EXPECTED_FUNCTION_NAME);
         lexer_->GetToken().SetTokenType(lexer::TokenType::LITERAL_IDENT);
         lexer_->GetToken().SetTokenStr(ERROR_LITERAL);
     }
@@ -577,7 +577,7 @@ ir::Statement *Parser::ParseExpressionStatement(StatementParsingFlags flags)
         lexer_->NextToken();
         if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_CLASS ||
             lexer_->GetToken().Type() == lexer::TokenType::KEYW_INTERFACE) {
-            LogError(diagnostic::LOCAL_CLASS_ACCESS_MOD, {}, startPos.GetToken().Start());
+            LogError(diagnostic::LOCAL_ACCESS_MODIFIER, {}, startPos.GetToken().Start());
             // Suppose it is a class declaration.
             return ParseClassDeclaration(ir::ClassDefinitionModifiers::NONE);
         }
@@ -592,7 +592,7 @@ ir::Statement *Parser::ParseExpressionStatement(StatementParsingFlags flags)
 
         if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_FUNCTION && !lexer_->GetToken().NewLine()) {
             if ((flags & StatementParsingFlags::ALLOW_LEXICAL) == 0) {
-                LogError(diagnostic::LEXICAL_DEC_NOT_ALLOWED_IN_SINGLE_STATEMENT_CONTEXT);
+                LogError(diagnostic::LEXICAL_DECLARATION_OUTSIDE_BLOCK);
             }
 
             ir::FunctionDeclaration *functionDecl = ParseFunctionDeclaration(false, ParserStatus::ASYNC_FUNCTION);
@@ -636,25 +636,25 @@ std::tuple<ForStatementKind, ir::Expression *, ir::Expression *> Parser::ParseFo
     if (lexer_->GetToken().IsForInOf()) {
         ES2PANDA_ASSERT(initNode != nullptr);
         if (!initNode->IsVariableDeclaration()) {
-            LogError(diagnostic::INVALID_LEFT_HAND_IN_FOR_OF, {}, lexer_->GetToken().Start());
+            LogError(diagnostic::EXPECTED_SINGLE_LOOP_BINDING, {}, lexer_->GetToken().Start());
             return {forKind, rightNode, updateNode};
         }
         if (initNode->AsVariableDeclaration()->Declarators().empty()) {
-            LogError(diagnostic::INVALID_LEFT_HAND_IN_FOR_OF, {}, initNode->Start());
+            LogError(diagnostic::EXPECTED_SINGLE_LOOP_BINDING, {}, initNode->Start());
             return {forKind, rightNode, updateNode};
         }
         const ir::VariableDeclarator *varDecl = initNode->AsVariableDeclaration()->Declarators().front();
 
         if (lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_IN) {
             if (varDecl->Init() != nullptr) {
-                LogError(diagnostic::FOR_IN_LOOP_HAS_INIT);
+                LogError(diagnostic::FOR_IN_INITIALIZER);
             }
             forKind = ForStatementKind::IN;
             exprFlags = ExpressionParseFlags::ACCEPT_COMMA;
             ValidateForInStatement();
         } else {
             if (varDecl->Init() != nullptr) {
-                LogError(diagnostic::FOR_OF_LOOP_HAS_INIT);
+                LogError(diagnostic::FOR_OF_INITIALIZER);
             }
 
             forKind = ForStatementKind::OF;
@@ -664,7 +664,7 @@ std::tuple<ForStatementKind, ir::Expression *, ir::Expression *> Parser::ParseFo
         rightNode = ParseExpression(exprFlags);
     } else {
         if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-            LogError(diagnostic::INVALID_LEFT_FOR_IN_OF);
+            LogError(diagnostic::INCOMPLETE_FOR_HEADER);
             return {forKind, nullptr, nullptr};
         }
         ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
@@ -737,7 +737,7 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
         ir::ConditionalExpression *condExpr = initNode->AsConditionalExpression();
         if (condExpr->Alternate()->IsBinaryExpression() &&
             condExpr->Alternate()->AsBinaryExpression()->OperatorType() == lexer::TokenType::KEYW_IN) {
-            LogError(diagnostic::INVALID_LEFT_FOR_IN);
+            LogError(diagnostic::INVALID_FOR_IN_TARGET);
             rightNode = AllocBrokenExpression(Lexer()->GetToken().Loc());
             updateNode = AllocBrokenExpression(Lexer()->GetToken().Loc());
             // CC-OFFNXT(G.FMT.03-CPP) project code style
@@ -748,7 +748,7 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
         rightNode = AllocBrokenExpression(Lexer()->GetToken().Loc());
         updateNode = AllocBrokenExpression(Lexer()->GetToken().Loc());
-        LogError(diagnostic::INVALID_LEFT_FOR_IN_OF);
+        LogError(diagnostic::INCOMPLETE_FOR_HEADER);
         return {ForStatementKind::UPDATE, initNode, rightNode, updateNode};
     }
 
@@ -763,7 +763,7 @@ std::tuple<ir::Expression *, ir::Expression *> Parser::ParseForUpdate()
 {
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS ||
         lexer_->GetToken().Type() == lexer::TokenType::EOS) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {";"});
+        LogError(diagnostic::EXPECTED_TOKEN, {";"});
         return {nullptr, nullptr};
     }
     ir::Expression *updateNode = nullptr;
@@ -821,9 +821,9 @@ bool Parser::GetCanBeForInOf(ir::Expression *leftNode, ir::AstNode *initNode)
             lexer_->NextToken();
             canBeForInOf = false;
         } else if (!initNode->IsVariableDeclaration()) {
-            LogError(diagnostic::INVALID_LEFT_HAND_IN_FOR_OF);
+            LogError(diagnostic::EXPECTED_SINGLE_LOOP_BINDING);
         } else if (initNode->AsVariableDeclaration()->Declarators().size() > 1 && lexer_->GetToken().IsForInOf()) {
-            LogError(diagnostic::INVALID_LEFT_HAND_IN_FOR_OF, {},
+            LogError(diagnostic::EXPECTED_SINGLE_LOOP_BINDING, {},
                      initNode->AsVariableDeclaration()->Declarators()[1]->Start());
         }
     }
@@ -875,7 +875,7 @@ ir::Statement *Parser::ParseForStatement()
 
     lexer_->NextToken();
     if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_AWAIT) {
-        LogError(diagnostic::FOR_AWAIT_UNSUPPORTED);
+        LogError(diagnostic::UNSUPPORTED_FOR_AWAIT);
         lexer_->NextToken();
     }
     auto const beforeHeader = DiagnosticEngine().Save();
@@ -893,7 +893,7 @@ ir::Statement *Parser::ParseForStatement()
     } else if (leftNode != nullptr) {
         // initNode was parsed as LHS
         if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
-            LogError(diagnostic::INVALID_TYPE_ANNOTATION_IN_FOR);
+            LogError(diagnostic::TYPE_ON_EXISTING_LOOP_VARIABLE);
             lexer_->NextToken();  // eat ':'
         }
         std::tie(forKind, initNode, rightNode, updateNode) =
@@ -960,11 +960,11 @@ ir::Statement *Parser::ParseLabelledStatement(const lexer::LexerPosition &pos)
     const util::StringView &actualLabel = pos.GetToken().Ident();
 
     if (lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_AWAIT && context_.IsModule()) {
-        LogError(diagnostic::AWAIT_RESERVED_IDENTIFIER_IN_MODULE, {}, pos.GetToken().Start());
+        LogError(diagnostic::RESERVED_AWAIT_IN_MODULE, {}, pos.GetToken().Start());
     }
 
     if (context_.FindLabel(actualLabel) != nullptr) {
-        LogError(diagnostic::LABEL_ALREADY_DECLARED, {}, pos.GetToken().Start());
+        LogError(diagnostic::DUPLICATE_LABEL, {}, pos.GetToken().Start());
     }
 
     SavedParserContext newCtx(this, ParserStatus::IN_LABELED, actualLabel);
@@ -993,7 +993,7 @@ ir::Statement *Parser::ParseReturnStatement()
     bool inClassInitializer =
         (context_.Status() & ParserStatus::IN_CLASS_BODY) != 0 && (context_.Status() & ParserStatus::STATIC_BLOCK) != 0;
     if ((context_.Status() & ParserStatus::FUNCTION) == 0 && !inClassInitializer) {
-        LogError(diagnostic::RETURN_IN_FUN_BODY);
+        LogError(diagnostic::RETURN_OUTSIDE_FUNCTION);
     }
 
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
@@ -1008,7 +1008,7 @@ ir::Statement *Parser::ParseReturnStatement()
 
     if (hasArgument) {
         if (inClassInitializer) {
-            LogError(diagnostic::RETURN_WITH_VALUE);
+            LogError(diagnostic::RETURN_VALUE_IN_CLASS_INITIALIZER);
         }
         ir::Expression *expression = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
         if (expression != nullptr) {  // Error processing.
@@ -1031,7 +1031,7 @@ ir::Statement *Parser::ParseReturnStatement()
 
 void Parser::ReportMultipleDefaultError()
 {
-    LogError(diagnostic::MULTIPLE_DEFAULT);
+    LogError(diagnostic::DUPLICATE_DEFAULT_CLAUSE);
 }
 
 ir::SwitchCaseStatement *Parser::ParseSwitchCaseStatement(bool *seenDefault)
@@ -1055,8 +1055,7 @@ ir::SwitchCaseStatement *Parser::ParseSwitchCaseStatement(bool *seenDefault)
             break;
         }
         default: {
-            LogError(diagnostic::UNEXPECTED_TOKEN_PARAM_EXPECTED_CASE_OR_DEFAULT,
-                     {lexer::TokenToString(lexer_->GetToken().Type())});
+            LogError(diagnostic::EXPECTED_CASE_OR_DEFAULT, {lexer::TokenToString(lexer_->GetToken().Type())});
             testExpr = AllocBrokenExpression(caseStartLoc);
         }
     }
@@ -1127,7 +1126,7 @@ ir::Statement *Parser::ParseSwitchStatement()
 
 void Parser::ReportIllegalNewLineErrorAfterThrow()
 {
-    LogError(diagnostic::ILLEGAL_NEW_LINE);
+    LogError(diagnostic::NEWLINE_AFTER_THROW);
 }
 
 ir::Statement *Parser::ParseThrowStatement()
@@ -1161,7 +1160,7 @@ ir::CatchClause *Parser::ParseCatchClause()
     ir::Expression *param = ParseCatchParam();
 
     if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {"{", lexer::TokenToString(lexer_->GetToken().Type())});
+        LogError(diagnostic::TOKEN_MISMATCH, {"{", lexer::TokenToString(lexer_->GetToken().Type())});
     }
 
     ir::BlockStatement *catchBlock = ParseBlockStatement();
@@ -1283,7 +1282,7 @@ ir::Identifier *Parser::ParseNamedExport(lexer::Token *exportedToken)
 {
     if (exportedToken->Type() != lexer::TokenType::LITERAL_IDENT) {
         // test exists for js and ts extensions
-        LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+        LogError(diagnostic::EXPECTED_IDENTIFIER);
         exportedToken->SetTokenType(lexer::TokenType::LITERAL_IDENT);
         exportedToken->SetTokenStr(ERROR_LITERAL);
     }
@@ -1302,7 +1301,7 @@ ir::Identifier *Parser::ParseNamedExport(lexer::Token *exportedToken)
 ir::Identifier *Parser::ParseNamedImport(lexer::Token *importedToken)
 {
     if (importedToken->Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+        LogError(diagnostic::EXPECTED_IDENTIFIER);
         importedToken->SetTokenType(lexer::TokenType::LITERAL_IDENT);
         importedToken->SetTokenStr(ERROR_LITERAL);
     }

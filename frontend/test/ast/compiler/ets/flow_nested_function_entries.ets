@@ -31,10 +31,10 @@ function tail(): void {
 }
 function main(): void {}
 
-/* @@@ missing Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
-/* @@@ empty Error Semantic error ESE57199: Lambda with a non-void return type must return a value. */
+/* @@@ missing Error Semantic error ESE0103: This function must return a value. */
+/* @@@ empty Error Semantic error ESE57199: This lambda must return a value. */
 
 /* @@@ tail Warning Warning W0026: Unreachable statement. */
-/* @@@ tailBody Error Semantic error ESE57199: Lambda with a non-void return type must return a value. */
+/* @@@ tailBody Error Semantic error ESE57199: This lambda must return a value. */
 
 /* @@? 24:16 Warning Warning W0026: Unreachable statement. */

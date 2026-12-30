@@ -41,8 +41,8 @@ class TestClass {
 
 @anno
 let topLevelVar: number = 1;
-/* @@? 16:112 Error Semantic error ESE263981: Annotation target 'VARIABLE' is duplicated. */
-/* @@? 16:140 Error Semantic error ESE263981: Annotation target 'CLASS_GETTER' is duplicated. */
-/* @@? 21:2 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS. It is only allowed on: VARIABLE, CLASS_GETTER, CLASS_SETTER. */
-/* @@? 24:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_FIELD. It is only allowed on: VARIABLE, CLASS_GETTER, CLASS_SETTER. */
-/* @@? 28:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_METHOD. It is only allowed on: VARIABLE, CLASS_GETTER, CLASS_SETTER. */
+/* @@? 16:112 Error Semantic error ESE263981: Duplicate annotation target 'VARIABLE'. */
+/* @@? 16:140 Error Semantic error ESE263981: Duplicate annotation target 'CLASS_GETTER'. */
+/* @@? 21:2 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS'. Allowed targets are VARIABLE, CLASS_GETTER, CLASS_SETTER. */
+/* @@? 24:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_FIELD'. Allowed targets are VARIABLE, CLASS_GETTER, CLASS_SETTER. */
+/* @@? 28:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_METHOD'. Allowed targets are VARIABLE, CLASS_GETTER, CLASS_SETTER. */

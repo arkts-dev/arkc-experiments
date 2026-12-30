@@ -19,4 +19,4 @@ let arr : Object[] | null = [new Object(), new A()];
 let elem : Object | undefined = /* @@ label */arr[0];
 
 
-/* @@@ label Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ label Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

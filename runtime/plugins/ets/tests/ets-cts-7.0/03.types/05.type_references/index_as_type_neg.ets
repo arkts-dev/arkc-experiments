@@ -16,7 +16,7 @@
  /*---
  desc: Using indexed access types as type
  tags: [negative, compile-only]
- expected_out: "Syntax error ESY49888: Indexed access types are not supported."
+ expected_out: "Syntax error ESY49888: ArkTS does not support indexed access types."
  ---*/
 
 class CC {

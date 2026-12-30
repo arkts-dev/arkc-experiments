@@ -18,4 +18,4 @@ function main() {
   [a, 1, b] = [1, 2, 3];
 }
 
-/* @@? 18:3 Error Syntax error ESY0204: Invalid left-hand side in array destructuring pattern. */
+/* @@? 18:3 Error Syntax error ESY0204: Invalid assignment target in array destructuring. */

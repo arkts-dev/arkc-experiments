@@ -26,4 +26,4 @@ function main(): void {
 }
 
 
-/* @@? 25:9 Error Semantic error ESE0207: 'Blue' is a static property of 'Color' */
+/* @@? 25:9 Error Semantic error ESE0207: 'Blue' is a static member of 'Color'. */

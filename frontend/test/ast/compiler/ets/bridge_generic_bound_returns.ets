@@ -62,8 +62,8 @@ function main() {
 }
 
 /* @@? 17:34 Error Semantic error ESE150729: Method 'read' in 'Derived' must have the same type parameter constraints as the method in 'Base'. */
-/* @@? 19:41 Error Semantic error ESE0190: Implementation is not abstract and does not override abstract method read<T>(): T in Base */
+/* @@? 19:41 Error Semantic error ESE0190: 'Implementation' must implement abstract method 'read<T>(): T' from 'Base'. */
 /* @@? 20:9 Error Semantic error ESE150729: Method 'read' in 'Implementation' must have the same type parameter constraints as the method in 'Base'. */
 /* @@? 43:45 Error Semantic error ESE150729: Method 'read' in 'Derived' must have the same type parameter constraints as the method in 'Base'. */
-/* @@? 44:44 Error Semantic error ESE0190: Reader is not abstract and does not override abstract method read<T>(value: T): T in Base */
+/* @@? 44:44 Error Semantic error ESE0190: 'Reader' must implement abstract method 'read<T>(value: T): T' from 'Base'. */
 /* @@? 45:13 Error Semantic error ESE150729: Method 'read' in 'Reader' must have the same type parameter constraints as the method in 'Base'. */

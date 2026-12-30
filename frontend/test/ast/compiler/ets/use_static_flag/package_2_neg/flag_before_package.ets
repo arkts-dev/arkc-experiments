@@ -21,5 +21,5 @@ import {A as A} from "../export1.ets"
 import {B as B} from "../export2.ets"
 
 
-/* @@? 20:1 Error Syntax error ESY0226: Import declarations can only be used on the top level and before any other declaration, top level statement or directive. */
-/* @@? 21:1 Error Syntax error ESY0226: Import declarations can only be used on the top level and before any other declaration, top level statement or directive. */
+/* @@? 20:1 Error Syntax error ESY0226: Imports must be at the top level, before other declarations, statements and directives. */
+/* @@? 21:1 Error Syntax error ESY0226: Imports must be at the top level, before other declarations, statements and directives. */

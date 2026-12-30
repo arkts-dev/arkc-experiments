@@ -24,4 +24,4 @@ class Mixed {
     }
 }
 
-/* @@? 17:5 Error Semantic error ESE292623: An explicit return type is required for recursive function 'result'. */
+/* @@? 17:5 Error Semantic error ESE292623: Recursive function 'result' requires an explicit return type. */

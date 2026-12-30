@@ -18,6 +18,6 @@ import A C, X as D} from 'z';
 interface D {
     f : nuted
 
-/* @@? 16:10 Error Syntax error ESY0228: Unexpected token, expected 'from'. */
+/* @@? 16:10 Error Syntax error ESY0228: Expected 'from'. */
 /* @@? 19:9 Error Semantic error ESE0371: Cannot find type 'nuted'. */
-/* @@? 24:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */
+/* @@? 24:1 Error Syntax error ESY0228: Expected '}'. */

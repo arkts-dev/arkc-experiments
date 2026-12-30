@@ -22,4 +22,4 @@ function write(value: readonly Array<int> | Other): void {
     }
 }
 
-/* @@@ write Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
+/* @@@ write Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */

@@ -162,7 +162,7 @@ static void CheckAndSetVariableReference(Binder *varBinder, ir::Identifier *iden
                                          ark::es2panda::varbinder::Variable *resVar)
 {
     if (IsInStaticMember(ident) && !IsInStaticMember(resVar->Declaration()->Node())) {
-        varBinder->ThrowError(ident->Start(), diagnostic::STATIC_METHOD_CANNOT_REFERENCE_CLASS_TYPE, {ident->Name()});
+        varBinder->ThrowError(ident->Start(), diagnostic::ENCLOSING_TYPE_PARAMETER_IN_STATIC_MEMBER, {ident->Name()});
         CreateDummyVariable(varBinder, ident);
         return;
     }
@@ -676,9 +676,9 @@ void Binder::ThrowRedeclarationError(const lexer::SourcePosition &pos, const Var
                                                                         : "Variable";
 
     if (variable->Declaration()->Type() == var->Declaration()->Type()) {
-        ThrowError(pos, diagnostic::REDEFINITION, {type, localName});
+        ThrowError(pos, diagnostic::DUPLICATE_IMPORTED_DECLARATION, {type, localName});
     } else {
-        ThrowError(pos, diagnostic::REDEFINITION_DIFF_TYPE, {type, localName});
+        ThrowError(pos, diagnostic::IMPORT_DECLARATION_KIND_CONFLICT, {type, localName});
     }
 }
 
@@ -846,12 +846,12 @@ bool Binder::ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *
 {
     if (ir::IsDefaultExported(node) && !ir::IsExported(declNode) &&
         imported != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
-        ThrowError(import->Start(), diagnostic::DEFAULT_EXPORT_DIRECT_IMPORTED);
+        ThrowError(import->Start(), diagnostic::DEFAULT_EXPORT_AS_NAMED_IMPORT);
         return false;
     }
     if (!ir::IsExported(node) && !ir::IsDefaultExported(node) && !ir::HasExportAlias(node) &&
         !node->IsImportSpecifier() && !node->IsImportNamespaceSpecifier() && !node->IsResolvedImportDeclaration()) {
-        ThrowError(import->Start(), diagnostic::IMPORTED_NOT_EXPORTED, {imported});
+        ThrowError(import->Start(), diagnostic::IMPORT_OF_UNEXPORTED_NAME, {imported});
         return false;
     }
     return true;
@@ -865,7 +865,7 @@ bool Binder::DetectNameConflict(const util::StringView localName, Variable *cons
     }
 
     if (var->Declaration()->IsFunctionDecl() && otherVar->Declaration()->IsFunctionDecl()) {
-        ThrowError(local->Start(), diagnostic::OVERLOADED_FUNCS_MUST_BE_IN_SAME_SCOPE);
+        ThrowError(local->Start(), diagnostic::OVERLOADS_IN_DIFFERENT_SCOPES);
         return true;
     }
 
@@ -883,7 +883,7 @@ void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::Res
 {
     auto imported = importSpecifier->Imported()->Name();
     if (var == nullptr) {
-        ThrowError(importSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
+        ThrowError(importSpecifier->Start(), diagnostic::IMPORTED_NAME_NOT_FOUND, {imported});
         return;
     }
 
@@ -896,14 +896,14 @@ void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::Res
 
     if (var->Declaration()->Node()->IsAnnotationDeclaration() &&
         var->Declaration()->Node()->AsAnnotationDeclaration()->GetBaseName()->Name() != local->Name()) {
-        ThrowError(import->Start(), diagnostic::IMPORT_RENAMES_ANNOTATION, {var->Declaration()->Name()});
+        ThrowError(import->Start(), diagnostic::RENAMED_ANNOTATION, {var->Declaration()->Name()});
         return;
     }
 
     // A selective export does not expose the original spelling.
     if (exportNode == nullptr && ir::HasExportAlias(var->Declaration()->Node()) &&
         !ir::IsExported(var->Declaration()->Node())) {
-        ThrowError(importSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
+        ThrowError(importSpecifier->Start(), diagnostic::IMPORTED_NAME_NOT_FOUND, {imported});
         return;
     }
     InstallImport(local, var);
@@ -936,7 +936,7 @@ void Binder::BindDefaultImport(parser::Program *importedProgram, ir::ImportDefau
         InstallImport(local, var);
         return;
     }
-    ThrowError(import->Start(), diagnostic::DEFAULT_IMPORT_NOT_FOUND);
+    ThrowError(import->Start(), diagnostic::MISSING_DEFAULT_EXPORT);
 }
 
 parser::Program *Binder::GetExternalProgram(const ir::ResolvedImportDeclaration *import)
@@ -946,7 +946,7 @@ parser::Program *Binder::GetExternalProgram(const ir::ResolvedImportDeclaration 
     }
     auto importee = GetContext()->parser->GetImportPathManager()->SearchResolved(import->ImportInfo());
     if (importee == nullptr) {
-        ThrowError(import->Start(), diagnostic::IMPORT_NOT_FOUND_2, {import->ResolvedSource()});
+        ThrowError(import->Start(), diagnostic::IMPORTED_MODULE_NOT_FOUND, {import->ResolvedSource()});
     }
     return importee;
 }
@@ -1091,7 +1091,7 @@ static void CheckModuleNames(Binder *binder)
     externalDecls->Visit([&modules](auto *program) { modules.insert(program->ModuleName()); });
     const auto check = [&](util::StringView name, const ir::Identifier *id) {
         if (modules.count(name.Utf8()) != 0 || sources.Find(name.Utf8()) != nullptr) {
-            binder->ThrowError(id->Start(), diagnostic::ID_REDECLARED, {name});
+            binder->ThrowError(id->Start(), diagnostic::IDENTIFIER_REDECLARED, {name});
         }
     };
     const auto checkTable = [&](const RecordTable &table) {
@@ -1145,7 +1145,7 @@ GlobalScope *Binder::BuildPrelude()
         auto add = [&](util::StringView name) {
             auto *variable = ExportLookup(this).Find(program, name).first;
             if (variable == nullptr) {
-                ThrowError(program->Ast()->Start(), diagnostic::IMPORT_NOT_FOUND, {name});
+                ThrowError(program->Ast()->Start(), diagnostic::IMPORTED_NAME_NOT_FOUND, {name});
                 return;
             }
             scope->InsertForeignBinding(compiler::ArkruntimeImportName(name, Allocator()), variable);
@@ -1301,7 +1301,7 @@ static void RecordExport(Binder *binder, ExportBindings &exported, const ir::Ide
         return;
     }
     if (variable->Declaration()->IsAnnotationDecl() && variable->Declaration()->Name() != name->Name()) {
-        binder->ThrowError(name->Start(), diagnostic::IMPORT_RENAMES_ANNOTATION, {variable->Declaration()->Name()});
+        binder->ThrowError(name->Start(), diagnostic::RENAMED_ANNOTATION, {variable->Declaration()->Name()});
         return;
     }
     auto [it, inserted] = exported.emplace(name->Name(), variable);
@@ -1312,7 +1312,7 @@ static void RecordExport(Binder *binder, ExportBindings &exported, const ir::Ide
     if (!SameExport(binder, it->second, variable)) {
         binder->ThrowError(name->Start(), diagnostic::AMBIGUOUS_EXPORT, {spelling});
     } else {
-        binder->GetContext()->diagnosticEngine->LogDiagnostic(diagnostic::DUPLICATE_EXPORT_ALIASES,
+        binder->GetContext()->diagnosticEngine->LogDiagnostic(diagnostic::DUPLICATE_EXPORT,
                                                               util::DiagnosticMessageParams {spelling}, name->Start());
     }
 }
@@ -1355,7 +1355,8 @@ void Binder::ExportLookup::ValidateForwarded(ExportBindings &exported, ir::Resol
         auto *name = spec->AsImportSpecifier()->Local();
         auto [var, alias] = Find(binder->GetExternalProgram(edge), imported->Name());
         if (var == nullptr) {
-            binder->ThrowError(imported->Start(), diagnostic::EXPORT_INCORRECT, {ExportSpelling(imported->Name())});
+            binder->ThrowError(imported->Start(), diagnostic::MISSING_REEXPORT_TARGET,
+                               {ExportSpelling(imported->Name())});
             continue;
         }
         auto *node = var->Declaration()->Node();
@@ -1413,7 +1414,7 @@ void Binder::ValidateExports()
             }
             auto *local = FindModuleBinding(Program(), name);
             if (local == nullptr || !ir::IsExported(local->Declaration()->Node())) {
-                ThrowError(edge->Start(), diagnostic::ALREADY_EXPORTED, {name});
+                ThrowError(edge->Start(), diagnostic::AMBIGUOUS_WILDCARD_REEXPORT, {name});
             }
         }
     }

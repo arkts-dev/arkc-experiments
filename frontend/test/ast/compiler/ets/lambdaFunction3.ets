@@ -19,4 +19,4 @@ function foo(): void {
     }
 }
 
-/* @@@ label Error Semantic error ESE0318: Type '((p1: Int) => undefined)' cannot be assigned to type '((p1: String) => undefined)' */
+/* @@@ label Error Semantic error ESE0318: Type '((p1: Int) => undefined)' is not assignable to type '((p1: String) => undefined)'. */

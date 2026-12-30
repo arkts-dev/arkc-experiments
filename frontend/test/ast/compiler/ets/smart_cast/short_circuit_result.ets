@@ -27,5 +27,5 @@ function callables(fn: () => void, flag: boolean): void {
     either = /* @@ flag */flag;
 }
 
-/* @@@ fn Error Semantic error ESE0318: Type '(() => undefined)' cannot be assigned to type 'Boolean' */
-/* @@@ flag Error Semantic error ESE0318: Type 'Boolean' cannot be assigned to type '(() => undefined)' */
+/* @@@ fn Error Semantic error ESE0318: Type '(() => undefined)' is not assignable to type 'Boolean'. */
+/* @@@ flag Error Semantic error ESE0318: Type 'Boolean' is not assignable to type '(() => undefined)'. */

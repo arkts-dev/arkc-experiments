@@ -23,7 +23,7 @@ let a = {
 /* @@? 18:8 Error Syntax error ESY0227: Unexpected token 'a'. */
 /* @@? 18:9 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 19:1 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@? 16:9 Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@? 16:9 Error Semantic error ESE0062: An object literal requires a target type. */
 /* @@? 17:11 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 17:11 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
-/* @@? 18:5 Error Syntax error ESY0224: Identifier expected, got '...'. */
+/* @@? 17:11 Error Syntax error ESY0229: Expected ',' or ']'. */
+/* @@? 18:5 Error Syntax error ESY0224: Expected an identifier, got '...'. */

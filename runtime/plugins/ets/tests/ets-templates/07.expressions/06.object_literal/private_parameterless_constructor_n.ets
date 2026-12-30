@@ -17,7 +17,7 @@
 desc: Compilation error if constructor is not accessible
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0139: Signature constructor(): undefined is not visible here.
+    Semantic error ESE0139: Signature 'constructor(): undefined' is not accessible here.
 ---*/
 
 class MyClass {

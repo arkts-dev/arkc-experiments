@@ -102,4 +102,4 @@ cases:
           let i1: I1 = ((): I1 => new A)()
           let v = i1.foo(1)
       expected_out: |-
-          Semantic error ESE0087: Property 'foo' does not exist on type 'I1'
+          Semantic error ESE0087: Property 'foo' does not exist on type 'I1'.

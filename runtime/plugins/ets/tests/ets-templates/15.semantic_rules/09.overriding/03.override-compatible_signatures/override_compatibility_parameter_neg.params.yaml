@@ -28,7 +28,7 @@ cases:
           }
       params: different number of type parameters
       expected_out: |-
-        "Semantic error ESE0136: Method foo<J>(i: J): undefined in Derived<T> not overriding any method"
+        "Semantic error ESE0136: Method 'foo<J>(i: J): undefined' in 'Derived<T>' does not override any method."
 
     - base: |-
           class Base {
@@ -81,7 +81,7 @@ cases:
           }
       params: different number of type parameters
       expected_out: |-
-        "Semantic error ESE0136: Method foo<J>(i: J, j: J): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo<J>(i: J, j: J): undefined' in 'Derived' does not override any method."
 
     # TYPE PARAMETER, RETURN TYPE
     - base: |-
@@ -116,4 +116,4 @@ cases:
           }
       params: override-incompatible constraints (covariance)
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'X', incompatible with the base method 'Base.foo' returning 'Y'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'X'. Base method 'Base.foo' requires a return type compatible with 'Y'."

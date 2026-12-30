@@ -837,7 +837,7 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         auto const &allocations = ctx->varbinder->GetContext()->loweredAllocations;
         auto it = allocations.find(value);
         if (it == allocations.end() || it->second == nullptr || !ctx->resolving.insert(value).second) {
-            ctx->checker->LogError(diagnostic::POSTCOND_FAILED, {"missing or cyclic typed allocation"},
+            ctx->checker->LogError(diagnostic::POSTCONDITION_FAILED, {"missing or cyclic typed allocation"},
                                    value->origin->Start());
             return values.CreateTrap();
         }
@@ -1077,7 +1077,7 @@ static bool LowerBody(UnboxContext *ctx, ir::ScriptFunction *function)
         return false;
     }
     if (!tir::Body::Publish(context, function, std::move(code))) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
+        checker->LogError(diagnostic::POSTCONDITION_FAILED, {"typed function body"}, function->Start());
         return false;
     }
     return true;

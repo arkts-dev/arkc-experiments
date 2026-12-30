@@ -34,11 +34,11 @@ function main() {
     let fourth: Holder = { item: { c: 6 } };
 }
 
-/* @@@ label1 Error Semantic error ESE4002: Cannot assign to a readonly field a */
-/* @@@ label2 Error Semantic error ESE4002: Cannot assign to a readonly field b */
-/* @@@ label3 Error Semantic error ESE4002: Cannot assign to a readonly field a */
-/* @@@ label4 Error Semantic error ESE4002: Cannot assign to a readonly field b */
-/* @@@ label5 Error Semantic error ESE4002: Cannot assign to a readonly field a */
-/* @@@ label6 Error Semantic error ESE4002: Cannot assign to a readonly field b */
-/* @@@ label7 Error Semantic error ESE4002: Cannot assign to a readonly field a */
-/* @@@ label8 Error Semantic error ESE4002: Cannot assign to a readonly field b */
+/* @@@ label1 Error Semantic error ESE4002: Cannot assign to readonly field 'a'. */
+/* @@@ label2 Error Semantic error ESE4002: Cannot assign to readonly field 'b'. */
+/* @@@ label3 Error Semantic error ESE4002: Cannot assign to readonly field 'a'. */
+/* @@@ label4 Error Semantic error ESE4002: Cannot assign to readonly field 'b'. */
+/* @@@ label5 Error Semantic error ESE4002: Cannot assign to readonly field 'a'. */
+/* @@@ label6 Error Semantic error ESE4002: Cannot assign to readonly field 'b'. */
+/* @@@ label7 Error Semantic error ESE4002: Cannot assign to readonly field 'a'. */
+/* @@@ label8 Error Semantic error ESE4002: Cannot assign to readonly field 'b'. */

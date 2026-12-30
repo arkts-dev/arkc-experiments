@@ -21,7 +21,7 @@ name: Export With Rename
 tags:
 - compile-only
 - negative
-expected_out: "Semantic error ESE0351: Variable 'MyAnnotationToExport' has already been declared."
+expected_out: "Semantic error ESE0351: The name 'MyAnnotationToExport' is already declared in this scope."
 ---*/
 
 @interface MyAnnotationToExport {}

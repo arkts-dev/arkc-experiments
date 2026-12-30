@@ -18,4 +18,4 @@ class C { o: object }
 class D { z: number }
 let x: C | D = /* @@ label1 */{ o : zzz }
 
-/* @@@ label1 Error Semantic error ESE0063: Target type for class composite needs to be an object type, found 'C|D' */
+/* @@@ label1 Error Semantic error ESE0063: Expected an object type for this object literal, got 'C|D'. */

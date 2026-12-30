@@ -20,8 +20,8 @@ function_decls:
               if (flag) return true
           }
       expected_out: |-
-          Semantic error ESE0091: Type 'Boolean' is not compatible
-          with the enclosing method's return type 'undefined|Double'
+          Semantic error ESE0091: Cannot return a value of type 'Boolean' where 'undefined|Double' is required.
+
 
     # function: number | undefined, returns value
     - decl: |-
@@ -29,8 +29,8 @@ function_decls:
               return false
           }
       expected_out: |-
-          Semantic error ESE0091: Type 'Boolean' is not compatible
-          with the enclosing method's return type 'Double|undefined'
+          Semantic error ESE0091: Cannot return a value of type 'Boolean' where 'Double|undefined' is required.
+
 
     # lambda: undefined | int, returns value
     - decl: |-
@@ -38,8 +38,8 @@ function_decls:
               return "abc"
           }
       expected_out: |-
-          Semantic error ESE0091: Type '\"abc\"' is not compatible with
-          the enclosing method's return type 'undefined|Int'
+          Semantic error ESE0091: Cannot return a value of type '\"abc\"' where 'undefined|Int' is required.
+
 
     # lambda: undefined | boolean, returns value on one path
     - decl: |-
@@ -50,8 +50,8 @@ function_decls:
               }
           }
       expected_out: |-
-          Semantic error ESE0091: Type 'Int' is not compatible
-          with the enclosing method's return type 'undefined|Boolean'
+          Semantic error ESE0091: Cannot return a value of type 'Int' where 'undefined|Boolean' is required.
+
 
     # class instance method: int | undefined, returns value on one path
     - decl: |-
@@ -63,5 +63,4 @@ function_decls:
               }
           }
       expected_out: |-
-          Semantic error ESE0091: Type 'Float' is not compatible
-          with the enclosing method's return type 'Int|undefined'
+          Semantic error ESE0091: Cannot return a value of type 'Float' where 'Int|undefined' is required.

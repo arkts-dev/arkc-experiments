@@ -18,7 +18,7 @@
 }
 
 
-/* @@? 17:5 Error Syntax error ESY0316: Hard keyword 'class' cannot be used as identifier */
+/* @@? 17:5 Error Syntax error ESY0316: The keyword 'class' cannot be used as an identifier. */
 /* @@? 17:11 Error Syntax error ESY1111: Missing type annotation for 'A'. */
-/* @@? 17:12 Error Syntax error ESY0224: Identifier expected, got '{'. */
+/* @@? 17:12 Error Syntax error ESY0224: Expected an identifier, got '{'. */
 /* @@? 18:1 Error Syntax error ESY0227: Unexpected token '}'. */

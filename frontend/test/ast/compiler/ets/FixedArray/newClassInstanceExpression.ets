@@ -25,4 +25,4 @@ function main(): int {
 }
 
 
-/* @@@ label Error Semantic error ESE0070: 'fun' type does not exist. */
+/* @@@ label Error Semantic error ESE0070: Type 'fun' does not exist. */

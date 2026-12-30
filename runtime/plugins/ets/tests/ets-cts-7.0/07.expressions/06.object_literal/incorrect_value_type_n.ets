@@ -17,7 +17,7 @@
 desc: Compilation error with incorrect value type
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0319: Type '"30"' is not compatible with type 'Int' at property 'age'
+    Semantic error ESE0319: Type '"30"' is not assignable to type 'Int' for property 'age'.
 ---*/
 
 class Person {

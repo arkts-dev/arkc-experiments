@@ -17,6 +17,6 @@
 /* @@ label */fuzzz./* @@ label2 */@@/* @@ label3 */@@
 
 
-/* @@@ label Error Semantic error ESE0143: Unresolved reference fuzzz */
+/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'fuzzz'. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token '@@'. */
 /* @@@ label3 Error Syntax error ESY0227: Unexpected token '@@'. */

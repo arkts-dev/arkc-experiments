@@ -16,4 +16,4 @@
 import {default/* @@ label */} from /* @@ label1 */"./modules/class_default_module.ets"/* @@ label2 */;
 
 
-/* @@@ label Error Syntax error ESY0095: Unexpected token, expected 'as'. */
+/* @@@ label Error Syntax error ESY0095: Expected 'as'. */

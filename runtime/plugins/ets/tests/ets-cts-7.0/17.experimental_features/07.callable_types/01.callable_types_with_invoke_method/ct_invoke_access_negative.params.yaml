@@ -24,7 +24,7 @@ cases:
       use: |-
           arktest.assertEQ(C(), 'abc')
       expected: |-
-          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\")
+          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\").
 #1
     - decl: |-
           // protected invoke from another class method
@@ -39,7 +39,7 @@ cases:
       use: |-
           arktest.assertEQ(new C().meth(), 'abcabc')
       expected: |-
-          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\")
+          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\").
 #2
     - decl: |-
           // private invoke from subclass invoke
@@ -77,7 +77,7 @@ cases:
       use: |-
           B()
       expected: |-
-          Semantic error ESE170021: Static members cannot reference class type parameters 'T'
+          Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'.
 
 #5
     - decl: |-

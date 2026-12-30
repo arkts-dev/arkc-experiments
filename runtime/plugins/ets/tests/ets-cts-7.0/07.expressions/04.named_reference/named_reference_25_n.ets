@@ -19,7 +19,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0143: Unresolved reference A
+    Semantic error ESE0143: Cannot resolve name 'A'.
 ---*/
 
 function main(): void {

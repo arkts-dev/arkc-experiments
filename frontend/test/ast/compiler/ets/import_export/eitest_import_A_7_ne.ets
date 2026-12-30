@@ -19,4 +19,4 @@ function main(){
     let a :A = new A()
 }
 
-/* @@? 16:1 Error Semantic error ESE0358: Cannot find default imported element in the target */
+/* @@? 16:1 Error Semantic error ESE0358: The imported module has no default export. */

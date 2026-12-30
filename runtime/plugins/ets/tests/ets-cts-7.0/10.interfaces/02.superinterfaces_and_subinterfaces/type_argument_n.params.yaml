@@ -32,7 +32,7 @@ cases:
 
   - doc: Generic parameter restriction is applied to instance method call
     error: |-
-      "Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'A'. Expected 'B'."
     decl: |-
       class A {
         f: int = 9
@@ -50,7 +50,7 @@ cases:
 
   - doc: Incorrect number of generic parameters used (lower than expected)
     error: |-
-      "Semantic error ESE0171: Type 'I<T,G>' has 2 number of type parameters, but 1 type arguments were provided."
+      "Semantic error ESE0171: Expected 2 type arguments for type 'I<T,G>', got 1."
     decl: |-
       interface I<T, G> {}
       function main() {
@@ -68,7 +68,7 @@ cases:
 
   - doc: Incorrect number of generic parameters used (zero)
     error: |-
-      "Semantic error ESE0171: Type 'I<T,G>' has 2 number of type parameters, but 0 type arguments were provided."
+      "Semantic error ESE0171: Expected 2 type arguments for type 'I<T,G>', got 0."
     decl: |-
       interface I<T, G> {}
       function main() {
@@ -77,7 +77,7 @@ cases:
 
   - doc: Incorrect number of generic parameters used (more than expected)
     error: |-
-      "Semantic error ESE0171: Type 'I<T>' has 1 number of type parameters, but 2 type arguments were provided."
+      "Semantic error ESE0171: Expected 1 type argument for type 'I<T>', got 2."
     decl: |-
       interface I<T> {}
       function main() {

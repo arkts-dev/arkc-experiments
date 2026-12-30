@@ -26,4 +26,4 @@
 }
 
 
-/* @@? 22:2 Error Semantic error ESE0006: Only standard annotations are allowed to be applied on annotations. */
+/* @@? 22:2 Error Semantic error ESE0006: Only standard annotations can be applied to an annotation declaration. */

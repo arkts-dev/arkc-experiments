@@ -21,5 +21,5 @@ class A<CTE> {
 
 arktest.assertEQ(A.bypass(1), 1)
 
-/* @@? 17:25 Error Semantic error ESE170021: Static members cannot reference class type parameters 'CTE' */
-/* @@? 17:31 Error Semantic error ESE170021: Static members cannot reference class type parameters 'CTE' */
+/* @@? 17:25 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'CTE'. */
+/* @@? 17:31 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'CTE'. */

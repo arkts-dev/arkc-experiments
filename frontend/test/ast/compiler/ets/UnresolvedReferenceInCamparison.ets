@@ -19,6 +19,6 @@ function main() : void {
 }
 
 
-/* @@@ label Error Semantic error ESE0143: Unresolved reference a */
-/* @@@ label1 Error Semantic error ESE0143: Unresolved reference b */
-/* @@@ label2 Error Semantic error ESE0143: Unresolved reference hehe */
+/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'a'. */
+/* @@@ label1 Error Semantic error ESE0143: Cannot resolve name 'b'. */
+/* @@@ label2 Error Semantic error ESE0143: Cannot resolve name 'hehe'. */

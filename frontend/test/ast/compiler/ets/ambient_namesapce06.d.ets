@@ -26,4 +26,4 @@ namespace MySpace{
 /* @@? 16:11 Error Semantic error ESE0369: Identifier 'MySpace' has already been declared. */
 /* @@? 22:19 Error Syntax error ESY0230: Expected '{', got '.'. */
 /* @@? 22:20 Error Syntax error ESY1111: Missing type annotation for 'ClassAuthor'. */
-/* @@? 22:32 Error Syntax error ESY0224: Identifier expected, got '{'. */
+/* @@? 22:32 Error Syntax error ESY0224: Expected an identifier, got '{'. */

@@ -21,4 +21,4 @@ class B extends C {
     override num: number = 2
 }
 
-/* @@? 21:14 Error Semantic error ESE49702: The 'override' modifier is invalid here because the base class 'C' does not declare this member. */
+/* @@? 21:14 Error Semantic error ESE49702: The base class 'C' has no corresponding field to override. */

@@ -21,5 +21,5 @@ class MyClass {
     public foo(): void {}
 }
 
-/* @@? 17:26 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
-/* @@? 21:24 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
+/* @@? 17:26 Error Syntax error ESY0331: An ambient declaration cannot include an implementation. */
+/* @@? 21:24 Error Syntax error ESY0331: An ambient declaration cannot include an implementation. */

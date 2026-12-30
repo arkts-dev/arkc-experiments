@@ -29,5 +29,5 @@ type TypeAlias = number;
 
 @anno
 let topLevelVar: number = 1;
-/* @@? 16:102 Error Semantic error ESE263981: Annotation target 'TYPE' is duplicated. */
-/* @@? 22:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on CLASS_FIELD. It is only allowed on: VARIABLE, TYPE, TYPE_ALIAS. */
+/* @@? 16:102 Error Semantic error ESE263981: Duplicate annotation target 'TYPE'. */
+/* @@? 22:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'CLASS_FIELD'. Allowed targets are VARIABLE, TYPE, TYPE_ALIAS. */

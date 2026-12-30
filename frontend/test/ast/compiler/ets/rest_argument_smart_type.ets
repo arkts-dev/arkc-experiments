@@ -24,4 +24,4 @@ function foo(x: number | undefined): number {
   return Math.min(/* @@ label2 */s, m, C2);
 }
 
-/* @@@ label2 Error Semantic error ESE0323: Type 'undefined' is not compatible with rest parameter type 'Double' at index 1 */
+/* @@@ label2 Error Semantic error ESE0323: Argument 1 has type 'undefined'. Expected 'Double' for the rest parameter. */

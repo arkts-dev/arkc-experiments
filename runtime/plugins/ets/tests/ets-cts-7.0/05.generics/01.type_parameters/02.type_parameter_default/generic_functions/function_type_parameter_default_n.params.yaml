@@ -27,32 +27,32 @@ cases:
   - parametrize:
       T = SomeType, U
     stdout: |-
-      "Syntax error ESY0179: Required type parameters may not follow optional type parameters."
+      "Syntax error ESY0179: A required type parameter cannot follow an optional type parameter."
   #3
   - parametrize:
       T = 10
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   #4
   - parametrize:
       T = true
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   #5
   - parametrize:
       T = Base<T>
     stdout: |-
-      "Semantic error ESE0183: Type Parameter T should be defined before use."
+      "Semantic error ESE0183: Type parameter 'T' must be declared before it is used."
   #6
   - parametrize:
       T1, T2 = SomeType, T3
     stdout: |-
-      "Syntax error ESY0179: Required type parameters may not follow optional type parameters."
+      "Syntax error ESY0179: A required type parameter cannot follow an optional type parameter."
   #7
   - parametrize:
       T1 = T2, T2 = T1
     stdout: |-
-      "Semantic error ESE0183: Type Parameter T2 should be defined before use."
+      "Semantic error ESE0183: Type parameter 'T2' must be declared before it is used."
   #8
   - parametrize:
       in T1, out U
@@ -66,4 +66,4 @@ cases:
     main: |
       foo<string>(1)
     stdout: |-
-      "Semantic error ESE0046: Type 'Int' is not compatible with type 'undefined|String' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'undefined|String'."

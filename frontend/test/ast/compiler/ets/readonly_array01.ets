@@ -19,4 +19,4 @@ function main() {
     v[0] = []  // CTE
 }
 
-/* @@? 19:5 Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter  */
+/* @@? 19:5 Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.  */

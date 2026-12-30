@@ -18,5 +18,5 @@
 "
 
 
-/* @@? 16:1 Error Syntax error ESY0265: Newline is not allowed in strings */
-/* @@? 18:1 Error Syntax error ESY0265: Newline is not allowed in strings */
+/* @@? 16:1 Error Syntax error ESY0265: A string literal cannot contain an unescaped line break. */
+/* @@? 18:1 Error Syntax error ESY0265: A string literal cannot contain an unescaped line break. */

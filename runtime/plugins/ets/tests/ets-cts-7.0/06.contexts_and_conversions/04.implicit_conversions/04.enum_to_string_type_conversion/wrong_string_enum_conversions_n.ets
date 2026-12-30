@@ -18,7 +18,7 @@
 /*---
 desc: A value of enumeration type with string constants is converted to type string or to a union type that contains type string
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0318: Type 'Enm' cannot be assigned to type '{{type}}'"
+expected_out: "Semantic error ESE0318: Type 'Enm' is not assignable to type '{{type}}'."
 ---*/
 enum Enm { First = "a", Second = "b", Third = "c" }
 

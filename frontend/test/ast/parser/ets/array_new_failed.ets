@@ -18,4 +18,4 @@ function foo(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Int' at index 1 */
+/* @@@ label Error Semantic error ESE0046: Array length has type 'Double'. Expected 'Int'. */

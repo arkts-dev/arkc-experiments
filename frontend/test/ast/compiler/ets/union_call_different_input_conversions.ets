@@ -26,5 +26,5 @@ function member(value: NumericInput | ObjectInput): Object {
     return /* @@ member */value.read(Value.One);
 }
 
-/* @@@ variable Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ member Error Semantic error ESE0244: Member type must be the same for all union objects. */
+/* @@@ variable Error Semantic error ESE0244: The member must have the same type in every member of the union. */
+/* @@@ member Error Semantic error ESE0244: The member must have the same type in every member of the union. */

@@ -15,16 +15,16 @@
 modifiers:
 #0
   - mod: "abstract"
-    expected: "Semantic error ESE0047: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier."
+    expected: "Semantic error ESE0047: An abstract method cannot be 'private', 'override', 'static', 'final' or 'native'."
 #1
   - mod: "override"
-    expected: "Semantic error ESE0077: Invalid method modifier(s): a static method can't have abstract, final or override modifier."
+    expected: "Semantic error ESE0077: A static method cannot be 'abstract', 'final' or 'override'."
 #2
   - mod: "open"
-    expected: "Syntax error ESY0121: Field type annotation expected."
+    expected: "Syntax error ESY0121: Expected a field type annotation."
 #3
   - mod: "synchronized"
-    expected: "Syntax error ESY0121: Field type annotation expected."
+    expected: "Syntax error ESY0121: Expected a field type annotation."
 #4
   - mod: "final"
-    expected: "Semantic error ESE0048: Invalid method modifier(s): a final method can't have abstract or static modifier."
+    expected: "Semantic error ESE0048: A final method cannot be 'abstract' or 'static'."

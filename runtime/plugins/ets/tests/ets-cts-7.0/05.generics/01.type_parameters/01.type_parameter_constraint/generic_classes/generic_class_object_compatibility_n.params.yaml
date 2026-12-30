@@ -47,4 +47,4 @@ cases:
       function main() {
           new C<number>(42)
       }
-    expected_error: "Semantic error ESE0318: Type 'T' cannot be assigned to type 'Object'"
+    expected_error: "Semantic error ESE0318: Type 'T' is not assignable to type 'Object'."

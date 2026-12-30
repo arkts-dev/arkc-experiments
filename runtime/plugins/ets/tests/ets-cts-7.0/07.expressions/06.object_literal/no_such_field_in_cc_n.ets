@@ -17,7 +17,7 @@
 desc: Compilation error when using an inaccessible field
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0065: type Friend has no property named surname
+    Semantic error ESE0065: Type 'Friend' has no property named 'surname'.
 ---*/
 
 class Friend {

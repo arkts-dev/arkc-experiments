@@ -19,4 +19,4 @@ function main(): void {
     reflect.internals;
 }
 
-/* @@? 19:13 Error Semantic error ESE0087: Property 'internals' does not exist on type 'reflect' */
+/* @@? 19:13 Error Semantic error ESE0087: Property 'internals' does not exist on type 'reflect'. */

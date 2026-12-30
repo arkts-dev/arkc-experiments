@@ -18,7 +18,7 @@ desc: >-
     For interface Proc<in T, out S> with hierarchy HD -> HE -> HF, Proc<HF,HD> is not a subtype of
     Proc<HE,HD>: contravariant T requires HF>:HE which is false.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'Proc<HF,HD>' cannot be assigned to type 'Proc<HE,HD>'"
+expected_out: "Semantic error ESE0318: Type 'Proc<HF,HD>' is not assignable to type 'Proc<HE,HD>'."
 ---*/
 
 class HD {}

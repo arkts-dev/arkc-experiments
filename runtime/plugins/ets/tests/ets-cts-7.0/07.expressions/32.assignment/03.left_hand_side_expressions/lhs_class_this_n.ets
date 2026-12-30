@@ -17,7 +17,7 @@
 desc: Verify whether this can not be used as a left-hand side value.
 tags: [compile-only, negative]
 expected_out:
-    - "Syntax error ESY0072: Invalid left-hand side in assignment expression."
+    - "Syntax error ESY0072: Invalid assignment target."
 ---*/
 
 class MyClass {

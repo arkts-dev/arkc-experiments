@@ -23,6 +23,6 @@ const b = -(flag)
 const c = ~(flag)
 
 
-/* @@? 21:12 Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@? 22:12 Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@? 23:12 Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
+/* @@? 21:12 Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@? 22:12 Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@? 23:12 Error Semantic error ESE0066: This operator requires a numeric operand. */

@@ -22,6 +22,6 @@ function main() {
     arktest.assertEQ(Foo.Baz, 1)
 }
 
-/* @@? 19:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
-/* @@? 20:22 Error Semantic error ESE0143: Unresolved reference Foo */
-/* @@? 22:22 Error Semantic error ESE0143: Unresolved reference Foo */
+/* @@? 19:5 Error Syntax error ESY0040: Enum declarations are not allowed here. */
+/* @@? 20:22 Error Semantic error ESE0143: Cannot resolve name 'Foo'. */
+/* @@? 22:22 Error Semantic error ESE0143: Cannot resolve name 'Foo'. */

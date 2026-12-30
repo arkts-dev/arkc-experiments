@@ -21,5 +21,5 @@
 /* @@? 16:2 Error Syntax error ESY0227: Unexpected token '%'. */
 /* @@? 16:4 Error Syntax error ESY0227: Unexpected token 'for'. */
 /* @@? 17:3 Error Syntax error ESY0230: Expected '(', got 'const'. */
-/* @@? 26:1 Error Syntax error ESY0211: Invalid left-hand side in 'for' statement: must have a single binding. */
-/* @@? 26:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 26:1 Error Syntax error ESY0211: Expected a single binding for the loop variable. */
+/* @@? 26:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

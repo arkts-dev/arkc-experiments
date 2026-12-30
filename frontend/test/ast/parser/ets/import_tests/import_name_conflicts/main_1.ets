@@ -19,4 +19,4 @@ import {foo_2 as /* @@ label */foo} from "./imported_module_2.ets"
 
 function main() : void {}
 
-/* @@@ label Error Semantic error ESE503573: All overloaded functions must be declared in the same module or namespace scope. */
+/* @@@ label Error Semantic error ESE503573: Overloads must be declared in the same module or namespace. */

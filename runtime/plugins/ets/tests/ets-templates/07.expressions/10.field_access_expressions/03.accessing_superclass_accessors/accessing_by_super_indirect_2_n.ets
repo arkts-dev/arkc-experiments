@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: The forms using the keyword super are valid in instance methods, constructors of a class or in the initializer of an instance variable of a class. Compile-time error occurs otherwise.
 tags: [negative,compile-only]
-expected_out: "Semantic error ESE0145: Property 'x' must be accessed through 'this'"
+expected_out: "Semantic error ESE0145: Property 'x' must be accessed through 'this'."
 ---*/
 
 class Zero {

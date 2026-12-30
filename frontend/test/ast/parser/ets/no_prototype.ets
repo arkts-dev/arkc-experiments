@@ -24,6 +24,6 @@ C.prototype = {
 }
 
 
-/* @@? 18:3 Error Semantic error ESE0087: Property 'prototype' does not exist on type 'C' */
-/* @@? 18:22 Error Semantic error ESE0087: Property 'prototype' does not exist on type 'Object' */
-/* @@? 20:3 Error Semantic error ESE0087: Property 'prototype' does not exist on type 'C' */
+/* @@? 18:3 Error Semantic error ESE0087: Property 'prototype' does not exist on type 'C'. */
+/* @@? 18:22 Error Semantic error ESE0087: Property 'prototype' does not exist on type 'Object'. */
+/* @@? 20:3 Error Semantic error ESE0087: Property 'prototype' does not exist on type 'C'. */

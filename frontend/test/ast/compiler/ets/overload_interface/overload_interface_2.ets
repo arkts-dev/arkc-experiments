@@ -19,6 +19,6 @@ interface Foo extends A<Int>, B<Double> {
     foo(): String {return "5" }
 }
 
-/* @@? 18:1 Error Semantic error ESE73710: Property 'foo' is declared in A and B interfaces. */
-/* @@? 18:1 Error Semantic error ESE567795: Method 'foo' in Foo cannot overload property foo in A. */
-/* @@? 18:1 Error Semantic error ESE567795: Method 'foo' in Foo cannot overload property foo in B. */
+/* @@? 18:1 Error Semantic error ESE73710: Property 'foo' has conflicting declarations in interfaces 'A' and 'B'. */
+/* @@? 18:1 Error Semantic error ESE567795: Method 'foo' in 'Foo' conflicts with property 'foo' in 'A'. */
+/* @@? 18:1 Error Semantic error ESE567795: Method 'foo' in 'Foo' conflicts with property 'foo' in 'B'. */

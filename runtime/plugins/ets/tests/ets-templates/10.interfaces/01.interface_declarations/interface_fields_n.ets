@@ -19,7 +19,7 @@ limitations under the License.
 desc: Interface fields with specified types
 tags: [compile-only, negative]
 params: "{{id}}: {{item.type}} = {{item.value}}"
-expected_out: "Syntax error ESY0180: Interface member initialization is prohibited."
+expected_out: "Syntax error ESY0180: An interface member cannot have an initializer."
 ---*/
 
 interface Name {

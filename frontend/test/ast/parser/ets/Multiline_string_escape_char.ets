@@ -20,4 +20,4 @@ function main(): void {
 
 /* @@? 17:18 Error Syntax error ESY0091: Invalid Unicode escape. */
 /* @@? 17:18 Error Syntax error ESY0258: Invalid character escape sequence. */
-/* @@? 17:18 Error Syntax error ESY0247: Octal escape sequences are not allowed in template strings. */
+/* @@? 17:18 Error Syntax error ESY0247: A template literal cannot contain octal escape sequences. */

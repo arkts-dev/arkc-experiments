@@ -19,7 +19,7 @@
 /*---
 desc:  Checking on static field has no initializer. (std classes)
 expected_out: >- 
-    Semantic error ESE0280: Property 'fieldA' might not have been initialized.
+    Semantic error ESE0280: Field 'fieldA' is not initialized.
 tags: [compile-only, negative]
 ---*/
 

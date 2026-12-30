@@ -23,7 +23,7 @@ B = 1;
 B + 1;
 B || 1
 
-/* @@? 21:1 Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@? 22:1 Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@? 23:1 Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@? 24:1 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 21:1 Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@? 22:1 Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@? 23:1 Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@? 24:1 Error Semantic error ESE395839: A class cannot be used as a value. */

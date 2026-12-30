@@ -17,4 +17,4 @@ function foo (tuple: readonly [number, string, boolean], arr: ReadonlyArray<int>
 
 /* @@ label */function foo (tuple: readonly [number, string, boolean], arr: readonly int[]) {}
 
-/* @@@ label Error Semantic error ESE0130: Function foo is already declared. */
+/* @@@ label Error Semantic error ESE0130: Another overload of 'foo' has the same parameter types. */

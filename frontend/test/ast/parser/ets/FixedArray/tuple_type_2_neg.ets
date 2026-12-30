@@ -17,4 +17,4 @@
 let a: [number, FixedArray<...number>, number] = [1, 2, 3];
 
 
-/* @@? 17:28 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 17:28 Error Syntax error ESY0138: Expected a type. */

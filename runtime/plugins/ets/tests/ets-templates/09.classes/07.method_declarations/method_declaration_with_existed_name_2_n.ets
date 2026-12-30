@@ -20,8 +20,8 @@ desc: >-
     that is already used for field or a member type in this declaration.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0216: Class Derive cannot extend class Base
-    because the overriding declaration type for method run is not compatible with the declaration type required by the base class.
+    Semantic error ESE0216: Class 'Derive' cannot extend 'Base' because method 'run' has an incompatible type.
+
 ---*/
 
 class Base {

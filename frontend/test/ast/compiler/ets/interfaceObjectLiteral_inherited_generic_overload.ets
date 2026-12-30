@@ -37,4 +37,4 @@ interface Bad {
 let bad: Bad = /* @@ missing */{};
 
 bad.m2(1 as int);
-/* @@@ missing Error Semantic error ESE381904: Object literal must implement method m1<T>(p: T): String from Bad. */
+/* @@@ missing Error Semantic error ESE381904: The object literal must implement method 'm1<T>(p: T): String' from 'Bad'. */

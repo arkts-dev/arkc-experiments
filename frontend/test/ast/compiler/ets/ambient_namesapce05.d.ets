@@ -20,4 +20,4 @@ namespace MySpace{
 }
 
 
-/* @@? 18:15 Error Syntax error ESY0180: Interface member initialization is prohibited. */
+/* @@? 18:15 Error Syntax error ESY0180: An interface member cannot have an initializer. */

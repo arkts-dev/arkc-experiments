@@ -16,7 +16,7 @@
 /*---
 desc: Bigint subtraction with numeric types should fail - no implicit conversion
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String."
+expected_out: "Semantic error ESE0108: These operands cannot be added."
 ---*/
 
 function main(): void {

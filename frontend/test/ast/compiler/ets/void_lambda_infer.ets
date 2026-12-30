@@ -91,13 +91,13 @@ foo(voidTest5);
 foo(voidTest6);
 foo(voidTest7);
 
-/* @@? 86:5 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => never)' at index 1 */
-/* @@? 87:5 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => never)' at index 1 */
-/* @@? 88:5 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => never)' at index 1 */
-/* @@? 89:5 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => never)' at index 1 */
-/* @@? 90:5 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => never)' at index 1 */
+/* @@? 86:5 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => never)'. */
+/* @@? 87:5 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => never)'. */
+/* @@? 88:5 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => never)'. */
+/* @@? 89:5 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => never)'. */
+/* @@? 90:5 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => never)'. */
 
 /* @@? 44:20 Warning Warning W0026: Unreachable statement. */
 /* @@? 72:20 Warning Warning W0026: Unreachable statement. */
-/* @@? 91:5 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => never)' at index 1 */
-/* @@? 92:5 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => never)' at index 1 */
+/* @@? 91:5 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => never)'. */
+/* @@? 92:5 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => never)'. */

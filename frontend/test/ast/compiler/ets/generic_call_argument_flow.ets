@@ -35,6 +35,6 @@ function clearedFromEarlierContext(): string {
     return /* @@ earlier */contextual(new Example(), {value: (value = undefined)}, value);
 }
 
-/* @@@ inline Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@@ beforehand Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@@ earlier Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
+/* @@@ inline Error Semantic error ESE0091: Cannot return a value of type 'undefined' where 'String' is required. */
+/* @@@ beforehand Error Semantic error ESE0091: Cannot return a value of type 'undefined' where 'String' is required. */
+/* @@@ earlier Error Semantic error ESE0091: Cannot return a value of type 'undefined' where 'String' is required. */

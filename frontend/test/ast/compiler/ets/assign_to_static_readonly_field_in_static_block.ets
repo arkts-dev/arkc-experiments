@@ -24,4 +24,4 @@ class A {
     }
 }
 
-/* @@? 23:9 Error Semantic error ESE4002: Cannot assign to a readonly field myField3 */
+/* @@? 23:9 Error Semantic error ESE4002: Cannot assign to readonly field 'myField3'. */

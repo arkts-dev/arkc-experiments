@@ -16,6 +16,6 @@
 let x = "\u{}";
 
 
-/* @@? 16:9 Error Syntax error ESY0248: Hexadecimal digit expected. */
+/* @@? 16:9 Error Syntax error ESY0248: Expected a hexadecimal digit. */
 /* @@? 16:9 Error Syntax error ESY0091: Invalid Unicode escape. */
-/* @@? 16:9 Error Syntax error ESY0265: Newline is not allowed in strings */
+/* @@? 16:9 Error Syntax error ESY0265: A string literal cannot contain an unescaped line break. */

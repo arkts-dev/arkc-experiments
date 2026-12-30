@@ -24,5 +24,5 @@ function differentNumericConversion(xs: FixedArray<int> | Lookup<double>, i: int
     return xs[/* @@ numeric */i];
 }
 
-/* @@@ enum Error Semantic error ESE0251: Cannot find index access method with the required signature. */
-/* @@@ numeric Error Semantic error ESE0251: Cannot find index access method with the required signature. */
+/* @@@ enum Error Semantic error ESE0251: No index accessor has the required signature. */
+/* @@@ numeric Error Semantic error ESE0251: No index accessor has the required signature. */

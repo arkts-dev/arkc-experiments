@@ -18,7 +18,7 @@ desc: >-
     Mandatory call to another same-class constructor that uses the keyword this.
     A compile-time error occurs if: The call is not a root-level statement within a constructor.
 expected_out: |-
-    Semantic error ESE2077: 'this' call must be a root-level statement in constructor
+    Semantic error ESE2077: A 'this' call must be a top-level statement in the constructor body.
 tags: [compile-only, negative]
 ---*/
 

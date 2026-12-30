@@ -25,7 +25,7 @@ cases:
           }
       params: overload-incompatible parameter
       exp_out: |-
-        Semantic error ESE0136: Method foo(i: [Base, Derived]): undefined in Derived not overriding any method
+        Semantic error ESE0136: Method 'foo(i: [Base, Derived]): undefined' in 'Derived' does not override any method.
 
     - base: |-
           foo(i: TPL_DO) {
@@ -37,7 +37,7 @@ cases:
           }
       params: overload-incompatible parameter
       exp_out: |-
-        Semantic error ESE0136: Method foo(i: [Derived, Derived]): undefined in Derived not overriding any method
+        Semantic error ESE0136: Method 'foo(i: [Derived, Derived]): undefined' in 'Derived' does not override any method.
 
     - base: |-
           foo(i: TPL_OOO) {
@@ -49,7 +49,7 @@ cases:
           }
       params: overload-incompatible parameter
       exp_out: |-
-        Semantic error ESE0136: Method foo(i: [Base, [Base, Base]]): undefined in Derived not overriding any method
+        Semantic error ESE0136: Method 'foo(i: [Base, [Base, Base]]): undefined' in 'Derived' does not override any method.
 
     - base: |-
           foo(i: TPL_OO) {
@@ -61,7 +61,7 @@ cases:
           }
       params: overload-incompatible parameter
       exp_out: |-
-        Semantic error ESE0136: Method foo(i: [Derived, Derived]): undefined in Derived not overriding any method
+        Semantic error ESE0136: Method 'foo(i: [Derived, Derived]): undefined' in 'Derived' does not override any method.
 
     - base: |-
           foo(i: TPL_BD) {
@@ -73,7 +73,7 @@ cases:
           }
       params: overload-incompatible parameter
       exp_out: |-
-        Semantic error ESE0136: Method foo(i: [Base, Base]): undefined in Derived not overriding any method
+        Semantic error ESE0136: Method 'foo(i: [Base, Base]): undefined' in 'Derived' does not override any method.
 
     - base: |-
           foo(i: TPL_BB) {
@@ -85,7 +85,7 @@ cases:
           }
       params: override-incompatible parameter
       exp_out: |-
-        Semantic error ESE0136: Method foo(i: [Derived, Derived]): undefined in Derived not overriding any method
+        Semantic error ESE0136: Method 'foo(i: [Derived, Derived]): undefined' in 'Derived' does not override any method.
 
     - base: |-
           foo(i: TPL_DD) {
@@ -97,7 +97,7 @@ cases:
           }
       params: override-incompatible parameter
       exp_out: |-
-        Semantic error ESE0136: Method foo(i: [Base, Base]): undefined in Derived not overriding any method
+        Semantic error ESE0136: Method 'foo(i: [Base, Base]): undefined' in 'Derived' does not override any method.
 
     # TUPLE, RETURN TYPE
 
@@ -113,7 +113,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: 'Derived.foo' returns '[Base, Base]', incompatible with the base method 'Base.foo' returning '[Base, Derived]'.
+        Semantic error ESE0141: 'Derived.foo' returns '[Base, Base]'. Base method 'Base.foo' requires a return type compatible with '[Base, Derived]'.
 
     - base: |-
           foo(): TPL_BD {
@@ -127,7 +127,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: 'Derived.foo' returns '[Base, Base]', incompatible with the base method 'Base.foo' returning '[Base, Derived]'.
+        Semantic error ESE0141: 'Derived.foo' returns '[Base, Base]'. Base method 'Base.foo' requires a return type compatible with '[Base, Derived]'.
 
     - base: |-
           foo(): TPL_OB {
@@ -141,7 +141,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: 'Derived.foo' returns '[Base, Derived]', incompatible with the base method 'Base.foo' returning '[Object, Base]'.
+        Semantic error ESE0141: 'Derived.foo' returns '[Base, Derived]'. Base method 'Base.foo' requires a return type compatible with '[Object, Base]'.
 
     - base: |-
           foo(): TPL_OB {
@@ -155,7 +155,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: 'Derived.foo' returns '[Base, Derived]', incompatible with the base method 'Base.foo' returning '[Object, Base]'.
+        Semantic error ESE0141: 'Derived.foo' returns '[Base, Derived]'. Base method 'Base.foo' requires a return type compatible with '[Object, Base]'.
 
     - base: |-
           foo(): TPL_BB {
@@ -169,7 +169,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: 'Derived.foo' returns '[Object, Derived]', incompatible with the base method 'Base.foo' returning '[Base, Base]'.
+        Semantic error ESE0141: 'Derived.foo' returns '[Object, Derived]'. Base method 'Base.foo' requires a return type compatible with '[Base, Base]'.
 
     - base: |-
           foo(): TPL_BB {
@@ -183,4 +183,4 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: 'Derived.foo' returns '[Object, Derived]', incompatible with the base method 'Base.foo' returning '[Base, Base]'.
+        Semantic error ESE0141: 'Derived.foo' returns '[Object, Derived]'. Base method 'Base.foo' requires a return type compatible with '[Base, Base]'.

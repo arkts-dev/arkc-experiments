@@ -16,4 +16,4 @@ let v: [number]|null = ["A"]
 
 
 
-/* @@? 15:25 Error Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 0 */
+/* @@? 15:25 Error Semantic error ESE0057: The initializer at index 0 is incompatible with the corresponding tuple element type. */

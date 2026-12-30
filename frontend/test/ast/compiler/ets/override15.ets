@@ -22,4 +22,4 @@ interface I2 extends I {
 }
 
 
-/* @@? 21:3 Error Semantic error ESE985118: 'I2.fn' returns 'Float', incompatible with the interface method 'I.fn' returning 'Int'. */
+/* @@? 21:3 Error Semantic error ESE985118: 'I2.fn' returns 'Float'. Interface method 'I.fn' requires a return type compatible with 'Int'. */

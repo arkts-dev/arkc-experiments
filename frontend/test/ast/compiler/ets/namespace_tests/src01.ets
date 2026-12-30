@@ -20,4 +20,4 @@ export namespace MergeSpace {
 }
 
 
-/* @@? namespace_access_violation_merge_conflicts.ets:18:12 Error Semantic error ESE0130: Function foo is already declared. */
+/* @@? namespace_access_violation_merge_conflicts.ets:18:12 Error Semantic error ESE0130: Another overload of 'foo' has the same parameter types. */

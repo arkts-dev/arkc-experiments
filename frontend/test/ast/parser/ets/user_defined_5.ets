@@ -18,4 +18,4 @@ enum /* @@ label */double {
 }
 
 
-/* @@@ label Error Syntax error ESY0295: double is a predefined type, cannot be used as an identifier */
+/* @@@ label Error Syntax error ESY0295: 'double' is a predefined type and cannot be used as an identifier. */

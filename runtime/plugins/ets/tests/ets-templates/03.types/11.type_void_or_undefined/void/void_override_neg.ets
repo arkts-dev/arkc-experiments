@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: {{c.description}}
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0141: 'Derived.qux' returns 'undefined', incompatible with the base method 'Base.qux' returning 'Double'."
+expected_out: "Semantic error ESE0141: 'Derived.qux' returns 'undefined'. Base method 'Base.qux' requires a return type compatible with 'Double'."
 ---*/
 
 {%- for declaration in c.declarations %}

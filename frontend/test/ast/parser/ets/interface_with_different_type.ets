@@ -39,4 +39,4 @@ class Conflict implements Interface {
 }
 
 /* @@? 30:5 Error Semantic error ESE1357366: Cannot redeclare public field 'instance_field' inherited from 'Abstract'. */
-/* @@? 16:1 Error Semantic error ESE0215: Class Conflict cannot implement interface Interface because the declaration type for field instance_field is not compatible with the declaration type required by the interface. */
+/* @@? 16:1 Error Semantic error ESE0215: Class 'Conflict' cannot implement 'Interface' because field 'instance_field' has an incompatible type. */

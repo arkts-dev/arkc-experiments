@@ -27,4 +27,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Syntax error ESY0241: Setter must not have return type even if it is void. */
+/* @@@ label Error Syntax error ESY0241: A setter cannot declare a return type, even 'void'. */

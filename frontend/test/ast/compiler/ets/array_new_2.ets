@@ -20,4 +20,4 @@ function main(): void {
   let a:FixedArray<int> = new FixedArray<int>(/* @@ label */baz())
 }
 
-/* @@@ label Error Semantic error ESE0236: Type 'Double' cannot be used as an index type. Only primitive or unboxable integral types can be used as index. */
+/* @@@ label Error Semantic error ESE0236: Type 'Double' cannot be used as an index. */

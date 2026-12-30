@@ -18,8 +18,8 @@ desc: >-
     Only an object literal of interface type can contain object literal methods.
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0065: type ILiteral has no property named foo
-    Semantic error ESE0087: Property 'foo' does not exist on type 'ILiteral'
+    Semantic error ESE0065: Type 'ILiteral' has no property named 'foo'.
+    Semantic error ESE0087: Property 'foo' does not exist on type 'ILiteral'.
 ---*/
 
 interface ILiteral {

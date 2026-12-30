@@ -19,7 +19,7 @@ desc: >-
     It is a compile-time error for the body of a class declaration to declare as members two methods with the
     same name and with override-equivalent signatures.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0130: Function run is already declared."
+expected_out: "Semantic error ESE0130: Another overload of 'run' has the same parameter types."
 ---*/
 
 class A {

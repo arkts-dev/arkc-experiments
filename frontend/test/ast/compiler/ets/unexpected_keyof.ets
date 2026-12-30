@@ -16,15 +16,15 @@
 export function foo<T eStends keyof A,P extends keyof B[T]>
 
 /* @@? 16:17 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 16:23 Error Syntax error ESY0228: Unexpected token, expected '>'. */
-/* @@? 16:31 Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@? 16:23 Error Syntax error ESY0228: Expected '>'. */
+/* @@? 16:31 Error Syntax error ESY0228: Expected '('. */
 /* @@? 16:38 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 16:41 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 16:41 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 16:41 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 16:41 Error Syntax error ESY0227: Unexpected token 'extends'. */
 /* @@? 16:49 Error Syntax error ESY0227: Unexpected token 'keyof'. */
-/* @@? 16:49 Error Semantic error ESE0143: Unresolved reference keyof */
+/* @@? 16:49 Error Semantic error ESE0143: Cannot resolve name 'keyof'. */
 /* @@? 16:55 Error Syntax error ESY0227: Unexpected token 'B'. */
-/* @@? 16:55 Error Semantic error ESE0143: Unresolved reference B */
+/* @@? 16:55 Error Semantic error ESE0143: Cannot resolve name 'B'. */
 
-/* @@? 30:78 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
+/* @@? 30:76 Error Syntax error ESY0227: Unexpected token 'end of file'. */

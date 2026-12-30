@@ -15,4 +15,4 @@
 
  function foo<T extends /* @@ label */T>() {}
 
-/* @@@ label Error Semantic error ESE0184: Type parameter 'T' has circular constraint dependency. */
+/* @@@ label Error Semantic error ESE0184: Type parameter 'T' has a cyclic constraint. */

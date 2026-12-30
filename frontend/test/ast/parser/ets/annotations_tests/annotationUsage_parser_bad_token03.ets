@@ -21,6 +21,6 @@
 class A{}
 
 
-/* @@? 20:2 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
+/* @@? 20:2 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */
 /* @@@ label Error Syntax error ESY0230: Expected ',', got ';'. */
-/* @@@ label Error Syntax error ESY0224: Identifier expected, got ';'. */
+/* @@@ label Error Syntax error ESY0224: Expected an identifier, got ';'. */

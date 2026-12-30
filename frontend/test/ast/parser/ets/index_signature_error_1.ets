@@ -23,6 +23,6 @@ let myArray: StringArray = getStringArray()
 let secondItem = /* @@ label3 */myArray[1]
 
 
-/* @@@ label1 Error Syntax error ESY97169: Index signatures are not supported. */
-/* @@@ label2 Error Semantic error ESE0091: Type 'Array<String>' is not compatible with the enclosing method's return type 'StringArray' */
-/* @@@ label3 Error Semantic error ESE0250: Object type doesn't have proper index access method. */
+/* @@@ label1 Error Syntax error ESY97169: Index signatures are not supported here. */
+/* @@@ label2 Error Semantic error ESE0091: Cannot return a value of type 'Array<String>' where 'StringArray' is required. */
+/* @@@ label3 Error Semantic error ESE0250: This type has no index accessor. */

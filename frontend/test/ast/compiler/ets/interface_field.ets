@@ -23,11 +23,11 @@ interface Todo {
     }
 
 /* @@? 17:17 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 17:19 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 17:19 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 17:19 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 17:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 18:22 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 18:22 Error Semantic error ESE0144: Type name 'string' used in the wrong context */
-/* @@? 21:5 Error Syntax error ESY0224: Identifier expected, got 'function'. */
-/* @@? 22:16 Error Semantic error ESE0062: need to specify target type for class composite */
-/* @@? 34:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */
+/* @@? 17:19 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 18:22 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 18:22 Error Semantic error ESE0144: Type 'string' cannot be used here. */
+/* @@? 21:5 Error Syntax error ESY0224: Expected an identifier, got 'function'. */
+/* @@? 22:16 Error Semantic error ESE0062: An object literal requires a target type. */
+/* @@? 34:1 Error Syntax error ESY0228: Expected '}'. */

@@ -309,4 +309,4 @@
     }
   }
 }
-[extended_conditional_expression_not_return_type.ets:17:13] Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test.
+[extended_conditional_expression_not_return_type.ets:17:13] Warning W65467: This condition relies on an implicit conversion to boolean. Write an explicit test.

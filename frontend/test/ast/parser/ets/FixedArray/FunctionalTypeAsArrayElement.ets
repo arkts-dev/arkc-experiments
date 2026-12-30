@@ -19,4 +19,4 @@ function main(){
     ]
 }
 
-/* @@@ label Error Semantic error ESE0318: Type 'Array<(() => Int)>' cannot be assigned to type '(() => FixedArray<Int>)' */
+/* @@@ label Error Semantic error ESE0318: Type 'Array<(() => Int)>' is not assignable to type '(() => FixedArray<Int>)'. */

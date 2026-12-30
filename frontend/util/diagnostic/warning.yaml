@@ -13,16 +13,11 @@
 
 warning:
 
-- name: ASSIGN_TO_READONLY
-  id: 16
-  message: "Cannot assign to '{}' because it is a read-only property."
+- name: CLI_OUTPUT_OVERRIDES_CONFIG
+  id: 77069
+  message: "The command-line output path takes precedence over the configured output directory."
 
-- name: ASYNC_MAIN_BAD_RETURN
-  id: 1097099
-  suppression_name: async-main-bad-return
-  message: "An async entry point must return 'Promise<void>' or 'Promise<int>'."
-
-- name: DUPLICATE_EXPORT_ALIASES
+- name: DUPLICATE_EXPORT
   id: 73
   suppression_name: duplicate-export
   message: "Duplicate export of '{}'."
@@ -36,22 +31,14 @@ warning:
   id: 20000
   message: "The source file '{}' is empty."
 
-- name: EXTENSION_MISMATCH
-  id: 25
-  message: "Not matching extensions! Sourcefile: {}, Manual(used): {}"
-
-- name: EXTENSION_NONPUBLIC_COLLISION
+- name: EXTENSION_MATCHES_NONPUBLIC_METHOD
   id: 13
-  message: "The extension function '{}' has the same name with non-public method in class {}"
+  message: "Extension function '{}' matches the name and parameter types of a nonpublic method of '{}'."
 
-- name: FINALLY_CANT_COMPLETE
+- name: FINALLY_CANNOT_COMPLETE
   id: 21
   suppression_name: non-completing-finally
-  message: "Finally clause cannot complete normally"
-
-- name: GEN_STDLIB_DECLS
-  id: 2002
-  message: "A 'stdlib' source '{}' is resolved to a '.d.ets' file in '--gen-stdlib' mode. Please use '--arktsconfig=<panda_src>/plugins/ets/stdlib/stdconfig.json'"
+  message: "The 'finally' clause cannot complete normally."
 
 - name: IMPLICIT_MODULE_NAME
   id: 1024112
@@ -60,16 +47,36 @@ warning:
 
 - name: INTERFACE_METHOD_COLLISION
   id: 90187
-  message: "Method '{}' is declared in {} and {} interfaces."
+  message: "Method '{}' is declared by interfaces {}."
+
+- name: INVALID_ASYNC_MAIN_RETURN_TYPE
+  id: 1097099
+  suppression_name: async-main-bad-return
+  message: "An async entry point must return 'Promise<void>' or 'Promise<int>'."
+
+- name: INVALID_MAIN_PARAMETER_COUNT
+  id: 133
+  suppression_name: main-invalid-arg-count
+  message: "An entry point accepts at most one argument."
+
+- name: INVALID_MAIN_PARAMETER_TYPE
+  id: 135
+  suppression_name: main-param-not-arr-of-string
+  message: "The entry point parameter must have type 'FixedArray<string>'."
+
+- name: INVALID_MAIN_RETURN_TYPE
+  id: 88
+  suppression_name: main-bad-return
+  message: "An entry point must return 'void' or 'int'."
 
 - name: LINT_AWAIT_SYNC
   id: 67
   suppression_name: await-sync
-  message: "Promise.awaitSync() blocks the current worker and can deadlock if the promise needs that worker."
+  message: "'Promise.awaitSync()' blocks the current worker and can deadlock if the promise needs that worker."
 
 - name: LINT_CONSTANT_CONDITION
   id: 378312
-  message: "This test is always {}."
+  message: "This condition is always {}."
   suppression_name: constant-condition
 
 - name: LINT_DUPLICATE_IMPORT
@@ -80,12 +87,12 @@ warning:
 
 - name: LINT_FLOATING_POINT_BITWISE
   id: 480355
-  message: "Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly."
+  message: "This bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly."
   suppression_name: floating-point-bitwise
 
 - name: LINT_IMPOSSIBLE_CAST
   id: 682544
-  message: "Cast from '{}' to '{}' always fails."
+  message: "A cast from '{}' to '{}' always fails."
   suppression_name: impossible-cast
 
 - name: LINT_LATE_INITIALIZATION
@@ -136,16 +143,16 @@ warning:
 - name: LINT_SUGGEST_FINAL_CLASS
   id: 1
   suppression_name: suggest-final-class
-  message: "Suggest 'final' modifier for class."
+  message: "Consider declaring this class 'final'."
 
 - name: LINT_SUGGEST_FINAL_METHOD
   id: 2
   suppression_name: suggest-final-method
-  message: "Suggest 'final' modifier for method."
+  message: "Consider declaring this method 'final'."
 
 - name: LINT_TRUTHINESS
   id: 65467
-  message: "This condition uses implicit truthiness. Write an explicit Boolean test."
+  message: "This condition relies on an implicit conversion to boolean. Write an explicit test."
   suppression_name: implicit-truthiness
 
 - name: LINT_TYPEOF_COMPARISON
@@ -171,96 +178,88 @@ warning:
 - name: LINT_UNUSED_ALIAS_PARAMETER
   id: 9
   suppression_name: unused-alias-parameter
-  message: "Unused type parameter '{}' in type alias."
+  message: "This type alias does not use type parameter '{}'."
 
-- name: MAIN_BAD_RETURN
-  id: 88
-  suppression_name: main-bad-return
-  message: "An entry point must return 'void' or 'int'."
-
-- name: MAIN_INVALID_ARG_COUNT
-  id: 133
-  suppression_name: main-invalid-arg-count
-  message: "An entry point accepts at most one argument."
-
-- name: MAIN_PARAM_NOT_ARR_OF_STRING
-  id: 135
-  suppression_name: main-param-not-arr-of-string
-  message: "The entry point parameter must have type 'FixedArray<string>'."
-
-- name: MAIN_WITH_REST
+- name: MAIN_WITH_REST_PARAMETER
   id: 134
   suppression_name: main-with-rest
   message: "Declare the entry point parameter without '...'."
 
-- name: MAYBE_FALLTHROUGH
-  id: 20
-  message: "Possible fall-through into case"
-
-- name: MAYBE_REASSIGNED
-  id: 17
-  message: "{} '{}' might already have been assigned."
-
 - name: NON_EXHAUSTIVE_SWITCH
   id: 192773
   suppression_name: non-exhaustive-switch
-  message: "Switch over '{}' may finish without matching a case."
+  message: "The switch over '{}' may finish without matching a case."
 
 - name: NON_NULLISH_OPERAND
   id: 15
   suppression_name: redundant-non-null-assertion
-  message: "Operand of the {} expression is always non-nullish."
+  message: "The operand of '{}' cannot be 'null' or 'undefined'."
 
 - name: NULLISH_COALESCING_ALWAYS_LEFT
   id: 971874
   suppression_name: nullish-coalescing-always-left
-  message: "result of the nullish-coalescing expression is equal to its left-hand-side expression value."
+  message: "The '??' expression always evaluates to its left operand."
 
 - name: NULLISH_COALESCING_ALWAYS_RIGHT
   id: 1068706
-  message: "result of the nullish-coalescing expression is equal to its right-hand-side expression value."
+  message: "The '??' expression always evaluates to its right operand."
 
 - name: NULLISH_OPERAND
   id: 14
-  message: "Operand of the {} expression is 'null' or 'undefined'."
+  message: "The operand of '{}' is always 'null' or 'undefined'."
 
+- name: OUTPUT_IGNORED_IN_INCREMENTAL_BUILD
+  id: 19
+  message: "This output option has no effect in a simultaneous incremental build."
 
 - name: OVERLOADED_MAIN
   id: 373
   suppression_name: overloaded-main
   message: "Overloaded 'main' functions are ambiguous as entry points."
 
-- name: OVERRIDE_FIELD_MUST_HAVE_INITIALIZER
-  id: 1049305
-  message: "Overriding field '{}' may be uninitialized."
+- name: POSSIBLE_REASSIGNMENT
+  id: 17
+  message: "{} '{}' may already have been assigned."
+
+- name: POSSIBLE_SWITCH_FALLTHROUGH
+  id: 20
+  message: "This case may fall through to the next one."
 
 - name: POSSIBLY_UNINITIALIZED_FIELD
   id: 280
-  message: "Property '{}' might not have been initialized."
+  message: "Field '{}' may be uninitialized."
 
 - name: POSSIBLY_UNINITIALIZED_FIELD_READ
   id: 375
-  message: "Property '{}' may be read before initialization."
+  message: "Field '{}' may be read before initialization."
 
-- name: REWRITE_OUTPUT_IN_CLI
-  id: 77069
-  message: "Output presented in config, used from cli args"
+- name: POSSIBLY_UNINITIALIZED_OVERRIDE
+  id: 1049305
+  message: "Overridden field '{}' may be uninitialized."
 
-- name: SIMULTANEOUS_INCREMENTAL_OUTPUT
-  id: 19
-  message: "This output option has no effect in simultaneous incremental build."
+- name: READONLY_PROPERTY_WRITE
+  id: 16
+  message: "Cannot assign to readonly property '{}'."
+
+- name: SOURCE_EXTENSION_MISMATCH
+  id: 25
+  message: "The source file extension is '{}'. Using '{}' from '--extension'."
+
+- name: STDLIB_SOURCE_IS_DECLARATION
+  id: 2002
+  message: "Standard library source '{}' resolved to a declaration file. Check the standard library source paths."
 
 - name: THIS_OR_SUPER_IN_FIELD_INITIALIZER
   id: 10
   suppression_name: receiver-in-field-initializer
-  message: "The instance field initializer expression cannot use the {}."
+  message: "The field initializer uses '{}' before construction is complete."
 
 - name: UNCHECKED_CAST
   id: 369037
   suppression_name: unchecked-cast
   message: "Unchecked cast from '{}' to '{}'."
 
-- name: UNREACHABLE_STMT
+- name: UNREACHABLE_STATEMENT
   id: 26
   suppression_name: unreachable-statement
   message: "Unreachable statement."
@@ -268,7 +267,7 @@ warning:
 
 - name: UNUSED_WARNING_SUPPRESSION
   id: 326047
-  message: "No warning '{}' to suppress on the next line."
+  message: "The next line has no '{}' warning to suppress."
 
 graveyard:
 - 3

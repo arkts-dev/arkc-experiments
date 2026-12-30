@@ -27,4 +27,4 @@ function main() {
    let arr: FixedArray<(p: number) => void> = [(x: number) => {}]
 }
 
-/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Function1<never,Any>|undefined', got '((p1: Double) => undefined)'. */
+/* @@@ allocation Error Semantic error ESE461884: Expected element type 'Function1<never,Any>|undefined' for a 'FixedArray' without an initializer, got '((p1: Double) => undefined)'. */

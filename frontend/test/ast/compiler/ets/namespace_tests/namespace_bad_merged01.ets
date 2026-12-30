@@ -23,5 +23,5 @@ namespace B {
 
 
 
-/* @@? 17:1 Error Syntax error ESY0006: Unable to merge namespaces 'A', because their modifiers are different. */
-/* @@? 21:3 Error Syntax error ESY0006: Unable to merge namespaces 'C', because their modifiers are different. */
+/* @@? 17:1 Error Syntax error ESY0006: Declarations of namespace 'A' have different modifiers. */
+/* @@? 21:3 Error Syntax error ESY0006: Declarations of namespace 'C' have different modifiers. */

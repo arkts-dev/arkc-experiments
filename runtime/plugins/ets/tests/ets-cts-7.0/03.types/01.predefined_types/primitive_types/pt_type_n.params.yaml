@@ -13,15 +13,15 @@
 
 ---
 primitives:
-  - { type: 'boolean', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'byte', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'char', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'double', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'float', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'int', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'long', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'number', expected: "Syntax error ESY0295: number is a predefined type, cannot be used as an identifier" }
-  - { type: 'short', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'undefined', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'null', expected: "Semantic error ESE0143: Unresolved reference type" }
-  - { type: 'void', expected: "Semantic error ESE0143: Unresolved reference type" }
+  - { type: 'boolean', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'byte', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'char', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'double', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'float', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'int', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'long', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'number', expected: "Syntax error ESY0295: 'number' is a predefined type and cannot be used as an identifier." }
+  - { type: 'short', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'undefined', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'null', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }
+  - { type: 'void', expected: "Semantic error ESE0143: Cannot resolve name 'type'." }

@@ -16,7 +16,7 @@
 /*---
 desc: Pass object literal with private field to Required<Readonly> type with optional public fields, expect compile error
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0293: Property c is not visible here."
+expected_out: "Semantic error ESE0293: Property 'c' is not accessible here."
 ---*/
 
 class A {

@@ -20,4 +20,4 @@ class A extends Base {
     static override field: int = 1;
 }
 
-/* @@? 20:26 Error Syntax error ESY69198: Not allowed to contain the modifier 'static' along with the modifier 'override'. */
+/* @@? 20:26 Error Syntax error ESY69198: A static member cannot use 'override'. */

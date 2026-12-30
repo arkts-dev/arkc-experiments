@@ -25,5 +25,5 @@ function objectFirst(first: boolean) {
     return new Item();
 }
 
-/* @@@ last Error Semantic error ESE0062: need to specify target type for class composite */
-/* @@@ first Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@@ last Error Semantic error ESE0062: An object literal requires a target type. */
+/* @@@ first Error Semantic error ESE0062: An object literal requires a target type. */

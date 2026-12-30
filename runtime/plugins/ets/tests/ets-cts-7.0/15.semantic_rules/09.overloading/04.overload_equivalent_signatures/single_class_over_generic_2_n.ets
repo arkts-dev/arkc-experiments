@@ -17,7 +17,7 @@
 desc: >-
     A compile-time error occurs, if signatures of two constructors are overload-equivalent.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0131: Function constructor with this assembly signature already declared."
+expected_out: "Semantic error ESE0131: Another overload of 'constructor' has the same runtime parameter types."
 ---*/
 
 class Base<T, S> {

@@ -16,7 +16,7 @@
 /*---
 desc: Variable declaration with circular dependency.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0308: Circular dependency detected for identifier: source"
+expected_out: "Semantic error ESE0308: Circular dependency involving 'source'."
 ---*/
 
 function main(): void {

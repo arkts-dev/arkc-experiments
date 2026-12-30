@@ -30,46 +30,46 @@ values:
 
 - type: "{ }"
   value: "{ }"
-  response: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
+  response: "Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface."
 
 - type: "{ i: \"1\"}"
   value: "{ i: \"1\"}"
-  response: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
+  response: "Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface."
 
 - type: "Types.Str"
   value: "Types.Str"
-  response: "Semantic error ESE0070: ''Str'' type does not exist."
+  response: "Semantic error ESE0070: Type ''Str'' does not exist."
 
   ## supported but invalid initialization
 - type: "undefined"
   value: "null"
-  response: "Semantic error ESE0318: Type ''null'' cannot be assigned to type ''undefined''"
+  response: "Semantic error ESE0318: Type ''null'' is not assignable to type ''undefined''."
 
 - type: "null"
   value: "undefined"
-  response: "Semantic error ESE0318: Type ''undefined'' cannot be assigned to type ''null''"
+  response: "Semantic error ESE0318: Type ''undefined'' is not assignable to type ''null''."
 
 - type: '"what are you"'
   value: '"i am venom"'
-  response: "Semantic error ESE0318: Type ''\"i am venom\"'' cannot be assigned to type ''\"what are you\"''"
+  response: "Semantic error ESE0318: Type ''\"i am venom\"'' is not assignable to type ''\"what are you\"''."
 
 - type: '"what are you" | "who are you"'
   value: '"i am groot"'
-  response: "Semantic error ESE0318: Type ''\"i am groot\"'' cannot be assigned to type ''\"what are you\"|\"who are you\"''"
+  response: "Semantic error ESE0318: Type ''\"i am groot\"'' is not assignable to type ''\"what are you\"|\"who are you\"''."
 
 - type: 'ULT'
   value: '"i am groot"'
-  response: "Semantic error ESE0318: Type ''\"i am groot\"'' cannot be assigned to type ''\"what are you\"|\"who are you\"''"
+  response: "Semantic error ESE0318: Type ''\"i am groot\"'' is not assignable to type ''\"what are you\"|\"who are you\"''."
 
 - type: '"some type"'
   value: 'new String("some type")'
-  response: "Semantic error ESE0318: Type ''String'' cannot be assigned to type ''\"some type\"''"
+  response: "Semantic error ESE0318: Type ''String'' is not assignable to type ''\"some type\"''."
 
 - type: '"some type"'
   value: '""'
-  response: "Semantic error ESE0318: Type ''\"\"'' cannot be assigned to type ''\"some type\"''"
+  response: "Semantic error ESE0318: Type ''\"\"'' is not assignable to type ''\"some type\"''."
 
   # literal types are case-sensitive
 - type: '"str"'
   value: '"Str"'
-  response: "Semantic error ESE0318: Type ''\"Str\"'' cannot be assigned to type ''\"str\"''"
+  response: "Semantic error ESE0318: Type ''\"Str\"'' is not assignable to type ''\"str\"''."

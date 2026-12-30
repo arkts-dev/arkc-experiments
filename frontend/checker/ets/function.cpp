@@ -43,6 +43,7 @@
 #include "ir/astNodeFlags.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
@@ -51,6 +52,7 @@
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
@@ -328,7 +330,7 @@ static bool ResolveInferredArguments(Checker *checker, Signature const *signatur
     }
     for (auto const &[parameter, value] : *substitution) {
         if (containsLocal(value)) {
-            checker->LogError(diagnostic::GENERIC_TYPE_PARAM_INFERENCE_FAILED,
+            checker->LogError(diagnostic::TYPE_ARGUMENT_INFERENCE_FAILED,
                               {parameter, signature->Function()->Id()->Name()}, pos);
             break;
         }
@@ -372,7 +374,7 @@ static bool CheckCallTypeArgumentBounds(Checker *checker, Signature const *signa
         bound = bound->Substitute(relation, &arguments);
         if (!relation->IsSubtypeOf(argument, bound)) {
             if (pos != nullptr) {
-                checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {argument, bound}, *pos);
+                checker->LogError(diagnostic::TYPE_ARGUMENT_CONSTRAINT_VIOLATION, {argument, bound}, *pos);
             }
             return false;
         }
@@ -386,7 +388,7 @@ static bool CompleteCallTypeArguments(Checker *checker, Signature const *signatu
     if (auto *missing = ApplyTypeArgumentDefaults(checker, signature, *arguments); missing != nullptr) {
         if (std::none_of(signature->Params().begin(), signature->Params().end(),
                          [](auto *param) { return param->TsType()->IsNeverType(); })) {
-            checker->LogError(diagnostic::GENERIC_TYPE_PARAM_INFERENCE_FAILED,
+            checker->LogError(diagnostic::TYPE_ARGUMENT_INFERENCE_FAILED,
                               {missing, signature->Function()->Id()->Name()}, pos);
         }
         return false;
@@ -406,7 +408,8 @@ static void ReportUninferredLambdaParameters(Checker *checker, ir::AstNode *node
             auto *identifier = parameter->AsParameterExpression()->Ident();
             if (identifier->TypeAnnotation() == nullptr && identifier->TsType() != nullptr &&
                 identifier->TsType()->IsTypeError()) {
-                checker->LogError(diagnostic::INFER_FAILURE_FUNC_PARAM, {identifier->Name()}, parameter->Start());
+                checker->LogError(diagnostic::PARAMETER_TYPE_INFERENCE_FAILED, {identifier->Name()},
+                                  parameter->Start());
             }
         }
     }
@@ -1320,7 +1323,7 @@ static bool CheckCallArity(Checker *checker, Signature const *signature, CallOpe
 
     if (!hasRestParameter && argCount > 0 && arguments.IsSpreadAt(argCount - 1)) {
         if (report) {
-            checker->LogError(diagnostic::ERROR_ARKTS_SPREAD_ONLY_WITH_REST, {}, pos);
+            checker->LogError(diagnostic::SPREAD_WITHOUT_REST_PARAMETER, {}, pos);
         }
         return false;
     }
@@ -1328,9 +1331,9 @@ static bool CheckCallArity(Checker *checker, Signature const *signature, CallOpe
         if (report) {
             auto const hidden = arguments.HiddenCount();
             if (arguments.first != nullptr && signature->ArgCount() == 0) {
-                checker->LogError(diagnostic::NO_MATCHING_SIG_2, {"class factory"}, pos);
+                checker->LogError(diagnostic::NO_MATCHING_SIGNATURE, {"class factory"}, pos);
             } else {
-                checker->LogError(diagnostic::PARAM_COUNT_MISMATCH,
+                checker->LogError(diagnostic::ARGUMENT_COUNT_MISMATCH,
                                   {ExpectedArguments(signature, hidden), argCount - hidden}, pos);
             }
         }
@@ -1343,9 +1346,9 @@ static bool IsValidRestArgument(Checker *checker, ir::Expression *argument, Type
 {
     const auto argumentType = checker->Analyzer().CheckNode(argument);
 
-    auto const invocationCtx = checker::InvocationContext(
-        checker->Relation(), argument, argumentType, targetType, argument->Start(),
-        {{diagnostic::REST_PARAM_INCOMPAT_AT, {argumentType, targetType, number}}});
+    auto const invocationCtx =
+        checker::InvocationContext(checker->Relation(), argument, argumentType, targetType, argument->Start(),
+                                   {{diagnostic::REST_ARGUMENT_TYPE_MISMATCH, {number, argumentType, targetType}}});
 
     bool result = invocationCtx.IsInvocable();
     // Clear preferred type if invocation fails, similar to spread elements
@@ -1436,7 +1439,7 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
             auto *type = arguments.ValueAt(checker, index);
             auto const number = arguments.ArgumentNumber(index);
             if (!InvocationContext(checker->Relation(), nullptr, type, preferredType, position,
-                                   {{diagnostic::REST_PARAM_INCOMPAT_AT, {type, preferredType, number}}})
+                                   {{diagnostic::REST_ARGUMENT_TYPE_MISMATCH, {number, type, preferredType}}})
                      .IsInvocable()) {
                 return false;
             }
@@ -1505,7 +1508,7 @@ static void LogOverloadMismatch(Checker *checker, Span<Signature const *const> s
     std::string name = sourceName.Mutf8();
     if (name.empty()) {
         if (arguments.empty() || signatures.Empty()) {
-            checker->LogError(diagnostic::NO_MATCHING_SIG_2, {signatureKind}, pos);
+            checker->LogError(diagnostic::NO_MATCHING_SIGNATURE, {signatureKind}, pos);
             return;
         }
         auto *signature = signatures[0];
@@ -1532,7 +1535,7 @@ static void LogOverloadMismatch(Checker *checker, Span<Signature const *const> s
         }
     }
     name += ')';
-    checker->LogError(diagnostic::NO_MATCHING_SIG, {signatureKind, name.c_str()}, pos);
+    checker->LogError(diagnostic::NO_MATCHING_SIGNATURE_FOR_CALL, {signatureKind, name.c_str()}, pos);
 }
 
 Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
@@ -1540,7 +1543,7 @@ Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewCl
     const ArenaVector<ir::Expression *> &arguments = expr->GetArguments();
     auto constructors = type->LookupConstructors(this, expr);
     if (constructors.Empty()) {
-        LogError(diagnostic::NO_SUCH_CTOR_SIG, {type}, expr->Start());
+        LogError(diagnostic::NO_ACCESSIBLE_CONSTRUCTOR, {type}, expr->Start());
         CheckRejectedArguments(this, arguments);
         return nullptr;
     }
@@ -1591,12 +1594,12 @@ static bool CheckOverrideCompatibility(Checker *checker, Signature const *signat
     auto *function = signature->Function();
     auto name = function->Id()->Name();
     if (base->IsFinal()) {
-        checker->LogError(diagnostic::CANNOT_OVERRIDE_OVERRIDDEN_FINAL, {name, signature->Owner(), base->Owner()},
+        checker->LogError(diagnostic::FINAL_METHOD_OVERRIDE, {name, signature->Owner(), base->Owner()},
                           function->Start());
         return false;
     }
     if (signature->ProtectionFlag() > base->ProtectionFlag()) {
-        checker->LogError(diagnostic::CANNOT_OVERRIDE_OVERRIDDEN_WEAKER, {name, signature->Owner(), base->Owner()},
+        checker->LogError(diagnostic::OVERRIDE_REDUCES_VISIBILITY, {name, signature->Owner(), base->Owner()},
                           function->Start());
         return false;
     }
@@ -1608,8 +1611,8 @@ static bool CheckOverrideCompatibility(Checker *checker, Signature const *signat
         return false;
     }
     if (!ContainsTypeError(signature->ReturnType()) && !ContainsTypeError(adjusted->ReturnType())) {
-        const auto &kind = base->Owner()->IsInterface() ? diagnostic::CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN
-                                                        : diagnostic::CANNOT_OVERRIDE_INCOMPATIBLE_RETURN;
+        const auto &kind = base->Owner()->IsInterface() ? diagnostic::INTERFACE_RETURN_TYPE_MISMATCH
+                                                        : diagnostic::OVERRIDE_RETURN_TYPE_MISMATCH;
         checker->LogError(kind,
                           {signature->Owner(), name, ReturnTypeForDiagnostic(signature), base->Owner(),
                            base->Function()->Id()->Name(), ReturnTypeForDiagnostic(adjusted)},
@@ -1718,7 +1721,8 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
                 auto *declared = signature->Params().front()->TsType();
                 if (!ContainsTypeError(inherited) && !ContainsTypeError(declared)) {
                     auto *id = signature->Function()->Id();
-                    checker->LogError(diagnostic::PROP_INCOMPAT, {inherited, declared, id->Name()}, id->Start());
+                    checker->LogError(diagnostic::PROPERTY_TYPE_MISMATCH, {inherited, declared, id->Name()},
+                                      id->Start());
                 }
             }
             continue;
@@ -1728,14 +1732,14 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
         found = true;
         if (!SameTypeParameterBounds(checker, signature, it)) {
             auto *function = signature->Function();
-            checker->LogError(diagnostic::CANNOT_OVERRIDE_INCOMPATIBLE_TYPEPARAM,
+            checker->LogError(diagnostic::OVERRIDE_TYPE_PARAMETER_MISMATCH,
                               {function->Id()->Name(), signature->Owner(), it->Owner()}, function->Start());
             return true;
         }
         if (!OverrideParameterDescriptorsMatch(it, signature)) {
             auto *id = signature->Function()->Id();
-            checker->LogError(diagnostic::OVERRIDE_PARAMETER_DESCRIPTOR, {id->Name(), signature->Owner(), it->Owner()},
-                              id->Start());
+            checker->LogError(diagnostic::OVERRIDE_PARAMETER_DESCRIPTOR_MISMATCH,
+                              {id->Name(), signature->Owner(), it->Owner()}, id->Start());
             return true;
         }
 
@@ -1827,7 +1831,7 @@ void Checker::CheckOverride(Signature const *signature)
     lexer::SourcePosition pos = signaturePos.line == 0 && signaturePos.index == 0 ? ownerPos : signaturePos;
     if (!isOverriding && signature->Function()->HasAnyModifier(ir::ModifierFlags::OVERRIDE) &&
         !signature->HasTypeError()) {
-        LogError(diagnostic::OVERRIDE_DOESNT_OVERRIDE,
+        LogError(diagnostic::OVERRIDE_WITHOUT_BASE_METHOD,
                  {signature->Function()->Id()->Name(), signature, signature->Owner()}, pos);
     }
 }
@@ -1852,7 +1856,7 @@ void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature const
 {
     auto const &pos = use->Start();
     if (signature == nullptr) {
-        LogError(diagnostic::SIG_UNAVAILABLE, {}, pos);
+        LogError(diagnostic::UNAVAILABLE_SIGNATURE, {}, pos);
         return;
     }
     if (!signature->HasSignatureFlag(SignatureFlags::PRIVATE | SignatureFlags::PROTECTED)) {
@@ -1865,7 +1869,7 @@ void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature const
             const auto [diagnostic, diagnosticParams] = *maybeErrorInfo;
             LogError(diagnostic, diagnosticParams, pos);
         } else {
-            LogError(diagnostic::SIG_INVISIBLE, {signature->Function()->Id()->Name(), signature}, pos);
+            LogError(diagnostic::INACCESSIBLE_SIGNATURE, {signature->Function()->Id()->Name(), signature}, pos);
         }
         return;
     }
@@ -1902,7 +1906,7 @@ void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature const
     }
 
     if (!maybeErrorInfo.has_value()) {
-        LogError(diagnostic::SIG_INVISIBLE, {signature->Function()->Id()->Name(), signature}, pos);
+        LogError(diagnostic::INACCESSIBLE_SIGNATURE, {signature->Function()->Id()->Name(), signature}, pos);
         return;
     }
     const auto [diagnostic, diagnosticParams] = *maybeErrorInfo;
@@ -2101,7 +2105,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
         return std::nullopt;
     }
     if (notVisibleSignature != nullptr && !diagnosed) {
-        checker->LogError(diagnostic::SIG_INVISIBLE,
+        checker->LogError(diagnostic::INACCESSIBLE_SIGNATURE,
                           {notVisibleSignature->Function()->Id()->Name(), notVisibleSignature}, pos);
         return std::nullopt;
     }
@@ -2113,7 +2117,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
     }
     if (trailingCall != nullptr) {
         if (!diagnosed) {
-            checker->LogError(diagnostic::NO_SUCH_SIG_WITH_TRAILING_LAMBDA, {}, pos);
+            checker->LogError(diagnostic::NO_MATCHING_TRAILING_LAMBDA_SIGNATURE, {}, pos);
         }
         return std::nullopt;
     }
@@ -2312,7 +2316,7 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
         return UnionCallApplication {group, source, applied, std::move(*substitution)};
     }
     if (invisible != nullptr) {
-        checker->LogError(diagnostic::SIG_INVISIBLE, {invisible->Function()->Id()->Name(), invisible},
+        checker->LogError(diagnostic::INACCESSIBLE_SIGNATURE, {invisible->Function()->Id()->Name(), invisible},
                           call.source->Start());
     }
     return std::nullopt;
@@ -2466,7 +2470,7 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
             return nullptr;
         }
         if (argument != nullptr && argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
-            checker->LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
+            checker->LogError(diagnostic::TYPE_NAME_AS_ARGUMENT, {}, argument->Start());
             return nullptr;
         }
         arguments.push_back(type);
@@ -2551,7 +2555,7 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     if (argument->IsMemberExpression()) {
         checker->SetArrayPreferredTypeForNestedMemberExpressions(argument->AsMemberExpression(), paramType);
     } else if (argument->IsSpreadElement() && !isRestParam) {
-        checker->LogError(diagnostic::SPREAD_ONTO_SINGLE_PARAM, {}, argument->Start());
+        checker->LogError(diagnostic::SPREAD_TO_FIXED_PARAMETER, {}, argument->Start());
         return false;
     } else if (argument->IsNumberLiteral()) {
         argument->SetTsType(nullptr);
@@ -2561,12 +2565,39 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     return true;
 }
 
-static std::optional<util::DiagnosticWithParams> ArgumentMismatch(Type *source, Type *target, size_t number)
+static util::DiagnosticMessageElement ArgumentLabel(const ir::Expression *argument, size_t number)
+{
+    // A lowered call can have operands that were never arguments in the source.
+    const auto *parent = argument != nullptr ? argument->Parent() : nullptr;
+    if (parent == nullptr) {
+        return util::ArgumentNumber {number};
+    }
+    const auto *origin = parent->OriginalNode();
+    if (origin != nullptr && origin->IsNewArrayInstanceExpression()) {
+        return number == 1 ? "Array length" : "Array initializer";
+    }
+    if (parent->IsNewClassInstanceExpression()) {
+        const auto *field = parent->Parent();
+        if (field != nullptr && field->IsClassProperty() && field->AsClassProperty()->OriginEnumMember() != nullptr) {
+            return "Enum initializer";
+        }
+    }
+    if (parent->IsMemberExpression()) {
+        return parent->AsMemberExpression()->Object() == argument ? "Receiver" : "Index";
+    }
+    if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Right() == argument) {
+        return "Assigned value";
+    }
+    return util::ArgumentNumber {number};
+}
+
+static std::optional<util::DiagnosticWithParams> ArgumentMismatch(Type *source, Type *target, size_t number,
+                                                                  const ir::Expression *argument)
 {
     if (number == 0) {
-        return {{diagnostic::INVALID_ASSIGNMNENT_2, {source, target}}};
+        return {{diagnostic::ASSIGNMENT_TYPE_MISMATCH, {source, target}}};
     }
-    return {{diagnostic::TYPE_MISMATCH_AT_IDX, {source, target, number}}};
+    return {{diagnostic::POSITIONAL_TYPE_MISMATCH, {ArgumentLabel(argument, number), source, target}}};
 }
 
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,
@@ -2585,7 +2616,8 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
             }
             if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
                 if (argument->TsType() == nullptr || !argument->TsType()->IsTypeError()) {
-                    std::ignore = checker->TypeError(argument, diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
+                    std::ignore =
+                        checker->TypeError(argument, diagnostic::TYPE_NAME_AS_ARGUMENT, {}, argument->Start());
                 }
                 return false;
             }
@@ -2594,7 +2626,7 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
         auto const number = arguments.ArgumentNumber(index);
         if (!InvocationContext(checker->Relation(), argument, argumentType, targetType,
                                argument == nullptr ? position : argument->Start(),
-                               ArgumentMismatch(argumentType, targetType, number))
+                               ArgumentMismatch(argumentType, targetType, number, argument))
                  .IsInvocable()) {
             return false;
         }
@@ -2616,8 +2648,11 @@ std::optional<Substitution> Checker::BuildExplicitSubstitution(Signature const *
         }
     }
     if (params.size() > sigParams.size() || ApplyTypeArgumentDefaults(this, signature, substitution) != nullptr) {
-        LogError(diagnostic::RTYPE_PARAM_COUNT_MISMATCH,
-                 {sigParams.size(), std::max(params.size(), substitution.size())}, pos);
+        auto const required = std::count_if(sigParams.begin(), sigParams.end(), [](auto *param) {
+            return param->AsTypeParameter()->GetDefaultType() == nullptr;
+        });
+        LogError(diagnostic::CALL_TYPE_ARGUMENT_COUNT_MISMATCH,
+                 {util::TypeArgumentCount(required, sigParams.size()), params.size()}, pos);
         return std::nullopt;
     }
     if (!CheckCallTypeArgumentBounds(this, signature, substitution, &pos)) {

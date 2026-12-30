@@ -18,7 +18,7 @@ desc: Check fixed array unshift method
 tags:
 - negative
 - compile-only
-expected_out: "Semantic error ESE0087: Property 'unshift' does not exist on type 'Object'"
+expected_out: "Semantic error ESE0087: Property 'unshift' does not exist on type 'Object'."
 ---*/
 
 function main(): void {

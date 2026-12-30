@@ -17,7 +17,7 @@
 /*---
   desc: Length of a variable of a readonly array type cannot be changed
   tags: [compile-only, negative]
-  expected_out: "Semantic error ESE0209: Cannot assign to this property because it is readonly."
+  expected_out: "Semantic error ESE0209: Cannot assign to a readonly property."
 ---*/
 
 function main() {

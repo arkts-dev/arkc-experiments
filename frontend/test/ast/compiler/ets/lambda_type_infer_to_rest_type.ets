@@ -17,4 +17,4 @@ function testRest<T>(a: (t: T, t1: T, ...ts: T[]) => void): T { throw new Error(
 
 testRest((t1:number, t2:boolean, t3) => {})
 
-/* @@? 18:1 Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'testRest'. Specify the type argument explicitly. */
+/* @@? 18:1 Error Semantic error ESE8745: Cannot infer the type argument for 'T' in the call to 'testRest'. Specify it explicitly. */

@@ -19,4 +19,4 @@ function foo<T extends (p: number) => number>(a: T): T{
 
 let r = foo(x => x)
 
-/* @@? 20:9 Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */
+/* @@? 20:9 Error Semantic error ESE8745: Cannot infer the type argument for 'T' in the call to 'foo'. Specify it explicitly. */

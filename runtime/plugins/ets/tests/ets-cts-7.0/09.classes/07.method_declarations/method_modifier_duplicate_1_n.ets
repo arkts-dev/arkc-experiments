@@ -16,7 +16,7 @@
  /*---
  desc: Method declaration with duplicated modifier
  tags: [compile-only, negative]
- expected_out: "Syntax error ESY0120: Access modifier must precede field and method modifiers."
+ expected_out: "Syntax error ESY0120: An access modifier must precede all other field or method modifiers."
  ---*/
 
 final class A {

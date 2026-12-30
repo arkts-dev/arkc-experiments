@@ -16,6 +16,6 @@
 [a, b, ...rest] = [1, 2, 3, 4, 5];
 
 
-/* @@? 16:2 Error Semantic error ESE0143: Unresolved reference a */
-/* @@? 16:5 Error Semantic error ESE0143: Unresolved reference b */
-/* @@? 16:8 Error Syntax error ESY165518: Rest is not supported in destructuring. */
+/* @@? 16:2 Error Semantic error ESE0143: Cannot resolve name 'a'. */
+/* @@? 16:5 Error Semantic error ESE0143: Cannot resolve name 'b'. */
+/* @@? 16:8 Error Syntax error ESY165518: ArkTS does not support rest elements in destructuring. */

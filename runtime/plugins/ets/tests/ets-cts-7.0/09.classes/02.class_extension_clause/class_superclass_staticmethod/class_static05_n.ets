@@ -16,7 +16,7 @@
 /*---
 desc: A subclass calls a static method of its superclass through this.constructor.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0316: Hard keyword 'constructor' cannot be used as identifier"
+expected_out: "Syntax error ESY0316: The keyword 'constructor' cannot be used as an identifier."
 ---*/
 
 class Parent {

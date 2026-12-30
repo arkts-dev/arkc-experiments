@@ -17,4 +17,4 @@ function foo(x: null) {
     return x!
 }
 
-/* @@? 17:12 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
+/* @@? 17:12 Warning Warning W0014: The operand of '!' is always 'null' or 'undefined'. */

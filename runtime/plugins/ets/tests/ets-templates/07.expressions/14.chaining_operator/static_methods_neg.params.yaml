@@ -17,22 +17,22 @@ cases:
   - use: |-
       let res: int|undefined = A?.no_params_with_return()
     stdout: |-
-      "Semantic error ESE395839: Class cannot be used as an object."
+      "Semantic error ESE395839: A class cannot be used as a value."
 
   - use: |-
       let res: int|undefined = A?.with_params_with_return(1)
     stdout: |-
-      "Semantic error ESE395839: Class cannot be used as an object."
+      "Semantic error ESE395839: A class cannot be used as a value."
 
   - use: |-
       A?.with_params_no_return(1)
     stdout: |-
-      "Semantic error ESE395839: Class cannot be used as an object."
+      "Semantic error ESE395839: A class cannot be used as a value."
 
   - use: |-
       A?.no_params_no_return()
     stdout: |-
-      "Semantic error ESE395839: Class cannot be used as an object."
+      "Semantic error ESE395839: A class cannot be used as a value."
 
   - use: |-
       let cond: boolean = Math.random() > 0.5
@@ -40,14 +40,14 @@ cases:
       let a: A | undefined = cond ? aa : undefined
       let res: int|undefined = a?.no_params_with_return()
     stdout: |-
-      "Semantic error ESE0207: 'no_params_with_return' is a static property of 'A'" 
+      "Semantic error ESE0207: 'no_params_with_return' is a static member of 'A'."
 
   - decl: |-
       class B extends A {}
     use: |-
       let res: int|undefined = B?.no_params_with_return()
     stdout: |-
-      "Semantic error ESE395839: Class cannot be used as an object."
+      "Semantic error ESE395839: A class cannot be used as a value."
 
   - decl: |-
       class B extends A {}
@@ -57,4 +57,4 @@ cases:
       let b: B | undefined = cond ? bb : undefined
       let res: int|undefined = b?.no_params_with_return()
     stdout: |-
-      "Semantic error ESE0207: 'no_params_with_return' is a static property of 'A'" 
+      "Semantic error ESE0207: 'no_params_with_return' is a static member of 'A'."

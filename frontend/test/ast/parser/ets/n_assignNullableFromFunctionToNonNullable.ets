@@ -24,4 +24,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'A|null' cannot be assigned to type 'Object' */
+/* @@@ label Error Semantic error ESE0318: Type 'A|null' is not assignable to type 'Object'. */

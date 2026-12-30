@@ -18,4 +18,4 @@ class /* @@ label */number{
 }
 
 
-/* @@@ label Error Syntax error ESY0295: number is a predefined type, cannot be used as an identifier */
+/* @@@ label Error Syntax error ESY0295: 'number' is a predefined type and cannot be used as an identifier. */

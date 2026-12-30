@@ -21,5 +21,5 @@ class RequiredFieldImplementation implements OptionalFieldContract {
     /* @@ required */enabled: boolean = true;
 }
 
-/* @@@ required Error Semantic error ESE0319: Type 'Boolean' is not compatible with type 'Boolean|undefined' at property 'enabled' */
+/* @@@ required Error Semantic error ESE0319: Type 'Boolean' is not assignable to type 'Boolean|undefined' for property 'enabled'. */
 /* @@? 17:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

@@ -23,4 +23,4 @@ class B extends A {
     protected v: int = 1
 }
 
-/* @@? 18:18 Error Semantic error ESE0293: Property v is not visible here. */
+/* @@? 18:18 Error Semantic error ESE0293: Property 'v' is not accessible here. */

@@ -48,7 +48,7 @@ CheckResult EveryChildHasValidParent::operator()(const ir::AstNode *ast)
                 return;
             }
 
-            AddCheckMessage("INCORRECT_PARENT_REF", *node);
+            AddCheckMessage("The child points to the wrong parent.", *node);
             result = {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
     });

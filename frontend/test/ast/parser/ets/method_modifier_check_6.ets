@@ -18,4 +18,4 @@ class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0048: Invalid method modifier(s): a final method can't have abstract or static modifier. */
+/* @@@ label Error Semantic error ESE0048: A final method cannot be 'abstract' or 'static'. */

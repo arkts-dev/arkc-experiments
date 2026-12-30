@@ -23,4 +23,4 @@ function assign(indexed: Indexed): void {
 }
 
 /* @@? 17:5 Error Syntax error ESY0222: Method '$_set' must have exactly two required parameters. */
-/* @@@ setter Error Semantic error ESE0250: Object type doesn't have proper index access method. */
+/* @@@ setter Error Semantic error ESE0250: This type has no index accessor. */

@@ -16,7 +16,7 @@
 /*---
 desc: Subclasses accessing the initialization number of parent class members.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0293: Property value is not visible here."
+expected_out: "Semantic error ESE0293: Property 'value' is not accessible here."
 ---*/
 
 class Base {

@@ -20,10 +20,10 @@ class A {
     f4!: number | null
 }
 
-/* @@? 17:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 18:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 19:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 20:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 17:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
+/* @@? 18:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
+/* @@? 19:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
+/* @@? 20:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
 /* @@? 17:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
 /* @@? 18:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
 /* @@? 19:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */

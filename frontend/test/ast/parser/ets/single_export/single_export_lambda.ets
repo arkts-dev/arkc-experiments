@@ -16,4 +16,4 @@
 export /* @@ label */(a: int) => { return a }
 
 
-/* @@@ label Error Syntax error ESY0043: Export is allowed only for declarations. */
+/* @@@ label Error Syntax error ESY0043: Only declarations can be exported here. */

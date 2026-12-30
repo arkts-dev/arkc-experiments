@@ -31,5 +31,5 @@ export class ConM implements inter {
 }
 
 /* @@? 22:10 Error Semantic error ESE0093: Method '$_get' must return a value. */
-/* @@? 25:36 Error Semantic error ESE0190: ConM is not abstract and does not override abstract method gett(k: Double): Double in inter */
-/* @@? 29:22 Error Semantic error ESE0046: Type '((p1: Double) => Double)' is not compatible with type 'Double' at index 1 */
+/* @@? 25:36 Error Semantic error ESE0190: 'ConM' must implement abstract method 'gett(k: Double): Double' from 'inter'. */
+/* @@? 29:22 Error Semantic error ESE0046: Index has type '((p1: Double) => Double)'. Expected 'Double'. */

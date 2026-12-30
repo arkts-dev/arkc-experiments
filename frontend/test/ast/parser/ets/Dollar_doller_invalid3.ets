@@ -24,4 +24,4 @@ class A {
 }
 
 
-/* @@? 22:28 Error Semantic error ESE0143: Unresolved reference $$this */
+/* @@? 22:28 Error Semantic error ESE0143: Cannot resolve name '$$this'. */

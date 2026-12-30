@@ -44,4 +44,4 @@ function main(): int {
 }
 
 
-/* @@? 39:17 Error Semantic error ESE0207: '$_iterator' is a static property of 'C' */
+/* @@? 39:17 Error Semantic error ESE0207: '$_iterator' is a static member of 'C'. */

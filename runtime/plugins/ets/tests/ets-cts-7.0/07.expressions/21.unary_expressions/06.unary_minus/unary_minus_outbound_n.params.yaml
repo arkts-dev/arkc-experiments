@@ -16,8 +16,8 @@ unary_minus_onbound:
   - type: byte
     origin: -128
     exp_out: |-
-      "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'Byte'"
+      "Semantic error ESE0318: Type 'Int' is not assignable to type 'Byte'."
   - type: short
     origin: -32768
     exp_out: |-
-      "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'Short'"
+      "Semantic error ESE0318: Type 'Int' is not assignable to type 'Short'."

@@ -45,6 +45,6 @@ function main() {
 }
 
 
-/* @@? 26:17 Error Syntax error ESY0062: Object pattern can't contain methods. */
-/* @@? 43:5 Error Semantic error ESE0143: Unresolved reference assertEQ */
-/* @@? 44:5 Error Semantic error ESE0143: Unresolved reference assertEQ */
+/* @@? 26:17 Error Syntax error ESY0062: An object pattern cannot contain methods. */
+/* @@? 43:5 Error Semantic error ESE0143: Cannot resolve name 'assertEQ'. */
+/* @@? 44:5 Error Semantic error ESE0143: Cannot resolve name 'assertEQ'. */

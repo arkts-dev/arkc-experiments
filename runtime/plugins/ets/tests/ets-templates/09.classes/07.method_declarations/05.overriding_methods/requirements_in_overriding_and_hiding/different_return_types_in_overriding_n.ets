@@ -19,7 +19,7 @@ assert: >-
     If a method declaration d1 with return type R1 overrides or hides the declaration of another method d2 with
     return type R2, then d1 must be return-type-substitutable for d2, or a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0141: 'C.m' returns 'B', incompatible with the base method 'A.m' returning 'D'."
+expected_out: "Semantic error ESE0141: 'C.m' returns 'B'. Base method 'A.m' requires a return type compatible with 'D'."
 ---*/
 
 class A {

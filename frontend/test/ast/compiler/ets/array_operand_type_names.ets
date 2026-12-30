@@ -29,10 +29,10 @@ function check(values: FixedArray<int>): void {
     new FixedArray<int>(1, /* @@ enumFill */Code);
 }
 
-/* @@@ size Error Semantic error ESE0144: Enum name 'Code' used in the wrong context */
-/* @@@ alias Error Semantic error ESE0144: Type name 'Alias' used in the wrong context */
-/* @@@ index Error Semantic error ESE0144: Enum name 'Code' used in the wrong context */
-/* @@? 26:18 Error Semantic error ESE0087: Property 'Count' does not exist on type 'Names' */
-/* @@@ width Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@@ fill Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@@ enumFill Error Semantic error ESE0144: Enum name 'Code' used in the wrong context */
+/* @@@ size Error Semantic error ESE0144: Enum 'Code' cannot be used here. */
+/* @@@ alias Error Semantic error ESE0144: Type 'Alias' cannot be used here. */
+/* @@@ index Error Semantic error ESE0144: Enum 'Code' cannot be used here. */
+/* @@? 26:18 Error Semantic error ESE0087: Property 'Count' does not exist on type 'Names'. */
+/* @@@ width Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@@ fill Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@@ enumFill Error Semantic error ESE0144: Enum 'Code' cannot be used here. */

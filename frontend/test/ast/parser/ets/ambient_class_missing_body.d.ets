@@ -16,4 +16,4 @@
 class B
 
 
-/* @@? 20:1 Error Syntax error ESY0004: Ambient class declarations must have a body. */
+/* @@? 20:1 Error Syntax error ESY0004: A class declaration in a declaration file requires a body. */

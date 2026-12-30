@@ -16,7 +16,7 @@
 /*---
 desc: There is only one literal (called undefined literal) that denotes a reference with a value that is not defined.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Object'"
+expected_out: "Semantic error ESE0318: Type 'undefined' is not assignable to type 'Object'."
 ---*/
 
 function main() {

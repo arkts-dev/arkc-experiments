@@ -23,4 +23,4 @@ class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0033: Return statement with expression isn't allowed in constructor. */
+/* @@@ label Error Semantic error ESE0033: A constructor cannot return a value. */

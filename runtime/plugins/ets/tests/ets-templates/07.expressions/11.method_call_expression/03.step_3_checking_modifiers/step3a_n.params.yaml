@@ -21,7 +21,7 @@ cases:
           }
       use: |-
           arktest.assertEQ( A.met(), "S" )
-      expected_out: '"Semantic error ESE0208: ''met'' is an instance property of ''A''"'
+      expected_out: '"Semantic error ESE0208: ''met'' is an instance member of ''A''."'
 
     - decl: |-
             interface I {
@@ -31,7 +31,7 @@ cases:
             }
       use: |-
           arktest.assertEQ( I.met(), "I" )
-      expected_out: '"Semantic error ESE0208: ''met'' is an instance property of ''I''"'
+      expected_out: '"Semantic error ESE0208: ''met'' is an instance member of ''I''."'
 
     - decl: |-
           class A {
@@ -43,7 +43,7 @@ cases:
       use: |-
           // class name alias
           arktest.assertEQ( TA.met(), "S" )
-      expected_out: '"Semantic error ESE0208: ''met'' is an instance property of ''A''"'
+      expected_out: '"Semantic error ESE0208: ''met'' is an instance member of ''A''."'
 
     - decl: |-
           interface I {
@@ -55,7 +55,7 @@ cases:
       use: |-
           // interface name alias
           arktest.assertEQ( TI.met(), "I" )
-      expected_out: '"Semantic error ESE0208: ''met'' is an instance property of ''I''"'
+      expected_out: '"Semantic error ESE0208: ''met'' is an instance member of ''I''."'
 
     - decl: |-
           class A {
@@ -72,7 +72,7 @@ cases:
       use: |-
           // class name
           arktest.assertEQ( UT.met(), "S" )
-      expected_out: '"Semantic error ESE0335: Static union member expression cannot be interpreted."'
+      expected_out: '"Semantic error ESE0335: Cannot access a static member through a union."'
 
     - decl: |-
           interface I {
@@ -89,4 +89,4 @@ cases:
       use: |-
           // interface name
           arktest.assertEQ( UT.met(), "I" )
-      expected_out: '"Semantic error ESE0335: Static union member expression cannot be interpreted."'
+      expected_out: '"Semantic error ESE0335: Cannot access a static member through a union."'

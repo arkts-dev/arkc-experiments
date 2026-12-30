@@ -19,4 +19,4 @@ function main(): void {
 }
 
 
-/* @@? 18:40 Error Semantic error ESE0318: Type '[Double, Double, Boolean]' cannot be assigned to type 'Array<Double|Boolean>' */
+/* @@? 18:40 Error Semantic error ESE0318: Type '[Double, Double, Boolean]' is not assignable to type 'Array<Double|Boolean>'. */

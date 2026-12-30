@@ -19,4 +19,4 @@ function foo(a: A | undefined): void {
     let b: NonNullable<Any> = a
 }
 
-/* @@? 19:31 Error Semantic error ESE0318: Type 'A|undefined' cannot be assigned to type 'NonNullable<Any>' */
+/* @@? 19:31 Error Semantic error ESE0318: Type 'A|undefined' is not assignable to type 'NonNullable<Any>'. */

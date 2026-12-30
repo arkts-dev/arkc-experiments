@@ -21,7 +21,7 @@ desc: |-
     • this.
     If the initializer expression contains one of the above patterns,
     then a compile-time warning occurs.
-expected_out: {"compiler": "Warning W0010: The instance field initializer expression cannot use the this."}
+expected_out: {"compiler": "Warning W0010: The field initializer uses 'this' before construction is complete."}
 ---*/
 
 class A {

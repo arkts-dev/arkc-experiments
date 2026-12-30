@@ -23,5 +23,5 @@ function bar(): void {
 }
 
 
-/* @@? 17:3 Error Syntax error ESY0040: Illegal start of INTERFACE expression. */
-/* @@? 20:3 Error Syntax error ESY0040: Illegal start of CLASS expression. */
+/* @@? 17:3 Error Syntax error ESY0040: Interface declarations are not allowed here. */
+/* @@? 20:3 Error Syntax error ESY0040: Class declarations are not allowed here. */

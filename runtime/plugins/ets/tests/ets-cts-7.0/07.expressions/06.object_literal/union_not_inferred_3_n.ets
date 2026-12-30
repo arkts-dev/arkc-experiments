@@ -20,7 +20,7 @@ desc: >-
     and an object literal can be treated as value of several of union component types
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0061: Ambiguous reference to 'A|B'
+    Semantic error ESE0061: Reference to 'A|B' is ambiguous.
 ---*/
 
 class A { x = 1 }

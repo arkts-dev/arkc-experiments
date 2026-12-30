@@ -26,9 +26,9 @@ let sector: float
 }
 
 
-/* @@? 21:5 Error Semantic error ESE0065: type Float has no property named radius */
-/* @@? 23:19 Error Syntax error ESY0228: Unexpected token, expected ')'. */
+/* @@? 21:5 Error Semantic error ESE0065: Type 'Float' has no property named 'radius'. */
+/* @@? 23:19 Error Syntax error ESY0228: Expected ')'. */
 /* @@? 23:20 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 23:21 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 24:16 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 24:16 Error Syntax error ESY0038: A label must precede a loop. */
 /* @@? 26:1 Error Syntax error ESY0227: Unexpected token '}'. */

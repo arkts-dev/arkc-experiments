@@ -20,7 +20,7 @@ cases:
 
     main: ""
     expected_error: |-
-      Semantic error ESE0136: Method foo(a: Int): Int in B not overriding any method
+      Semantic error ESE0136: Method 'foo(a: Int): Int' in 'B' does not override any method.
 
   - base_params: "a: int = 2"
     overridden_params: "a: int = 3"

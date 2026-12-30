@@ -19,4 +19,4 @@ import {/* @@ label */foo_1} from "./imported_module_1.ets"
 function main() : void {}
 
 
-/* @@@ label Error Semantic error ESE0350: Function 'foo_1' is already defined with different type. */
+/* @@@ label Error Semantic error ESE0350: Function 'foo_1' conflicts with another kind of declaration. */

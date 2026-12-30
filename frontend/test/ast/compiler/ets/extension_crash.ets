@@ -21,8 +21,8 @@ function foo<T2>(this: A<T2>) {
 }
 
 
-/* @@? 17:13 Error Syntax error ESY0099: The function parameter 'this' must explicitly specify the typeAnnotation. */
-/* @@? 17:13 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 17:13 Error Syntax error ESY0099: The 'this' parameter requires an explicit type. */
+/* @@? 17:13 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 17:13 Error Syntax error ESY0227: Unexpected token '.'. */
-/* @@? 17:18 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:18 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 17:18 Error Syntax error ESY0227: Unexpected token ')'. */

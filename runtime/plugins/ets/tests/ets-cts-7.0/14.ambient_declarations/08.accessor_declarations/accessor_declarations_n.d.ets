@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Ambient Accessor declarations
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0018: Native and ambient methods require an explicit return type."
+expected_out: "Semantic error ESE0018: This declaration requires an explicit return type."
 ---*/
 
 declare get age_missing_return_type()

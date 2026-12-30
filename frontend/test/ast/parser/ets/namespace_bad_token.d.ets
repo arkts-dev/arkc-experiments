@@ -17,5 +17,5 @@ namespace uiObserver {
     function on(options: { a: number }, callback: ): void;
 }
   
-/* @@? 17:26 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@? 17:51 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 17:26 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@? 17:51 Error Syntax error ESY0138: Expected a type. */

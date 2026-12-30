@@ -25,10 +25,10 @@ enum Size{S, M, L, XL, XXL}
 }
 
 
-/* @@? 20:29 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
-/* @@? 21:30 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Boolean' */
-/* @@? 22:29 Error Semantic error ESE0227: Array element at index 0 with type 'Double' is not compatible with the target array element type 'Int' */
-/* @@? 22:34 Error Semantic error ESE0227: Array element at index 1 with type 'Double' is not compatible with the target array element type 'Int' */
-/* @@? 23:28 Error Semantic error ESE0318: Type 'Size' cannot be assigned to type 'Color' */
-/* @@? 24:30 Error Semantic error ESE0227: Array element at index 0 with type 'Color' is not compatible with the target array element type 'Size|undefined' */
-/* @@? 24:43 Error Semantic error ESE0227: Array element at index 1 with type 'Color' is not compatible with the target array element type 'Size|undefined' */
+/* @@? 20:29 Error Semantic error ESE0318: Type 'Int' is not assignable to type 'String'. */
+/* @@? 21:30 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Boolean'. */
+/* @@? 22:29 Error Semantic error ESE0227: Array element at index 0 has type 'Double'. Expected 'Int'. */
+/* @@? 22:34 Error Semantic error ESE0227: Array element at index 1 has type 'Double'. Expected 'Int'. */
+/* @@? 23:28 Error Semantic error ESE0318: Type 'Size' is not assignable to type 'Color'. */
+/* @@? 24:30 Error Semantic error ESE0227: Array element at index 0 has type 'Color'. Expected 'Size|undefined'. */
+/* @@? 24:43 Error Semantic error ESE0227: Array element at index 1 has type 'Color'. Expected 'Size|undefined'. */

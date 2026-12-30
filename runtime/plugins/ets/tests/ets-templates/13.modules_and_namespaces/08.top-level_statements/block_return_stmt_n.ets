@@ -16,7 +16,7 @@
 /*---
 desc: Compile-time error occurs if top-level statements contain a return statement
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0163: return keyword should be used in function body."
+expected_out: "Syntax error ESY0163: Cannot use 'return' outside a function."
 ---*/
 
 {

@@ -16,10 +16,10 @@
 
 
 `${message ?? 'ver
-/* @@? 18:4 Error Semantic error ESE0143: Unresolved reference message */
+/* @@? 18:4 Error Semantic error ESE0143: Cannot resolve name 'message'. */
 
-/* @@? 18:15 Error Syntax error ESY0265: Newline is not allowed in strings */
-/* @@? 26:1 Error Syntax error ESY0228: Unexpected token, expected '`'. */
-/* @@? 26:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
-/* @@? 26:1 Error Syntax error ESY0253: Unterminated string. */
-/* @@? 26:1 Error Syntax error ESY0259: Unexpected token, expected '${' or '`' */
+/* @@? 18:15 Error Syntax error ESY0265: A string literal cannot contain an unescaped line break. */
+/* @@? 26:1 Error Syntax error ESY0228: Expected '`'. */
+/* @@? 26:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
+/* @@? 26:1 Error Syntax error ESY0253: Unterminated string literal. */
+/* @@? 26:1 Error Syntax error ESY0259: Expected '${' or '`'. */

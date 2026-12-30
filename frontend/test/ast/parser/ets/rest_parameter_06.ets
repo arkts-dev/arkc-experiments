@@ -22,4 +22,4 @@ function sum(...numbers: [number, number, number]): number {
 
 
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for sum(Int, Int, Int, Int) */
+/* @@@ label Error Semantic error ESE0127: No matching call signature for sum(Int, Int, Int, Int). */

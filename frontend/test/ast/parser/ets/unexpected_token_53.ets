@@ -26,23 +26,23 @@ export class MathSpectralNorm {
 }
 
 
-/* @@? 19:10 Error Semantic error ESE0143: Unresolved reference i */
+/* @@? 19:10 Error Semantic error ESE0143: Cannot resolve name 'i'. */
 /* @@? 19:22 Error Syntax error ESY0230: Expected ';', got ':'. */
 /* @@? 19:22 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 19:24 Error Syntax error ESY0230: Expected ')', got 'identification literal'. */
+/* @@? 19:24 Error Syntax error ESY0230: Expected ')', got 'identifier'. */
 /* @@? 19:27 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 19:29 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 20:7 Error Semantic error ESE0143: Unresolved reference vbv */
-/* @@? 20:14 Error Semantic error ESE0143: Unresolved reference u */
+/* @@? 20:7 Error Semantic error ESE0143: Cannot resolve name 'vbv'. */
+/* @@? 20:14 Error Semantic error ESE0143: Cannot resolve name 'u'. */
 
-/* @@? 20:21 Error Semantic error ESE0143: Unresolved reference v */
+/* @@? 20:21 Error Semantic error ESE0143: Cannot resolve name 'v'. */
 
-/* @@? 21:7 Error Semantic error ESE0143: Unresolved reference vv */
+/* @@? 21:7 Error Semantic error ESE0143: Cannot resolve name 'vv'. */
 
 
-/* @@? 19:17 Error Semantic error ESE0143: Unresolved reference i */
-/* @@? 19:24 Error Semantic error ESE0143: Unresolved reference i */
-/* @@? 21:14 Error Semantic error ESE0143: Unresolved reference v */
-/* @@? 21:21 Error Semantic error ESE0143: Unresolved reference v */
-/* @@? 24:17 Error Semantic error ESE0143: Unresolved reference vbv */
-/* @@? 24:23 Error Semantic error ESE0143: Unresolved reference vv */
+/* @@? 19:17 Error Semantic error ESE0143: Cannot resolve name 'i'. */
+/* @@? 19:24 Error Semantic error ESE0143: Cannot resolve name 'i'. */
+/* @@? 21:14 Error Semantic error ESE0143: Cannot resolve name 'v'. */
+/* @@? 21:21 Error Semantic error ESE0143: Cannot resolve name 'v'. */
+/* @@? 24:17 Error Semantic error ESE0143: Cannot resolve name 'vbv'. */
+/* @@? 24:23 Error Semantic error ESE0143: Cannot resolve name 'vv'. */

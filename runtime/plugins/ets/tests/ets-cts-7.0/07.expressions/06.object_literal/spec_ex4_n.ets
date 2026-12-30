@@ -19,7 +19,7 @@ desc: >-
     and its object literal contains same-name methods with override-compatible signatures
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0065: type aClass has no property named method
+    Semantic error ESE0065: Type 'aClass' has no property named 'method'.
 ---*/
 
 class Base {}

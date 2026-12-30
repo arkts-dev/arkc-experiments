@@ -18,12 +18,12 @@ class C {
     /* @@ field */declare value: int = 0;
 }
 
-/* @@@ ctor Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ field Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ ctor Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
+/* @@@ field Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
 
 native /* @@ native_func */declare function f(): void;
 
-/* @@@ native_func Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ native_func Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
 
 class WithIndex {
     /* @@ index */declare [key: string]: int;
@@ -35,6 +35,6 @@ class WithIndex {
 
 function parameter(/* @@ param */declare x: int): void {}
 
-/* @@@ index Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ property Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ param Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ index Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
+/* @@@ property Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
+/* @@@ param Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */

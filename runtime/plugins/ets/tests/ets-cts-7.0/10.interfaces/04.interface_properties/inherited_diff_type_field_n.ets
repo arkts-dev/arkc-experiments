@@ -18,7 +18,7 @@ limitations under the License.
 /*---
 desc: Implementing class has same name but different type field inherited from superclass.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0319: Type 'String' is not compatible with type 'Int' at property 'code_'"
+expected_out: "Semantic error ESE0319: Type 'String' is not assignable to type 'Int' for property 'code_'."
 test_suffix: "{{modifier}}"
 ---*/
 

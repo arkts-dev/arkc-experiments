@@ -21,7 +21,7 @@ desc: An annotation is not a type. Using export type or import type notations to
 name: Import As Type
 tags: [compile-only, negative]
 files: ['./to_export.ets']
-expected_out: "Semantic error ESE626389: Use a regular import to import an annotation."
+expected_out: "Semantic error ESE626389: An annotation requires a regular import instead of 'import type'."
 ---*/
 
 import type { ClassAnnotation } from "./to_export"

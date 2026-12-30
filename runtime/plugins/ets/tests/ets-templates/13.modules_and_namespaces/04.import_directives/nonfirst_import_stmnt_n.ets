@@ -15,7 +15,7 @@
 /*---
 desc: A compile-time error occurs if import directive is preceded by any non-import directive, declaration or statement.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0226: Import declarations can only be used on the top level and before any other declaration, top level statement or directive."
+expected_out: "Syntax error ESY0226: Imports must be at the top level, before other declarations, statements and directives."
 ---*/
 1 
 import * as __main from "./nonfirst_import_stmnt_n"

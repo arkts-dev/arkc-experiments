@@ -16,7 +16,7 @@
 /*---
 desc: A default method in an interface body may explicitly be declared private.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0087: Property 'getHorsePower' does not exist on type 'Object'"
+expected_out: "Semantic error ESE0087: Property 'getHorsePower' does not exist on type 'Object'."
 ---*/
 
 interface Vehicle {

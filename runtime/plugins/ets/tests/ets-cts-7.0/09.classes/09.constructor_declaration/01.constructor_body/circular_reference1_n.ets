@@ -17,7 +17,7 @@ limitations under the License.
 desc: If the compiler detects a circular reference, then a compile-time error occurs.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0309: Recursive constructor invocation
+    Semantic error ESE0309: Recursive constructor call.
 ---*/
 
 class A {

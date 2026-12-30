@@ -17,16 +17,16 @@ cases:
     #0
     - decl: '{x: 42}'
       stdout: |-
-        "Semantic error ESE0174: Cannot infer type for c because class composite needs an explicit target type"
+        "Semantic error ESE0174: Specify a type for 'c'. The object literal needs a target type."
     #1
     - decl: '[]'
       stdout: |-
-        "Semantic error ESE0301: Can't resolve array type"
+        "Semantic error ESE0301: Cannot infer the array type."
     #2
     - decl: '[[1], []]'
       stdout: |-
-        "Semantic error ESE0301: Can't resolve array type"
+        "Semantic error ESE0301: Cannot infer the array type."
     #3
     - decl: '[[], []]'
       stdout: |-
-        "Semantic error ESE0301: Can't resolve array type"
+        "Semantic error ESE0301: Cannot infer the array type."

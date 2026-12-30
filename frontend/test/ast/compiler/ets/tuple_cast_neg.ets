@@ -35,6 +35,6 @@ function main() {
 }
 
 /* @@? 25:29 Error Semantic error ESE0170: Generic type 'Tuple1<T0>' requires type arguments. */
-/* @@? 27:23 Error Semantic error ESE0318: Type 'Tuple1<Int>' cannot be assigned to type '[String]' */
-/* @@? 34:23 Error Semantic error ESE0318: Type 'Tuple3<String,Int,Double>' cannot be assigned to type '[String, Int, Double, Double]' */
+/* @@? 27:23 Error Semantic error ESE0318: Type 'Tuple1<Int>' is not assignable to type '[String]'. */
+/* @@? 34:23 Error Semantic error ESE0318: Type 'Tuple3<String,Int,Double>' is not assignable to type '[String, Int, Double, Double]'. */
 /* @@? 34:23 Warning Warning W369037: Unchecked cast from 'Tuple' to 'Tuple3<String,Int,Double>'. */

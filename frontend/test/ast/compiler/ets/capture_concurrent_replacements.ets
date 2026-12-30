@@ -60,7 +60,7 @@ function assertThenRead(): Promise<int> {
     return pending;
 }
 
-/* @@@ direct Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ copy Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ cast Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ asserted Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ direct Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ copy Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ cast Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ asserted Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

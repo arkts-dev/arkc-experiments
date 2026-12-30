@@ -956,7 +956,8 @@ void ResolveAllocation(public_lib::Context *context, Value const &allocation, Va
         implementation->Type() == nullptr || allocation.Type() == nullptr ||
         &allocation.Type()->Domain() != &checker->Types() || &implementation->Type()->Domain() != &checker->Types() ||
         context->loweredAllocations.count(&allocation) != 0) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"typed allocation resolution"}, allocation.origin->Start());
+        checker->LogError(diagnostic::POSTCONDITION_FAILED, {"typed allocation resolution"},
+                          allocation.origin->Start());
         return;
     }
     ES2PANDA_ASSERT(allocation.Is<ClosureAllocation>() || allocation.Is<ObjectLiteral>());
@@ -975,7 +976,7 @@ void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Bod
 {
     auto const inserted = context->bodies.emplace(function, body);
     if (!inserted.second) {
-        context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"duplicate typed function body"},
+        context->GetChecker()->LogError(diagnostic::POSTCONDITION_FAILED, {"duplicate typed function body"},
                                         function->Start());
         return;
     }

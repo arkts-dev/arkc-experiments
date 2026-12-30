@@ -28,8 +28,8 @@ function main() : void {
 }
 
 
-/* @@? 22:2 Error Semantic error ESE0044: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */
-/* @@? 22:2 Error Semantic error ESE0044: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
-/* @@? 22:2 Error Semantic error ESE0044: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */
-/* @@? 22:2 Error Semantic error ESE0044: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
-/* @@? 26:6 Error Semantic error ESE0044: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
+/* @@? 22:2 Error Semantic error ESE0044: Missing required annotation field 'testProperty2'. */
+/* @@? 22:2 Error Semantic error ESE0044: Missing required annotation field 'testProperty1'. */
+/* @@? 22:2 Error Semantic error ESE0044: Missing required annotation field 'testProperty2'. */
+/* @@? 22:2 Error Semantic error ESE0044: Missing required annotation field 'testProperty1'. */
+/* @@? 26:6 Error Semantic error ESE0044: Missing required annotation field 'testProperty1'. */

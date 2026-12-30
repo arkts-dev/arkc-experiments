@@ -19,7 +19,7 @@ desc: >-
     An interface I depends on a reference type T if any of the following is true. I directly depends on T.
 tags: [compile-only, negative]
 expected_out: >-
-    Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected.
+    Syntax error ESY0233: Expected a constructor, method, accessor or property.
 ---*/
 
 class A {

@@ -18,7 +18,7 @@ desc: >-
     Static method does not overriding non static one
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0190: A is not abstract and does not override abstract method x(): Object in I
+    Semantic error ESE0190: 'A' must implement abstract method 'x(): Object' from 'I'.
 ---*/
 
 interface I {

@@ -28,7 +28,7 @@ std::optional<std::string> ReadSourceFile(const std::string &path, DiagnosticEng
 {
     std::ifstream input(path);
     if (!input) {
-        diagnostics.LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
+        diagnostics.LogDiagnostic(diagnostic::FILE_OPEN_FAILED, DiagnosticMessageParams {path});
         return std::nullopt;
     }
     constexpr size_t CHUNK_SIZE = 8192;
@@ -39,7 +39,7 @@ std::optional<std::string> ReadSourceFile(const std::string &path, DiagnosticEng
         text.append(buffer.data(), input.gcount());
     } while (input);
     if (input.bad() || !input.eof()) {
-        diagnostics.LogDiagnostic(diagnostic::READ_FAILED, DiagnosticMessageParams {path});
+        diagnostics.LogDiagnostic(diagnostic::FILE_READ_FAILED, DiagnosticMessageParams {path});
         return std::nullopt;
     }
     return text;

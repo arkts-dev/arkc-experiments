@@ -26,7 +26,7 @@ cases:
           res = 0
       params: override-incompatible with same parameter
       exp_out: |-
-        Semantic error ESE0136: Method foo(i: UC|UD): undefined in Derived not overriding any method
+        Semantic error ESE0136: Method 'foo(i: UC|UD): undefined' in 'Derived' does not override any method.
 
     # UNION, RETURN TYPE
     - base: |-
@@ -45,4 +45,4 @@ cases:
         arktest.assertEQ(2, res)
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: 'Derived.foo' returns 'UA|UB', incompatible with the base method 'Base.foo' returning 'UC|UD'.
+        Semantic error ESE0141: 'Derived.foo' returns 'UA|UB'. Base method 'Base.foo' requires a return type compatible with 'UC|UD'.

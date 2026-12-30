@@ -18,4 +18,4 @@ import * as Test from "import_tests/packages";
 function main() { Test() }
 
 
-/* @@? 18:19 Error Semantic error ESE0295: Namespace style identifier Test is not callable. */
+/* @@? 18:19 Error Semantic error ESE0295: Namespace 'Test' is not callable. */

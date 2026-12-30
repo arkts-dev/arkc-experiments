@@ -30,6 +30,6 @@ class Apple{
 
 
 }
-/* @@@ label Error Semantic error ESE0084: Native constructor declaration cannot have a body. */
-/* @@@ label1 Error Semantic error ESE0084: Native constructor declaration cannot have a body. */
-/* @@@ label2 Error Semantic error ESE0084: Native constructor declaration cannot have a body. */
+/* @@@ label Error Semantic error ESE0084: A native constructor cannot have a body. */
+/* @@@ label1 Error Semantic error ESE0084: A native constructor cannot have a body. */
+/* @@@ label2 Error Semantic error ESE0084: A native constructor cannot have a body. */

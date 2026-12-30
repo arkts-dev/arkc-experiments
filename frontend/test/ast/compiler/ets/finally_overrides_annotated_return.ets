@@ -22,4 +22,4 @@ function writtenResult(replace: boolean): string {
     }
 }
 
-/* @@@ operand Error Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'String' */
+/* @@@ operand Error Semantic error ESE0091: Cannot return a value of type 'Int' where 'String' is required. */

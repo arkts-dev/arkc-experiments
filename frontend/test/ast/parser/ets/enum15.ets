@@ -22,5 +22,5 @@ enum InvalidInitTypeEnum {
 
 
 
-/* @@? 18:11 Error Semantic error ESE0143: Unresolved reference a2b */
-/* @@? 19:3 Error Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer. */
+/* @@? 18:11 Error Semantic error ESE0143: Cannot resolve name 'a2b'. */
+/* @@? 19:3 Error Semantic error ESE545720: An enum member after a non-constant initializer requires an explicit initializer. */

@@ -21,4 +21,4 @@ let x = ["aa", "bb", "aa"] // type of x is FixedArray<string>
 let y = foo(x)
 
 
-/* @@? 21:13 Error Semantic error ESE0046: Type 'Array<String>' is not compatible with type 'String' at index 1 */
+/* @@? 21:13 Error Semantic error ESE0046: Argument 1 has type 'Array<String>'. Expected 'String'. */

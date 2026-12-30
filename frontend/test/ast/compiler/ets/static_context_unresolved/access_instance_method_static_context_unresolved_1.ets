@@ -22,4 +22,4 @@ class A {
     }
 }
 
-/* @@? 21:9 Error Semantic error ESE0143: Unresolved reference bar */
+/* @@? 21:9 Error Semantic error ESE0143: Cannot resolve name 'bar'. */

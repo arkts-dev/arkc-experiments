@@ -20,4 +20,4 @@ function main():void{
 }
 
 
-/* @@? import_alias_3.ets:19:9 Error Semantic error ESE0087: Property 'foo1' does not exist on type 'export' */
+/* @@? import_alias_3.ets:19:9 Error Semantic error ESE0087: Property 'foo1' does not exist on type 'export'. */

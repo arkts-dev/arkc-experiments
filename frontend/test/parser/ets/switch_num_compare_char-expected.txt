@@ -364,4 +364,4 @@
     }
   }
 }
-[switch_num_compare_char.ets:19:14] Warning W378312: This test is always false.
+[switch_num_compare_char.ets:19:14] Warning W378312: This condition is always false.

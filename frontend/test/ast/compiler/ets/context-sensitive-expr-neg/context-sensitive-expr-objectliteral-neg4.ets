@@ -29,4 +29,4 @@ let x: C | D = /* @@ label1 */{z: new Z().foo()}
 
 arktest.assertEQ((x as C).z, 1.1)
 
-/* @@@ label1 Error Semantic error ESE0061: Ambiguous reference to 'C|D' */
+/* @@@ label1 Error Semantic error ESE0061: Reference to 'C|D' is ambiguous. */

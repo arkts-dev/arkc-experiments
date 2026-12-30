@@ -25,6 +25,6 @@ function foo(x: X) {}
 foo(/* @@ label */{})
 
 
-/* @@@ label Error Semantic error ESE0400: Non-optional property 'a' in type 'X' is missing in object literal. */
-/* @@@ label Error Semantic error ESE0400: Non-optional property 'nm' in type 'X' is missing in object literal. */
-/* @@@ label Error Semantic error ESE0400: Non-optional property 'id' in type 'X' is missing in object literal. */
+/* @@@ label Error Semantic error ESE0400: The object literal is missing required property 'a' of 'X'. */
+/* @@@ label Error Semantic error ESE0400: The object literal is missing required property 'nm' of 'X'. */
+/* @@@ label Error Semantic error ESE0400: The object literal is missing required property 'id' of 'X'. */

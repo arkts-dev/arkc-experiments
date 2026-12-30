@@ -17,7 +17,7 @@ limitations under the License.
 desc: >-
     Field overrides getter or setter in a superclass
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE129829: 'num' is defined as an accessor in class 'C', but is overridden here in 'D' as an instance property."
+expected_out: "Semantic error ESE129829: Accessor 'num' in 'C' cannot be overridden by a field in 'D'."
 ---*/
 
 class C {

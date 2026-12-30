@@ -18,4 +18,4 @@ function main(): void {
     x **= (-1n)
 }
 
-/* @@? 18:11 Error Semantic error ESE655064: Exponentiation expressions cannot have a negative bigint exponent. */
+/* @@? 18:11 Error Semantic error ESE655064: A bigint exponent cannot be negative. */

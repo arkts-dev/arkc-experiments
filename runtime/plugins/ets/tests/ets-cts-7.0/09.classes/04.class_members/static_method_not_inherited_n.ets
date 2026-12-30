@@ -18,7 +18,7 @@ desc: >-
   Static methods of a superclass are not inherited. Accessing a superclass
   static method via the subclass name causes a compile-time error.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE854298: Class static member sMethod must be accessed with the class name Base qualification only."
+expected_out: "Semantic error ESE854298: Access static member 'sMethod' through its declaring class 'Base'."
 ---*/
 
 class Base {

@@ -19,4 +19,4 @@ class Point {}
 
 //Throw error: Class already declared. 
 
-/* @@@ label Error Semantic error ESE0349: Class 'Point' is already defined. */
+/* @@@ label Error Semantic error ESE0349: Class 'Point' is already declared. */

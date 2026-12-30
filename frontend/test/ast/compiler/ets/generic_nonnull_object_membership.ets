@@ -33,7 +33,7 @@ async function genericReturn<T>(value: NonNullable<T>): Promise<Object> {
     return value;
 }
 
-/* @@? 18:25 Error Semantic error ESE0091: Type 'NonNullable<T>' is not compatible with the enclosing method's return type 'Object' */
-/* @@? 22:47 Error Semantic error ESE0046: Type 'NonNullable<T>' is not compatible with type 'Object' at index 1 */
-/* @@? 27:30 Error Semantic error ESE0318: Type 'NonNullable<T>' cannot be assigned to type 'Object' */
-/* @@? 33:12 Error Semantic error ESE0091: Type 'NonNullable<T>' is not compatible with the enclosing method's return type 'Promise<Object>' */
+/* @@? 18:25 Error Semantic error ESE0091: Cannot return a value of type 'NonNullable<T>' where 'Object' is required. */
+/* @@? 22:47 Error Semantic error ESE0046: Argument 1 has type 'NonNullable<T>'. Expected 'Object'. */
+/* @@? 27:30 Error Semantic error ESE0318: Type 'NonNullable<T>' is not assignable to type 'Object'. */
+/* @@? 33:12 Error Semantic error ESE0091: Cannot return a value of type 'NonNullable<T>' where 'Promise<Object>' is required. */

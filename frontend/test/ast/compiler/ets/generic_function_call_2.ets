@@ -25,4 +25,4 @@ function main() : void {
 }
 
 
-/* @@@ label1 Error Semantic error ESE0046: Type 'B' is not compatible with type 'A' at index 1 */
+/* @@@ label1 Error Semantic error ESE0046: Argument 1 has type 'B'. Expected 'A'. */

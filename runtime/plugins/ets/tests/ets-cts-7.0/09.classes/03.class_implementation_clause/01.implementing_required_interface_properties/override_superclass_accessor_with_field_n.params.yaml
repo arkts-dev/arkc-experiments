@@ -24,7 +24,7 @@ cases:
       class D1 extends D {
         n: int = 2
       }
-    expected_out: "Semantic error ESE129829: 'n' is defined as an accessor in class 'D', but is overridden here in 'D1' as an instance property."
+    expected_out: "Semantic error ESE129829: Accessor 'n' in 'D' cannot be overridden by a field in 'D1'."
     doc: field overrides superclass accessor that implements interface property
 
   - decl: |-
@@ -37,7 +37,7 @@ cases:
       class D1 extends D {
         n: int = 2
       }
-    expected_out: "Semantic error ESE129829: 'n' is defined as an accessor in class 'D', but is overridden here in 'D1' as an instance property."
+    expected_out: "Semantic error ESE129829: Accessor 'n' in 'D' cannot be overridden by a field in 'D1'."
     doc: field overrides superclass getter that implements readonly interface property
 
   - decl: |-
@@ -51,5 +51,5 @@ cases:
       class D1 extends A {
         n: int = 2
       }
-    expected_out: "Semantic error ESE129829: 'n' is defined as an accessor in class 'A', but is overridden here in 'D1' as an instance property."
+    expected_out: "Semantic error ESE129829: Accessor 'n' in 'A' cannot be overridden by a field in 'D1'."
     doc: field overrides accessor from abstract superclass that implements interface property

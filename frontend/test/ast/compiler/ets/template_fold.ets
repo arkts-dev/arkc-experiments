@@ -17,4 +17,4 @@
 
 
 
-/* @@? 16:2 Error Syntax error ESY0247: Octal escape sequences are not allowed in template strings. */
+/* @@? 16:2 Error Syntax error ESY0247: A template literal cannot contain octal escape sequences. */

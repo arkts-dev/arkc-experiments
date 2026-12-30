@@ -18,7 +18,7 @@ desc: >-
     Invalid recursive generic alias substitutions must not become assignable
     after cast expressions are type-checked.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'Array<Int|Array<Int>|Array<Rotating<Boolean,String,Int>>>' cannot be assigned to type 'Array<String|Array<String>|Array<Rotating<Int,Boolean,String>>>'"
+expected_out: "Semantic error ESE0318: Type 'Array<Int|Array<Int>|Array<Rotating<Boolean,String,Int>>>' is not assignable to type 'Array<String|Array<String>|Array<Rotating<Int,Boolean,String>>>'."
 ---*/
 
 type Rotating<T, C, U> = T | T[] | Rotating<C, U, T>[]

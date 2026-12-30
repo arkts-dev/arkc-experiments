@@ -48,13 +48,13 @@ class Frozen {
     }
 }
 
-/* @@@ inherited Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ dead Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ inheritedStatic Error Semantic error ESE4002: Cannot assign to a readonly field shared */
-/* @@@ staticClosure Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ other Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ update Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ compound Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ closure Error Semantic error ESE4002: Cannot assign to a readonly field value */
+/* @@@ inherited Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ dead Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ inheritedStatic Error Semantic error ESE4002: Cannot assign to readonly field 'shared'. */
+/* @@@ staticClosure Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ other Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ update Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ compound Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ closure Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
 
 /* @@? 27:20 Warning Warning W0026: Unreachable statement. */

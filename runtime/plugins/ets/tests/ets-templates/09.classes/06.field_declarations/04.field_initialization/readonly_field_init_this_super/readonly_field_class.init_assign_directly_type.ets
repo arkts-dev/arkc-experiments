@@ -16,7 +16,7 @@
 /*---
 desc: Checking for initialization with field initializer by assign this directly.
 expected_out: >-
-    Warning W0010: The instance field initializer expression cannot use the this.
+    Warning W0010: The field initializer uses 'this' before construction is complete.
 ---*/
 
 class A {

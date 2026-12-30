@@ -17,5 +17,5 @@ let callbackc = (arrElem: Object) => {
     import {a} from
 }
 
-/* @@? 17:5 Error Syntax error ESY0226: Import declarations can only be used on the top level and before any other declaration, top level statement or directive. */
-/* @@? 18:1 Error Syntax error ESY0151: Unexpected token, expected string literal. */
+/* @@? 17:5 Error Syntax error ESY0226: Imports must be at the top level, before other declarations, statements and directives. */
+/* @@? 18:1 Error Syntax error ESY0151: Expected a string literal. */

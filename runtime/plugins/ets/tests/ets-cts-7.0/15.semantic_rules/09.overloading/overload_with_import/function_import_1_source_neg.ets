@@ -19,7 +19,7 @@ limitations under the License.
 desc: Overload function from imported functions
 files: [./modules/function_export_all.ets]
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE503573: All overloaded functions must be declared in the same module or namespace scope."
+expected_out: "Semantic error ESE503573: Overloads must be declared in the same module or namespace."
 ---*/
 
 import {{c.import}} from "./modules/function_export_all.ets";

@@ -48,10 +48,10 @@ C.foo2 = bar;
 c.interfaceFoo = bar;
 
 
-/* @@? 31:9 Error Semantic error ESE0394: Class methods cannot be overwritten. */
-/* @@? 36:9 Error Semantic error ESE0394: Class methods cannot be overwritten. */
-/* @@? 44:1 Error Semantic error ESE0394: Class methods cannot be overwritten. */
-/* @@? 45:1 Error Semantic error ESE0394: Class methods cannot be overwritten. */
-/* @@? 46:1 Error Semantic error ESE0394: Class methods cannot be overwritten. */
-/* @@? 47:1 Error Semantic error ESE0394: Class methods cannot be overwritten. */
-/* @@? 48:1 Error Semantic error ESE0394: Class methods cannot be overwritten. */
+/* @@? 31:9 Error Semantic error ESE0394: Cannot assign to a method. */
+/* @@? 36:9 Error Semantic error ESE0394: Cannot assign to a method. */
+/* @@? 44:1 Error Semantic error ESE0394: Cannot assign to a method. */
+/* @@? 45:1 Error Semantic error ESE0394: Cannot assign to a method. */
+/* @@? 46:1 Error Semantic error ESE0394: Cannot assign to a method. */
+/* @@? 47:1 Error Semantic error ESE0394: Cannot assign to a method. */
+/* @@? 48:1 Error Semantic error ESE0394: Cannot assign to a method. */

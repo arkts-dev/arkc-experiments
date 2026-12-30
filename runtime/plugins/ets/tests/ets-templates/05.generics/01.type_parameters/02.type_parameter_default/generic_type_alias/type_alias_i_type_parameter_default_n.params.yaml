@@ -27,29 +27,29 @@ cases:
   - case:
       T = SomeType, V
     stdout: |-
-      "Syntax error ESY0179: Required type parameters may not follow optional type parameters."
+      "Syntax error ESY0179: A required type parameter cannot follow an optional type parameter."
   #3
   - case:
       T = 5
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   #4
   - case:
       T = true
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   #5
   - case:
       T = Base<T>
     stdout: |-
-      "Semantic error ESE0183: Type Parameter T should be defined before use."
+      "Semantic error ESE0183: Type parameter 'T' must be declared before it is used."
   #6
   - case:
       T1, T2 = SomeType, T3
     stdout: |-
-      "Syntax error ESY0179: Required type parameters may not follow optional type parameters."
+      "Syntax error ESY0179: A required type parameter cannot follow an optional type parameter."
   #7
   - case:
       T1 = T2, T2 = T1
     stdout: |-
-      "Semantic error ESE0183: Type Parameter T2 should be defined before use."
+      "Semantic error ESE0183: Type parameter 'T2' must be declared before it is used."

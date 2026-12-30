@@ -24,6 +24,6 @@ class C implements A /* @@ label1 */{
 }
 
 
-/* @@@ label Error Semantic error ESE0215: Class C cannot implement interface A because the declaration type for method length is not compatible with the declaration type required by the interface. */
-/* @@@ label1 Error Semantic error ESE0190: C is not abstract and does not override abstract method length(): Double in A */
-/* @@@ label2 Error Semantic error ESE0136: Method length(): Double in C not overriding any method */
+/* @@@ label Error Semantic error ESE0215: Class 'C' cannot implement 'A' because method 'length' has an incompatible type. */
+/* @@@ label1 Error Semantic error ESE0190: 'C' must implement abstract method 'length(): Double' from 'A'. */
+/* @@@ label2 Error Semantic error ESE0136: Method 'length(): Double' in 'C' does not override any method. */

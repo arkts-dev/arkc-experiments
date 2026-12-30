@@ -18,7 +18,7 @@ limitations under the License.
 desc: Names and aliases of predefined types are hard keywords, and cannot be used as identifiers
 tags: [negative, compile-only]
 params: '{{kwd}}'
-expected_out: "Syntax error ESY0295: {{kwd}} is a predefined type, cannot be used as an identifier"
+expected_out: "Syntax error ESY0295: '{{kwd}}' is a predefined type and cannot be used as an identifier."
 ---*/
 function foo() {
   let {{kwd}} = 0;

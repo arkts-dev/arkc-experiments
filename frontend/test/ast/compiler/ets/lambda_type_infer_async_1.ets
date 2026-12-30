@@ -19,4 +19,4 @@ p.then(obj => {
     const result = typeof /* @@ label */obj?.prop;
 });
 
-/* @@@ label Warning Warning W0014: Operand of the optional chain expression is 'null' or 'undefined'. */
+/* @@@ label Warning Warning W0014: The operand of 'optional chain' is always 'null' or 'undefined'. */

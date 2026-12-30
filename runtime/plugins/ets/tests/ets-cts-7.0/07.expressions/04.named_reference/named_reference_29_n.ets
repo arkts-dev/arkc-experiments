@@ -21,7 +21,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0065: type Calculable has no property named Calculable
+    Semantic error ESE0065: Type 'Calculable' has no property named 'Calculable'.
 ---*/
 
 import {ShapeInterfaces} from './named_reference_export6.ets';

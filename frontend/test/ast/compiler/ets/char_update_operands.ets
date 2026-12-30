@@ -26,9 +26,9 @@ function bounded<T extends char>(value: T): void {
     /* @@ generic */value++;
 }
 
-/* @@@ prefix Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@@ postfix Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@@ decrement Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@@ boxed_postfix Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@@ generic Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@@ addition Error Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String. */
+/* @@@ prefix Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@@ postfix Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@@ decrement Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@@ boxed_postfix Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@@ generic Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@@ addition Error Semantic error ESE0108: These operands cannot be added. */

@@ -30,4 +30,4 @@ function main(): void {
 }
 
 
-/* @@? 26:17 Error Semantic error ESE49316: Continue or break target can't be outside the function */
+/* @@? 26:17 Error Semantic error ESE49316: A 'break' or 'continue' statement cannot cross a function boundary. */

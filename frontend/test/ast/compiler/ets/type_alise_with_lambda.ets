@@ -17,5 +17,5 @@ export type L<T9 = () => T>
 
 
 /* @@? 16:26 Error Semantic error ESE0371: Cannot find type 'T'. */
-/* @@? 21:58 Error Syntax error ESY0230: Expected '=', got 'end of stream'. */
-/* @@? 21:58 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 21:61 Error Syntax error ESY0230: Expected '=', got 'end of file'. */
+/* @@? 21:61 Error Syntax error ESY0138: Expected a type. */

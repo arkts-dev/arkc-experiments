@@ -28,4 +28,4 @@ baz()
 bar()
 
 
-/* @@? 20:16 Error Semantic error ESE0046: Type 'Int|String' is not compatible with type 'Int' at index 1 */
+/* @@? 20:16 Error Semantic error ESE0046: Index has type 'Int|String'. Expected 'Int'. */

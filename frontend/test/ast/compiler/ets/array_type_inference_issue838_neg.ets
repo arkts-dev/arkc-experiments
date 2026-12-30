@@ -32,6 +32,6 @@ function buildInFunction() {
     ]
 }
 
-/* @@? 19:5 Error Semantic error ESE146473: Cannot infer a specific type of the Array Expression, ambiguous between type `Array<Int>` and type `Array<Int|Array<Int>>`. */
-/* @@? 24:5 Error Semantic error ESE146473: Cannot infer a specific type of the Array Expression, ambiguous between type `Array<Int>` and type `Array<Int|Array<Int>>`. */
-/* @@? 30:9 Error Semantic error ESE146473: Cannot infer a specific type of the Array Expression, ambiguous between type `Array<Int>` and type `Array<Int|Array<Int>>`. */
+/* @@? 19:5 Error Semantic error ESE146473: The array literal could have type 'Array<Int>' or 'Array<Int|Array<Int>>'. Specify the type. */
+/* @@? 24:5 Error Semantic error ESE146473: The array literal could have type 'Array<Int>' or 'Array<Int|Array<Int>>'. Specify the type. */
+/* @@? 30:9 Error Semantic error ESE146473: The array literal could have type 'Array<Int>' or 'Array<Int|Array<Int>>'. Specify the type. */

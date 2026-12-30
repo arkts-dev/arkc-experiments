@@ -23,5 +23,5 @@ function readMethod(record: ReadonlyMap<string, Item>): int {
 }
 function main() {}
 
-/* @@? 18:12 Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@? 22:12 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 18:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@? 22:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

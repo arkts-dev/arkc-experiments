@@ -21,5 +21,5 @@ class UnrelatedAccessorUser {
     read(): int { return ProtectedAccessorOwner.value; }
     write(): void { new ProtectedAccessorOwner().item = 2; }
 }
-/* @@? 21:49 Error Semantic error ESE0139: Signature value(): Int is not visible here. */
-/* @@? 22:50 Error Semantic error ESE0139: Signature item(value: Int): undefined is not visible here. */
+/* @@? 21:49 Error Semantic error ESE0139: Signature 'value(): Int' is not accessible here. */
+/* @@? 22:50 Error Semantic error ESE0139: Signature 'item(value: Int): undefined' is not accessible here. */

@@ -27,9 +27,9 @@ if(entry != undefined){
     }
 }
 
-/* @@? 17:8 Error Semantic error ESE0143: Unresolved reference entry */
+/* @@? 17:8 Error Semantic error ESE0143: Cannot resolve name 'entry'. */
 
-/* @@? 18:9 Error Syntax error ESY0134: Namespace is allowed only at the top level or inside a namespace. */
-/* @@? 24:4 Error Semantic error ESE0143: Unresolved reference entry */
+/* @@? 18:9 Error Syntax error ESY0134: A namespace must be declared at the top level or inside another namespace. */
+/* @@? 24:4 Error Semantic error ESE0143: Cannot resolve name 'entry'. */
 
-/* @@? 25:5 Error Syntax error ESY0134: Namespace is allowed only at the top level or inside a namespace. */
+/* @@? 25:5 Error Syntax error ESY0134: A namespace must be declared at the top level or inside another namespace. */

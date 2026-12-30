@@ -26,6 +26,6 @@ arr["" || 1]
 arr[false || 1]
 arr[0.0 || 1]
 
-/* @@? 20:5 Error Semantic error ESE0046: Type 'Boolean' is not compatible with type 'Int' at index 1 */
-/* @@? 21:5 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 1 */
-/* @@? 22:5 Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Int' at index 1 */
+/* @@? 20:5 Error Semantic error ESE0046: Index has type 'Boolean'. Expected 'Int'. */
+/* @@? 21:5 Error Semantic error ESE0046: Index has type 'String'. Expected 'Int'. */
+/* @@? 22:5 Error Semantic error ESE0046: Index has type 'Double'. Expected 'Int'. */

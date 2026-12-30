@@ -19,7 +19,7 @@ desc: >-
     class or direct superclass constructor
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0611: Duplicate super()/this() call in constructor
+    Semantic error ESE0611: A constructor can make only one call to 'this()' or 'super()'.
 ---*/
 
 class A {

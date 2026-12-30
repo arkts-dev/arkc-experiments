@@ -26,8 +26,8 @@ interface I {
 }
 
 
-/* @@? 21:5 Error Syntax error ESY0224: Identifier expected, got 'private'. */
-/* @@? 22:5 Error Syntax error ESY0224: Identifier expected, got 'protected'. */
-/* @@? 23:5 Error Syntax error ESY0224: Identifier expected, got 'public'. */
-/* @@? 24:5 Error Syntax error ESY0224: Identifier expected, got 'static'. */
-/* @@? 25:5 Error Syntax error ESY0224: Identifier expected, got 'default'. */
+/* @@? 21:5 Error Syntax error ESY0224: Expected an identifier, got 'private'. */
+/* @@? 22:5 Error Syntax error ESY0224: Expected an identifier, got 'protected'. */
+/* @@? 23:5 Error Syntax error ESY0224: Expected an identifier, got 'public'. */
+/* @@? 24:5 Error Syntax error ESY0224: Expected an identifier, got 'static'. */
+/* @@? 25:5 Error Syntax error ESY0224: Expected an identifier, got 'default'. */

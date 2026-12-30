@@ -95,7 +95,7 @@ function_decls:
         }
       call: |-
         foo('I am string')
-      expected_out: "Syntax error ESY0309: Result of 'typeof' operator is not supported to be used as type annotation."
+      expected_out: "Syntax error ESY0309: A type annotation cannot use 'typeof'."
 
     # use typeof as type declaration
     - decl: |-
@@ -103,4 +103,4 @@ function_decls:
         }
       call: |-
         foo<typeof 'string'>('I am string')
-      expected_out: "Syntax error ESY0309: Result of 'typeof' operator is not supported to be used as type annotation."
+      expected_out: "Syntax error ESY0309: A type annotation cannot use 'typeof'."

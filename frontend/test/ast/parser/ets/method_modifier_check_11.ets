@@ -18,4 +18,4 @@ class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0136: Method foo(): undefined in A not overriding any method */
+/* @@@ label Error Semantic error ESE0136: Method 'foo(): undefined' in 'A' does not override any method. */

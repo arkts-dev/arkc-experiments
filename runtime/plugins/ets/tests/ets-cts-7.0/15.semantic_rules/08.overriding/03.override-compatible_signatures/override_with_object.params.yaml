@@ -14,7 +14,7 @@
 ---
 cases:
     # CLASS
-    - expected_out: "Semantic error ESE0136: Method foo(i: Object): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: Object): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: Base): void {
               res = 1;
@@ -26,7 +26,7 @@ cases:
       call: new Derived().foo(new Base());
       result: 2
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: Object): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: Object): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: Base): void {
               res = 1;
@@ -53,7 +53,7 @@ cases:
       result: 2
 
     # FUNCTION
-    - expected_out: "Semantic error ESE0136: Method foo(i: ((p1: Base) => Base)): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: ((p1: Base) => Base)): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: (j: Object) => Base): void {
               i(new Object());
@@ -68,7 +68,7 @@ cases:
           new Derived().foo((i:Object): Base => new Base);
       result: 2
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: ((p1: Base) => Base)): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: ((p1: Base) => Base)): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: (j: Object) => Base): void {
               i(new Object());
@@ -98,7 +98,7 @@ cases:
           new Derived().foo((i:Object): Object => { return i });
       result: 2
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: ((p1: Object) => Object)): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: ((p1: Object) => Object)): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: (j: Object) => Base): void {
               i(new Object());
@@ -113,7 +113,7 @@ cases:
           new Derived().foo((i:Object): Object => { return i });
       result: 2
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: ((p1: Object) => Object)): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: ((p1: Object) => Object)): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: (j: Object) => Base): void {
               i(new Object());
@@ -194,7 +194,7 @@ cases:
       call: new Derived().foo(new Object[2](new Object()));
       result: 2
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: FixedArray<Object>): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: FixedArray<Object>): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: FixedArray<Base>): void {
               res = 1;
@@ -305,7 +305,7 @@ cases:
       call: new Derived().foo();
       result: 2
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: Any): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: Any): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: Object): void {
               res = 1;
@@ -317,7 +317,7 @@ cases:
       call: new Derived().foo(new Object());
       result: 2
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: Any): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: Any): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: Object): void {
               res = 1;
@@ -343,7 +343,7 @@ cases:
       call: new Derived().foo();
       result: 2
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: FixedArray<Any>): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: FixedArray<Any>): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: FixedArray<Object>): void {
               res = 1;

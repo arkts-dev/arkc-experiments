@@ -3086,5 +3086,5 @@
     }
   }
 }
-[binary_operations.ets:37:28] Warning W378312: This test is always false.
-[binary_operations.ets:38:28] Warning W378312: This test is always true.
+[binary_operations.ets:37:28] Warning W378312: This condition is always false.
+[binary_operations.ets:38:28] Warning W378312: This condition is always true.

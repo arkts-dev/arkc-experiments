@@ -35,12 +35,12 @@ foo(,a[0])
 foo(a[0] a[1])
 foo(,)
 
-/* @@? 16:40 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
+/* @@? 16:40 Error Syntax error ESY0067: A rest element must come last. */
 /* @@? 24:15 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 24:15 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 24:15 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 28:9 Error Syntax error ESY167720: An array literal cannot contain omitted elements. */
 /* @@? 32:10 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 33:10 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 34:5 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 35:10 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 35:10 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 36:5 Error Syntax error ESY0227: Unexpected token ','. */

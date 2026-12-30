@@ -20,4 +20,4 @@ function main(): void {
 }
 
 
-/* @@? 19:30 Error Semantic error ESE0275: iface is an interface therefore cannot be instantiated. */
+/* @@? 19:30 Error Semantic error ESE0275: Cannot instantiate interface 'iface'. */

@@ -24,4 +24,4 @@ function main(): void {
 
 
 
-/* @@? 21:13 Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */
+/* @@? 21:13 Warning Warning W971874: The '??' expression always evaluates to its left operand. */

@@ -14,6 +14,6 @@
 ---
 cases:
   - modifier: protected
-    error: "Semantic error ESE0139: Signature constructor(): undefined is not visible here."
+    error: "Semantic error ESE0139: Signature 'constructor(): undefined' is not accessible here."
   - modifier: private
     error: "Semantic error ESE0204: Type 'A' has no accessible constructor."

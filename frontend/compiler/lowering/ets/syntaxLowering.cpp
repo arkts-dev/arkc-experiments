@@ -233,7 +233,7 @@ static void LowerIndexSignature(public_lib::Context *ctx, ir::AstNode *owner, Ar
     }
     auto *index = (*it)->AsIndexSignature();
     if (auto duplicate = std::find_if(it + 1, body.end(), isIndex); duplicate != body.end()) {
-        ctx->diagnosticEngine->LogDiagnostic(diagnostic::MORE_INDEXER, {}, (*duplicate)->Start());
+        ctx->diagnosticEngine->LogDiagnostic(diagnostic::DUPLICATE_INDEX_SIGNATURE, {}, (*duplicate)->Start());
         auto detach = [](ir::AstNode *member) {
             if (!member->IsIndexSignature()) {
                 return false;

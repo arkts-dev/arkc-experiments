@@ -19,8 +19,8 @@ const object1: Obj = {};
 console.log(Objct.keys(object1));
 
 /* @@? 19:16 Error Syntax error ESY0227: Unexpected token 'ct'. */
-/* @@? 19:16 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 19:16 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 19:16 Error Semantic error ESE0143: Unresolved reference ct */
+/* @@? 19:16 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 19:16 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 19:16 Error Semantic error ESE0143: Cannot resolve name 'ct'. */
 /* @@? 19:33 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 19:13 Error Semantic error ESE165326: Interface 'Obj' cannot be used as object */
+/* @@? 19:13 Error Semantic error ESE165326: Interface 'Obj' cannot be used as a value. */

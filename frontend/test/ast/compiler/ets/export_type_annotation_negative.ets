@@ -36,8 +36,8 @@ export default function bar() {
     console.log("Hello");
 }
 
-/* @@? 17:1 Error Semantic error ESE71336: Exported function 'foo' requires type annotation. */
-/* @@? 22:12 Error Semantic error ESE71336: Exported variable 'a' requires type annotation. */
-/* @@? 26:5 Error Semantic error ESE71336: Exported class property 'value' requires type annotation. */
-/* @@? 29:5 Error Semantic error ESE71336: Exported function 'getValue' requires type annotation. */
-/* @@? 35:1 Error Semantic error ESE71336: Exported function 'bar' requires type annotation. */
+/* @@? 17:1 Error Semantic error ESE71336: Exported function 'foo' requires a type annotation. */
+/* @@? 22:12 Error Semantic error ESE71336: Exported variable 'a' requires a type annotation. */
+/* @@? 26:5 Error Semantic error ESE71336: Exported class property 'value' requires a type annotation. */
+/* @@? 29:5 Error Semantic error ESE71336: Exported function 'getValue' requires a type annotation. */
+/* @@? 35:1 Error Semantic error ESE71336: Exported function 'bar' requires a type annotation. */

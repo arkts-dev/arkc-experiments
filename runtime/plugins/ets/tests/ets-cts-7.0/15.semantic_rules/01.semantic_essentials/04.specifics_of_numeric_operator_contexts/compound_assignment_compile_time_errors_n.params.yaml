@@ -19,45 +19,45 @@ cases:
           - 'let b: int = 5'
       operation: 'a += b'
       expected_out:
-          'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'
+          'Semantic error ESE0108: These operands cannot be added.'
 
     - description: 'Cannot use compound assignment with null and number'
       declarations:
           - 'let a: int = 5'
       operation: 'a += null'
       expected_out:
-          'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'
+          'Semantic error ESE0108: These operands cannot be added.'
 
     - description: 'Cannot use compound assignment with undefined and number'
       declarations:
           - 'let a: int = 5'
       operation: 'a += undefined'
       expected_out:
-          'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'
+          'Semantic error ESE0108: These operands cannot be added.'
 
     - description: 'Cannot use -= operator with string'
       declarations:
           - "let a: string = 'hello'"
       operation: "a -= 'world'"
-      expected_out: 'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'
+      expected_out: 'Semantic error ESE0107: This operator requires numeric operands.'
 
     - description: 'Cannot use *= operator with boolean'
       declarations:
           - 'let a: boolean = true'
       operation: 'a *= false'
-      expected_out: 'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'
+      expected_out: 'Semantic error ESE0107: This operator requires numeric operands.'
 
     - description: 'Cannot use /= operator with string'
       declarations:
           - "let a: string = 'hello'"
       operation: "a /= 'world'"
-      expected_out: 'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'
+      expected_out: 'Semantic error ESE0107: This operator requires numeric operands.'
 
     - description: 'Cannot use %= operator with boolean'
       declarations:
           - 'let a: boolean = true'
       operation: 'a %= true'
-      expected_out: 'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'
+      expected_out: 'Semantic error ESE0107: This operator requires numeric operands.'
 
     - description: 'Cannot use compound assignment with potentially undefined variable'
       declarations:

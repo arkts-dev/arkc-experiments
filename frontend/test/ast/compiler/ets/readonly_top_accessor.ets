@@ -24,5 +24,5 @@ function main() {
     NS.name = "world";
 }
 
-/* @@? 23:5 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
-/* @@? 24:8 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
+/* @@? 23:5 Error Semantic error ESE0209: Cannot assign to a readonly property. */
+/* @@? 24:8 Error Semantic error ESE0209: Cannot assign to a readonly property. */

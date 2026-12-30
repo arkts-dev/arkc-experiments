@@ -24,4 +24,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0144: Enum name 'Color' used in the wrong context */
+/* @@@ label Error Semantic error ESE0144: Enum 'Color' cannot be used here. */

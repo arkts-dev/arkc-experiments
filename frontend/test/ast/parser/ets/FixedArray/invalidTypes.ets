@@ -38,23 +38,23 @@ class Class2 {
 let var6: [a0: , a1: ];
 
 
-/* @@? 18:23 Error Syntax error ESY0140: Type annotation isn't allowed for constructor. */
-/* @@? 24:46 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 24:23 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 26:23 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 28:18 Error Syntax error ESY771384: Optional tuple elements are not supported. */
+/* @@? 18:23 Error Syntax error ESY0140: A constructor cannot declare a return type. */
+/* @@? 24:46 Error Syntax error ESY0138: Expected a type. */
+/* @@? 24:23 Error Syntax error ESY0138: Expected a type. */
+/* @@? 26:23 Error Syntax error ESY0138: Expected a type. */
+/* @@? 28:18 Error Syntax error ESY771384: ArkTS does not support optional tuple elements. */
 /* @@? 30:18 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 30:18 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 30:18 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 30:18 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 30:20 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 30:23 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 30:26 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 32:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
-/* @@? 35:21 Error Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
+/* @@? 32:19 Error Syntax error ESY0229: Expected ',' or ']'. */
+/* @@? 35:21 Error Syntax error ESY0044: The 'this' type is not allowed here. */
 /* @@? 38:12 Error Semantic error ESE0371: Cannot find type 'a0'. */
 /* @@? 38:14 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 38:14 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 38:14 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 38:16 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 38:18 Error Syntax error ESY0227: Unexpected token 'a1'. */
-/* @@? 38:22 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 38:22 Error Syntax error ESY0038: A label must precede a loop. */
 /* @@? 38:22 Error Syntax error ESY0227: Unexpected token ']'. */

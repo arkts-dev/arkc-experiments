@@ -18,5 +18,5 @@ type Container<T> = T | /* @@ literal */{ /* @@ key */[i: string]: Container<T> 
 
 namespace Test1 {}
 
-/* @@@ literal Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@@ key Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@@ literal Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@@ key Error Syntax error ESY97169: Index signatures are not supported here. */

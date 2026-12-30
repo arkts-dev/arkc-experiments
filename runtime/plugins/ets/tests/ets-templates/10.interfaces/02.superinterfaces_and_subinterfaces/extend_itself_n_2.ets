@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: A compile-time error occurs if an interface depends on itself.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0310: Cyclic inheritance involving A."
+expected_out: "Semantic error ESE0310: Cyclic inheritance involving 'A'."
 ---*/
 
 interface A<T> extends A<string> { }

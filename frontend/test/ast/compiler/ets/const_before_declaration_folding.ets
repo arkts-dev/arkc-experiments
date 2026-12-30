@@ -18,4 +18,4 @@ function main(): void {
     const a: int = 5;
 }
 
-/* @@? 17:18 Error Semantic error ESE0365: Variable 'a' is accessed before it's initialization. */
+/* @@? 17:18 Error Semantic error ESE0365: Variable 'a' is accessed before initialization. */

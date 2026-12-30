@@ -17,7 +17,7 @@
 /*---
 desc: Checking for changing the value in derived class (in constructor of derived class, not default value).
 expected_out: >- 
-    Semantic error ESE0280: Property 'fieldA' might not have been initialized.
+    Semantic error ESE0280: Field 'fieldA' is not initialized.
 tags: [compile-only, negative]
 ---*/
 

@@ -17,7 +17,7 @@
 /*---
 desc: Checking for changing the value in derived class (in constructor of derived class).
 expected_out: >- 
-    Semantic error ESE0297: Cannot reassign readonly field
+    Semantic error ESE0297: Cannot reassign readonly field 'field'.
 tags: [compile-only, negative]
 ---*/
 

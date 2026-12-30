@@ -19,4 +19,4 @@ class A {
 }
 
 
-/* @@@ label Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
+/* @@@ label Error Syntax error ESY0331: An ambient declaration cannot include an implementation. */

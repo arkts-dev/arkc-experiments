@@ -18,7 +18,7 @@ desc: >-
     If the form of primaryExpression is super,
     then the pattern "super?." is handled as a compile-time error.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0061: Unexpected super keyword."
+expected_out: "Syntax error ESY0061: Unexpected 'super' keyword."
 ---*/
 
 class Parent {

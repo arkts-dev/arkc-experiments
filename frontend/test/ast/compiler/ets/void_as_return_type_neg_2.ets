@@ -20,4 +20,4 @@ async function foo():Promise<int>{
     return test<void>()
 }
 
-/* @@? 20:12 Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'Promise<Int>' */
+/* @@? 20:12 Error Semantic error ESE0091: Cannot return a value of type 'undefined' where 'Promise<Int>' is required. */

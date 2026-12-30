@@ -16,7 +16,7 @@
 {% for c in yaml_file.cases + yaml_file.cases2 %}
 /*---
 desc: A constructor can assign its own readonly field but cannot write another object's readonly property.
-expected_out: "Semantic error ESE4002: Cannot assign to a readonly field data"
+expected_out: "Semantic error ESE4002: Cannot assign to readonly field 'data'."
 tags: [compile-only, negative]
 ---*/
 

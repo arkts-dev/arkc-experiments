@@ -23,4 +23,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0319: Type 'Int' is not compatible with type 'String' at property 'name' */
+/* @@@ label Error Semantic error ESE0319: Type 'Int' is not assignable to type 'String' for property 'name'. */

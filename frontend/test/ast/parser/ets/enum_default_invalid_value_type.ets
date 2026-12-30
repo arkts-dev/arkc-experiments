@@ -30,4 +30,4 @@ enum C {
 
 /* @@? 17:9 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */
 /* @@? 21:9 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */
-/* @@? 26:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 26:9 Error Semantic error ESE0342: The enum member must have the enum's base type. */

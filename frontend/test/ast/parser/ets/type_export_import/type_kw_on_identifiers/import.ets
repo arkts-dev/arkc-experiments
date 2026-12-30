@@ -39,8 +39,8 @@ import type { type /* @@ third */Q, type /* @@ fourth */R } from "./source"   //
 import type {type /* @@ fifth */default as DD} from "./source"
 
 
-/* @@@ first Error Syntax error ESY135857: Type keyword set on both the specifier list and on the specifier itself. */
-/* @@@ second Error Syntax error ESY135857: Type keyword set on both the specifier list and on the specifier itself. */
-/* @@@ third Error Syntax error ESY135857: Type keyword set on both the specifier list and on the specifier itself. */
-/* @@@ fourth Error Syntax error ESY135857: Type keyword set on both the specifier list and on the specifier itself. */
-/* @@@ fifth Error Syntax error ESY135857: Type keyword set on both the specifier list and on the specifier itself. */
+/* @@@ first Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
+/* @@@ second Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
+/* @@@ third Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
+/* @@@ fourth Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
+/* @@@ fifth Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */

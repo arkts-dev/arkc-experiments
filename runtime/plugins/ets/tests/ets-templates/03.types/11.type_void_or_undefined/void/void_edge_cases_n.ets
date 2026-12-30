@@ -17,7 +17,7 @@ limitations under the License.
 /*---
 desc: {{c.description}}
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0135: Nested functions are not allowed."
+expected_out: "Syntax error ESY0135: A function declaration cannot be nested here."
 ---*/
 
 {%- if c.declarations %}

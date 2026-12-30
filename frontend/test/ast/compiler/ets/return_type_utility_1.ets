@@ -48,7 +48,7 @@ function narrow<F extends Function, G extends F>(value: ReturnType<F>): ReturnTy
     return /* @@ narrower */value;
 }
 
-/* @@? 31:13 Error Semantic error ESE8745: Type parameter 'P' can not be inferred for the call to 'foo1'. Specify the type argument explicitly. */
-/* @@@ noCallable Error Semantic error ESE8745: Type parameter 'P' can not be inferred for the call to 'foo2'. Specify the type argument explicitly. */
-/* @@@ wrongValue Error Semantic error ESE0046: Type 'A' is not compatible with type 'String' at index 2 */
-/* @@@ narrower Error Semantic error ESE0091: Type 'ReturnType<F>' is not compatible with the enclosing method's return type 'ReturnType<G>' */
+/* @@? 31:13 Error Semantic error ESE8745: Cannot infer the type argument for 'P' in the call to 'foo1'. Specify it explicitly. */
+/* @@@ noCallable Error Semantic error ESE8745: Cannot infer the type argument for 'P' in the call to 'foo2'. Specify it explicitly. */
+/* @@@ wrongValue Error Semantic error ESE0046: Argument 2 has type 'A'. Expected 'String'. */
+/* @@@ narrower Error Semantic error ESE0091: Cannot return a value of type 'ReturnType<F>' where 'ReturnType<G>' is required. */

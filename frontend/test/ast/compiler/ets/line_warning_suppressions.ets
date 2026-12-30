@@ -85,12 +85,12 @@ function unknownName(value: int): int {
 /* @@@ block Warning Warning W369037: Unchecked cast from 'Object' to 'Array<Int>'. */
 /* @@@ template Warning Warning W369037: Unchecked cast from 'Object' to 'Array<Int>'. */
 /* @@@ trailing Warning Warning W369037: Unchecked cast from 'Object' to 'Array<Int>'. */
-/* @@? 31:27 Warning Warning W326047: No warning 'W369037' to suppress on the next line. */
-/* @@? 35:23 Warning Warning W326047: No warning 'W369037' to suppress on the next line. */
-/* @@? 40:27 Warning Warning W326047: No warning 'W0015' to suppress on the next line. */
-/* @@? 62:38 Warning Warning W326047: No warning 'W4294967296' to suppress on the next line. */
-/* @@? 66:27 Warning Warning W326047: No warning 'unreachable-statement' to suppress on the next line. */
-/* @@? 70:45 Warning Warning W326047: No warning 'constant-condition' to suppress on the next line. */
-/* @@? 74:27 Warning Warning W326047: No warning 'no-such-warning' to suppress on the next line. */
-/* @@? 78:23 Warning Warning W326047: No warning 'W369037' to suppress on the next line. */
-/* @@? 58:77 Warning Warning W326047: No warning 'W369037' to suppress on the next line. */
+/* @@? 31:27 Warning Warning W326047: The next line has no 'W369037' warning to suppress. */
+/* @@? 35:23 Warning Warning W326047: The next line has no 'W369037' warning to suppress. */
+/* @@? 40:27 Warning Warning W326047: The next line has no 'W0015' warning to suppress. */
+/* @@? 62:38 Warning Warning W326047: The next line has no 'W4294967296' warning to suppress. */
+/* @@? 66:27 Warning Warning W326047: The next line has no 'unreachable-statement' warning to suppress. */
+/* @@? 70:45 Warning Warning W326047: The next line has no 'constant-condition' warning to suppress. */
+/* @@? 74:27 Warning Warning W326047: The next line has no 'no-such-warning' warning to suppress. */
+/* @@? 78:23 Warning Warning W326047: The next line has no 'W369037' warning to suppress. */
+/* @@? 58:77 Warning Warning W326047: The next line has no 'W369037' warning to suppress. */

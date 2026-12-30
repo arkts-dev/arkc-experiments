@@ -36,4 +36,4 @@ function optional(): void {
     f = (x: number) => {};
 }
 
-/* @@? 36:9 Error Semantic error ESE0318: Type '((p1: Double, p2?: String|undefined) => undefined)' cannot be assigned to type '((p1?: Double|undefined, p2?: String|undefined) => undefined)' */
+/* @@? 36:9 Error Semantic error ESE0318: Type '((p1: Double, p2?: String|undefined) => undefined)' is not assignable to type '((p1?: Double|undefined, p2?: String|undefined) => undefined)'. */

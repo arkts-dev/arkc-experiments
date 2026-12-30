@@ -15,7 +15,7 @@
 # from #2404 Gap 4.Override-Compatible Signatures in Generic Context 
 #                  with object literal creation
 cases:
-  - expected_out: "Semantic error ESE0319: Type '(p1: Base) => Derived' is not compatible with type '(input: Derived) => Derived' at property 'handle'"
+  - expected_out: "Semantic error ESE0319: Type '(p1: Base) => Derived' is not assignable to type '(input: Derived) => Derived' for property 'handle'."
     desc: |-
       Gap 4a. Contravariant parameter, covariant return -- class types.
     decl: |-
@@ -34,7 +34,7 @@ cases:
       let result = h.handle(new Derived())
       arktest.assertTrue(result instanceof Derived)
 
-  - expected_out: "Semantic error ESE0319: Type '(p1: ((p1: Derived) => Base)) => Status' is not compatible with type '(fn: ((p1: Base) => Derived)) => Status' at property 'execute'"
+  - expected_out: "Semantic error ESE0319: Type '(p1: ((p1: Derived) => Base)) => Status' is not assignable to type '(fn: ((p1: Base) => Derived)) => Status' for property 'execute'."
     desc: |-
       Gap 4b. Contravariant parameter -- function types.
     decl: |-
@@ -72,7 +72,7 @@ cases:
       let fn = f.create()
       arktest.assertTrue(fn(new Derived()) instanceof Derived)
 
-  - expected_out: "Semantic error ESE0319: Type '(p1: Base|Another) => Status' is not compatible with type '(p: Derived) => Status' at property 'process'"
+  - expected_out: "Semantic error ESE0319: Type '(p1: Base|Another) => Status' is not assignable to type '(p: Derived) => Status' for property 'process'."
     desc: |-
       Gap 4d. Widening a union parameter cannot implement the interface method.
     decl: |-
@@ -120,7 +120,7 @@ cases:
       }
       arktest.assertTrue(f.filter<Derived>(new Derived()))
 
-  - expected_out: "Semantic error ESE0319: Type '(p1: Object, p2: Object, p3: Object) => Status' is not compatible with type '(p1: Derived, p2: Base, p3: Int) => Status' at property 'handle'"
+  - expected_out: "Semantic error ESE0319: Type '(p1: Object, p2: Object, p3: Object) => Status' is not assignable to type '(p1: Derived, p2: Base, p3: Int) => Status' for property 'handle'."
     desc: |-
       Gap 4g. Object widening to Object parameter.
     decl: |-
@@ -154,7 +154,7 @@ cases:
       }
       arktest.assertTrue(c.combine<Derived, Base>(new Derived(), new Base()) instanceof Derived)
 
-  - expected_out: "Semantic error ESE0319: Type '(p1: Base) => Base' is not compatible with type '(item: D1) => Base | (item: D2) => Base' at property 'accept'"
+  - expected_out: "Semantic error ESE0319: Type '(p1: Base) => Base' is not assignable to type '(item: D1) => Base | (item: D2) => Base' for property 'accept'."
     desc: |-
       Gap 4i. One broad signature cannot implement multiple overloads.
     decl: |-
@@ -190,7 +190,7 @@ cases:
       }
       arktest.assertTrue(s.supply() instanceof Derived)
 
-  - expected_out: "Semantic error ESE0319: Type '(p1: FixedArray<Base>) => Int' is not compatible with type '(items: FixedArray<Derived>) => Int' at property 'collect'"
+  - expected_out: "Semantic error ESE0319: Type '(p1: FixedArray<Base>) => Int' is not assignable to type '(items: FixedArray<Derived>) => Int' for property 'collect'."
     desc: |-
       Gap 4q. Contravariant fixed array parameter.
     decl: |-

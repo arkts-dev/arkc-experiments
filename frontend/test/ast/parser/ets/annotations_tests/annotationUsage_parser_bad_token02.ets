@@ -22,4 +22,4 @@ class A{}
 
 
 /* @@@ label Error Syntax error ESY0230: Expected ',', got ';'. */
-/* @@@ label Error Syntax error ESY0224: Identifier expected, got ';'. */
+/* @@@ label Error Syntax error ESY0224: Expected an identifier, got ';'. */

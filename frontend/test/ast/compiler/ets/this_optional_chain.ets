@@ -20,4 +20,4 @@ class A{
     }
 }
 
-/* @@? 19:50 Error Syntax error ESY115549: 'this?.' optional chaining is not supported. */
+/* @@? 19:50 Error Syntax error ESY115549: ArkTS does not support optional chaining on 'this'. */

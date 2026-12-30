@@ -20,4 +20,4 @@ class Obj {
 const a = someObj.b
 let someObj: Obj = new Obj()
 
-/* @@? 20:11 Error Semantic error ESE0365: Variable 'someObj' is accessed before it's initialization. */
+/* @@? 20:11 Error Semantic error ESE0365: Variable 'someObj' is accessed before initialization. */

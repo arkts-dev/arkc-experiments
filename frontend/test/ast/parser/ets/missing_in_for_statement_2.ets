@@ -17,11 +17,11 @@ for (let i = 0; i < count; ++i /* @@ label */{
     result = result + p[i]!.awaitResolution() * /* @@label1 */a[i];
 }
 
-/* @@? 16:21 Error Semantic error ESE0143: Unresolved reference count */
+/* @@? 16:21 Error Semantic error ESE0143: Cannot resolve name 'count'. */
 /* @@? 16:46 Error Syntax error ESY0230: Expected ')', got '{'. */
-/* @@? 17:5 Error Semantic error ESE0143: Unresolved reference result */
-/* @@? 17:14 Error Semantic error ESE0143: Unresolved reference result */
+/* @@? 17:5 Error Semantic error ESE0143: Cannot resolve name 'result'. */
+/* @@? 17:14 Error Semantic error ESE0143: Cannot resolve name 'result'. */
 
-/* @@? 17:23 Error Semantic error ESE0143: Unresolved reference p */
+/* @@? 17:23 Error Semantic error ESE0143: Cannot resolve name 'p'. */
 
-/* @@? 17:63 Error Semantic error ESE0143: Unresolved reference a */
+/* @@? 17:63 Error Semantic error ESE0143: Cannot resolve name 'a'. */

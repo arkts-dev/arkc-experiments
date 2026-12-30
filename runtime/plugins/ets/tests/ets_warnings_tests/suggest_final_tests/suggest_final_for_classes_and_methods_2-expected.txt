@@ -1,6 +1,6 @@
-[suggest_final_for_classes_and_methods_2.ets:22:7] Warning W0001: Suggest 'final' modifier for class.
-[suggest_final_for_classes_and_methods_2.ets:23:5] Warning W0002: Suggest 'final' modifier for method.
-[suggest_final_for_classes_and_methods_2.ets:24:14] Warning W0002: Suggest 'final' modifier for method.
-[suggest_final_for_classes_and_methods_2.ets:29:7] Warning W0001: Suggest 'final' modifier for class.
-[suggest_final_for_classes_and_methods_2.ets:30:5] Warning W0002: Suggest 'final' modifier for method.
-[suggest_final_for_classes_and_methods_2.ets:35:7] Warning W0001: Suggest 'final' modifier for class.
+[suggest_final_for_classes_and_methods_2.ets:22:7] Warning W0001: Consider declaring this class 'final'.
+[suggest_final_for_classes_and_methods_2.ets:23:5] Warning W0002: Consider declaring this method 'final'.
+[suggest_final_for_classes_and_methods_2.ets:24:14] Warning W0002: Consider declaring this method 'final'.
+[suggest_final_for_classes_and_methods_2.ets:29:7] Warning W0001: Consider declaring this class 'final'.
+[suggest_final_for_classes_and_methods_2.ets:30:5] Warning W0002: Consider declaring this method 'final'.
+[suggest_final_for_classes_and_methods_2.ets:35:7] Warning W0001: Consider declaring this class 'final'.

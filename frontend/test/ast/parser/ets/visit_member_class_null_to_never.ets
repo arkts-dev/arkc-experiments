@@ -36,5 +36,5 @@ function dasgAssert() {
 dasgAssert();
 
 
-/* @@? 23:15 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
+/* @@? 23:15 Warning Warning W0014: The operand of '!' is always 'null' or 'undefined'. */
 /* @@? 27:7 Warning Warning W0026: Unreachable statement. */

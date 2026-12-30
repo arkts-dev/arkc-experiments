@@ -27,4 +27,4 @@ class Z {
     a = /* @@ label1 */b;
 }
 
-/* @@@ label1 Error Semantic error ESE0143: Unresolved reference b */
+/* @@@ label1 Error Semantic error ESE0143: Cannot resolve name 'b'. */

@@ -28,4 +28,4 @@ function main(): void {
 
 
 
-/* @@? 26:13 Error Semantic error ESE0087: Property 'foo' does not exist on type 'A' */
+/* @@? 26:13 Error Semantic error ESE0087: Property 'foo' does not exist on type 'A'. */

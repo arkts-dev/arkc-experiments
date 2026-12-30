@@ -17,9 +17,9 @@ class_members:
     call: "this.foo();"
     result: "5"
     exp_out: |-
-      "Semantic error ESE0139: Signature foo(): Int is not visible here."
+      "Semantic error ESE0139: Signature 'foo(): Int' is not accessible here."
   - member: "private result: int = 5;"
     call: "this.result;"
     result: "5"
     exp_out: |-
-      "Semantic error ESE0293: Property result is not visible here."
+      "Semantic error ESE0293: Property 'result' is not accessible here."

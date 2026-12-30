@@ -41,7 +41,7 @@ cases:
     - use: |-
         let r: Record<string, 'string'> = {}
         r.set('Hello', 'World')
-      response: "Semantic error ESE0046: Type ''\"World\"'' is not compatible with type ''\"string\"'' at index 2"
+      response: "Semantic error ESE0046: Argument 2 has type ''\"World\"''. Expected ''\"string\"''."
 
     - use: |-
         let r: Record<Object, string> = {}

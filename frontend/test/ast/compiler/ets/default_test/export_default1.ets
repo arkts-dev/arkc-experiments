@@ -17,4 +17,4 @@ export { default } from '../default_export/export_default1';
 class Foo {}
 export default /* @@ label */Foo;
 
-/* @@@ label Error Semantic error ESE0374: Only one default export is allowed in a module */
+/* @@@ label Error Semantic error ESE0374: A module can have only one default export. */

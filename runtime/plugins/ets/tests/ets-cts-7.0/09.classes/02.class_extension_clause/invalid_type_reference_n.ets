@@ -22,9 +22,9 @@ tags: [compile-only, negative]
 {% if typeref == "NoSuchObject" %}
 expected_out: "Semantic error ESE0371: Cannot find type 'NoSuchObject'."
 {% elif typeref == "never" %}
-expected_out: "Semantic error ESE0176: The super type of 'A' class is not extensible."
+expected_out: "Semantic error ESE0176: The base type of 'A' cannot be extended."
 {% else %}
-expected_out: "Syntax error ESY0122: Identifier expected."
+expected_out: "Syntax error ESY0122: Expected a type name."
 {% endif %}
 ---*/
 

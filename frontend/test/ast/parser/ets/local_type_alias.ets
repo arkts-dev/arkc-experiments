@@ -40,11 +40,11 @@ interface I{
 }
 
 
-/* @@? 19:3 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 23:3 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 26:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 31:7 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 31:12 Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@? 34:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
+/* @@? 19:3 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
+/* @@? 23:3 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
+/* @@? 26:5 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
+/* @@? 31:7 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 31:12 Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@? 34:5 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
 /* @@? 39:9 Error Semantic error ESE0371: Cannot find type 'a'. */
-/* @@? 39:11 Error Syntax error ESY0180: Interface member initialization is prohibited. */
+/* @@? 39:11 Error Syntax error ESY0180: An interface member cannot have an initializer. */

@@ -22,13 +22,13 @@ function main(): void {
 
 
 /* @@? 18:25 Error Syntax error ESY0227: Unexpected token 'let'. */
-/* @@? 18:29 Error Syntax error ESY0228: Unexpected token, expected ')'. */
-/* @@? 18:31 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 18:29 Error Syntax error ESY0228: Expected ')'. */
+/* @@? 18:31 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 18:38 Error Semantic error ESE0371: Cannot find type 'A'. */
 /* @@? 18:68 Error Semantic error ESE0371: Cannot find type 'A'. */
-/* @@? 18:72 Error Semantic error ESE0143: Unresolved reference f */
+/* @@? 18:72 Error Semantic error ESE0143: Cannot resolve name 'f'. */
 /* @@? 18:78 Error Semantic error ESE0371: Cannot find type 'A'. */
 /* @@? 18:82 Error Syntax error ESY0230: Expected ')', got ';'. */
-/* @@? 19:4 Error Semantic error ESE0143: Unresolved reference i */
+/* @@? 19:4 Error Semantic error ESE0143: Cannot resolve name 'i'. */
 /* @@? 19:10 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 19:12 Error Syntax error ESY0227: Unexpected token '{'. */

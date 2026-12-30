@@ -33,4 +33,4 @@ class A extends B {
 }
 
 
-/* @@@ label Error Semantic error ESE0202: 'this' cannot be referenced from a static context */
+/* @@@ label Error Semantic error ESE0202: Cannot use 'this' in a static context. */

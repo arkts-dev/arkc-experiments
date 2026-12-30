@@ -771,4 +771,4 @@
     }
   }
 }
-[package_module_2.ets:20:10] Semantic error ESE0143: Unresolved reference myvar2
+[package_module_2.ets:20:10] Semantic error ESE0143: Cannot resolve name 'myvar2'.

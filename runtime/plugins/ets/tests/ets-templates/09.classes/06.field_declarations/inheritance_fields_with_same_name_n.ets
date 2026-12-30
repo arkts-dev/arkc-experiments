@@ -20,7 +20,7 @@ assert: >-
     superinterfaces or from its superinterfaces alone. Such a situation does not in itself cause a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type 'Int' is not compatible with type 'Boolean' at property 'x'
+    Semantic error ESE0319: Type 'Int' is not assignable to type 'Boolean' for property 'x'.
 ---*/
 
 class A {

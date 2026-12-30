@@ -16,4 +16,4 @@
 initModule(
 
 /* @@? 16:1 Error Syntax error ESY0321: 'initModule' requires exactly one string literal argument. */
-/* @@? 20:1 Error Syntax error ESY0230: Expected ')', got 'end of stream'. */
+/* @@? 20:1 Error Syntax error ESY0230: Expected ')', got 'end of file'. */

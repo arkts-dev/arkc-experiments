@@ -17,5 +17,5 @@ function wrongCalls(value: (...args: [string, int]) => void): void {
     value("text", /* @@ argument */"bad");
     /* @@ count */value("text");
 }
-/* @@@ argument Error Semantic error ESE0323: Type 'String' is not compatible with rest parameter type 'Int' at index 2 */
-/* @@@ count Error Semantic error ESE0127: No matching call signature for (String) */
+/* @@@ argument Error Semantic error ESE0323: Argument 2 has type 'String'. Expected 'Int' for the rest parameter. */
+/* @@@ count Error Semantic error ESE0127: No matching call signature for (String). */

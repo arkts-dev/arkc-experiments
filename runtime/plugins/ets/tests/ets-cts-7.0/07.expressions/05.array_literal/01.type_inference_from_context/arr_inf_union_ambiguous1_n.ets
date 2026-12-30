@@ -19,8 +19,8 @@ desc: >-
   constituent type matches the literal, a compile-time error occurs.
 tags: [compile-only, negative]
 expected_out: >-
-  Semantic error ESE146473: Cannot infer a specific type of the Array Expression,
-  ambiguous between type `Array<Double>` and type `[Double, Double]`.
+  Semantic error ESE146473: The array literal could have type 'Array<Double>' or '[Double, Double]'. Specify the type.
+
 ---*/
 
 function main() {

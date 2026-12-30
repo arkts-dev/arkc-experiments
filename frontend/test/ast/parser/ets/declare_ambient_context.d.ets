@@ -20,8 +20,8 @@ export /* @@ first */declare /* @@ second */declare class B {
     /* @@ member */declare method(): void
 }
 
-/* @@@ top Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ nested Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ first Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ second Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ member Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ top Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
+/* @@@ nested Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
+/* @@@ first Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
+/* @@@ second Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
+/* @@@ member Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */

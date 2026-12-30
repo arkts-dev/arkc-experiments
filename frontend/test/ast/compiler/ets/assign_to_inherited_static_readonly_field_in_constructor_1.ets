@@ -26,5 +26,5 @@ class B extends A{
     }
 }
 
-/* @@? 19:9 Error Semantic error ESE4002: Cannot assign to a readonly field myField */
-/* @@? 25:9 Error Semantic error ESE4002: Cannot assign to a readonly field myField */
+/* @@? 19:9 Error Semantic error ESE4002: Cannot assign to readonly field 'myField'. */
+/* @@? 25:9 Error Semantic error ESE4002: Cannot assign to readonly field 'myField'. */

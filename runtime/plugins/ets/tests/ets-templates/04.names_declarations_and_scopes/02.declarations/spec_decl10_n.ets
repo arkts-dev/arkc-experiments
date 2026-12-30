@@ -16,7 +16,7 @@
 /*---
 desc: Declarations must be distinguishable in a declaration space.
 tags: [compile-only, negative]
-expected_out: 'Syntax error ESY0295: Object is a predefined type, cannot be used as an identifier'
+expected_out: 'Syntax error ESY0295: ''Object'' is a predefined type and cannot be used as an identifier.'
 ---*/
 
 // CTE: Name of the declaration clashes with the predefined type or standard library entity name.

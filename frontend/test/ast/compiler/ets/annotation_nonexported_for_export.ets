@@ -23,5 +23,5 @@ type Version = int;
 export function bar() {}
 
 
-/* @@? 22:1 Error Semantic error ESE71336: Exported function 'bar' requires type annotation. */
-/* @@? 22:2 Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'my_anno' declared at annotation_nonexported_for_export.ets:18:12. */
+/* @@? 22:1 Error Semantic error ESE71336: Exported function 'bar' requires a type annotation. */
+/* @@? 22:2 Error Semantic error ESE1236581: An exported declaration refers to the unexported type 'my_anno' declared at annotation_nonexported_for_export.ets:18:12. */

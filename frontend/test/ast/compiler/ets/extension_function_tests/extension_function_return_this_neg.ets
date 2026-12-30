@@ -21,4 +21,4 @@ function foo(this: B): /* @@ label */this {
     return 2;
 }
 
-/* @@? 20:38 Error Semantic error ESE0392: type 'this' can be used only as a method return type. */
+/* @@? 20:38 Error Semantic error ESE0392: An extension function cannot use 'this' as the return type here. */

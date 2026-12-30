@@ -115,7 +115,7 @@ static bool CheckArrayElementConversions(Checker *checker, ir::ArrayExpression *
         }
         AssignmentContext conversion(checker->Relation(), element, type, elementType, element->Start(), std::nullopt);
         if (!conversion.IsAssignable()) {
-            checker->LogError(diagnostic::ARRAY_ELEMENT_INIT_TYPE_INCOMPAT, {index, type, elementType}, element->Start());
+            checker->LogError(diagnostic::ARRAY_ELEMENT_TYPE_MISMATCH, {index, type, elementType}, element->Start());
             valid = false;
         }
     }
@@ -155,7 +155,7 @@ static bool CheckConversion(TypeRelation *relation, ir::Expression *node, Type *
     // The failed conversion still rejects the candidate.
     if (diag && !ContainsTypeError(source) && !ContainsTypeError(target)) {
         if (result == AssignmentResult::AMBIGUOUS) {
-            relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
+            relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_CONVERSION, {}, pos);
         } else {
             relation->GetChecker()->LogError(diag->kind, diag->params, pos);
         }
@@ -217,7 +217,7 @@ static bool CheckInstantiationArgument(Checker *checker, Type *argument, Type *c
         return true;
     }
     if (!ContainsTypeError(argument) && !ContainsTypeError(constraint)) {
-        checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {argument, constraint}, pos);
+        checker->LogError(diagnostic::TYPE_ARGUMENT_CONSTRAINT_VIOLATION, {argument, constraint}, pos);
     }
     return false;
 }

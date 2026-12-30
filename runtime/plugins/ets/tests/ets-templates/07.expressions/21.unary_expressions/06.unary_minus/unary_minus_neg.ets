@@ -19,7 +19,7 @@ desc: Unary minus operator
 assertion: The type of the operand expression with the unary minus operator must be convertible to a numeric type. 
            Otherwise, a compile-time error occurs.
 expected_out: >-
-    Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type.
+    Semantic error ESE0066: This operator requires a numeric operand.
 tags: [negative, compile-only]
 ---*/
 

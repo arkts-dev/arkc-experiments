@@ -20,7 +20,7 @@ assert: >-
     and a raw type that names the a generic interface.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0181: Implements generic interface 'I<T>' with different instantiations.
+    Semantic error ESE0181: Interface 'I<T>' is inherited with different type arguments.
 ---*/
 
 abstract class Base {}

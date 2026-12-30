@@ -56,12 +56,12 @@ function unreachableCatchStillChecked() {
     try {} catch (caught) { let value: int = /* @@ diagnostic */"wrong"; }
 }
 
-/* @@@ allocation Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ prefix Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ overwritten Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ conversion Error Semantic error ESE0091: Type 'Object|undefined' is not compatible with the enclosing method's return type 'Object' */
+/* @@@ allocation Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ prefix Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ overwritten Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ conversion Error Semantic error ESE0091: Cannot return a value of type 'Object|undefined' where 'Object' is required. */
 
-/* @@@ diagnostic Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
+/* @@@ diagnostic Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int'. */
 
 function capturedReplacement(value: Item | undefined, candidate: Item, error: Error): int {
     const replace = () => { value = undefined; };
@@ -74,7 +74,7 @@ function capturedReplacement(value: Item | undefined, candidate: Item, error: Er
     }
 }
 
-/* @@@ capture Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ capture Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function overwrittenGuard(x: string | undefined, first: boolean, problem: Error): string {
     try {
@@ -90,4 +90,4 @@ function overwrittenGuard(x: string | undefined, first: boolean, problem: Error)
     return "absent";
 }
 
-/* @@@ overwritten_guard Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String' */
+/* @@@ overwritten_guard Error Semantic error ESE0091: Cannot return a value of type 'String|undefined' where 'String' is required. */

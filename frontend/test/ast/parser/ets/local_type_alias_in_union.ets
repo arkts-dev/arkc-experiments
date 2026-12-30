@@ -29,8 +29,8 @@ function main():void{
 }
 
 
-/* @@@ label1 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@@ label2 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
+/* @@@ label1 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
+/* @@@ label2 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
 /* @@@ label3 Error Semantic error ESE0371: Cannot find type 'Value'. */
 /* @@@ label4 Error Semantic error ESE0371: Cannot find type 'Value'. */
 /* @@@ label5 Error Semantic error ESE0371: Cannot find type 'Key'. */

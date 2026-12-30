@@ -19,7 +19,7 @@ limitations under the License.
 desc: Extend class.
 assert: The typeReference must name an accessible class type (link to access control), or a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0178: Cannot inherit with 'final' modifier."
+expected_out: "Semantic error ESE0178: Cannot extend a final class."
 ---*/
 
 class A extends {{typeref}} {}

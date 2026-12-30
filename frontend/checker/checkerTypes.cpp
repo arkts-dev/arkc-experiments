@@ -253,7 +253,8 @@ private:
         }
         auto location = name->Start().ToLocation();
         auto file = util::BaseName(name->Program()->SourceFilePath().Utf8());
-        checker_->LogError(diagnostic::USED_TYPE_IS_NOT_EXPORTED, {name->Name(), file, location.line, location.col}, use);
+        checker_->LogError(diagnostic::UNEXPORTED_TYPE_IN_PUBLIC_API, {name->Name(), file, location.line, location.col},
+                           use);
     }
 
     void CheckReference(const ir::Identifier *id)

@@ -19,6 +19,6 @@ p.then(obj => {
     const result = typeof obj.prop;
 });
 
-/* @@? 19:31 Error Semantic error ESE0087: Property 'prop' does not exist on type 'String' */
+/* @@? 19:31 Error Semantic error ESE0087: Property 'prop' does not exist on type 'String'. */
 
-/* @@? 18:8 Error Semantic error ESE0046: Type '((p1: String) => undefined)' is not compatible with type '((p1: String) => PromiseLike<String>|String)' at index 1 */
+/* @@? 18:8 Error Semantic error ESE0046: Argument 1 has type '((p1: String) => undefined)'. Expected '((p1: String) => PromiseLike<String>|String)'. */

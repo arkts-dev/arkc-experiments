@@ -42,7 +42,7 @@ static int64_t PerfMetricsGetTimeNS()
 #ifdef PANDA_TARGET_UNIX
     struct rusage ru {};
     if (getrusage(RUSAGE_SELF, &ru) != 0) {
-        LOG(FATAL, ES2PANDA) << "getrusage failed";
+        LOG(FATAL, ES2PANDA) << "Cannot read process resource usage. The getrusage call failed.";
     }
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-union-access)
     return static_cast<int64_t>(ru.ru_maxrss) * 1_KB;

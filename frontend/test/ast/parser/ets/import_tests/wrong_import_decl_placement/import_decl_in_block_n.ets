@@ -18,4 +18,4 @@ function main(): void {
 }
 
 
-/* @@@ err Error Syntax error ESY0226: Import declarations can only be used on the top level and before any other declaration, top level statement or directive. */
+/* @@@ err Error Syntax error ESY0226: Imports must be at the top level, before other declarations, statements and directives. */

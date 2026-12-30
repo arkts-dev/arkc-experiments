@@ -19,5 +19,5 @@ class A{}
     testProperty1: string = /* @@ label */A
 }
 
-/* @@@ label Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@@ label Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
+/* @@@ label Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@@ label Error Semantic error ESE0012: An annotation value must be a compile-time constant. */

@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Wrong-direction subtyping for nested covariant generics. CovOuter<CovBox<Object>> is not a subtype of CovOuter<CovBox<String>>.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'CovOuter<CovBox<Object>>' cannot be assigned to type 'CovOuter<CovBox<String>>'"
+expected_out: "Semantic error ESE0318: Type 'CovOuter<CovBox<Object>>' is not assignable to type 'CovOuter<CovBox<String>>'."
 ---*/
 
 class CovBox<out T> {

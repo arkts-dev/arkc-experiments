@@ -20,7 +20,7 @@ assert: >-
     different instantiations of the same generic interface (see Generics).
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0181: Implements generic interface 'A<T>' with different instantiations.
+    Semantic error ESE0181: Interface 'A<T>' is inherited with different type arguments.
 ---*/
 
 interface A<T> {}

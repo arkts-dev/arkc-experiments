@@ -20,4 +20,4 @@ foo(b)
 foo(1,2)
 foo(1.1)
 
-/* @@? callExpr_pos_api.d.ets:18:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
+/* @@? callExpr_pos_api.d.ets:18:1 Error Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types. */

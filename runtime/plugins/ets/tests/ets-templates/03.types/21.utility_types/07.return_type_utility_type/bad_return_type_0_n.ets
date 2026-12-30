@@ -15,7 +15,7 @@ limitations under the License.
 
 {% for t in types %}
 {% set rs =
-"Semantic error ESE36530: Type ''<" ~ t ~ ">'' cannot be used as type parameter for ReturnType utility type"
+"Semantic error ESE36530: Type ''<" ~ t ~ ">'' is not a valid argument to ''ReturnType''."
 %}
 /*---
 desc: ReturnType Utility Type

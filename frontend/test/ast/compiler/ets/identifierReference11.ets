@@ -24,4 +24,4 @@ class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0143: Unresolved reference foo */
+/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'foo'. */

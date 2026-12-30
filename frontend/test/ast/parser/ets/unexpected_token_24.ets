@@ -28,6 +28,6 @@ function main(): void {
 }
 
 
-/* @@? 19:5 Error Semantic error ESE0143: Unresolved reference with_param */
-/* @@@ label1 Error Syntax error ESY0230: Expected '(', got 'identification literal'. */
+/* @@? 19:5 Error Semantic error ESE0143: Cannot resolve name 'with_param'. */
+/* @@@ label1 Error Syntax error ESY0230: Expected '(', got 'identifier'. */
 /* @@@ label2 Error Syntax error ESY0230: Expected '{', got 'case'. */

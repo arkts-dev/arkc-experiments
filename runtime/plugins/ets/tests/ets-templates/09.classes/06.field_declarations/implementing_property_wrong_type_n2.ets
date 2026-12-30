@@ -20,7 +20,7 @@ desc: >-
     types of the field and all properties must be the same.
     Otherwise, a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0319: Type 'B3' is not compatible with type 'B1' at property 'f'"
+expected_out: "Semantic error ESE0319: Type 'B3' is not assignable to type 'B1' for property 'f'."
 ---*/
 
 // Two unrelated interfaces

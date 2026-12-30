@@ -18,4 +18,4 @@ class Arg {}
 export class Container<T = /* @@ label */Arg> {}
 
 
-/* @@@ label Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'Arg' declared at export_class_typeparam_default_nonexported.ets:16:7. */
+/* @@@ label Error Semantic error ESE1236581: An exported declaration refers to the unexported type 'Arg' declared at export_class_typeparam_default_nonexported.ets:16:7. */

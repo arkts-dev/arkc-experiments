@@ -780,4 +780,4 @@
     }
   }
 }
-[functions_with_ambiguous_rest_parameter.ets:20:1] Semantic error ESE0131: Function foo with this assembly signature already declared.
+[functions_with_ambiguous_rest_parameter.ets:20:1] Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types.

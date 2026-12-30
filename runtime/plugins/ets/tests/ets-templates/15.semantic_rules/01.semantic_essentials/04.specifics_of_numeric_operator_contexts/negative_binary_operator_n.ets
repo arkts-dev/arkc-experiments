@@ -21,7 +21,7 @@ desc: >-
     widening.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0046: Type 'Int' is not compatible with type 'Short' at index 1
+    Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'Short'.
 ---*/
 
 function foo(x: short) {

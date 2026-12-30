@@ -16,7 +16,7 @@
  /*---
 desc: Test union type normalization. never type must not be preserved during normalization process
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type '(() => never)' cannot be assigned to type 'Char|String'"
+expected_out: "Semantic error ESE0318: Type '(() => never)' is not assignable to type 'Char|String'."
 ---*/
 
 type neverType = char | never | string;

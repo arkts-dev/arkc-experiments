@@ -20,4 +20,4 @@ do {
 } while (true
 
 
-/* @@ label *//* @@? 23:93 Error Syntax error ESY0230: Expected ')', got 'end of stream'. */
+/* @@ label *//* @@? 23:91 Error Syntax error ESY0230: Expected ')', got 'end of file'. */

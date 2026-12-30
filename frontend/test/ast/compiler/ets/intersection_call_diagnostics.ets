@@ -35,4 +35,4 @@ function strict(reader: StrictReader): Object {
     return reader.read(x => x!);
 }
 
-/* @@? 35:29 Warning Warning W0015: Operand of the ensure-not-nullish expression is always non-nullish. */
+/* @@? 35:29 Warning Warning W0015: The operand of '!' cannot be 'null' or 'undefined'. */

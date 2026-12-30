@@ -21,6 +21,6 @@ function f1(this : B): FixedArray<this> {
 }
 
 
-/* @@? 19:35 Error Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
-/* @@? 19:35 Error Semantic error ESE0283: A 'this' cannot be used as type of array. */
-/* @@? 20:12 Error Semantic error ESE0091: Type 'B' is not compatible with the enclosing method's return type 'FixedArray<extension_function_return_this_neg2>' */
+/* @@? 19:35 Error Syntax error ESY0044: The 'this' type is not allowed here. */
+/* @@? 19:35 Error Semantic error ESE0283: An array element cannot have type 'this'. */
+/* @@? 20:12 Error Semantic error ESE0091: Cannot return a value of type 'B' where 'FixedArray<extension_function_return_this_neg2>' is required. */

@@ -32,5 +32,5 @@ function main() {
     a.foo111(new A(), new A(), new A())
 }
 
-/* @@? 31:23 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B|undefined' at index 2 */
+/* @@? 31:23 Error Semantic error ESE0046: Argument 2 has type 'A'. Expected 'B|undefined'. */
 /* @@? 32:5 Error Semantic error ESE0124: Expected 0 to 2 arguments, got 3. */

@@ -19,7 +19,7 @@ limitations under the License.
 desc: Overload function from 2 sources imported functions. All overloaded functions must be in the same module or namespace scope
 tags: [compile-only, negative]
 files: [./modules/function_export_a_{{c.name}}.ets, ./modules/function_export_b_{{c.name}}.ets]
-expected_out: "Semantic error ESE503573: All overloaded functions must be declared in the same module or namespace scope."
+expected_out: "Semantic error ESE503573: Overloads must be declared in the same module or namespace."
 ---*/
 
 import {foo as fooA} from "./modules/function_export_a_{{c.name}}.ets";

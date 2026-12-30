@@ -16,7 +16,7 @@
 /*---
 desc: A compile-time error occurs if a native function has a throws clause.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0143: Unresolved reference throws"
+expected_out: "Semantic error ESE0143: Cannot resolve name 'throws'."
 ---*/
 
 native function foo(a: Object): int throws; // CTE on throws

@@ -17,5 +17,5 @@ class A { f<T>(value: T): T { return value; } }
 class B { f<U>(value: U): U { return value; } }
 function unknown(value: A | B): Any { return /* @@ call */value.f</* @@ type */Missing>(1); }
 
-/* @@@ call Error Semantic error ESE0244: Member type must be the same for all union objects. */
+/* @@@ call Error Semantic error ESE0244: The member must have the same type in every member of the union. */
 /* @@@ type Error Semantic error ESE0371: Cannot find type 'Missing'. */

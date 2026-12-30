@@ -22,4 +22,4 @@ function createA(): A{
 }
 
 
-/* @@@ label Error Semantic error ESE0400: Non-optional property 'name' in type 'A' is missing in object literal. */
+/* @@@ label Error Semantic error ESE0400: The object literal is missing required property 'name' of 'A'. */

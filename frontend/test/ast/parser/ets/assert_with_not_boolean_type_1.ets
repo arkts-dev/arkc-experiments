@@ -17,4 +17,4 @@ function main(): void {
     arktest.assertTrue(/* @@ label2 */"true")
 }
 
-/* @@@ label2 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Boolean' at index 1 */
+/* @@@ label2 Error Semantic error ESE0046: Argument 1 has type 'String'. Expected 'Boolean'. */

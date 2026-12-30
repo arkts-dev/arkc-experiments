@@ -16,7 +16,7 @@
 /*---
 desc: Test the array index is a string (implicit type conversion).
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 1"
+expected_out: "Semantic error ESE0046: Index has type 'String'. Expected 'Int'."
 ---*/
 
 function main(): void {

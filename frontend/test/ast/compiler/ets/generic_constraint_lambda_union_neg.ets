@@ -21,4 +21,4 @@ function main() {
     /* @@ label */h4((p) => {})
 }
 
-/* @@@ label Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'h4'. Specify the type argument explicitly. */
+/* @@@ label Error Semantic error ESE8745: Cannot infer the type argument for 'T' in the call to 'h4'. Specify it explicitly. */

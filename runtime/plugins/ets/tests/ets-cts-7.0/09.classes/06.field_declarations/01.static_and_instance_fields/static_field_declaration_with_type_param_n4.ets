@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if the name of a type parameter of the
     surrounding declaration is used as the type of a static field.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0040: Illegal start of CLASS expression."
+expected_out: "Syntax error ESY0040: Class declarations are not allowed here."
 ---*/
 
 function foo<T>(v: T): T {

@@ -15,4 +15,4 @@
 
 import num from @^&
 
-/* @@? 16:17 Error Syntax error ESY0151: Unexpected token, expected string literal. */
+/* @@? 16:17 Error Syntax error ESY0151: Expected a string literal. */

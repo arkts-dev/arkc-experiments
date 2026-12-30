@@ -19,5 +19,5 @@ class A {
 }
 
 
-/* @@? 17:25 Error Syntax error ESY125125: Cannot initialize f1 in a declaration file. */
-/* @@? 17:25 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
+/* @@? 17:25 Error Syntax error ESY125125: Cannot initialize 'f1' in a declaration file. */
+/* @@? 17:25 Error Semantic error ESE0318: Type 'Int' is not assignable to type 'String'. */

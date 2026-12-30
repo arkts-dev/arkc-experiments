@@ -26,6 +26,6 @@ function main() : void {
 
 
 
-/* @@? 19:1 Error Semantic error ESE0230: Annotation missing '@' symbol before annotation name. */
-/* @@? 23:5 Error Semantic error ESE0230: Annotation missing '@' symbol before annotation name. */
-/* @@? 24:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
+/* @@? 19:1 Error Semantic error ESE0230: Expected '@' before the annotation name. */
+/* @@? 23:5 Error Semantic error ESE0230: Expected '@' before the annotation name. */
+/* @@? 24:5 Error Syntax error ESY0040: Type alias declarations are not allowed here. */

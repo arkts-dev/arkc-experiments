@@ -18,7 +18,7 @@ desc: Pass FixedArray as Array parameter
 tags:
 - negative
 - compile-only
-expected_err: "Semantic error ESE0127: No matching call signature for processResize(FixedArray<Double>)Semantic error ESE0046: Type 'FixedArray<Double>' is not compatible with type 'Array<Double>' at index 1"
+expected_err: "Semantic error ESE0127: No matching call signature for processResize(FixedArray<Double>).Semantic error ESE0046: Argument 1 has type 'FixedArray<Double>'. Expected 'Array<Double>'."
 ---*/
 
 function processResize(arr: Array<number>): void {

@@ -17,4 +17,4 @@ type AliasAmbiguous = string | () => string | number
 
 
 
-/* @@? 16:32 Error Syntax error ESY113981: Using '() => string | number' function type notation in a union causes ambiguity. Parenthesize the function type or its return type to make the meaning explicit. */
+/* @@? 16:32 Error Syntax error ESY113981: The function type '() => string | number' is ambiguous in this union. Parenthesize the function type or its return type. */

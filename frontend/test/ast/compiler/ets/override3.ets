@@ -18,4 +18,4 @@ interface I {
 }
 
 
-/* @@? 17:3 Error Semantic error ESE0141: 'I.toString' returns 'Int', incompatible with the base method 'Object.toString' returning 'String'. */
+/* @@? 17:3 Error Semantic error ESE0141: 'I.toString' returns 'Int'. Base method 'Object.toString' requires a return type compatible with 'String'. */

@@ -16,7 +16,7 @@
 /*---
 desc: Final class cannot be extended
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0178: Cannot inherit with 'final' modifier."
+expected_out: "Semantic error ESE0178: Cannot extend a final class."
 ---*/
 
 final class A{}

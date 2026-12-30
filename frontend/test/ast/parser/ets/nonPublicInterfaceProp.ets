@@ -23,4 +23,4 @@ class szeretettek implements ősz {
 }
 
 
-/* @@@ label Error Semantic error ESE0217: Interface property implementation cannot be generated as non-public */
+/* @@@ label Error Semantic error ESE0217: An interface property must have a public implementation. */

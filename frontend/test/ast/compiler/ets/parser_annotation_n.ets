@@ -16,5 +16,5 @@
 @interface /* @@ label1 */�
 
 
-/* @@@ label1 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 20:79 Error Syntax error ESY0230: Expected '{', got 'end of stream'. */
+/* @@@ label1 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 20:77 Error Syntax error ESY0230: Expected '{', got 'end of file'. */

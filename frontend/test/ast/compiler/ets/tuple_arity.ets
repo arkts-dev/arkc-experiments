@@ -43,15 +43,15 @@ function shorten(xs: readonly [string, boolean]): readonly [string] {
     return xs;
 }
 
-/* @@? 19:24 Error Semantic error ESE0178: Cannot inherit with 'final' modifier. */
-/* @@? 26:20 Error Semantic error ESE0318: Type '[Int, Int]' cannot be assigned to type '[Int]' */
-/* @@? 27:26 Error Semantic error ESE0318: Type '[Int, Int]' cannot be assigned to type 'Tuple1<Int>' */
-/* @@? 28:17 Error Semantic error ESE0318: Type '[Int, Int]' cannot be assigned to type '[]' */
+/* @@? 19:24 Error Semantic error ESE0178: Cannot extend a final class. */
+/* @@? 26:20 Error Semantic error ESE0318: Type '[Int, Int]' is not assignable to type '[Int]'. */
+/* @@? 27:26 Error Semantic error ESE0318: Type '[Int, Int]' is not assignable to type 'Tuple1<Int>'. */
+/* @@? 28:17 Error Semantic error ESE0318: Type '[Int, Int]' is not assignable to type '[]'. */
 /* @@? 29:5 Error Semantic error ESE0228: Type argument '[Int, Int]' does not satisfy constraint '[Int]'. */
-/* @@? 30:5 Error Semantic error ESE0127: No matching call signature for direct([Int, Int]) */
-/* @@? 31:5 Error Semantic error ESE0127: No matching call signature for ([Int, Int]) */
-/* @@? 32:5 Error Semantic error ESE0127: No matching construct signature for tuple_arity.Item([Int, Int]) */
-/* @@? 35:5 Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@? 36:8 Error Semantic error ESE0198: Element accessor value is out of tuple size bounds. */
-/* @@? 39:5 Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
-/* @@? 43:12 Error Semantic error ESE0091: Type 'readonly [String, Boolean]' is not compatible with the enclosing method's return type 'readonly [String]' */
+/* @@? 30:5 Error Semantic error ESE0127: No matching call signature for direct([Int, Int]). */
+/* @@? 31:5 Error Semantic error ESE0127: No matching call signature for ([Int, Int]). */
+/* @@? 32:5 Error Semantic error ESE0127: No matching construct signature for tuple_arity.Item([Int, Int]). */
+/* @@? 35:5 Error Semantic error ESE0244: The member must have the same type in every member of the union. */
+/* @@? 36:8 Error Semantic error ESE0198: The tuple index is out of bounds. */
+/* @@? 39:5 Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */
+/* @@? 43:12 Error Semantic error ESE0091: Cannot return a value of type 'readonly [String, Boolean]' where 'readonly [String]' is required. */

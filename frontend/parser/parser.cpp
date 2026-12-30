@@ -226,7 +226,7 @@ void Parser::ParseModuleHeader()
     auto *program = GetProgram();
     const auto start = Lexer()->GetToken().Start();
     if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_PACKAGE)) {
-        LogError(diagnostic::PACKAGE_REMOVED, {}, start);
+        LogError(diagnostic::UNSUPPORTED_PACKAGE_DECLARATION, {}, start);
         ParseQualifiedName();
         Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
         return;
@@ -376,7 +376,7 @@ std::tuple<bool, ir::BlockStatement *, lexer::SourcePosition, bool> Parser::Pars
     [[maybe_unused]] ParserStatus contextStatus)
 {
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {"{", TokenToString(Lexer()->GetToken().Type())});
+        LogError(diagnostic::TOKEN_MISMATCH, {"{", TokenToString(Lexer()->GetToken().Type())});
         return {false, nullptr, Lexer()->GetToken().End(), false};
     }
 
@@ -394,7 +394,7 @@ ir::AstNode *Parser::ParseInnerTypeDeclaration(ir::ModifierFlags memberModifiers
                                                bool isStepToken, bool seenStatic)
 {
     if ((GetContext().Status() & ParserStatus::IN_NAMESPACE) == 0) {
-        LogError(diagnostic::IMPROPER_NESTING_CLASS);
+        LogError(diagnostic::EXPECTED_CLASS_MEMBER);
     }
 
     // remove saved_pos nolint
@@ -469,7 +469,7 @@ bool Parser::CheckAccessorDeclaration(ir::ModifierFlags memberModifiers)
 
     ir::ModifierFlags methodModifiersNotAccessorModifiers = ir::ModifierFlags::ASYNC;
     if ((memberModifiers & methodModifiersNotAccessorModifiers) != 0) {
-        LogError(diagnostic::MODIFIERS_OF_GET_SET_LIMITED);
+        LogError(diagnostic::ASYNC_ACCESSOR);
     }
 
     auto pos = Lexer()->Save();
@@ -504,7 +504,7 @@ ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties
         auto tokenType = Lexer()->GetToken().Type();
         if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_NEW) ||
             Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-            LogError(diagnostic::CALL_SIG_IN_OBJECT,
+            LogError(diagnostic::UNSUPPORTED_OBJECT_TYPE_SIGNATURE,
                      {tokenType == lexer::TokenType::KEYW_NEW ? "Constructor" : "Call"});
             auto *ident = AllocNode<ir::Identifier>("dummy", Allocator());
             parseClassMethod(ident);
@@ -614,7 +614,7 @@ ir::TSTypeAliasDeclaration *Parser::ParseTypeAliasDeclaration()
     }
 
     if (Lexer()->GetToken().IsReservedTypeName() && !util::Helpers::IsStdLib(GetProgram())) {
-        LogError(diagnostic::TYPE_ALIAS_INVALID_NAME, {TokenToString(Lexer()->GetToken().KeywordType())});
+        LogError(diagnostic::INVALID_TYPE_ALIAS_NAME, {TokenToString(Lexer()->GetToken().KeywordType())});
     }
 
     auto *id = ParseDeclaredTypeName(true);
@@ -633,7 +633,7 @@ ir::TSTypeAliasDeclaration *Parser::ParseTypeAliasDeclaration()
     ExpectToken(lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
 
     if (Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_NEW)) {
-        LogError(diagnostic::CONSTRUCTOR_FUNC_TYPE_NOT_SUPPORTED, {}, typeStart);
+        LogError(diagnostic::UNSUPPORTED_CONSTRUCTOR_TYPE, {}, typeStart);
         typeAliasDecl->SetTsTypeAnnotation(AllocBrokenType(typeStart));
     }
 
@@ -663,7 +663,7 @@ void Parser::ValidateRestParameter(ir::Expression *param)
     GetContext().Status() |= ParserStatus::HAS_COMPLEX_PARAM;
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
         // rest_parameter_04.ets
-        LogError(diagnostic::REST_PARAM_NOT_LAST);
+        LogError(diagnostic::REST_ELEMENT_NOT_LAST);
         const auto pos = Lexer()->Save();
         Lexer()->NextToken();
         if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
@@ -687,11 +687,12 @@ std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> Parser::ParseTy
 
     auto *typeName = ParseQualifiedName(flags);
     ir::TSTypeParameterInstantiation *typeParamInst = nullptr;
-    // In a type alias '<' cannot start a comparison.
-    bool const inAlias = (*options & TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT) != 0;
+    // In a type alias or a heritage clause '<' cannot start a comparison.
+    constexpr auto typeOnly =
+        TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT | TypeAnnotationParsingOptions::HERITAGE_CLAUSE;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT ||
         (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN &&
-         (inAlias || Lexer()->HasMatchingGreaterThan()))) {
+         ((*options & typeOnly) != 0 || Lexer()->HasMatchingGreaterThan()))) {
         if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT) {
             Lexer()->BackwardToken(lexer::TokenType::PUNCTUATOR_LESS_THAN, 1);
         }
@@ -720,7 +721,7 @@ ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
         } else if (typeRefPart == nullptr && typeName->IsIdentifier()) {
             auto const name = typeName->AsIdentifier()->Name();
             if (name.Is("any") || name.Is("unknown")) {
-                LogError(diagnostic::ANY_UNKNOWN_TYPES, {}, partPos);
+                LogError(diagnostic::UNSUPPORTED_ANY_OR_UNKNOWN, {}, partPos);
                 typeName = AllocBrokenExpression(typeName->Range());
             }
         }
@@ -735,7 +736,7 @@ ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
                 auto isPos = Lexer()->GetToken().Start();
                 Lexer()->NextToken();  // eat 'is'
                 Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
-                LogError(diagnostic::ERROR_ARKTS_NO_IS_OPERATOR, {}, isPos);
+                LogError(diagnostic::UNSUPPORTED_TYPE_PREDICATE, {}, isPos);
                 return AllocBrokenType({partPos, Lexer()->GetToken().End()});
             }
             break;
@@ -775,23 +776,8 @@ void Parser::ParseRightParenthesis(TypeAnnotationParsingOptions *options, ir::Ty
 void Parser::ReportIfVarDeclaration(VariableParsingFlags flags)
 {
     if ((flags & VariableParsingFlags::VAR) != 0) {
-        LogError(diagnostic::ERROR_ARKTS_NO_VAR);
+        LogError(diagnostic::UNSUPPORTED_VAR);
     }
-}
-
-ir::Statement *Parser::CreateReExportDeclarationNode(ir::ResolvedImportDeclaration *reExportDeclaration,
-                                                     const lexer::SourcePosition &startLoc,
-                                                     const ir::ModifierFlags &modifiers)
-{
-    if (GetProgram()->AbsoluteName().Is(reExportDeclaration->ResolvedSource())) {
-        LogError(diagnostic::RE_EXPORTING_LOCAL_BINDINGS_IS_NOT_ALLOWED, {}, startLoc);
-        return AllocBrokenStatement(startLoc);
-    }
-    auto *reExport = AllocNode<ir::ReExportDeclaration>(reExportDeclaration);
-    ES2PANDA_ASSERT(reExport != nullptr);
-    reExport->AddModifiers(modifiers);
-    reExport->SetRange(reExportDeclaration->Range());
-    return reExport;
 }
 
 ir::Statement *Parser::ParseDefaultIfSingleExport(ir::ModifierFlags modifiers)
@@ -825,7 +811,7 @@ ir::ExportNamedDeclaration *Parser::CreateExportNamedDeclaration(const ExportSpe
 
     if (specs.defaults.size() > 1 || ((modifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0U &&
                                       specs.defaults.size() + specs.named.size() > 1)) {
-        LogError(diagnostic::EXPORT_DEFAULT_WITH_MUPLTIPLE_SPECIFIER, {}, startLoc);
+        LogError(diagnostic::MULTIPLE_DEFAULT_EXPORT_SPECIFIERS, {}, startLoc);
     }
     for (auto spec : specs.defaults) {
         exports.emplace_back(spec);
@@ -869,8 +855,7 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
 
         if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_FROM) {
             if (!specs.defaults.empty()) {
-                LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {"identifier", "default"},
-                         specs.defaults[0]->Start());
+                LogError(diagnostic::TOKEN_MISMATCH, {"identifier", "default"}, specs.defaults[0]->Start());
             }
             specifiers = util::Helpers::ConvertVector<ir::AstNode>(specs.named);
         } else {
@@ -880,11 +865,13 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
         return ParseSingleExport(modifiers);
     }
     if ((modifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0) {
-        LogError(diagnostic::EXPORT_DEFAULT_NO_REEXPORT);
+        LogError(diagnostic::DEFAULT_IN_REEXPORT);
     }
-    // re-export directive
-    auto *reExportDeclaration = ParseImportPathBuildImport(std::move(specifiers), true, startLoc, ir::ImportKinds::ALL);
-    return CreateReExportDeclarationNode(reExportDeclaration, startLoc, modifiers);
+    auto *source = ParseImportPathBuildImport(std::move(specifiers), true, startLoc, ir::ImportKinds::ALL);
+    auto *reExport = AllocNode<ir::ReExportDeclaration>(source);
+    reExport->AddModifiers(modifiers);
+    reExport->SetRange(source->Range());
+    return reExport;
 }
 
 ir::ResolvedImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir::AstNode *> &&specifiers,
@@ -893,11 +880,11 @@ ir::ResolvedImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir
 {
     bool const missingFrom = requireFrom && !Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_FROM);
     if (missingFrom) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {"from"});
+        LogError(diagnostic::EXPECTED_TOKEN, {"from"});
     }
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_STRING) {
         if (!missingFrom) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_STRING_LITERAL);
+            LogError(diagnostic::EXPECTED_STRING_LITERAL);
         }
         auto *source = AllocNode<ir::StringLiteral>(ERROR_LITERAL);
         source->SetRange(Lexer()->GetToken().Loc());
@@ -917,7 +904,7 @@ ir::ResolvedImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir
     ES2PANDA_ASSERT(importDeclaration != nullptr);
     importDeclaration->SetRange({startLoc, importPathStringLiteral->End()});
     if (Lexer()->GetToken().Ident().Is("assert")) {
-        LogError(diagnostic::ERROR_ARKTS_NO_IMPORT_ASSERTIONS);
+        LogError(diagnostic::UNSUPPORTED_IMPORT_ASSERTION);
         return importDeclaration;
     }
     ConsumeSemicolon(importDeclaration);
@@ -984,11 +971,11 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExport(ir::ModifierFlags modifier
     }
 
     if (token.KeywordType() == lexer::TokenType::KEYW_AS) {
-        LogError(diagnostic::ERROR_ARKTS_NO_UMD, {}, token.Start());
+        LogError(diagnostic::UNSUPPORTED_EXPORT_AS_NAMESPACE, {}, token.Start());
         return nullptr;
     }
     if (token.Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogError(diagnostic::EXPORT_NON_DECLARATION, {}, token.Start());
+        LogError(diagnostic::EXPORT_OF_NON_DECLARATION, {}, token.Start());
         return nullptr;
     }
     auto *exported = AllocNode<ir::Identifier>(token.Ident(), Allocator());
@@ -1041,7 +1028,7 @@ bool Parser::ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result)
     ir::Identifier *local;
     if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS)) {
         if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+            LogError(diagnostic::EXPECTED_IDENTIFIER);
             return false;
         }
         if ((GetContext().Status() & ParserStatus::IN_NAMESPACE) != 0) {
@@ -1052,7 +1039,7 @@ bool Parser::ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result)
         local = ParseNamedImport(&Lexer()->GetToken());
         Lexer()->NextToken();
     } else if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_AS);
+        LogError(diagnostic::EXPECTED_AS);
         Lexer()->NextToken();
         return false;
     } else {
@@ -1073,11 +1060,11 @@ bool Parser::ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
             return false;
         }
         if (!Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS)) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_AS);
+            LogError(diagnostic::EXPECTED_AS);
             return false;
         }
         if (!Lexer()->TryEatTokenType(lexer::TokenType::KEYW_DEFAULT)) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {"default"});
+            LogError(diagnostic::EXPECTED_TOKEN, {"default"});
             Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
             return false;
         }
@@ -1111,7 +1098,7 @@ bool Parser::ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
             return true;
         }
         if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+            LogError(diagnostic::EXPECTED_IDENTIFIER);
             return false;
         }
         local = ParseNamedImport(&Lexer()->GetToken());
@@ -1138,12 +1125,12 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
         lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
         [this, specifiers, kind](bool &typeOnly) {
             if (typeOnly && kind == ir::ImportKinds::TYPES) {
-                LogError(diagnostic::REPEATED_TYPE_KEYWORD);
+                LogError(diagnostic::REDUNDANT_TYPE_KEYWORD);
             }
             typeOnly = false;
             auto token = Lexer()->GetToken();
             if (token.Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-                LogError(diagnostic::ASTERIKS_NOT_ALLOWED_IN_SELECTIVE_BINDING);
+                LogError(diagnostic::ASTERISK_IN_NAMED_IMPORT_OR_EXPORT);
                 Lexer()->NextToken();
                 if (Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_AS)) {
                     Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
@@ -1158,11 +1145,11 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
             Lexer()->NextToken();
             bool const alias = Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS);
             if (isDefault && !alias) {
-                LogError(diagnostic::UNEXPECTED_TOKEN_AS);
+                LogError(diagnostic::EXPECTED_AS);
                 return false;
             }
             if (alias && Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-                LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+                LogError(diagnostic::EXPECTED_IDENTIFIER);
                 auto const type = Lexer()->GetToken().Type();
                 if (type != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE && type != lexer::TokenType::PUNCTUATOR_COMMA &&
                     type != lexer::TokenType::EOS) {
@@ -1221,10 +1208,10 @@ ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds export
         lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
         [this, &result, &resultExportDefault, exportKind](bool &typeKeywordOnSpecifier) {
             if (typeKeywordOnSpecifier && exportKind == ir::ExportKinds::TYPES) {
-                LogError(diagnostic::REPEATED_TYPE_KEYWORD);
+                LogError(diagnostic::REDUNDANT_TYPE_KEYWORD);
             }
             if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-                LogError(diagnostic::ASTERIKS_NOT_ALLOWED_IN_SELECTIVE_BINDING);
+                LogError(diagnostic::ASTERISK_IN_NAMED_IMPORT_OR_EXPORT);
             }
 
             typeKeywordOnSpecifier = false;
@@ -1249,7 +1236,7 @@ void Parser::ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, boo
     auto end = token.End();
     if (bare) {
         if (!isReExport) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {"as"});
+            LogError(diagnostic::EXPECTED_TOKEN, {"as"});
         }
         local = AllocNode<ir::Identifier>(util::StringView(""), Allocator());
     } else {
@@ -1257,7 +1244,7 @@ void Parser::ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, boo
         if (token.Type() == lexer::TokenType::LITERAL_IDENT && token.Ident().Is("as")) {
             Lexer()->NextToken();
         } else if (!Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_AS)) {
-            LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {"as", TokenToString(token.Type())});
+            LogError(diagnostic::TOKEN_MISMATCH, {"as", TokenToString(token.Type())});
             if (!isReExport) {
                 SkipInvalidImport();
                 specifiers->clear();
@@ -1265,7 +1252,7 @@ void Parser::ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, boo
             }
         }
         if (!isReExport && token.Type() != lexer::TokenType::LITERAL_IDENT) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+            LogError(diagnostic::EXPECTED_IDENTIFIER);
             SkipInvalidImport();
             specifiers->clear();
             return;
@@ -1290,13 +1277,13 @@ void Parser::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::I
         return;
     }
     if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING) {
-        LogError(diagnostic::ERROR_ARKTS_NO_SIDE_EFFECT_IMPORT);
+        LogError(diagnostic::UNSUPPORTED_SIDE_EFFECT_IMPORT);
         Lexer()->NextToken();
         Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
         return;
     }
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+        LogError(diagnostic::EXPECTED_IDENTIFIER);
         SkipInvalidImport();
         return;
     }
@@ -1311,7 +1298,7 @@ void Parser::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::I
     auto const next = Lexer()->GetToken().Type();
     if (next == lexer::TokenType::PUNCTUATOR_MULTIPLY || next == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
         if (!comma) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {","});
+            LogError(diagnostic::EXPECTED_TOKEN, {","});
         }
         if (next == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
             ParseNameSpaceSpecifier(specifiers);
@@ -1319,9 +1306,9 @@ void Parser::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::I
             ParseNamedImportSpecifiers(specifiers, kind);
         }
     } else if (comma) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM_OR_PARAM, {"*", "{"});
+        LogError(diagnostic::EXPECTED_ALTERNATIVE_TOKENS, {"*", "{"});
     } else if (next == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-        LogError(diagnostic::ERROR_ARKTS_NO_REQUIRE);
+        LogError(diagnostic::UNSUPPORTED_IMPORT_ASSIGNMENT);
         specifiers->clear();
         SkipInvalidImport();
     }
@@ -1344,7 +1331,7 @@ void Parser::SkipInvalidImport()
 void Parser::CheckModuleAsModifier()
 {
     if ((Lexer()->GetToken().Flags() & lexer::TokenFlags::HAS_ESCAPE) != 0U) {
-        LogError(diagnostic::ESCAPE_SEQUENCES_IN_AS);
+        LogError(diagnostic::ESCAPE_IN_AS_KEYWORD);
     }
 }
 
@@ -1381,7 +1368,7 @@ ir::AnnotatedExpression *Parser::GetAnnotatedExpressionFromParam()
         }
 
         default: {
-            LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+            LogError(diagnostic::EXPECTED_IDENTIFIER);
             return AllocBrokenExpression(Lexer()->GetToken().Loc());
         }
     }
@@ -1409,7 +1396,7 @@ ir::Expression *Parser::ParseFunctionReceiver()
     auto thisLoc = Lexer()->GetToken().Start();
     Lexer()->NextToken();  // eat 'this';
     if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
-        LogError(diagnostic::FUN_PARAM_THIS_MISSING_TYPE);
+        LogError(diagnostic::MISSING_RECEIVER_TYPE);
         return AllocBrokenExpression(Lexer()->GetToken().Loc());
     }
 
@@ -1417,7 +1404,7 @@ ir::Expression *Parser::ParseFunctionReceiver()
     ir::TypeNode *typeAnnotation = ParseTypeAnnotation(&options);
 
     if (!GetContext().AllowReceiver()) {
-        LogError(diagnostic::UNEXPECTED_THIS, {}, thisLoc);
+        LogError(diagnostic::RECEIVER_NOT_ALLOWED, {}, thisLoc);
         return AllocBrokenExpression(thisLoc);
     }
 
@@ -1469,7 +1456,7 @@ ir::ThisExpression *Parser::ParseThisExpression()
 
     Lexer()->NextToken();
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_QUESTION_DOT) {
-        LogError(diagnostic::THIS_OPTIONAL_CHAIN_NOT_SUPPORTED);
+        LogError(diagnostic::UNSUPPORTED_OPTIONAL_CHAIN_ON_THIS);
     }
     return thisExprNode;
 }
@@ -1481,7 +1468,7 @@ ir::Expression *Parser::ParseFunctionParameter()
         case lexer::TokenType::KEYW_PRIVATE:
         case lexer::TokenType::KEYW_PUBLIC:
         case lexer::TokenType::KEYW_PROTECTED:
-            LogError(diagnostic::FIELD_IN_PARAM);
+            LogError(diagnostic::PARAMETER_PROPERTY);
             Lexer()->NextToken();
             [[fallthrough]];
         default:
@@ -1502,7 +1489,7 @@ ir::Expression *Parser::ParseFunctionParameter()
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_QUESTION_MARK) {
         isOptional = true;
         if (paramIdent->IsRestElement()) {
-            LogError(diagnostic::NO_DEFAULT_FOR_REST);
+            LogError(diagnostic::OPTIONAL_OR_DEFAULTED_REST_PARAMETER);
         }
         Lexer()->NextToken();  // eat '?'
     }
@@ -1523,7 +1510,7 @@ ir::Expression *Parser::ParseFunctionParameter()
     }
 
     if ((!isArrow || isOptional) && paramIdent->TypeAnnotation() == nullptr) {
-        LogError(diagnostic::EXPLICIT_PARAM_TYPE);
+        LogError(diagnostic::MISSING_PARAMETER_TYPE);
         paramIdent->SetTsTypeAnnotation(AllocBrokenType(Lexer()->GetToken().Loc()));
     }
 
@@ -1554,7 +1541,7 @@ ir::Expression *Parser::ParseVariableDeclaratorKey(VariableParsingFlags flags)
             init = AllocNode<ir::Identifier>(compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, Allocator());
             init->SetRange(Lexer()->GetToken().Loc());
         } else {
-            LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {":"});
+            LogError(diagnostic::EXPECTED_IDENTIFIER_GOT_TOKEN, {":"});
             init = AllocBrokenExpression(Lexer()->GetToken().Loc());
         }
     } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
@@ -1568,7 +1555,7 @@ ir::Expression *Parser::ParseVariableDeclaratorKey(VariableParsingFlags flags)
         Lexer()->NextToken();  // eat '?'
         if ((flags & VariableParsingFlags::IN_FOR) != 0U &&
             Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_OF) {
-            LogError(diagnostic::OPTIONAL_VAR_IN_FOR_OF);
+            LogError(diagnostic::OPTIONAL_FOR_OF_VARIABLE);
         } else {
             init->AddModifiers(ir::ModifierFlags::OPTIONAL);
             LogError(diagnostic::OPTIONAL_VARIABLE);
@@ -1615,7 +1602,7 @@ ir::VariableDeclarator *Parser::ParseVariableDeclarator(ir::Expression *init, le
                                                         VariableParsingFlags flags)
 {
     if (init->IsDestructuring() && InAmbientContext()) {
-        LogError(diagnostic::AMBIENT_BINDING_PATTERN, {}, startLoc);
+        LogError(diagnostic::AMBIENT_DESTRUCTURING, {}, startLoc);
         if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SUBSTITUTION)) {
             ParseExpression();
         }
@@ -1627,7 +1614,7 @@ ir::VariableDeclarator *Parser::ParseVariableDeclarator(ir::Expression *init, le
 
     bool const iterationBinding = (flags & VariableParsingFlags::IN_FOR) != 0U && Lexer()->GetToken().IsForInOf();
     if (init->IsDestructuring()) {
-        LogError(diagnostic::MISSING_INIT_IN_DEST_DEC, {}, startLoc);
+        LogError(diagnostic::MISSING_DESTRUCTURING_INITIALIZER, {}, startLoc);
     } else if (!init->IsBrokenExpression() && !InAmbientContext() && !iterationBinding) {
         bool const hasType = init->AsIdentifier()->TypeAnnotation() != nullptr;
         if ((flags & VariableParsingFlags::CONST) != 0U) {
@@ -1636,10 +1623,10 @@ ir::VariableDeclarator *Parser::ParseVariableDeclarator(ir::Expression *init, le
                                (GetContext().Status() & ParserStatus::STATIC_BLOCK) != 0 ||
                                (flags & VariableParsingFlags::IN_FOR) != 0U;
             if (local || !hasType || !util::Helpers::IsStdLib(GetProgram())) {
-                LogError(diagnostic::CONST_WITHOUT_INIT, {}, startLoc);
+                LogError(diagnostic::CONST_WITHOUT_INITIALIZER, {}, startLoc);
             }
         } else if (!hasType) {
-            LogError(diagnostic::MISSING_INIT_OR_TYPE, {}, startLoc);
+            LogError(diagnostic::MISSING_VARIABLE_TYPE_OR_INITIALIZER, {}, startLoc);
         }
     }
 
@@ -1663,7 +1650,7 @@ ir::Expression *Parser::ParseCatchParam()
     bool checkRestrictedBinding = true;
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
         // tryCatchMissingParam.ets
-        LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+        LogError(diagnostic::EXPECTED_IDENTIFIER);
         if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
             checkRestrictedBinding = false;
         } else {
@@ -1685,7 +1672,7 @@ ir::Expression *Parser::ParseCatchParam()
         ParseTypeAnnotation(&options);
     }
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-        LogError(diagnostic::CATCH_CLAUSE_VAR_HAS_INIT);
+        LogError(diagnostic::CATCH_PARAMETER_INITIALIZER);
         Lexer()->NextToken();
         ParseExpression();
     }
@@ -1697,7 +1684,7 @@ ir::Statement *Parser::ParseImportDeclaration([[maybe_unused]] StatementParsingF
 {
     bool isError = false;
     if ((flags & StatementParsingFlags::GLOBAL) == 0) {
-        LogError(diagnostic::IMPORT_TOP_LEVEL);
+        LogError(diagnostic::MISPLACED_IMPORT);
         isError = true;
     }
 
@@ -1796,7 +1783,7 @@ ir::ModifierFlags Parser::ParseTypeVarianceModifier(TypeAnnotationParsingOptions
 {
     if ((*options & TypeAnnotationParsingOptions::ALLOW_WILDCARD) == 0 &&
         (*options & TypeAnnotationParsingOptions::ALLOW_DECLARATION_SITE_VARIANCE) == 0) {
-        LogError(diagnostic::VARIANCE_NOD_ALLOWED);
+        LogError(diagnostic::VARIANCE_NOT_ALLOWED);
     }
 
     switch (Lexer()->GetToken().KeywordType()) {
@@ -1820,7 +1807,6 @@ ir::AstNode *Parser::ParseAmbientSignature(const lexer::SourcePosition &startPos
     auto [typeAnno, returnType] = ParseIndexTypeAndReturnType();
 
     if (typeAnno == nullptr || returnType == nullptr || returnType->IsBrokenTypeNode()) {
-        LogError(diagnostic::INDEX_MISSING_IDENTIFIER);
         return AllocBrokenStatement({startPos, Lexer()->GetToken().End()});
     }
 
@@ -1847,53 +1833,50 @@ util::StringView Parser::ParseIndexName()
         }
     }
     auto const indexName = Lexer()->GetToken().Ident();
-
-    if (Lexer()->NextToken(); Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON) {
-        // ambient_indexer_8.ets
-        LogError(diagnostic::INDEX_TYPE_EXPECTED);
-        Lexer()->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_COLON);
-    }
-
+    Lexer()->NextToken();
     return indexName;
 }
 
 std::pair<ir::TypeNode *, ir::TypeNode *> Parser::ParseIndexTypeAndReturnType()
 {
-    // eat ":"
-    if (Lexer()->NextToken(); Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_NUMBER &&
-                              Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_STRING &&
-                              Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_INT) {
-        // ambient_indexer_3.ets
-        LogError(diagnostic::INDEX_TYPE_NOT_NUMBER, {TokenToString(Lexer()->GetToken().Type())});
-        Lexer()->GetToken().SetTokenType(lexer::TokenType::KEYW_NUMBER);
+    using TT = lexer::TokenType;
+    auto *lexer = Lexer();
+    ir::TypeNode *indexType = nullptr;
+    auto const hasColon = lexer->TryEatTokenType(TT::PUNCTUATOR_COLON);
+    auto const &token = lexer->GetToken();
+    if (!hasColon || token.Type() == TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
+        LogError(diagnostic::MISSING_INDEX_TYPE_ANNOTATION);
+    }
+    if (token.Type() != TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
+        if (token.KeywordType() == TT::KEYW_NUMBER || token.KeywordType() == TT::KEYW_STRING ||
+            token.KeywordType() == TT::KEYW_INT) {
+            auto options = TypeAnnotationParsingOptions::NO_OPTS;
+            indexType = ParseTypeAnnotation(&options);
+        } else {
+            if (hasColon) {
+                LogError(diagnostic::INVALID_INDEX_SIGNATURE_KEY_TYPE, {token.ToString()});
+            }
+            if (token.Type() != TT::PUNCTUATOR_COLON && token.Type() != TT::PUNCTUATOR_RIGHT_BRACE &&
+                token.Type() != TT::EOS) {
+                lexer->NextToken();
+            }
+        }
     }
 
-    TypeAnnotationParsingOptions typAnotationOptions = TypeAnnotationParsingOptions::NO_OPTS;
-    auto typeAnno = ParseTypeAnnotation(&typAnotationOptions);
-
-    // eat indexType
-    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
-        // ambient_indexer_7.ets
-        LogError(diagnostic::EXPECTED_BRACKIN_INDEX);
-
-        Lexer()->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
+    if (!lexer->TryEatTokenType(TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET)) {
+        LogError(diagnostic::MISSING_INDEX_SIGNATURE_BRACKET);
     }
-
-    // eat "]"
-    if (Lexer()->NextToken(); Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON) {
-        // ambient_indexer_4.ets
-        LogError(diagnostic::INDEX_MISSING_TYPE);
+    if (!lexer->TryEatTokenType(TT::PUNCTUATOR_COLON)) {
+        LogError(diagnostic::MISSING_INDEX_RESULT_TYPE);
+        return {};
     }
-
-    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
-        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {":", TokenToString(Lexer()->GetToken().Type())});
+    if (token.Type() == TT::PUNCTUATOR_RIGHT_BRACE || token.Type() == TT::PUNCTUATOR_SEMI_COLON ||
+        token.Type() == TT::EOS) {
+        LogError(diagnostic::INVALID_INDEX_SIGNATURE_TYPE);
+        return {};
     }
-
-    TypeAnnotationParsingOptions options =
-        TypeAnnotationParsingOptions::RETURN_TYPE | TypeAnnotationParsingOptions::REPORT_ERROR;
-    auto *returnType = ParseTypeAnnotation(&options);
-
-    return {typeAnno, returnType};
+    auto options = TypeAnnotationParsingOptions::RETURN_TYPE | TypeAnnotationParsingOptions::REPORT_ERROR;
+    return {indexType, ParseTypeAnnotation(&options)};
 }
 
 ir::TSTypeParameter *Parser::ParseTypeParameter([[maybe_unused]] TypeAnnotationParsingOptions *options)
@@ -1952,14 +1935,14 @@ ir::Identifier *Parser::ParseDeclaredTypeName(bool isAlias)
 {
     if (!isAlias && Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
         // The body still belongs to this declaration.
-        LogError(diagnostic::ID_EXPECTED);
+        LogError(diagnostic::EXPECTED_NAME, {"type"});
         return AllocBrokenExpression(Lexer()->GetToken().Start());
     }
     auto *id = ExpectIdentifier(false, !isAlias);
     auto const name = id->Name();
     if (name == compiler::Signatures::FIXED_ARRAY_TYPE_NAME || name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME ||
         name.Is("unknown")) {
-        LogError(diagnostic::USING_RESERVED_NAME_AS_VARIABLE_OR_TYPE_NAME, {name}, id->Start());
+        LogError(diagnostic::RESERVED_TYPE_OR_VARIABLE_NAME, {name}, id->Start());
         return AllocBrokenExpression(id->Range());
     }
     return id;
@@ -1984,17 +1967,17 @@ ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, i
     }
 
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_MULTIPLY)) {
-        LogError(diagnostic::GENERATOR_FUNCTION);
+        LogError(diagnostic::UNSUPPORTED_GENERATOR);
         newStatus |= ParserStatus::GENERATOR_FUNCTION;
     }
 
     ir::Identifier *funcIdentNode = nullptr;
 
-    if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        // Parse regular function. Example: `function foo() {}`:
+    const auto &name = Lexer()->GetToken();
+    if (name.Type() == lexer::TokenType::LITERAL_IDENT || (!canBeAnonymous && (name.IsKeyword() || name.IsLiteral()))) {
         funcIdentNode = ExpectIdentifier();
     } else if (!canBeAnonymous) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+        LogError(diagnostic::EXPECTED_IDENTIFIER);
         funcIdentNode = AllocBrokenExpression(Lexer()->GetToken().Loc());
     }
 
@@ -2029,11 +2012,11 @@ void Parser::ValidateGetterSetter(ir::MethodDefinitionKind methodDefinition, con
     const size_t receiverOffset = hasReceiver ? 1 : 0;
     if (methodDefinition == ir::MethodDefinitionKind::SET) {
         if (func->ReturnTypeAnnotation() != nullptr) {
-            LogError(diagnostic::SETTER_NO_RETURN_TYPE, {}, func->Start());
+            LogError(diagnostic::SETTER_RETURN_TYPE, {}, func->Start());
         }
         if (params.size() != 1 + receiverOffset) {
-            LogError(hasReceiver ? diagnostic::EXTENSION_SETTER_WRONG_PARAM : diagnostic::SETTER_FORMAL_PARAMS, {},
-                     func->Start());
+            LogError(hasReceiver ? diagnostic::EXTENSION_SETTER_PARAMETER_COUNT : diagnostic::SETTER_PARAMETER_COUNT,
+                     {}, func->Start());
             return;
         }
         // For , the param type must be ParameterExpression.
@@ -2044,14 +2027,14 @@ void Parser::ValidateGetterSetter(ir::MethodDefinitionKind methodDefinition, con
         }
         auto setterParam = params[0 + receiverOffset]->AsParameterExpression();
         if (setterParam->IsOptional()) {
-            LogError(diagnostic::SETTER_OPTIONAL_PARAM, {}, params[0 + receiverOffset]->Start());
+            LogError(diagnostic::OPTIONAL_SETTER_PARAMETER, {}, params[0 + receiverOffset]->Start());
         } else if (setterParam->Spread() != nullptr) {
-            LogError(diagnostic::SETTER_REST_PARAM, {}, params[0 + receiverOffset]->Start());
+            LogError(diagnostic::REST_SETTER_PARAMETER, {}, params[0 + receiverOffset]->Start());
         }
     } else if (methodDefinition == ir::MethodDefinitionKind::GET) {
         if (params.size() != receiverOffset) {
-            LogError(hasReceiver ? diagnostic::EXTENSION_GETTER_WRONG_PARAM : diagnostic::GETTER_FORMAL_PARAMS, {},
-                     func->Start());
+            LogError(hasReceiver ? diagnostic::EXTENSION_GETTER_PARAMETER_COUNT : diagnostic::GETTER_WITH_PARAMETERS,
+                     {}, func->Start());
         }
     }
 }

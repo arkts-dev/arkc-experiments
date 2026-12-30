@@ -18,8 +18,8 @@ desc: >-
     A subclass method cannot reuse the name of an inherited protected field.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0216: Class Derive cannot extend class Base
-    because the overriding declaration type for method run is not compatible with the declaration type required by the base class.
+    Semantic error ESE0216: Class 'Derive' cannot extend 'Base' because method 'run' has an incompatible type.
+
 ---*/
 
 class Base {

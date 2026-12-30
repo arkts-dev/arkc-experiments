@@ -22,7 +22,7 @@ desc: >-
     - Numeric type equal to or larger than the enumeration base type
     - Union type considering the value type of the enumeration base type
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0318: Type 'Enm' cannot be assigned to type '{{type}}'"
+expected_out: "Semantic error ESE0318: Type 'Enm' is not assignable to type '{{type}}'."
 ---*/
 enum Enm:{{c.enum_type}} {{c.enum_values}}
 

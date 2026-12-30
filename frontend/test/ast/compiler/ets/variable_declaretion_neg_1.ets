@@ -18,4 +18,4 @@ let negative%%_ = 1
 
 /* @@? 16:5 Error Syntax error ESY0105: A variable declaration requires a type or an initializer. */
 /* @@? 16:13 Error Syntax error ESY0227: Unexpected token '%'. */
-/* @@? 16:15 Error Semantic error ESE0143: Unresolved reference _ */
+/* @@? 16:15 Error Semantic error ESE0143: Cannot resolve name '_'. */

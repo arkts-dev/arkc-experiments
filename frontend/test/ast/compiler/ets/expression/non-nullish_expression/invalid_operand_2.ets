@@ -20,4 +20,4 @@ function foo(x: Object|null) {
     return x!
 }
 
-/* @@? 20:12 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
+/* @@? 20:12 Warning Warning W0014: The operand of '!' is always 'null' or 'undefined'. */

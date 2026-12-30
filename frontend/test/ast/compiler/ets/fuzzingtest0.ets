@@ -17,10 +17,10 @@
 let callback = () => {for /* @@ label1 */aa !== /* @@ label2 */arr[idx]/* @@ label3 */)
 
 
-/* @@@ label1 Error Syntax error ESY0230: Expected '(', got 'identification literal'. */
-/* @@@ label1 Error Semantic error ESE0143: Unresolved reference aa */
-/* @@@ label2 Error Semantic error ESE0143: Unresolved reference arr */
+/* @@@ label1 Error Syntax error ESY0230: Expected '(', got 'identifier'. */
+/* @@@ label1 Error Semantic error ESE0143: Cannot resolve name 'aa'. */
+/* @@@ label2 Error Semantic error ESE0143: Cannot resolve name 'arr'. */
 
-/* @@@ label3 Error Syntax error ESY0167: Invalid left-hand side in 'For[In/Of]Statement'. */
-/* @@? 26:79 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
-/* @@? 26:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@@ label3 Error Syntax error ESY0167: Incomplete 'for' loop header. */
+/* @@? 26:77 Error Syntax error ESY0227: Unexpected token 'end of file'. */
+/* @@? 26:77 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

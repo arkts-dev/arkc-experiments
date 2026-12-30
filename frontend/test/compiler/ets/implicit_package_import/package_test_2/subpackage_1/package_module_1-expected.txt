@@ -407,5 +407,5 @@
     }
   }
 }
-[package_module_1.ets:19:21] Semantic error ESE0143: Unresolved reference foo
-[package_module_1.ets:20:21] Semantic error ESE0143: Unresolved reference myvar
+[package_module_1.ets:19:21] Semantic error ESE0143: Cannot resolve name 'foo'.
+[package_module_1.ets:20:21] Semantic error ESE0143: Cannot resolve name 'myvar'.

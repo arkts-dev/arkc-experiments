@@ -17,7 +17,7 @@ limitations under the License.
 desc: Only a single explicit constructor overload is allowed in a class. 
       Otherwise, a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0351: Variable 'constructor' has already been declared."
+expected_out: "Semantic error ESE0351: The name 'constructor' is already declared in this scope."
 ---*/
 
 class C {

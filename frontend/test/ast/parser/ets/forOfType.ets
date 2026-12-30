@@ -18,4 +18,4 @@ for ( Fi of /* @@ label */ k as ()  => bigint  | long )
 await this instanceof int
 
 
-/* @@? 17:28 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
+/* @@? 17:28 Error Semantic error ESE0076: A 'for...of' loop requires an iterable value. */

@@ -18,4 +18,4 @@ function afterMiss<T extends long | float>(x: T, y: string | double | undefined)
     return undefined;
 }
 
-/* @@@ different Error Semantic error ESE0091: Type 'String|Double|undefined' is not compatible with the enclosing method's return type 'String|undefined' */
+/* @@@ different Error Semantic error ESE0091: Cannot return a value of type 'String|Double|undefined' where 'String|undefined' is required. */

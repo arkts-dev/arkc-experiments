@@ -19,61 +19,61 @@ incorrect_long_literals:
       expected: "Syntax error ESY0266: Invalid digit."
 #1
     - val: '0_xFFFF'
-      expected: "Syntax error ESY0252: Numeric separator '_' is not allowed in numbers that start with '0'."
+      expected: "Syntax error ESY0252: A numeric separator cannot follow a leading zero."
 #2
     - val: '0x_FFFF'
       expected: "Syntax error ESY0266: Invalid digit."
 #3
     - val: '0x10000000100000001'
-      expected: "Syntax error ESY0262: Number is too large."
+      expected: "Syntax error ESY0262: This numeric literal is too large."
 
 #4
     - val: '0o'
       expected: "Syntax error ESY0266: Invalid digit."
 #5
     - val: '0_o777'
-      expected: "Syntax error ESY0252: Numeric separator '_' is not allowed in numbers that start with '0'."
+      expected: "Syntax error ESY0252: A numeric separator cannot follow a leading zero."
 #6
     - val: '0o_777'
       expected: "Syntax error ESY0266: Invalid digit."
 #7
     - val: '0o10000000000000000000007'
-      expected: "Syntax error ESY0262: Number is too large."
+      expected: "Syntax error ESY0262: This numeric literal is too large."
 
 #8
     - val: '0b'
       expected: "Syntax error ESY0266: Invalid digit."
 #9
     - val: '0_b0111111111111'
-      expected: "Syntax error ESY0252: Numeric separator '_' is not allowed in numbers that start with '0'."
+      expected: "Syntax error ESY0252: A numeric separator cannot follow a leading zero."
 #10
     - val: '0b_0111111111111'
       expected: "Syntax error ESY0266: Invalid digit."
 #11
     - val: '0B11111111111111111111111111111111111111111111111111111111111111110'
-      expected: "Syntax error ESY0262: Number is too large."
+      expected: "Syntax error ESY0262: This numeric literal is too large."
 #12
     - val: '0$'
       expected: "Syntax error ESY0227: Unexpected token '$'."
 
 #13
     - val: '_567'
-      expected: "Semantic error ESE0143: Unresolved reference _567"
+      expected: "Semantic error ESE0143: Cannot resolve name '_567'."
 #14
     - val: '567_'
-      expected: "Syntax error ESY0250: Numeric separators are not allowed at the end of numeric literals."
+      expected: "Syntax error ESY0250: A numeric literal cannot end with a separator."
 #15
     - val: '5___6___7'
       expected: "Syntax error ESY0254: Invalid numeric separator."
 #16
     - val: '9223372036854775808'
-      expected: "Syntax error ESY0249: Invalid number."
+      expected: "Syntax error ESY0249: Cannot represent this numeric literal."
 #17
     - val: '01'
-      expected: "Syntax error ESY0257: Implicit octal literal not allowed."
+      expected: "Syntax error ESY0257: Implicit octal literals are not allowed."
 #18
     - val: '00'
-      expected: "Syntax error ESY0257: Implicit octal literal not allowed."
+      expected: "Syntax error ESY0257: Implicit octal literals are not allowed."
 
 #19
     - val: '0xABCDEFGH'
@@ -87,7 +87,7 @@ incorrect_long_literals:
 
 #22
     - val: '00xABCDEFGH'
-      expected: "Syntax error ESY0257: Implicit octal literal not allowed."
+      expected: "Syntax error ESY0257: Implicit octal literals are not allowed."
 #23
     - val: 'xABCDEFGH'
-      expected: "Semantic error ESE0143: Unresolved reference xABCDEFGH"
+      expected: "Semantic error ESE0143: Cannot resolve name 'xABCDEFGH'."

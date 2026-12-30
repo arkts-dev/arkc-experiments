@@ -19,7 +19,7 @@ desc: >-
 tags: [compile-only, negative]
 files:
 - ./default_exported_declarations/default_export_final_class.ets
-expected_out: "Semantic error ESE0178: Cannot inherit with 'final' modifier."
+expected_out: "Semantic error ESE0178: Cannot extend a final class."
 ---*/
 //extend exported final class
 

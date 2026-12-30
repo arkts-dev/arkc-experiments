@@ -23,4 +23,4 @@ function main(): void {
     alma(C);
 }
 
-/* @@? 23:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
+/* @@? 23:10 Error Semantic error ESE0122: Cannot pass a type name as an argument. */

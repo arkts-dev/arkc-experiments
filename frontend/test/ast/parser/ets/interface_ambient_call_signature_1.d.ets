@@ -16,4 +16,4 @@
   interface A {
       (arg : string: string
   }
-  /* @@? 17:20 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+  /* @@? 17:20 Error Syntax error ESY0229: Expected ',' or ')'. */

@@ -20,7 +20,7 @@
 desc: >-
     An abstract class is not declared for annotations with the "SOURCE" retention policy
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0159: Annotations cannot be used as a type."
+expected_out: "Semantic error ESE0159: An annotation cannot be used as a type."
 ---*/
 
 import { Type } from "arkruntime";

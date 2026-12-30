@@ -23,4 +23,4 @@ function main()
 }
 
 
-/* @@@ label Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@@ label Error Semantic error ESE395839: A class cannot be used as a value. */

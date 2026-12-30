@@ -20,4 +20,4 @@ export default {
     },
 };
 
-/* @@? 16:16 Error Semantic error ESE0174: Cannot infer type for the default export because class composite needs an explicit target type */
+/* @@? 16:16 Error Semantic error ESE0174: Specify a type for 'the default export'. The object literal needs a target type. */

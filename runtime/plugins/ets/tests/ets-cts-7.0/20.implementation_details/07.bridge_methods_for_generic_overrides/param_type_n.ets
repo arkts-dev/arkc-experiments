@@ -16,7 +16,7 @@
 /*---
 desc: Override with wrong parameter type.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0136: Method process(v: String): String in Child not overriding any method"
+expected_out: "Semantic error ESE0136: Method 'process(v: String): String' in 'Child' does not override any method."
 ---*/
 
 class Base<T> {

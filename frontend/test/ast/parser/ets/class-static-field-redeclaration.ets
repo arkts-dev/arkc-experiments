@@ -19,4 +19,4 @@ class C {
 }
 
 
-/* @@@ label Error Semantic error ESE0351: Variable 'foo' has already been declared. */
+/* @@@ label Error Semantic error ESE0351: The name 'foo' is already declared in this scope. */

@@ -97,4 +97,4 @@ class C8 implements I {
 }
 
 
-/* @@? 57:5 Error Syntax error ESY0224: Identifier expected, got 'private'. */
+/* @@? 57:5 Error Syntax error ESY0224: Expected an identifier, got 'private'. */

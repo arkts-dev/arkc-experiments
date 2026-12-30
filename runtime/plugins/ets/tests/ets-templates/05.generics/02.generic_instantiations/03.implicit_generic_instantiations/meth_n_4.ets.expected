@@ -10,5 +10,5 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-Semantic error ESE0127: No matching call signature for f(X)
-Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'f'. Specify the type argument explicitly.
+Semantic error ESE0127: No matching call signature for f(X).
+Semantic error ESE8745: Cannot infer the type argument for 'T' in the call to 'f'. Specify it explicitly.

@@ -28,7 +28,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE0192: Must call super constructor
+          Semantic error ESE0192: An explicit 'super' call is required.
       decl: |-
           class A {
               private constructor() {}
@@ -43,7 +43,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE2077: 'this' call must be a root-level statement in constructor
+          Semantic error ESE2077: A 'this' call must be a top-level statement in the constructor body.
       decl: |-
           class A {
               ref: A|undefined
@@ -58,7 +58,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE2077: 'super' call must be a root-level statement in constructor
+          Semantic error ESE2077: A 'super' call must be a top-level statement in the constructor body.
       decl: |-
           class A {
               p: int
@@ -75,7 +75,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE2077: 'this' call must be a root-level statement in constructor
+          Semantic error ESE2077: A 'this' call must be a top-level statement in the constructor body.
       decl: |-
           let ref: A|undefined
 

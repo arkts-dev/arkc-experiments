@@ -30,6 +30,6 @@ set.forEach((value) : void => {
 
 [0, 1, 2].forEach(()=>{/* @@ label3 */({})});
 
-/* @@? 28:33 Error Semantic error ESE0087: Property 'value' does not exist on type 'Double' */
-/* @@? 28:33 Error Semantic error ESE0087: Property 'value' does not exist on type 'String' */
-/* @@@ label3 Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@? 28:33 Error Semantic error ESE0087: Property 'value' does not exist on type 'Double'. */
+/* @@? 28:33 Error Semantic error ESE0087: Property 'value' does not exist on type 'String'. */
+/* @@@ label3 Error Semantic error ESE0062: An object literal requires a target type. */

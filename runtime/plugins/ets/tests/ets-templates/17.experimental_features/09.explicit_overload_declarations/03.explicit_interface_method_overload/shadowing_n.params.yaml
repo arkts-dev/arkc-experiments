@@ -27,4 +27,4 @@ cases:
           let i2: I2 = ((): I2 => new A)()
           let v = i2.foo('abc')
       expected_out: |-
-          Semantic error ESE0127: No matching call signature for foo("abc")
+          Semantic error ESE0127: No matching call signature for foo("abc").

@@ -30,6 +30,6 @@ function main() : void {
 }
 
 
-/* @@? 23:2 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'MyAnno' has already been applied to this element. */
-/* @@? 29:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 29:5 Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */
+/* @@? 23:2 Error Semantic error ESE0041: Annotation 'MyAnno' is already present here. */
+/* @@? 29:5 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
+/* @@? 29:5 Error Syntax error ESY0028: This declaration cannot have annotations. */

@@ -13,8 +13,8 @@
 ---
 cases:
   # bitwise or
-  - { use: "0x8000_0000_0000_0000|-1", overflow_type: "long", expected: "Syntax error ESY0262: Number is too large." }
+  - { use: "0x8000_0000_0000_0000|-1", overflow_type: "long", expected: "Syntax error ESY0262: This numeric literal is too large." }
   # # bitwise and
-  - { use: "0x8000_0000_0000_0000&1", overflow_type: "long", expected: "Syntax error ESY0262: Number is too large." }
+  - { use: "0x8000_0000_0000_0000&1", overflow_type: "long", expected: "Syntax error ESY0262: This numeric literal is too large." }
   # # bitwise xor
-  - { use: "0x8000_0000_0000_0000^0x8000_0000_0000_0001", overflow_type: "long", expected: "Syntax error ESY0262: Number is too large." }
+  - { use: "0x8000_0000_0000_0000^0x8000_0000_0000_0001", overflow_type: "long", expected: "Syntax error ESY0262: This numeric literal is too large." }

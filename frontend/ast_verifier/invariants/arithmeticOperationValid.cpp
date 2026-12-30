@@ -41,7 +41,7 @@ namespace ark::es2panda::compiler::ast_verifier {
     bool isBitwise = ast->AsBinaryExpression()->IsBitwise();
     ast->Iterate([this, &result, &isBitwise](ir::AstNode *child) {
         if (!IsValidTypeForBinaryOp(child, isBitwise)) {
-            AddCheckMessage("Not a numeric type", *child);
+            AddCheckMessage("The operand type is invalid for this arithmetic operator.", *child);
             result = {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
     });

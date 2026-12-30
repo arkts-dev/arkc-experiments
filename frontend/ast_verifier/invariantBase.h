@@ -73,13 +73,12 @@ private:
     static constexpr bool CheckRegistry()
     {
         static_assert(ORDER_IN_PARAMETER_LIST == DEFINED_ENUM,
-                      "Invariant's `ID` must be equal to"
-                      "index of the invariant in `InvariantsRegistryImpl` parameter-list");
+                      "Each invariant ID must match its index in InvariantsRegistryImpl.");
         return true;
     }
 
     static_assert(sizeof...(Invs) == VerifierInvariants::COUNT,
-                  "Parameter-list is inconsistent with invaraints' declararation in 'options.yaml'");
+                  "The number of registered invariants differs from the count in 'options.yaml'.");
     static_assert(CheckRegistry(std::make_index_sequence<sizeof...(Invs)> {}));
 };
 
@@ -105,7 +104,7 @@ public:
             parent = parent->Parent();
         }
 
-        return cause_ + "(" + nodeLocation + ", line " + std::to_string(node_->Start().line + 1) + ')';
+        return cause_ + " (" + nodeLocation + ", line " + std::to_string(node_->Start().line + 1) + ')';
     }
 
     const auto &Cause() const
@@ -170,7 +169,7 @@ protected:
     }
 
 private:
-    static_assert(((RequiredInvs::ID < ENUM) && ...), "'Required' invariants should precede the related invariant");
+    static_assert(((RequiredInvs::ID < ENUM) && ...), "Register each invariant after its prerequisites.");
     std::tuple<RequiredInvs &...> required_;
 };
 

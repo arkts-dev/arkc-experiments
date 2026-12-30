@@ -16,7 +16,7 @@
 /*---
 desc: Checking for changing the value from outside of class with smart type usage (instanceof).
 expected_out: >- 
-    Semantic error ESE4002: Cannot assign to a readonly field fieldD
+    Semantic error ESE4002: Cannot assign to readonly field 'fieldD'.
 tags: [compile-only, negative]
 ---*/
 

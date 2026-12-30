@@ -28,7 +28,7 @@ arr[true && 1]
 arr[1.0 && 1]
 arr[8237549235487923 && 1]
 
-/* @@? 20:5 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 1 */
-/* @@? 21:5 Error Semantic error ESE0046: Type 'Boolean' is not compatible with type 'Int' at index 1 */
-/* @@? 22:5 Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Int' at index 1 */
-/* @@? 23:5 Error Semantic error ESE0046: Type 'Long' is not compatible with type 'Int' at index 1 */
+/* @@? 20:5 Error Semantic error ESE0046: Index has type 'String'. Expected 'Int'. */
+/* @@? 21:5 Error Semantic error ESE0046: Index has type 'Boolean'. Expected 'Int'. */
+/* @@? 22:5 Error Semantic error ESE0046: Index has type 'Double'. Expected 'Int'. */
+/* @@? 23:5 Error Semantic error ESE0046: Index has type 'Long'. Expected 'Int'. */

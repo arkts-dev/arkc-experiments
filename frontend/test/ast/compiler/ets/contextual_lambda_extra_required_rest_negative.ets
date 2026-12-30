@@ -22,4 +22,4 @@ function main(): void {
     invokeRest(/* @@ argument */(first, second) => first + second);
 }
 
-/* @@@ argument Error Semantic error ESE639433: Lambda parameters must match the number and rest form of '((p1: Int, ...p2: Array<Int>) => Int)'. */
+/* @@@ argument Error Semantic error ESE639433: The lambda must match the parameter count and rest parameter of '((p1: Int, ...p2: Array<Int>) => Int)'. */

@@ -14,16 +14,16 @@
 cases:
   - signature1: "foo(x: number)"
     signature2: "foo(y: number)"
-    out: "Semantic error ESE0130: Function foo is already declared."
+    out: "Semantic error ESE0130: Another overload of 'foo' has the same parameter types."
     
   - signature1: "foo(x: Array<number>)"
     signature2: "foo(x: Array<string>)"
-    out: "Semantic error ESE0131: Function foo with this assembly signature already declared."
+    out: "Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types."
     
   - signature1: "foo(x: Any)"
     signature2: "foo(y: Any)"
-    out: "Semantic error ESE0130: Function foo is already declared."
+    out: "Semantic error ESE0130: Another overload of 'foo' has the same parameter types."
     
   - signature1: "foo(x: null)"
     signature2: "foo(y: null)"
-    out: "Semantic error ESE0130: Function foo is already declared."
+    out: "Semantic error ESE0130: Another overload of 'foo' has the same parameter types."

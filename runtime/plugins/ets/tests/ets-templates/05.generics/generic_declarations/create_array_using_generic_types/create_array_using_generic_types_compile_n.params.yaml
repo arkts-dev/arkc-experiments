@@ -17,22 +17,22 @@ error_type_param:
   - desc: When the type does not match, the array Array<T> is instantiated, and the compilation error occurs.
     logic: "let numArray: Array<number> = [1, \"2\", 3]"
     stdout: |-
-      "Semantic error ESE0227: Array element at index 1 with type '\"2\"' is not compatible with the target array element type 'Double'"
+      "Semantic error ESE0227: Array element at index 1 has type '\"2\"'. Expected 'Double'."
   #1
   - desc: When the type does not match, the array T[] is instantiated, and the compilation error occurs.
     logic: "let numArray: number[] = [1, \"2\", 3]"
     stdout: |-
-      "Semantic error ESE0227: Array element at index 1 with type '\"2\"' is not compatible with the target array element type 'Double'"
+      "Semantic error ESE0227: Array element at index 1 has type '\"2\"'. Expected 'Double'."
   #2
   - desc: A compilation error occurs when type parameters are added to the non-generic array declaration.
     logic: "let error: string<number> = \"invalid\""
     stdout: |-
-      "Semantic error ESE0156: Type alias declaration is not generic, but type parameters were provided"
+      "Semantic error ESE0156: This type alias does not accept type arguments."
   #3
   - desc: When the array T[] is instantiated with the tuple type, the type does not match, and compilation error occurs.
     logic: "let numArray: [number, string, boolean][] = [[0, 1, false]]"
     stdout: |-
-      "Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 1"
+      "Semantic error ESE0057: The initializer at index 1 is incompatible with the corresponding tuple element type."
   #4
   - desc: Inheriting subclasses of the same parent class, the type does not match, and compilation error occurs.
     decl: |-
@@ -44,7 +44,7 @@ error_type_param:
       let dogs: MyArray<Dog> = [new Dog(), new Dog()];
       dogs[1] = new Cat();
     stdout: |-
-      "Syntax error ESY0040: Illegal start of Type Alias expression."
+      "Syntax error ESY0040: Type alias declarations are not allowed here."
   #5
   - desc: Forcible type conversion, compilation error.
     decl: |-
@@ -57,4 +57,4 @@ error_type_param:
       let animals: Animal[] = dogs;
       let cat: Cat = animals[1] as Cat;
     stdout: |-
-      "Syntax error ESY0040: Illegal start of Type Alias expression."
+      "Syntax error ESY0040: Type alias declarations are not allowed here."

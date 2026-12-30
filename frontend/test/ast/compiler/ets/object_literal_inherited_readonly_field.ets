@@ -40,11 +40,11 @@ function main() {
     let ok: Derived = { name: 'ok', level: 5 };
 }
 
-/* @@@ label1 Error Semantic error ESE4002: Cannot assign to a readonly field id */
-/* @@@ label2 Error Semantic error ESE4002: Cannot assign to a readonly field code */
-/* @@@ label3 Error Semantic error ESE4002: Cannot assign to a readonly field id */
-/* @@@ label4 Error Semantic error ESE4002: Cannot assign to a readonly field code */
-/* @@@ label5 Error Semantic error ESE4002: Cannot assign to a readonly field id */
-/* @@@ label6 Error Semantic error ESE4002: Cannot assign to a readonly field code */
-/* @@@ label7 Error Semantic error ESE4002: Cannot assign to a readonly field id */
-/* @@@ label8 Error Semantic error ESE4002: Cannot assign to a readonly field code */
+/* @@@ label1 Error Semantic error ESE4002: Cannot assign to readonly field 'id'. */
+/* @@@ label2 Error Semantic error ESE4002: Cannot assign to readonly field 'code'. */
+/* @@@ label3 Error Semantic error ESE4002: Cannot assign to readonly field 'id'. */
+/* @@@ label4 Error Semantic error ESE4002: Cannot assign to readonly field 'code'. */
+/* @@@ label5 Error Semantic error ESE4002: Cannot assign to readonly field 'id'. */
+/* @@@ label6 Error Semantic error ESE4002: Cannot assign to readonly field 'code'. */
+/* @@@ label7 Error Semantic error ESE4002: Cannot assign to readonly field 'id'. */
+/* @@@ label8 Error Semantic error ESE4002: Cannot assign to readonly field 'code'. */

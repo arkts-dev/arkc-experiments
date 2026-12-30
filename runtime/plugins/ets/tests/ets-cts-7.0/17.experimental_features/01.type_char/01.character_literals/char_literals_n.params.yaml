@@ -13,13 +13,13 @@
 
 ---
 cases:
-    - { value: "C'A'", exp_out: "Semantic error ESE0143: Unresolved reference C" }
+    - { value: "C'A'", exp_out: "Semantic error ESE0143: Cannot resolve name 'C'." }
     - { value: "c''", exp_out: "Syntax error ESY0077: Invalid character." }
     - value: "'AB'"
       exp_out: |-
-        Semantic error ESE0318: Type '\"AB\"' cannot be assigned to type 'Char'
-    - { value: "null", exp_out: "Semantic error ESE0318: Type 'null' cannot be assigned to type 'Char'" }
-    - { value: "undefined", exp_out: "Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Char'" }
+        Semantic error ESE0318: Type '\"AB\"' is not assignable to type 'Char'.
+    - { value: "null", exp_out: "Semantic error ESE0318: Type 'null' is not assignable to type 'Char'." }
+    - { value: "undefined", exp_out: "Semantic error ESE0318: Type 'undefined' is not assignable to type 'Char'." }
     - { value: "c\"A\"", exp_out: "Syntax error ESY0227: Unexpected token 'A'." }
     - { value: "c'", exp_out: "Syntax error ESY0261: Unsupported character literal." }
     - { value: "c'A", exp_out: "Syntax error ESY0261: Unsupported character literal." }
@@ -31,7 +31,7 @@ cases:
     - { value: "c'\\u0'", exp_out: "Syntax error ESY0261: Unsupported character literal." }
     - { value: "c'\\u01111'", exp_out: "Syntax error ESY0261: Unsupported character literal." }
     - { value: "c'\\u1234", exp_out: "Syntax error ESY0261: Unsupported character literal." }
-    - { value: "c\\u1234'", exp_out: "Semantic error ESE0143: Unresolved reference cሴ" }
+    - { value: "c\\u1234'", exp_out: "Semantic error ESE0143: Cannot resolve name 'cሴ'." }
     - { value: "c'\\U4567'", exp_out: "Syntax error ESY0261: Unsupported character literal." }
     - { value: "c'\\u1ffff'", exp_out: "Syntax error ESY0261: Unsupported character literal." }
     - { value: "c'\\u00000'", exp_out: "Syntax error ESY0261: Unsupported character literal." }

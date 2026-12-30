@@ -22,4 +22,4 @@ class AA implements A {
 }
 
 
-/* @@@ label Error Semantic error ESE0319: Type 'Int' is not compatible with type 'Object' at property 'prop2' */
+/* @@@ label Error Semantic error ESE0319: Type 'Int' is not assignable to type 'Object' for property 'prop2'. */

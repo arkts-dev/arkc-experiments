@@ -26,6 +26,14 @@
 
 namespace ark::es2panda::util {
 
+std::string TypeArgumentCount(size_t minimum, size_t maximum)
+{
+    if (minimum == maximum) {
+        return std::to_string(minimum) + (minimum == 1 ? " type argument" : " type arguments");
+    }
+    return std::to_string(minimum) + " to " + std::to_string(maximum) + " type arguments";
+}
+
 std::string Format(const DiagnosticMessageElement &elem)
 {
     if (std::holds_alternative<std::string>(elem)) {
@@ -42,6 +50,9 @@ std::string Format(const DiagnosticMessageElement &elem)
     }
     if (std::holds_alternative<size_t>(elem)) {
         return std::to_string(std::get<size_t>(elem));
+    }
+    if (auto *argument = std::get_if<ArgumentNumber>(&elem)) {
+        return "Argument " + std::to_string(argument->value);
     }
     if (std::holds_alternative<lexer::TokenType>(elem)) {
         return TokenToString(std::get<lexer::TokenType>(elem));

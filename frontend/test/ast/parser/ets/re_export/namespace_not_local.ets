@@ -17,4 +17,4 @@ export * as lib from "./export"
 
 function use(): void { lib.foo() }
 
-/* @@? 18:24 Error Semantic error ESE0143: Unresolved reference lib */
+/* @@? 18:24 Error Semantic error ESE0143: Cannot resolve name 'lib'. */

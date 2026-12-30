@@ -17,5 +17,5 @@ type Alias<T> = T
 
 function foo<A extends /* @@ label */Alias<A>>() {}
 
-/* @@@ label Error Semantic error ESE0184: Type parameter 'A' has circular constraint dependency. */
+/* @@@ label Error Semantic error ESE0184: Type parameter 'A' has a cyclic constraint. */
 

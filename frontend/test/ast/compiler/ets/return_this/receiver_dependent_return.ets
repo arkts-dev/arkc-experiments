@@ -21,4 +21,4 @@ class Parent {
     }
 }
 
-/* @@@ foreign Error Semantic error ESE0031: Only extension function or a class method can return 'this' */
+/* @@@ foreign Error Semantic error ESE0031: A method returning 'this' must return its receiver. */

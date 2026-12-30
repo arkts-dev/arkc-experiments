@@ -27,5 +27,5 @@ function main(): void {
 }
 
 
-/* @@? 25:23 Error Semantic error ESE0139: Signature val(): Double is not visible here. */
-/* @@? 26:7 Error Semantic error ESE0139: Signature val(i: Double): undefined is not visible here. */
+/* @@? 25:23 Error Semantic error ESE0139: Signature 'val(): Double' is not accessible here. */
+/* @@? 26:7 Error Semantic error ESE0139: Signature 'val(i: Double): undefined' is not accessible here. */

@@ -23,4 +23,4 @@ interface Reader {
 
 class Child extends Base implements Reader {}
 
-/* @@? 24:44 Error Semantic error ESE0190: Child is not abstract and does not override abstract method read(x: Int): Int in Reader */
+/* @@? 24:44 Error Semantic error ESE0190: 'Child' must implement abstract method 'read(x: Int): Int' from 'Reader'. */

@@ -18,4 +18,4 @@ module package_with_errors
 // "importantInfo" is imported in "import_in_package_with_error.ets"
 export let moreImportantInfo: number = /* @@ label */importantInfo as number;
 
-/* @@@ label Error Semantic error ESE0143: Unresolved reference importantInfo */
+/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'importantInfo'. */

@@ -27,7 +27,7 @@ class Outer {
     }
 }
 
-/* @@? 17:19 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 21:20 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 24:18 Error Semantic error ESE0087: Property 'a' does not exist on type 'Base' */
-/* @@? 25:18 Error Semantic error ESE0087: Property 'a' does not exist on type 'Derived' */
+/* @@? 17:19 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
+/* @@? 21:20 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
+/* @@? 24:18 Error Semantic error ESE0087: Property 'a' does not exist on type 'Base'. */
+/* @@? 25:18 Error Semantic error ESE0087: Property 'a' does not exist on type 'Derived'. */

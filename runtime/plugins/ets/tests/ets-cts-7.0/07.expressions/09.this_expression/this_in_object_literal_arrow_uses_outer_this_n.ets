@@ -19,7 +19,7 @@ assert: >-
     In an object literal, this inside an arrow function is resolved from
     the surrounding context, not from the object literal type.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0087: Property 'x' does not exist on type 'AnotherClass'"
+expected_out: "Semantic error ESE0087: Property 'x' does not exist on type 'AnotherClass'."
 ---*/
 
 interface aClass {

@@ -17,7 +17,7 @@
 /*---
 desc: Checking for changing the value by setter (after initialization).
 expected_out: >- 
-    Semantic error ESE4002: Cannot assign to a readonly field _field
+    Semantic error ESE4002: Cannot assign to readonly field '_field'.
 tags: [compile-only, negative]
 ---*/
 

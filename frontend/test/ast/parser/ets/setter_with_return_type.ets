@@ -26,4 +26,4 @@ class D extends C implements I{
 }
 
 
-/* @@? 22:9 Error Syntax error ESY0241: Setter must not have return type even if it is void. */
+/* @@? 22:9 Error Syntax error ESY0241: A setter cannot declare a return type, even 'void'. */

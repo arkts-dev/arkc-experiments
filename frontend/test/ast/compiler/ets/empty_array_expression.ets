@@ -31,11 +31,11 @@ class A{
 }
 
 
-/* @@@ label1 Error Semantic error ESE0301: Can't resolve array type */
-/* @@@ label2 Error Semantic error ESE0301: Can't resolve array type */
-/* @@@ label3 Error Semantic error ESE0301: Can't resolve array type */
-/* @@@ label4 Error Semantic error ESE0301: Can't resolve array type */
-/* @@@ label5 Error Semantic error ESE0301: Can't resolve array type */
-/* @@@ label6 Error Semantic error ESE0301: Can't resolve array type */
-/* @@@ label7 Error Semantic error ESE0301: Can't resolve array type */
-/* @@@ label8 Error Semantic error ESE0301: Can't resolve array type */
+/* @@@ label1 Error Semantic error ESE0301: Cannot infer the array type. */
+/* @@@ label2 Error Semantic error ESE0301: Cannot infer the array type. */
+/* @@@ label3 Error Semantic error ESE0301: Cannot infer the array type. */
+/* @@@ label4 Error Semantic error ESE0301: Cannot infer the array type. */
+/* @@@ label5 Error Semantic error ESE0301: Cannot infer the array type. */
+/* @@@ label6 Error Semantic error ESE0301: Cannot infer the array type. */
+/* @@@ label7 Error Semantic error ESE0301: Cannot infer the array type. */
+/* @@@ label8 Error Semantic error ESE0301: Cannot infer the array type. */

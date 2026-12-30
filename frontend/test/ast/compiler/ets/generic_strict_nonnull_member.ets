@@ -19,4 +19,4 @@ function describeStrict<T>(value: T): string {
     }
     return "nil";
 }
-/* @@@ member Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>' */
+/* @@@ member Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>'. */

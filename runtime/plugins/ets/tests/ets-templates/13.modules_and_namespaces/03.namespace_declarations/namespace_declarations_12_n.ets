@@ -19,11 +19,11 @@ tags: [compile-only, negative]
 files:
     - ./namespace_storage2.ets
 expected_out: |-
-    Semantic error ESE0349: Namespace 'A' is already defined.
-    Syntax error ESY0316: Hard keyword 'class' cannot be used as identifier
-    Syntax error ESY0224: Identifier expected, got 'class'.
-    Syntax error ESY0316: Hard keyword 'abstract' cannot be used as identifier
-    Syntax error ESY0224: Identifier expected, got 'abstract'.
+    Semantic error ESE0349: Namespace 'A' is already declared.
+    Syntax error ESY0316: The keyword 'class' cannot be used as an identifier.
+    Syntax error ESY0224: Expected an identifier, got 'class'.
+    Syntax error ESY0316: The keyword 'abstract' cannot be used as an identifier.
+    Syntax error ESY0224: Expected an identifier, got 'abstract'.
 ---*/
 
 import {A as A} from "./namespace_storage2"

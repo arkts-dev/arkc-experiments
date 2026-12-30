@@ -25,6 +25,6 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@@ label1 Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@@ label2 Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
+/* @@@ label Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@@ label1 Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@@ label2 Error Semantic error ESE0066: This operator requires a numeric operand. */

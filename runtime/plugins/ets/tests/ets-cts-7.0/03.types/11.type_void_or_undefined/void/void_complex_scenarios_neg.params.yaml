@@ -19,7 +19,7 @@ cases:
     statements:
       - "let hack: undefined = helper(() => 1)"
     exp_out: |-
-      "Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => undefined)' at index 1"
+      "Semantic error ESE0046: Argument 1 has type '(() => Int)'. Expected '(() => undefined)'."
 
   - description: "Void in conditional types should follow consumption rules"
     declarations:
@@ -28,4 +28,4 @@ cases:
     statements:
       - "let result = test<void>(undefined)"
     exp_out: |-
-      "Syntax error ESY234660: Conditional types are not supported."
+      "Syntax error ESY234660: ArkTS does not support conditional types."

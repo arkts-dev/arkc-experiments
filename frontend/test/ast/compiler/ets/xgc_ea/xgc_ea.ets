@@ -16,5 +16,5 @@ module xgc_ea
 
 const SHARED_OBJECTS_COUNT: testResult, "test20 $2"
 
-/* @@? 17:41 Error Syntax error ESY0224: Identifier expected, got 'test20 $2'. */
+/* @@? 17:41 Error Syntax error ESY0224: Expected an identifier, got 'test20 $2'. */
 /* @@? 17:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */

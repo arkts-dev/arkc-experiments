@@ -18,4 +18,4 @@ async function aw<T>(p: Promise<T>, cb: (v: T) => void) {
     cb(x)
 }
 
-/* @@? 18:8 Error Semantic error ESE0046: Type 'Awaited<T>' is not compatible with type 'T' at index 1 */
+/* @@? 18:8 Error Semantic error ESE0046: Argument 1 has type 'Awaited<T>'. Expected 'T'. */

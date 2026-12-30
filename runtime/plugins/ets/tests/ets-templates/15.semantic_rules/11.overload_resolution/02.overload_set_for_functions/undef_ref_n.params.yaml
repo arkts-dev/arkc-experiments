@@ -18,11 +18,11 @@ cases:
           function foo(p: Any) { return 2 }
       main: |-
           let v = foo(x)
-      expected_out: 'Semantic error ESE0143: Unresolved reference x'
+      expected_out: 'Semantic error ESE0143: Cannot resolve name ''x''.'
 
     - decl: |-
           function foo(...p: Any[]) { return 1 }
           function foo(p: Any) { return 2 }
       main: |-
           let v = foo(x.fld)
-      expected_out: 'Semantic error ESE0143: Unresolved reference x'
+      expected_out: 'Semantic error ESE0143: Cannot resolve name ''x''.'

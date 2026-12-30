@@ -17,7 +17,7 @@
 desc: Verify that a class implementing two interfaces with the same constant name and different values.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'CONSTANT'
+    Semantic error ESE0319: Type 'String' is not assignable to type 'Double' for property 'CONSTANT'.
 ---*/
 
 interface InterfaceA {

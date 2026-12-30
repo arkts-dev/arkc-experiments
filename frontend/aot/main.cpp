@@ -76,7 +76,7 @@ static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile 
                 }
                 auto [it, inserted] = owners->emplace(name, input.filePath);
                 if (!inserted) {
-                    diagnosticEngine.LogDiagnostic(diagnostic::FILE_RUNTIME_NAME_CLASH,
+                    diagnosticEngine.LogDiagnostic(diagnostic::DUPLICATE_RUNTIME_FILE_NAME,
                                                    util::DiagnosticMessageParams {it->second, input.filePath, name});
                     return 1;
                 }
@@ -101,7 +101,7 @@ static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *option
     }
     const auto compilationList = project.Implementations();
     if (compilationList.empty()) {
-        diagnosticEngine.LogDiagnostic(diagnostic::NO_INPUT, util::DiagnosticMessageParams {});
+        diagnosticEngine.LogDiagnostic(diagnostic::NO_INPUT_FILES, util::DiagnosticMessageParams {});
         return 1;
     }
 
@@ -160,7 +160,7 @@ static int checkDoubleOutput(util::Options *options, util::DiagnosticEngine &dia
     std::string output =
         ark::os::RemoveExtension(ark::es2panda::util::BaseName(options->SourceFileName())).append(".abc");
     if (options->ArkTSConfig().OutDir() != outdir && options->GetOutput() != output) {
-        diagnosticEngine.LogDiagnostic(diagnostic::REWRITE_OUTPUT_IN_CLI,
+        diagnosticEngine.LogDiagnostic(diagnostic::CLI_OUTPUT_OVERRIDES_CONFIG,
                                        ark::es2panda::util::DiagnosticMessageParams());
         return 1;
     }

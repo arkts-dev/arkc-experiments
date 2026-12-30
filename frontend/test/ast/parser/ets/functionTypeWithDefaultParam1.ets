@@ -17,4 +17,4 @@ function foo(a: (b: int = /* @@ label */0) => int): void {
 }
 
 
-/* @@@ label Error Syntax error ESY0133: Default value is allowed only for optional parameters. */
+/* @@@ label Error Syntax error ESY0133: A function type cannot specify a default parameter value. */

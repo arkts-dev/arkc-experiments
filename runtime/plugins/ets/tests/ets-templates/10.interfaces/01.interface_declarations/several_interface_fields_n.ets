@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Several interface fields at the same time
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0180: Interface member initialization is prohibited."
+expected_out: "Syntax error ESY0180: An interface member cannot have an initializer."
 ---*/
 
 interface Name {

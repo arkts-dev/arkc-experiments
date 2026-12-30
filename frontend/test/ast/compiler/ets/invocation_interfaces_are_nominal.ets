@@ -25,6 +25,6 @@ function nominal(value: (...args: Any[]) => Any): Function1<Any, Any> {
     return value;
 }
 
-/* @@? 19:12 Error Semantic error ESE0091: Type 'Function1<Any,Any>' is not compatible with the enclosing method's return type 'Function0<Any>' */
-/* @@? 22:12 Error Semantic error ESE0091: Type 'Function1<Any,Any>' is not compatible with the enclosing method's return type '((...p1: Array<Any>) => Any)' */
-/* @@? 25:12 Error Semantic error ESE0091: Type '((...p1: Array<Any>) => Any)' is not compatible with the enclosing method's return type 'Function1<Any,Any>' */
+/* @@? 19:12 Error Semantic error ESE0091: Cannot return a value of type 'Function1<Any,Any>' where 'Function0<Any>' is required. */
+/* @@? 22:12 Error Semantic error ESE0091: Cannot return a value of type 'Function1<Any,Any>' where '((...p1: Array<Any>) => Any)' is required. */
+/* @@? 25:12 Error Semantic error ESE0091: Cannot return a value of type '((...p1: Array<Any>) => Any)' where 'Function1<Any,Any>' is required. */

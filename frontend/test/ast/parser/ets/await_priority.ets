@@ -44,4 +44,4 @@ async function test() {
   arktest.assertEQ(r, "yes");
   let x = await p;
   arktest.assertEQ(x, 6);
-}/* @@? 42:20 Warning Warning W1068706: result of the nullish-coalescing expression is equal to its right-hand-side expression value. */
+}/* @@? 42:20 Warning Warning W1068706: The '??' expression always evaluates to its right operand. */

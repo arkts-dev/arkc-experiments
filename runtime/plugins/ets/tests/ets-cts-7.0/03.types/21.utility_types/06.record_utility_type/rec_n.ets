@@ -14,7 +14,7 @@
  */
 
 {% for c in cases %}
-{% set response = c.response | default("Syntax error ESY0138: Invalid Type.") %}
+{% set response = c.response | default("Syntax error ESY0138: Expected a type.") %}
 /*---
 desc: >-
     Type Record<K, V> constructs a container that maps keys (of type K) to values (of type V).

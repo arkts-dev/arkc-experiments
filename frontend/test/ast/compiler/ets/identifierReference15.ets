@@ -33,5 +33,5 @@ class A {
   }
 }
 
-/* @@? 25:17 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 25:17 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
 /* @@? 31:7 Error Semantic error ESE0124: Expected 1 argument, got 0. */

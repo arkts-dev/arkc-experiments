@@ -28,4 +28,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
+/* @@@ label Error Semantic error ESE0103: This function must return a value. */

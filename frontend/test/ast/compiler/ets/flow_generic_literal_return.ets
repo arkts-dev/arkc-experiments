@@ -31,5 +31,5 @@ function readMessage(): Message {
     return first(/* @@ no_context_literal */{text: "ok"}, new Message());
 }
 
-/* @@@ cleared Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@@ no_context_literal Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@@ cleared Error Semantic error ESE0091: Cannot return a value of type 'undefined' where 'String' is required. */
+/* @@@ no_context_literal Error Semantic error ESE0062: An object literal requires a target type. */

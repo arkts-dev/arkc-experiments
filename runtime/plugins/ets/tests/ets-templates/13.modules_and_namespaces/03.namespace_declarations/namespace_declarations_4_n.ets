@@ -19,7 +19,7 @@ tags: [compile-only, negative]
 files:
     - ./namespace_storage.ets
 expected_out: |-
-    Semantic error ESE0355: Imported element not exported 'NS1'
+    Semantic error ESE0355: The imported module does not export 'NS1'.
 ---*/
 
 import {NS1 as NS1} from "./namespace_storage"

@@ -21,7 +21,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0349: Namespace 'Shapes' is already defined.
+    Semantic error ESE0349: Namespace 'Shapes' is already declared.
 ---*/
 
 import {Shapes} from "./named_reference_export4.ets"

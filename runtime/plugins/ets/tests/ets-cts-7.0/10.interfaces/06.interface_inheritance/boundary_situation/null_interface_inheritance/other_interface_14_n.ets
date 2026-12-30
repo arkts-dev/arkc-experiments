@@ -17,8 +17,8 @@
 desc: An empty interface inherits an interface that contains a tuple type, illegal.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type '"pending"' is not compatible with type '"active"|"inactive"'
-    at property 'status'
+    Semantic error ESE0319: Type '"pending"' is not assignable to type '"active"|"inactive"' for property 'status'.
+
 ---*/
 
 interface ParentInterface {

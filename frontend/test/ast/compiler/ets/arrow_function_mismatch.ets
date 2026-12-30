@@ -16,4 +16,4 @@
 let foo: (P: string, Q: string) => void
 
 foo((value: Object): void => { }, (err: Error): void => { })
-/* @@? 18:5 Error Semantic error ESE0046: Type '((p1: Object) => undefined)' is not compatible with type 'String' at index 1 */
+/* @@? 18:5 Error Semantic error ESE0046: Argument 1 has type '((p1: Object) => undefined)'. Expected 'String'. */

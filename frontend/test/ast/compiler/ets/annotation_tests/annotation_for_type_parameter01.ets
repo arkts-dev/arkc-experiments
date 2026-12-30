@@ -26,10 +26,10 @@ class A<@Anno @Anno() T>{
 let array1: @Anno @Anno() Array<Int> = new Array<Int>()
 
 
-/* @@? 21:21 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 21:40 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 21:57 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 22:16 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 23:14 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 24:15 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 26:20 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
+/* @@? 21:21 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 21:40 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 21:57 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 22:16 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 23:14 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 24:15 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 26:20 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */

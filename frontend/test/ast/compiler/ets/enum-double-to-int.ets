@@ -29,6 +29,6 @@ function main(): void {
   let c2: int = Color.Red + Color.Green;
 }
 
-/* @@? 27:17 Error Semantic error ESE0318: Type 'Color' cannot be assigned to type 'Int' */
-/* @@? 28:7 Error Semantic error ESE0046: Type 'Color' is not compatible with type 'Int' at index 1 */
-/* @@? 29:17 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Int' */
+/* @@? 27:17 Error Semantic error ESE0318: Type 'Color' is not assignable to type 'Int'. */
+/* @@? 28:7 Error Semantic error ESE0046: Argument 1 has type 'Color'. Expected 'Int'. */
+/* @@? 29:17 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'Int'. */

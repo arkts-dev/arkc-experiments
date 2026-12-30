@@ -15,4 +15,4 @@
 
 import * \u0061s something from "./module"
 
-/* @@? 16:10 Error Syntax error ESY0271: Escape sequences are not allowed in keyword. */
+/* @@? 16:10 Error Syntax error ESY0271: A keyword cannot contain escape sequences. */

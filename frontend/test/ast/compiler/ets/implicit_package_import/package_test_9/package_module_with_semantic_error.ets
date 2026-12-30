@@ -16,4 +16,4 @@
 let a: int = "I am a number, I promise...";
 
 
-/* @@? package_module_with_semantic_error.ets:18:14 Error Semantic error ESE0318: Type '"I am a number, I promise..."' cannot be assigned to type 'Int' */
+/* @@? package_module_with_semantic_error.ets:18:14 Error Semantic error ESE0318: Type '"I am a number, I promise..."' is not assignable to type 'Int'. */

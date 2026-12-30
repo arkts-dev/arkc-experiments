@@ -23,7 +23,7 @@ cases:
         }
       tags: "[compile-only, negative]"
       step_kind: compiler
-      expected_out: "Semantic error ESE1339359: An async function call is not allowed in a static initializer"
+      expected_out: "Semantic error ESE1339359: A static initializer cannot call an async function."
 
     - decl: |-
         // A compile-time error occurs if async function is called in a static initializer
@@ -33,7 +33,7 @@ cases:
         }
       tags: "[compile-only, negative]"
       step_kind: compiler
-      expected_out: "Semantic error ESE1339359: An async function call is not allowed in a static initializer"
+      expected_out: "Semantic error ESE1339359: A static initializer cannot call an async function."
 
     - decl: |-
         // A compile-time error occurs if async function is called in a static initializer, including module scope;
@@ -41,7 +41,7 @@ cases:
         testAsync()
       tags: "[compile-only, negative]"
       step_kind: compiler
-      expected_out: "Semantic error ESE1339359: An async function call is not allowed in a static initializer"
+      expected_out: "Semantic error ESE1339359: A static initializer cannot call an async function."
 
     - decl: |-
         // A compile-time error occurs if async method is called in a static field initializer
@@ -51,7 +51,7 @@ cases:
         }
       tags: "[compile-only, negative]"
       step_kind: compiler
-      expected_out: "Semantic error ESE1339359: An async function call is not allowed in a static initializer"
+      expected_out: "Semantic error ESE1339359: A static initializer cannot call an async function."
 
     - decl: |-
         // A compile-time error occurs if async function is called in a static initializer
@@ -65,7 +65,7 @@ cases:
         }
       tags: "[compile-only, negative]"
       step_kind: compiler
-      expected_out: "Semantic error ESE1339359: An async function call is not allowed in a static initializer"
+      expected_out: "Semantic error ESE1339359: A static initializer cannot call an async function."
 
     - decl: |-
         // Dynamic dispatch reaches the await, which rejects the returned promise.

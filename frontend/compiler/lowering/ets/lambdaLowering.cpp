@@ -922,7 +922,7 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
     checker->Analyzer().CheckNode(classDeclaration);
     if (!checker->IsAnyError() && !BuildFieldConstructorBody(ctx, constructor->Function(), captures)) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"closure constructor body"}, classDefinition->Start());
+        checker->LogError(diagnostic::POSTCONDITION_FAILED, {"closure constructor body"}, classDefinition->Start());
         return classDeclaration;
     }
     if (!checker->IsAnyError()) {
@@ -959,7 +959,7 @@ static checker::Signature const *SelectClosureConstructor(checker::Checker *chec
                     [&](auto *argument, auto *parameter) {
                         return checker->Relation()->IsSubtypeOf(typeOf(argument), parameter->TsType());
                     })) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"closure constructor operands"}, origin->Start());
+        checker->LogError(diagnostic::POSTCONDITION_FAILED, {"closure constructor operands"}, origin->Start());
         return nullptr;
     }
     checker->ValidateSignatureAccessibility(type, constructors.front(), origin);
@@ -1416,7 +1416,7 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
     }
 
     if (!checker->Relation()->IsRuntimeSubtypeOf(closure->Definition()->TsType(), prepared.physical)) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"physical closure interface"}, source->Start());
+        checker->LogError(diagnostic::POSTCONDITION_FAILED, {"physical closure interface"}, source->Start());
         return nullptr;
     }
     return closure;
@@ -1710,7 +1710,7 @@ bool ClosureLowering::Perform()
             continue;
         }
         if (!checker->IsAnyError()) {
-            checker->LogError(diagnostic::POSTCOND_FAILED, {"typed closure"}, allocation->origin->Start());
+            checker->LogError(diagnostic::POSTCONDITION_FAILED, {"typed closure"}, allocation->origin->Start());
         }
         return false;
     }

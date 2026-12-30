@@ -41,7 +41,7 @@ cases:
               res += x
           }
           arktest.assertEQ(res, 'abc')
-      expected_out: "Syntax error ESY0220: Method '$_iterator' cannot be async."
+      expected_out: "Syntax error ESY0220: Method '$_iterator' cannot be 'async'."
        
     # example from the spec, static
     - decl: |-
@@ -71,7 +71,7 @@ cases:
               res += x
           }
           arktest.assertEQ(res, 'abc')
-      expected_out: "Semantic error ESE0207: '$_iterator' is a static property of 'C'"
+      expected_out: "Semantic error ESE0207: '$_iterator' is a static member of 'C'."
 
     # $_iterator with parameters - must be parameterless
     - decl: |-
@@ -97,7 +97,7 @@ cases:
       use: |-
           let c = new C()
           for (let x of c) {}
-      expected_out: "Semantic error ESE0259: Cannot find iterator method with the required signature."
+      expected_out: "Semantic error ESE0259: No iterator method has the required signature."
 
     # $_iterator with wrong return type
     - decl: |-
@@ -110,7 +110,7 @@ cases:
       use: |-
           let c = new C()
           for (let x of c) {}
-      expected_out: "Semantic error ESE0261: Iterator method must return an object which implements Iterator<T>"
+      expected_out: "Semantic error ESE0261: The iterator method must return an object implementing 'Iterator<T>'."
 
     # iteration over non-iterable class
     - decl: |-
@@ -120,4 +120,4 @@ cases:
       use: |-
           let c = new C()
           for (let x of c) {}
-      expected_out: "Semantic error ESE0258: Object type doesn't have proper iterator method."
+      expected_out: "Semantic error ESE0258: The object has no iterator method."

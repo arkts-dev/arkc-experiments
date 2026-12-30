@@ -40,4 +40,4 @@ function main() {
 }
 
 
-/* @@? 33:7 Error Semantic error ESE0087: Property 'num' does not exist on type 'A' */
+/* @@? 33:7 Error Semantic error ESE0087: Property 'num' does not exist on type 'A'. */

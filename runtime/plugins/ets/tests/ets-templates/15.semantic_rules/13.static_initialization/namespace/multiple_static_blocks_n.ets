@@ -18,7 +18,7 @@ desc: >-
     Only one static block is allowed in a single namespace
 tags: [compile-only, negative]
 expected_out: >-
-    Syntax error ESY0034: Only one static block is allowed in one namespace or class.
+    Syntax error ESY0034: A namespace or class can have only one static block.
 ---*/
 
 namespace ns1 {

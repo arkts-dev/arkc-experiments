@@ -28,9 +28,9 @@ function maps(value: Map<string, int>): void {
     pass<Map</* @@ key1 */"a" | /* @@ key2 */"b", int>>(value);
 }
 
-/* @@@ key1 Error Syntax error ESY0138: Invalid Type. */
-/* @@@ key2 Error Syntax error ESY0138: Invalid Type. */
-/* @@@ quoted Error Syntax error ESY0138: Invalid Type. */
-/* @@@ multiline Error Syntax error ESY0138: Invalid Type. */
-/* @@@ nested Error Syntax error ESY0138: Invalid Type. */
-/* @@@ target Error Syntax error ESY0138: Invalid Type. */
+/* @@@ key1 Error Syntax error ESY0138: Expected a type. */
+/* @@@ key2 Error Syntax error ESY0138: Expected a type. */
+/* @@@ quoted Error Syntax error ESY0138: Expected a type. */
+/* @@@ multiline Error Syntax error ESY0138: Expected a type. */
+/* @@@ nested Error Syntax error ESY0138: Expected a type. */
+/* @@@ target Error Syntax error ESY0138: Expected a type. */

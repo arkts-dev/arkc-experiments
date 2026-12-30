@@ -19,7 +19,7 @@ desc: >-
     different types causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type 'Double' is not compatible with type 'String' at property 'CONSTANT'
+    Semantic error ESE0319: Type 'Double' is not assignable to type 'String' for property 'CONSTANT'.
 ---*/
 
 interface InterfaceA {

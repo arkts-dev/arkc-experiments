@@ -17,7 +17,7 @@
 /*---
 desc: Checking on field has no initializer and is not definitely assigned in the constructor.
 expected_out: >- 
-    Semantic error ESE0280: Property 'field' might not have been initialized.
+    Semantic error ESE0280: Field 'field' is not initialized.
 tags: [compile-only, negative]
 ---*/
 

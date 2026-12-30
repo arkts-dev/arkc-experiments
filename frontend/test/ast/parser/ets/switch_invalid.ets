@@ -19,7 +19,7 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 /* @@? 16:7 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 16:7 Error Syntax error ESY0230: Expected '(', got ':'. */
 
-/* @@? 16:15 Error Syntax error ESY0231: Unexpected token ':', expected 'case' or 'default'. */
+/* @@? 16:15 Error Syntax error ESY0231: Unexpected token ':'. Expected 'case' or 'default'. */
 /* @@? 16:15 Error Syntax error ESY0230: Expected '{', got ':'. */
 /* @@? 16:21 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 16:22 Error Syntax error ESY0227: Unexpected token ':'. */
@@ -35,8 +35,8 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 /* @@? 16:47 Error Syntax error ESY0227: Unexpected token ':'. */
 
 /* @@? 16:53 Error Syntax error ESY0227: Unexpected token 'q'. */
-/* @@? 16:56 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 16:61 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 16:56 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 16:61 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 16:63 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 16:69 Error Syntax error ESY0227: Unexpected token '2'. */
 /* @@? 16:71 Error Syntax error ESY0227: Unexpected token ':'. */
@@ -48,18 +48,18 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 /* @@? 17:14 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 17:15 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:21 Error Syntax error ESY0227: Unexpected token 's'. */
-/* @@? 17:24 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 17:29 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 17:24 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 17:29 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 17:31 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:37 Error Syntax error ESY0227: Unexpected token 'cba'. */
 /* @@? 17:43 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:49 Error Syntax error ESY0227: Unexpected token 'q'. */
-/* @@? 17:52 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 17:57 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 17:52 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 17:57 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 17:59 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:65 Error Syntax error ESY0227: Unexpected token '5'. */
 /* @@? 17:67 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:73 Error Syntax error ESY0227: Unexpected token 'throw'. */
 /* @@? 17:78 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 16:13 Error Semantic error ESE0143: Unresolved reference q */
-/* @@? 66:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 16:13 Error Semantic error ESE0143: Cannot resolve name 'q'. */
+/* @@? 66:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

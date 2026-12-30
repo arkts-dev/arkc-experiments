@@ -15,16 +15,16 @@
 cases:
   - decl: "type p = Awaited<1 ? number : string>"
     error: |-
-      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable/type name"
+      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable or type name."
   - decl: "type p = Awaited<boolean| 1 ? number : string>"
     error: |-
-      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable/type name"
+      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable or type name."
   - decl: "type p = Awaited<new Array<number>>"
     error: |-
-      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable/type name"
+      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable or type name."
   - decl: "type p = Awaited<...>"
     error: |-
-      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable/type name"
+      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable or type name."
   - decl: "function foo() { type p = Awaited<number> }"
     error: |-
-      "Syntax error ESY0040: Illegal start of Type Alias expression."
+      "Syntax error ESY0040: Type alias declarations are not allowed here."

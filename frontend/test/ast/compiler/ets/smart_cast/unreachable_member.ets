@@ -32,11 +32,11 @@ function unselected(): int {
 }
 
 /* @@? 19:16 Warning Warning W0026: Unreachable statement. */
-/* @@? 20:21 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
+/* @@? 20:21 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf'. */
 /* @@? 26:20 Warning Warning W0026: Unreachable statement. */
-/* @@? 26:25 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
-/* @@? 31:33 Error Semantic error ESE0087: Property 'toString' does not exist on type 'never' */
-/* @@? 31:33 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
+/* @@? 26:25 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf'. */
+/* @@? 31:33 Error Semantic error ESE0087: Property 'toString' does not exist on type 'never'. */
+/* @@? 31:33 Warning Warning W0014: The operand of '!' is always 'null' or 'undefined'. */
 
 final class Holder {
     readonly leaf: Leaf | undefined;
@@ -49,7 +49,7 @@ function absentField(holder: Holder): void {
     }
 }
 
-/* @@? 48:22 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
+/* @@? 48:22 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf'. */
 
 function savedGuard(): void {
     let leaf: Leaf | null = null;
@@ -59,7 +59,7 @@ function savedGuard(): void {
     }
 }
 
-/* @@? 58:14 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
+/* @@? 58:14 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf'. */
 
 function absentLocal(holder: Holder): void {
     const leaf = holder.leaf;
@@ -68,5 +68,5 @@ function absentLocal(holder: Holder): void {
     }
 }
 
-/* @@@ local Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
-/* @@? 67:29 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
+/* @@@ local Warning Warning W0014: The operand of '!' is always 'null' or 'undefined'. */
+/* @@? 67:29 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf'. */

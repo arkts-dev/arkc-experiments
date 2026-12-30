@@ -19,5 +19,5 @@ interface Document {
 }
 
 /* @@@ label Error Semantic error ESE0371: Cannot find type 'HTMLDivElement'. */
-/* @@? 18:3 Error Semantic error ESE0131: Function createElement with this assembly signature already declared. */
+/* @@? 18:3 Error Semantic error ESE0131: Another overload of 'createElement' has the same runtime parameter types. */
 /* @@? 18:42 Error Semantic error ESE0371: Cannot find type 'HTMLSpanElement'. */

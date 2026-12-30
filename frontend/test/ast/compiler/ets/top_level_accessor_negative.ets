@@ -23,8 +23,8 @@ set setterWithReturnType(x: number): void {}
 
 get getterWithParam(x: number): number { return x }
 
-/* @@? 16:12 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */
-/* @@? 18:37 Error Semantic error ESE0083: Native and abstract methods cannot have a body. */
+/* @@? 16:12 Error Semantic error ESE0018: This declaration requires an explicit return type. */
+/* @@? 18:37 Error Semantic error ESE0083: A native or abstract method cannot have a body. */
 /* @@? 20:5 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 22:1 Error Syntax error ESY0241: Setter must not have return type even if it is void. */
-/* @@? 24:1 Error Syntax error ESY0058: Getter must not have formal parameters. */
+/* @@? 22:1 Error Syntax error ESY0241: A setter cannot declare a return type, even 'void'. */
+/* @@? 24:1 Error Syntax error ESY0058: A getter cannot declare parameters. */

@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Accessing the length property returns the string length as int type value
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0209: Cannot assign to this property because it is readonly."
+expected_out: "Semantic error ESE0209: Cannot assign to a readonly property."
 ---*/
 
 function main(): void {

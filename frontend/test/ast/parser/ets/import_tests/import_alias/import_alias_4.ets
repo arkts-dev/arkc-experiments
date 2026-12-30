@@ -19,4 +19,4 @@ function main():void{
     all.goo1;
 }
 
-/* @@? import_alias_4.ets:19:9 Error Semantic error ESE0087: Property 'goo1' does not exist on type 'export' */
+/* @@? import_alias_4.ets:19:9 Error Semantic error ESE0087: Property 'goo1' does not exist on type 'export'. */

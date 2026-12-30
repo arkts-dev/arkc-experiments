@@ -48,7 +48,7 @@ function main() {
     mutateStatic();
 }
 
-/* @@@ label1 Error Semantic error ESE4002: Cannot assign to a readonly field a */
-/* @@@ label2 Error Semantic error ESE4002: Cannot assign to a readonly field a */
-/* @@@ label3 Error Semantic error ESE4002: Cannot assign to a readonly field a */
-/* @@@ label4 Error Semantic error ESE4002: Cannot assign to a readonly field b */
+/* @@@ label1 Error Semantic error ESE4002: Cannot assign to readonly field 'a'. */
+/* @@@ label2 Error Semantic error ESE4002: Cannot assign to readonly field 'a'. */
+/* @@@ label3 Error Semantic error ESE4002: Cannot assign to readonly field 'a'. */
+/* @@@ label4 Error Semantic error ESE4002: Cannot assign to readonly field 'b'. */

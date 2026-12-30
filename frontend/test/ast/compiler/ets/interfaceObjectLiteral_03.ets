@@ -38,6 +38,6 @@ function main() {
 }
 
 
-/* @@@ label1 Error Semantic error ESE381904: Object literal must implement method foo(a: String): String from A. */
-/* @@@ label2 Error Semantic error ESE381904: Object literal must implement method foo(a: String): String from A. */
+/* @@@ label1 Error Semantic error ESE381904: The object literal must implement method 'foo(a: String): String' from 'A'. */
+/* @@@ label2 Error Semantic error ESE381904: The object literal must implement method 'foo(a: String): String' from 'A'. */
 /* @@? 17:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

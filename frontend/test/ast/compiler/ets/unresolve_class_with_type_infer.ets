@@ -20,4 +20,4 @@ function foo<T extends Map<string, A>>(record: Map<string, T>){
 foo({})
 
 /* @@? 16:36 Error Semantic error ESE0371: Cannot find type 'A'. */
-/* @@? 20:1 Error Semantic error ESE0127: No matching call signature for foo(...) */
+/* @@? 20:1 Error Semantic error ESE0127: No matching call signature for foo(...). */

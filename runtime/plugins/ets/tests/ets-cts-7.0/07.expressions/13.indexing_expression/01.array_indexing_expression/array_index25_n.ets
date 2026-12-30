@@ -16,7 +16,7 @@
 /*---
 desc: Test the array index type safety of arrays of parent and child classes.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0087: Property 'name' does not exist on type 'Animal'"
+expected_out: "Semantic error ESE0087: Property 'name' does not exist on type 'Animal'."
 ---*/
 
 class Animal {}

@@ -26,4 +26,4 @@ class B {
     }
 }
 
-/* @@? callExpr_pos_2_api.d.ets:18:5 Error Semantic error ESE0131: Function on with this assembly signature already declared. */
+/* @@? callExpr_pos_2_api.d.ets:18:5 Error Semantic error ESE0131: Another overload of 'on' has the same runtime parameter types. */

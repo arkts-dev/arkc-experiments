@@ -21,7 +21,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0356: Cannot find imported element 'UserID1'
+    Semantic error ESE0356: Cannot find imported name 'UserID1'.
 ---*/
 
 import {UserID1} from './named_reference_export10.ets';

@@ -13,12 +13,12 @@
 
 cases:
     - decl: FixedArray<number>(3.14)
-      exp_out: "Semantic error ESE0236: Type 'Double' cannot be used as an index type. Only primitive or unboxable integral types can be used as index."
+      exp_out: "Semantic error ESE0236: Type 'Double' cannot be used as an index."
     - decl: FixedArray<string>("5", "a")
-      exp_out: "Semantic error ESE0236: Type 'String' cannot be used as an index type. Only primitive or unboxable integral types can be used as index."
+      exp_out: "Semantic error ESE0236: Type 'String' cannot be used as an index."
 
     - decl: FixedArray<float>(-1)
-      exp_out: "Semantic error ESE461884: Unfilled FixedArray requires element type 'Float|undefined', got 'Float'."
+      exp_out: "Semantic error ESE461884: Expected element type 'Float|undefined' for a 'FixedArray' without an initializer, got 'Float'."
     - decl: FixedArray<string>(-20, 'a')
 
     - decl: FixedArray<object>()
@@ -31,10 +31,10 @@ cases:
       exp_out: "Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument."
 
     - decl: FixedArray<boolean>(5,0)
-      exp_out: "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'Boolean'"
+      exp_out: "Semantic error ESE0318: Type 'Int' is not assignable to type 'Boolean'."
 
     - decl: "FixedArray<Function>(30, () => '')"
       check: "arktest.assertEQ((a[29] as (() => string))(), '')"
 
     - decl: "FixedArray<MyAbstractClass>(30, new IImpl)"
-      exp_out: "Semantic error ESE0318: Type 'IImpl' cannot be assigned to type 'MyAbstractClass'"
+      exp_out: "Semantic error ESE0318: Type 'IImpl' is not assignable to type 'MyAbstractClass'."

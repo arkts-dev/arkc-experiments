@@ -39,12 +39,12 @@ function guarded<T>(value: T): void {
     }
 }
 
-/* @@@ prefix Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'T' */
-/* @@@ postfix Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'T' */
-/* @@@ integral Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'T' */
-/* @@@ addition Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'T' */
-/* @@@ product Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'T' */
-/* @@@ guarded_update Error Semantic error ESE0318: Type 'Double' cannot be assigned to type '(T & Double)' */
-/* @@@ guarded_assignment Error Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String. */
-/* @@@ boolean Error Semantic error ESE0318: Type 'Boolean' cannot be assigned to type 'T' */
-/* @@@ literal Error Semantic error ESE0091: Type 'Double' is not compatible with the enclosing method's return type 'T' */
+/* @@@ prefix Error Semantic error ESE0318: Type 'Int' is not assignable to type 'T'. */
+/* @@@ postfix Error Semantic error ESE0318: Type 'Int' is not assignable to type 'T'. */
+/* @@@ integral Error Semantic error ESE0318: Type 'Int' is not assignable to type 'T'. */
+/* @@@ addition Error Semantic error ESE0318: Type 'Double' is not assignable to type 'T'. */
+/* @@@ product Error Semantic error ESE0318: Type 'Double' is not assignable to type 'T'. */
+/* @@@ guarded_update Error Semantic error ESE0318: Type 'Double' is not assignable to type '(T & Double)'. */
+/* @@@ guarded_assignment Error Semantic error ESE0108: These operands cannot be added. */
+/* @@@ boolean Error Semantic error ESE0318: Type 'Boolean' is not assignable to type 'T'. */
+/* @@@ literal Error Semantic error ESE0091: Cannot return a value of type 'Double' where 'T' is required. */

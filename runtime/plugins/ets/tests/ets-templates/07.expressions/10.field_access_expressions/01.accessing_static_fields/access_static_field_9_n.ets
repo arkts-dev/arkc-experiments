@@ -19,7 +19,7 @@ desc: >-
     that is the type of the object reference expression.
     If the field is readonly, then the result is value (except where the field access occurs in a class initializer).
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE4002: Cannot assign to a readonly field a"
+expected_out: "Semantic error ESE4002: Cannot assign to readonly field 'a'."
 ---*/
 
 class A {

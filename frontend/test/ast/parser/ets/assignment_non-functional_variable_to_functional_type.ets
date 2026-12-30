@@ -25,4 +25,4 @@ class Observable {
 
 }
 
-/* @@@ label Error Semantic error ESE0318: Type 'Observable|undefined' cannot be assigned to type '(() => Observable|undefined)' */
+/* @@@ label Error Semantic error ESE0318: Type 'Observable|undefined' is not assignable to type '(() => Observable|undefined)'. */

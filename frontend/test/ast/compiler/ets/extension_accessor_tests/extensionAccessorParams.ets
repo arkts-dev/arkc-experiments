@@ -26,5 +26,5 @@ class A{
 }
 
 
-/* @@@ label1 Error Syntax error ESY0022: Extension Getter can only have 1 parameter. */
-/* @@@ label2 Error Syntax error ESY0023: Extension Setter can only have 2 parameters. */
+/* @@@ label1 Error Syntax error ESY0022: An extension getter accepts only the receiver. */
+/* @@@ label2 Error Syntax error ESY0023: An extension setter requires a receiver and one value parameter. */

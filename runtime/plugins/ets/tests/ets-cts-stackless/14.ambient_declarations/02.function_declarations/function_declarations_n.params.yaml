@@ -24,7 +24,7 @@ declarations:
   - decl: |-
       function foo(x: number = 1, y: string = '', z: Object[]): double
     stdout: |-
-      "Syntax error ESY0328: A parameter initializer is only allowed in a function or constructor implementation."
+      "Syntax error ESY0328: Only a function or constructor implementation can specify default parameter values."
 
   # function without body
   #2

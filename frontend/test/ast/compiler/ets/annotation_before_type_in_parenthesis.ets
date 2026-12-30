@@ -23,7 +23,7 @@ function main(){
     let x: @MyTypeAnnotation (AA|BB)
 }
 
-/* @@? 23:30 Error Syntax error ESY150811: Annotation usage must have parentheses when used in front of a parenthesized type. */
+/* @@? 23:30 Error Syntax error ESY150811: An annotation before a parenthesized type requires its own parentheses. */
 /* @@? 23:30 Error Syntax error ESY0227: Unexpected token '('. */
-/* @@? 23:31 Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@? 23:34 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 23:31 Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@? 23:34 Error Semantic error ESE395839: A class cannot be used as a value. */

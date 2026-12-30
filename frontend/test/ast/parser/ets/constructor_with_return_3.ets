@@ -23,4 +23,4 @@ class A {
 }
 
 
-/* @@@ label Error Syntax error ESY0140: Type annotation isn't allowed for constructor. */
+/* @@@ label Error Syntax error ESY0140: A constructor cannot declare a return type. */

@@ -12,5 +12,5 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-Semantic error ESE0374: Only one default export is allowed in a module
-Semantic error ESE0374: Only one default export is allowed in a module
+Semantic error ESE0374: A module can have only one default export.
+Semantic error ESE0374: A module can have only one default export.

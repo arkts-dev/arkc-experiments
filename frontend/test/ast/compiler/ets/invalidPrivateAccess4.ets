@@ -24,4 +24,4 @@ class B extends A {
 }
 
 
-/* @@? 22:15 Error Semantic error ESE0087: Property 'a' does not exist on type 'A' */
+/* @@? 22:15 Error Semantic error ESE0087: Property 'a' does not exist on type 'A'. */

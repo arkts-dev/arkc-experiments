@@ -29,4 +29,4 @@ function main() {
     fooB(a)
 }
 
-/* @@? 29:10 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */
+/* @@? 29:10 Error Semantic error ESE0046: Argument 1 has type 'A'. Expected 'B'. */

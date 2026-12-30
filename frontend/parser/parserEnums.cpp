@@ -43,7 +43,7 @@ ir::Statement *Parser::ParseEnumDeclaration()
     using TT = lexer::TokenType;
     auto const opening = Lexer()->GetToken().Type();
     if (opening != TT::PUNCTUATOR_LEFT_BRACE && !(opening == TT::EOS && key->IsErrorPlaceHolder())) {
-        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {"{", Lexer()->GetToken().ToString()});
+        LogError(diagnostic::TOKEN_MISMATCH, {"{", Lexer()->GetToken().ToString()});
     }
     bool const hasOpener = opening == TT::PUNCTUATOR_LEFT_BRACE || opening == TT::PUNCTUATOR_LEFT_PARENTHESIS ||
                            opening == TT::PUNCTUATOR_LEFT_SQUARE_BRACKET;
@@ -56,7 +56,7 @@ ir::Statement *Parser::ParseEnumDeclaration()
         auto const &token = Lexer()->GetToken();
         if (token.Type() == lexer::TokenType::PUNCTUATOR_COMMA ||
             token.Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-            LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {token.ToString()});
+            LogError(diagnostic::EXPECTED_IDENTIFIER_GOT_TOKEN, {token.ToString()});
             if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SUBSTITUTION)) {
                 ParseEnumExpression();
             }
@@ -89,7 +89,7 @@ ir::Statement *Parser::ParseEnumDeclaration()
 ir::Statement *Parser::ParsePotentialConstEnum(VariableParsingFlags flags)
 {
     if ((flags & VariableParsingFlags::CONST) == 0) {
-        LogError(diagnostic::VAR_DEC_EXPECTED);
+        LogError(diagnostic::EXPECTED_VARIABLE_DECLARATION);
     } else {
         LogError(diagnostic::UNSUPPORTED_CONST_ENUM);
     }
@@ -102,7 +102,7 @@ ir::Expression *Parser::ParseEnumExpression()
     if (auto *expression = ParseExpression()) {
         return expression;
     }
-    LogError(diagnostic::ENUM_INVALID_INIT, {}, start);
+    LogError(diagnostic::MISSING_ENUM_INITIALIZER, {}, start);
     auto *recovery = AllocNode<ir::NumberLiteral>(lexer::Number(0));
     recovery->SetRange({start, start});
     return recovery;

@@ -19,4 +19,4 @@ function deadFunction(): void {
 }
 
 /* @@? 18:5 Warning Warning W0026: Unreachable statement. */
-/* @@? 18:21 Error Semantic error ESE57199: Lambda with a non-void return type must return a value. */
+/* @@? 18:21 Error Semantic error ESE57199: This lambda must return a value. */

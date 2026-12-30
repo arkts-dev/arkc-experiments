@@ -21,6 +21,6 @@ export function foo() {
     let a:A = {s:""}
 }
 
-/* @@? 16:1 Error Semantic error ESE71336: Exported function 'foo' requires type annotation. */
-/* @@? 17:5 Error Syntax error ESY0040: Illegal start of INTERFACE expression. */
+/* @@? 16:1 Error Semantic error ESE71336: Exported function 'foo' requires a type annotation. */
+/* @@? 17:5 Error Syntax error ESY0040: Interface declarations are not allowed here. */
 /* @@? 21:11 Error Semantic error ESE0371: Cannot find type 'A'. */

@@ -20,7 +20,7 @@ desc: >-
   The scope of a name declared inside a block is the body of the block from the point
   of the name declaration and up to the end of the block (block scope).
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0143: Unresolved reference x"
+expected_out: "Semantic error ESE0143: Cannot resolve name 'x'."
 test_suffix: "{{modifier}}"
 ---*/
 

@@ -18,7 +18,7 @@ desc: >-
     The result of a cast expression is a value, not a variable
     (even if the operand expression is a variable).
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0072: Invalid left-hand side in assignment expression."
+expected_out: "Syntax error ESY0072: Invalid assignment target."
 ---*/
 
 class A {}

@@ -12,4 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-Syntax error ESY0224: Identifier expected, got 'static'.
+Syntax error ESY0224: Expected an identifier, got 'static'.

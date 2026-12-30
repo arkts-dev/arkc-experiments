@@ -18,4 +18,4 @@
 }
 let x = [1, 2, 3].map(identity)[0];
 
-/* @@? 19:23 Error Semantic error ESE655063: Generic function identity requires explicit type arguments when used as a value. */
+/* @@? 19:23 Error Semantic error ESE655063: Generic function 'identity' requires explicit type arguments when used as a value. */

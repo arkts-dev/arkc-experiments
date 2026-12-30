@@ -23,4 +23,4 @@ function main() {
     A()
 }
 
-/* @@? 23:5 Error Semantic error ESE0128: No matching class factory signature */
+/* @@? 23:5 Error Semantic error ESE0128: No matching class factory signature. */

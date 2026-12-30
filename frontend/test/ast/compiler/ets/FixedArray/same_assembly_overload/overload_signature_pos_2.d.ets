@@ -20,4 +20,4 @@ export function foo(a:A<string>):number
 export function foo(a:int, b:int):void
 export function foo(a:double):void
 export function foo(...args:FixedArray<string>):void
-/* @@? 19:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
+/* @@? 19:1 Error Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types. */

@@ -16,8 +16,8 @@
 interface"actual : " + actual.result[i]
 
 
-/* @@? 16:10 Error Syntax error ESY0224: Identifier expected, got 'actual : '. */
-/* @@? 16:22 Error Syntax error ESY0228: Unexpected token, expected '{'. */
-/* @@? 16:30 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 16:37 Error Syntax error ESY49888: Indexed access types are not supported. */
-/* @@? 24:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */
+/* @@? 16:10 Error Syntax error ESY0224: Expected an identifier, got 'actual : '. */
+/* @@? 16:22 Error Syntax error ESY0228: Expected '{'. */
+/* @@? 16:30 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 16:37 Error Syntax error ESY49888: ArkTS does not support indexed access types. */
+/* @@? 24:1 Error Syntax error ESY0228: Expected '}'. */

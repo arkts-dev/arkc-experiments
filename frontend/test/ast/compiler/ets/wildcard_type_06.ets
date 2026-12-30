@@ -38,4 +38,4 @@ foo(new C<B>(new B()))
 
 
 // The erased C test can succeed or fail; neither constant-result warning is valid.
-/* @@@ label Error Semantic error ESE0318: Type 'C<A>|C<B>' cannot be assigned to type 'C<A>' */
+/* @@@ label Error Semantic error ESE0318: Type 'C<A>|C<B>' is not assignable to type 'C<A>'. */

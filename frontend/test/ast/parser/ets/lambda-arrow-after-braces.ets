@@ -20,5 +20,5 @@ function main() : void{
 
 
 /* @@ label2 *//* @@@ label Error Syntax error ESY0227: Unexpected token '=>'. */
-/* @@@ label1 Error Syntax error ESY0228: Unexpected token, expected ')'. */
-/* @@? 24:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@@ label1 Error Syntax error ESY0228: Expected ')'. */
+/* @@? 24:77 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

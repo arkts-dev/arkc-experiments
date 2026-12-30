@@ -18,5 +18,5 @@ class A {
 }
 
 
-/* @@? 17:18 Error Syntax error ESY0224: Identifier expected, got '2'. */
-/* @@? 18:1 Error Syntax error ESY0228: Unexpected token, expected '>'. */
+/* @@? 17:18 Error Syntax error ESY0224: Expected an identifier, got '2'. */
+/* @@? 18:1 Error Syntax error ESY0228: Expected '>'. */

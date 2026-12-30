@@ -19,7 +19,7 @@ cases:
     statements:
       - "let v = foo<void>(() => 0)"
     exp_out: |-
-      "Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => undefined)' at index 1"
+      "Semantic error ESE0046: Argument 1 has type '(() => Int)'. Expected '(() => undefined)'."
 
   - description: "Generic function with array of void should be CTE"
     declarations:
@@ -28,4 +28,4 @@ cases:
       - "foo<void>([1])"
       - "let v = foo<void>([1])"
     exp_out: |-
-      "Semantic error ESE0127: No matching call signature for foo(Array<Int>)"
+      "Semantic error ESE0127: No matching call signature for foo(Array<Int>)."

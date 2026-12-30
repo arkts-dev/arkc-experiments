@@ -36,10 +36,10 @@ let vlong: ValueArray<long>;
 let vfloat: ValueArray<float>;
 let vchar: ValueArray<char>;
 
-/* @@? 21:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 22:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 23:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 24:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 25:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 26:22 Error Syntax error ESY102460: 'any' and 'unknown' types are not supported. Specify types explicitly. */
-/* @@? 27:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
+/* @@? 21:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */
+/* @@? 22:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */
+/* @@? 23:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */
+/* @@? 24:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */
+/* @@? 25:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */
+/* @@? 26:22 Error Syntax error ESY102460: ArkTS does not support the types 'any' and 'unknown'. */
+/* @@? 27:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */

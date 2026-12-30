@@ -28,6 +28,6 @@ function main() : void {
 }
 
 
-/* @@? 22:2 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
-/* @@? 27:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 27:5 Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */
+/* @@? 22:2 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */
+/* @@? 27:5 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
+/* @@? 27:5 Error Syntax error ESY0028: This declaration cannot have annotations. */

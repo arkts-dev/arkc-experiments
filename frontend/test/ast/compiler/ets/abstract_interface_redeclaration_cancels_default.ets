@@ -17,4 +17,4 @@ interface Base { read(): int { return 1; } }
 interface ReadRequirement extends Base { read(): int; }
 class Reader implements ReadRequirement /* @@ missing */{}
 
-/* @@@ missing Error Semantic error ESE0190: Reader is not abstract and does not override abstract method read(): Int in ReadRequirement */
+/* @@@ missing Error Semantic error ESE0190: 'Reader' must implement abstract method 'read(): Int' from 'ReadRequirement'. */

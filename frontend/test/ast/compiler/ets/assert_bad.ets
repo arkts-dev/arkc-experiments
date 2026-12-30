@@ -19,4 +19,4 @@ function main(): int {
    return 0;
 }
 
-/* @@@ label2 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String|undefined' at index 3 */
+/* @@@ label2 Error Semantic error ESE0046: Argument 3 has type 'Int'. Expected 'String|undefined'. */

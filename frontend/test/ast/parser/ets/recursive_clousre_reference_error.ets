@@ -20,5 +20,5 @@ function foo() {
 }
 
 
-/* @@? 17:19 Error Semantic error ESE0365: Variable 'y' is accessed before it's initialization. */
-/* @@? 18:9 Error Semantic error ESE0308: Circular dependency detected for identifier: y */
+/* @@? 17:19 Error Semantic error ESE0365: Variable 'y' is accessed before initialization. */
+/* @@? 18:9 Error Semantic error ESE0308: Circular dependency involving 'y'. */

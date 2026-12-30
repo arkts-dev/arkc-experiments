@@ -18,5 +18,5 @@ do {}
 
 
 /* @@? 17:10 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 22:79 Error Syntax error ESY0301: Missing condition in do while statement */
-/* @@? 22:79 Error Syntax error ESY0230: Expected ')', got 'end of stream'. */
+/* @@? 22:77 Error Syntax error ESY0301: Expected a condition for 'do while'. */
+/* @@? 22:77 Error Syntax error ESY0230: Expected ')', got 'end of file'. */

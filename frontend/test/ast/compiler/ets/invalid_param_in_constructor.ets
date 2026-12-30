@@ -19,10 +19,10 @@ class A {
 }
 
 
-/* @@? 17:21 Error Syntax error ESY0099: The function parameter 'this' must explicitly specify the typeAnnotation. */
-/* @@? 17:21 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 17:21 Error Syntax error ESY0099: The 'this' parameter requires an explicit type. */
+/* @@? 17:21 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 17:21 Error Syntax error ESY0227: Unexpected token '.'. */
-/* @@? 17:23 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:23 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 17:23 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 17:25 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 19:1 Error Syntax error ESY0227: Unexpected token '}'. */

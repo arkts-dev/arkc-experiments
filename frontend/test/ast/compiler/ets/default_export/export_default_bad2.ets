@@ -16,4 +16,4 @@
 export default * from './export_default1'
 
 
-/* @@? 16:18 Error Syntax error ESY0244: Cannot use 'export default' in re-export context */
+/* @@? 16:18 Error Syntax error ESY0244: A re-export cannot use 'export default'. */

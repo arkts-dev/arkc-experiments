@@ -25,4 +25,4 @@ function main() {
     arktest.assertTrue((v as NumFunc)() == 3.14); // Is used 'arktest.assertTrue' due to #22840
 }
 
-/* @@? 24:17 Error Semantic error ESE0318: Type '(() => Double)' cannot be assigned to type '((() => undefined))|Double' */
+/* @@? 24:17 Error Semantic error ESE0318: Type '(() => Double)' is not assignable to type '((() => undefined))|Double'. */

@@ -20,13 +20,13 @@ cases:
       function f(this: A): number {
         return this.num
       }
-    expected_out: "Semantic error ESE0293: Property num is not visible here."
+    expected_out: "Semantic error ESE0293: Property 'num' is not accessible here."
 
   - decl: |
       class A {}
       function f(this: A): void {}
       function f(param: A): void {}
-    expected_out: "Semantic error ESE0130: Function f is already declared."
+    expected_out: "Semantic error ESE0130: Another overload of 'f' has the same parameter types."
 
   - decl: |
       class A {
@@ -35,7 +35,7 @@ cases:
       function f(this: A): number {
         return this.num
       }
-    expected_out: "Semantic error ESE0087: Property 'num' does not exist on type 'A'"
+    expected_out: "Semantic error ESE0087: Property 'num' does not exist on type 'A'."
 
   - decl: |
       class A<T> {}
@@ -47,14 +47,14 @@ cases:
         f(): void {}
       }
       function f(this: A): void {}
-    expected_out: "Semantic error ESE0081: The extension function 'f' has the same name with public method in class A"
+    expected_out: "Semantic error ESE0081: Extension function 'f' conflicts with a public method of 'A'."
 
   - decl: |
       class A {
         f: number = 1
       }
       function f(this: A): void {}
-    expected_out: "Semantic error ESE0079: The extension accessor or extension function 'f' has the same name with field of class A"
+    expected_out: "Semantic error ESE0079: Extension 'f' conflicts with a field of 'A'."
 
   - decl: |
       class A {}
@@ -65,7 +65,7 @@ cases:
   - decl: |
       class A {}
       function f(first: string, this: A): void {}
-    expected_out: "Syntax error ESY0158: Function Parameter 'this' must be the first."
+    expected_out: "Syntax error ESY0158: The 'this' parameter must come first."
 
   - decl: |
       class A {
@@ -76,7 +76,7 @@ cases:
       function foo(this: A): void {}
       let bb: B = new B;
       bb.foo()
-    expected_out: "Semantic error ESE0081: The extension function 'foo' has the same name with public method in class A"
+    expected_out: "Semantic error ESE0081: Extension function 'foo' conflicts with a public method of 'A'."
 
   - decl: |
       class A {
@@ -88,14 +88,14 @@ cases:
       function foo(this: A) {}
       let x: A|B = new B
       x.foo()
-    expected_out: "Semantic error ESE0081: The extension function 'foo' has the same name with public method in class A"
+    expected_out: "Semantic error ESE0081: Extension function 'foo' conflicts with a public method of 'A'."
 
   - decl: | # The first parameter named 'this' is readonly
       class A {}
       function f(this: A) {
         this = new A()
       }
-    expected_out: "Syntax error ESY0072: Invalid left-hand side in assignment expression."
+    expected_out: "Syntax error ESY0072: Invalid assignment target."
 
   - decl: | # A function with receiver can not be called by using the method call syntax outside the namespace
       namespace NS {
@@ -104,7 +104,7 @@ cases:
 
       let i = 1
       i.foo()
-    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Int'"
+    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Int'."
 
   - decl: | # Map receiver
       let x: Map<int, string> = new Map<int, string>()
@@ -114,7 +114,7 @@ cases:
       }
 
       x.foo
-    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Map<Int,String>'"
+    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Map<Int,String>'."
 
   - decl: | # int receiver
       function foo(this: int, functor: (x: int) => void) {
@@ -123,7 +123,7 @@ cases:
 
       let x = 56
       x.foo
-    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Int'"
+    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Int'."
 
   - decl: | # class method receiver
       function foo(this: int) {
@@ -135,7 +135,7 @@ cases:
 
       let x = new A
       x.foo
-    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'A'"
+    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'A'."
 
   - decl: | # this.functor() with function receiver
       function foo(this: int, functor: (this: int) => void) {
@@ -144,7 +144,7 @@ cases:
 
       let x = 5
       x.foo
-    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Int'"
+    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Int'."
 
   - decl: | # function with receiver on class method (bug #31039 - no CTE)
       class A {
@@ -156,4 +156,4 @@ cases:
 
       let x = new A
       x.foo
-    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'A'"
+    expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'A'."

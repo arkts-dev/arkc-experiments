@@ -13,19 +13,27 @@
 
 arkts_config_error:
 
-- name: CYCLIC_IMPORT
-  id: 2
-  message: "Cycle in the 'extends' chain."
-
-- name: DEPENDENCIES_ABSOLUTE
+- name: ABSOLUTE_DEPENDENCY_KEY
   id: 18
   message: "Dependency key '{}' must be relative."
 
-- name: DUPLICATED_DEPENDENCIES
+- name: CONFIG_EXTENDS_CYCLE
+  id: 2
+  message: "The configuration files form a cycle through 'extends'."
+
+- name: CONFIG_FILE_OPEN_FAILED
+  id: 12
+  message: "Cannot open configuration file '{}'."
+
+- name: DEPENDENCY_FILE_NOT_FOUND
+  id: 17
+  message: "Cannot find file '{}' for dependency '{}' with 'baseUrl' set to '{}'."
+
+- name: DUPLICATE_DEPENDENCY_KEY
   id: 9
   message: "Dependency key '{}' is already registered."
 
-- name: EMPTY_LIST
+- name: EMPTY_CONFIG_LIST
   id: 11
   message: "Configuration list '{}' cannot be empty."
 
@@ -33,9 +41,17 @@ arkts_config_error:
   id: 5
   message: "Path pattern '{}' requires at least one substitution."
 
-- name: FAILED_TO_OPEN_FILE
-  id: 12
-  message: Failed to open file {}
+- name: FILE_NOT_FOUND
+  id: 14
+  message: "File '{}' does not exist."
+
+- name: INVALID_CONFIG_ENTRY
+  id: 4
+  message: "Invalid entry in '{}' at key '{}'."
+
+- name: INVALID_DEPENDENCY_LANGUAGE
+  id: 6
+  message: "Dependency '{}' must specify 'ets' if it declares a language."
 
 - name: INVALID_JSON
   id: 13
@@ -45,37 +61,21 @@ arkts_config_error:
   id: 10
   message: "Invalid type for '{}'. Expected {}."
 
-- name: INVALID_LANGUAGE
-  id: 6
-  message: "Dependency '{}' requires 'language' to be 'ets' when specified."
-
-- name: INVALID_PATH
-  id: 17
-  message: File '{}' not found (required from '{}', baseUrl is '{}').
-
-- name: INVALID_VALUE
-  id: 4
-  message: "Invalid value for '{}' at key '{}'."
-
-- name: NOT_A_DIR
+- name: NOT_A_DIRECTORY
   id: 19
-  message: '{} is not a directory'
+  message: "'{}' is not a directory."
 
-- name: NOT_ROOT_DIR
+- name: NOT_ROOT_DIRECTORY
   id: 15
-  message: '{} is not root directory for {}'
-
-- name: NO_FILE
-  id: 14
-  message: No such file {}
+  message: "'{}' is not a root directory for '{}'."
 
 - name: OUTPUT_FILE_CLASH
   id: 1024117
   message: "Files '{}' and '{}' would both write to '{}'."
 
-- name: UNRESOLVABLE_CONFIG_PATH
+- name: UNRESOLVED_CONFIG_PATH
   id: 1
-  message: Can't resolve config path {}
+  message: "Cannot resolve configuration path '{}'."
 
 graveyard:
 - 3

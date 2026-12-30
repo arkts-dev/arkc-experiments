@@ -28,4 +28,4 @@ class B extends A {
 }
 
 
-/* @@@ label Error Semantic error ESE0202: 'super' cannot be referenced from a static context */
+/* @@@ label Error Semantic error ESE0202: Cannot use 'super' in a static context. */

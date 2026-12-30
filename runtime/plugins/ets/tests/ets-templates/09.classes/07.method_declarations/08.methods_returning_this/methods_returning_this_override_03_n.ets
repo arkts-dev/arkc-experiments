@@ -16,7 +16,7 @@
 /*---
 desc: methods returning this, override return type is this or object, negative.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0136: Method foo(): D|Object in D not overriding any method"
+expected_out: "Semantic error ESE0136: Method 'foo(): D|Object' in 'D' does not override any method."
 ---*/
 
 class C {

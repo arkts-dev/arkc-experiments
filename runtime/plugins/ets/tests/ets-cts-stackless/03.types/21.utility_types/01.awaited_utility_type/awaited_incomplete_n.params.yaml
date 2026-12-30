@@ -18,14 +18,14 @@ cases:
     doc: |-
       missing type parameter
     error: |-
-      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable/type name"
+      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable or type name."
 
   - decl: |-
       type t = Awaited<Awaited>
     doc: |-
       missing type parameter
     error: |-
-      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable/type name"
+      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable or type name."
 
   - decl: |-
       type t = Awaited<>

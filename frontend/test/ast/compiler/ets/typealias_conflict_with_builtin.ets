@@ -16,4 +16,4 @@
 /* @@ label */type Integral  = int;
 
 
-/* @@@ label Error Semantic error ESE0350: Class 'Integral' is already defined with different type. */
+/* @@@ label Error Semantic error ESE0350: Class 'Integral' conflicts with another kind of declaration. */

@@ -24,4 +24,4 @@ function main() {
   let a: B = /* @@ label */{name: "test"};
 }
 
-/* @@@ label Error Semantic error ESE381904: Object literal must implement method foo(): String from A. */
+/* @@@ label Error Semantic error ESE381904: The object literal must implement method 'foo(): String' from 'A'. */

@@ -23,8 +23,8 @@ desc: >-
       • S; or
       • Type parameter U that depends on S.
 expected_out: 
-    - "Semantic error ESE0318: Type 'T' cannot be assigned to type 'Object'"
-    - "Semantic error ESE0010: Value is possibly nullish."
+    - "Semantic error ESE0318: Type 'T' is not assignable to type 'Object'."
+    - "Semantic error ESE0010: This value may be 'null' or 'undefined'."
     - "{{c.expected_out}}"
 tags: [compile-only, negative]
 ---*/

@@ -35,7 +35,7 @@ CheckResult VariableHasScope::operator()(const ir::AstNode *ast)
     if (const auto var = TryGetLocalScopeVariable(ast->AsIdentifier()); var != nullptr) {
         const auto scope = var->GetScope();
         if (scope == nullptr) {
-            AddCheckMessage("NULL_SCOPE_LOCAL_VAR", *ast);
+            AddCheckMessage("The local variable has no scope.", *ast);
             return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
 
@@ -67,7 +67,7 @@ bool VariableHasScope::ScopeEncloseVariable(const varbinder::LocalVariable *var)
     bool isOk = true;
     auto binding = scope->Bindings().find(var->Name());
     if (binding == scope->Bindings().end()) {
-        AddCheckMessage("SCOPE_DO_NOT_ENCLOSE_LOCAL_VAR", *node);
+        AddCheckMessage("The scope has no binding for the local variable.", *node);
         isOk = false;
     }
 
@@ -75,12 +75,12 @@ bool VariableHasScope::ScopeEncloseVariable(const varbinder::LocalVariable *var)
     const auto varNode = node;
 
     if (!IsContainedIn(varNode, scopeNode) || scopeNode == nullptr) {
-        AddCheckMessage("SCOPE_NODE_DONT_DOMINATE_VAR_NODE", *node);
+        AddCheckMessage("The node that declares the scope does not contain the variable.", *node);
         isOk = false;
     }
 
     if (binding != scope->Bindings().end() && binding->second->Declaration() != var->Declaration()) {
-        AddCheckMessage("SCOPE_DECL_DONT_DOMINATE_VAR_DECL", *node);
+        AddCheckMessage("The scope binds this name to a different declaration.", *node);
         isOk = false;
     }
 

@@ -18,6 +18,6 @@ interface K {}
 interface J impleents K {}
 
 
-/* @@? 18:13 Error Syntax error ESY0228: Unexpected token, expected '{'. */
-/* @@? 18:25 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 18:26 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 18:13 Error Syntax error ESY0228: Expected '{'. */
+/* @@? 18:25 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 18:26 Error Syntax error ESY0138: Expected a type. */

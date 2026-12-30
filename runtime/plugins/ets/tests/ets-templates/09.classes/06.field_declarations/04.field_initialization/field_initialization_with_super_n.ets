@@ -17,8 +17,8 @@ limitations under the License.
 desc: >-
     If the instance field initializer expression uses super directly, then a compile-time warning occurs.
 expected_out:
-  - "Warning W0010: The instance field initializer expression cannot use the this."
-  - "Warning W0010: The instance field initializer expression cannot use the super."
+  - "Warning W0010: The field initializer uses 'this' before construction is complete."
+  - "Warning W0010: The field initializer uses 'super' before construction is complete."
 ---*/
 
 class A {

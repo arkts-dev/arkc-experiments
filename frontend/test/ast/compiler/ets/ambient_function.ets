@@ -22,6 +22,6 @@ function local(): void {
     /* @@ local_decl */declare const n: int;
 }
 
-/* @@@ local_decl Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ func Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ class Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ local_decl Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
+/* @@@ func Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */
+/* @@@ class Error Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file. */

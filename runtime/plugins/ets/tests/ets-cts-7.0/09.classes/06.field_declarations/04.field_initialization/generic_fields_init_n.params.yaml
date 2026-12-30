@@ -20,7 +20,7 @@ cases:
       let a = new A<string>
       arktest.assertEQ(a.value, "invalid init", "this avoids compiler optimization")
     exp_out: |-
-      "Semantic error ESE0280: Property 'value' might not have been initialized."
+      "Semantic error ESE0280: Field 'value' is not initialized."
 
   # constrained by type having default
   - decl: |-
@@ -31,7 +31,7 @@ cases:
       let a = new A<double>
       arktest.assertEQ(a.value, 0, "this avoids compiler optimization")
     exp_out: |-
-      "Semantic error ESE0280: Property 'value' might not have been initialized."
+      "Semantic error ESE0280: Field 'value' is not initialized."
 
   # default type having default value - implicitly used
   - decl: |-
@@ -42,7 +42,7 @@ cases:
       let a = new A
       arktest.assertEQ(a.value, 0, "this avoids compiler optimization")
     exp_out: |-
-      "Semantic error ESE0280: Property 'value' might not have been initialized."
+      "Semantic error ESE0280: Field 'value' is not initialized."
 
   # default type having default value - explicitly used
   - decl: |-
@@ -53,7 +53,7 @@ cases:
       let a = new A<number>
       arktest.assertEQ(a.value, 0, "this avoids compiler optimization")
     exp_out: |-
-      "Semantic error ESE0280: Property 'value' might not have been initialized."
+      "Semantic error ESE0280: Field 'value' is not initialized."
 
   # default type having default value - overridden
   - decl: |-
@@ -64,4 +64,4 @@ cases:
       let a = new A<string>
       arktest.assertEQ(a.value, "invalid init", "this avoids compiler optimization")
     exp_out: |-
-      "Semantic error ESE0280: Property 'value' might not have been initialized."
+      "Semantic error ESE0280: Field 'value' is not initialized."

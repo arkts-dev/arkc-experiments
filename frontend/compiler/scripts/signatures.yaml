@@ -151,8 +151,6 @@ defines:
     ref: CLASS_INITIALIZE_METHOD
   - name: 'constructor'
     ref: CONSTRUCTOR_NAME
-  - name: 'delete'
-    ref: DELETE
   - name: 'InvalidStoreAccessError'
     ref: INVALID_STOREACCESS_ERROR
   - name: 'awaitSync'

@@ -33,28 +33,28 @@ function main(){
     let xint2:int = -0x80000001
 }
 
-/* @@? 17:14 Error Syntax error ESY0262: Number is too large. */
+/* @@? 17:14 Error Syntax error ESY0262: This numeric literal is too large. */
 /* @@? 17:31 Error Syntax error ESY0227: Unexpected token '0'. */
-/* @@? 18:14 Error Syntax error ESY0249: Invalid number. */
-/* @@? 19:14 Error Syntax error ESY0262: Number is too large. */
+/* @@? 18:14 Error Syntax error ESY0249: Cannot represent this numeric literal. */
+/* @@? 19:14 Error Syntax error ESY0262: This numeric literal is too large. */
 /* @@? 19:37 Error Syntax error ESY0227: Unexpected token '0'. */
-/* @@? 20:14 Error Syntax error ESY0262: Number is too large. */
+/* @@? 20:14 Error Syntax error ESY0262: This numeric literal is too large. */
 /* @@? 20:79 Error Syntax error ESY0227: Unexpected token '0'. */
-/* @@? 22:15 Error Syntax error ESY0262: Number is too large. */
+/* @@? 22:15 Error Syntax error ESY0262: This numeric literal is too large. */
 /* @@? 22:32 Error Syntax error ESY0227: Unexpected token '1'. */
-/* @@? 23:15 Error Syntax error ESY0249: Invalid number. */
-/* @@? 24:15 Error Syntax error ESY0262: Number is too large. */
+/* @@? 23:15 Error Syntax error ESY0249: Cannot represent this numeric literal. */
+/* @@? 24:15 Error Syntax error ESY0262: This numeric literal is too large. */
 /* @@? 24:38 Error Syntax error ESY0227: Unexpected token '1'. */
-/* @@? 25:15 Error Syntax error ESY0262: Number is too large. */
+/* @@? 25:15 Error Syntax error ESY0262: This numeric literal is too large. */
 /* @@? 25:80 Error Syntax error ESY0227: Unexpected token '1'. */
-/* @@? 27:15 Error Syntax error ESY0262: Number is too large. */
+/* @@? 27:15 Error Syntax error ESY0262: This numeric literal is too large. */
 /* @@? 27:32 Error Syntax error ESY0227: Unexpected token '1'. */
-/* @@? 28:16 Error Syntax error ESY0249: Invalid number. */
-/* @@? 29:16 Error Syntax error ESY0262: Number is too large. */
+/* @@? 28:16 Error Syntax error ESY0249: Cannot represent this numeric literal. */
+/* @@? 29:16 Error Syntax error ESY0262: This numeric literal is too large. */
 /* @@? 29:39 Error Syntax error ESY0227: Unexpected token '1'. */
-/* @@? 30:16 Error Syntax error ESY0262: Number is too large. */
+/* @@? 30:16 Error Syntax error ESY0262: This numeric literal is too large. */
 /* @@? 30:81 Error Syntax error ESY0227: Unexpected token '1'. */
-/* @@? 32:15 Error Semantic error ESE0345: Value is out of range */
-/* @@? 32:21 Error Semantic error ESE0318: Type 'Long' cannot be assigned to type 'Int' */
-/* @@? 33:15 Error Semantic error ESE0345: Value is out of range */
-/* @@? 33:21 Error Semantic error ESE0318: Type 'Long' cannot be assigned to type 'Int' */
+/* @@? 32:15 Error Semantic error ESE0345: This constant cannot be represented exactly in the target type. */
+/* @@? 32:21 Error Semantic error ESE0318: Type 'Long' is not assignable to type 'Int'. */
+/* @@? 33:15 Error Semantic error ESE0345: This constant cannot be represented exactly in the target type. */
+/* @@? 33:21 Error Semantic error ESE0318: Type 'Long' is not assignable to type 'Int'. */

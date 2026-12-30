@@ -125,8 +125,9 @@ static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, Object
         auto *target = initializer != nullptr ? initializer->Params()[index]->TsType() : args[index];
         checker->Expect(argument, target);
         Type *source = checker->Analyzer().CheckNode(argument);
-        AssignmentContext(relation, argument, source, target, argument->Start(),
-                          {{diagnostic::TYPE_MISMATCH_AT_IDX, {source, target, index + 1}}});
+        AssignmentContext(
+            relation, argument, source, target, argument->Start(),
+            {{diagnostic::POSITIONAL_TYPE_MISMATCH, {index == 0 ? "Map key" : "Map value", source, target}}});
     };
     for (auto *entry : expr->Properties()) {
         if (entry->IsProperty()) {
@@ -156,7 +157,8 @@ static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, Object
         const auto &from = source->AsObjectType()->TypeArguments();
         for (size_t i = 0; i < args.size(); ++i) {
             if (!relation->IsAssignableTo(from[i], args[i])) {
-                checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {from[i], args[i], i + 1}, entry->Start());
+                checker->LogError(diagnostic::POSITIONAL_TYPE_MISMATCH,
+                                  {i == 0 ? "Map key" : "Map value", from[i], args[i]}, entry->Start());
             }
         }
     }
@@ -268,7 +270,8 @@ static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::Obje
 
     // If we reach here, objType is a class. It must have a parameterless constructor
     if (!HasParameterlessConstructor(objType, checker, expr)) {
-        expr->SetTsType(checker->TypeError(expr, diagnostic::NO_PARAMLESS_CTOR, {objType->Name()}, expr->Start()));
+        expr->SetTsType(
+            checker->TypeError(expr, diagnostic::NO_OBJECT_LITERAL_CONSTRUCTOR, {objType->Name()}, expr->Start()));
         return expr->TsType();
     }
 
@@ -336,7 +339,7 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
     }
 
     if (matchingObjectTypes.empty()) {
-        checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {preferredType}, expr->Start());
+        checker->LogError(diagnostic::INVALID_OBJECT_LITERAL_TARGET, {preferredType}, expr->Start());
         return checker->GlobalTypeError();
     }
 
@@ -363,7 +366,7 @@ Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr)
 
     auto *expected = checker->ExpectedType(expr);
     if (expected == nullptr) {
-        checker->LogError(diagnostic::CLASS_COMPOSITE_UNKNOWN_TYPE, {}, expr->Start());
+        checker->LogError(diagnostic::MISSING_OBJECT_LITERAL_TARGET, {}, expr->Start());
         return expr->SetTsType(checker->GlobalTypeError());
     }
     if (expected->IsTypeAliasType()) {
@@ -376,7 +379,7 @@ Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr)
     } else if (expected != nullptr && expected->IsObjectType()) {
         tsType = CheckObjectExprBaseOnObjectType(checker, expr, expected->AsObjectType());
     } else if (expected != nullptr && !expected->IsTypeError()) {
-        checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {expected}, expr->Start());
+        checker->LogError(diagnostic::INVALID_OBJECT_LITERAL_TARGET, {expected}, expr->Start());
     }
     expr->SetTsType(tsType);
     return tsType;
@@ -445,7 +448,7 @@ static std::optional<util::StringView> GetNameForProperty(Checker *checker, ir::
     auto name = GetPropertyNameFromKey(key);
     if (!name.has_value()) {
         if (!key->IsIdentifier()) {
-            checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_KEY, {}, propExpr->Start());
+            checker->LogError(diagnostic::INVALID_OBJECT_LITERAL_KEY, {}, propExpr->Start());
         }
         propExpr->SetTsType(checker->GlobalTypeError());
     }
@@ -463,7 +466,7 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
         return false;
     }
     if (!valueType->IsArrowType()) {
-        checker->LogError(diagnostic::PROP_INCOMPAT, {valueType, propertyType, propertyName}, value->Start());
+        checker->LogError(diagnostic::PROPERTY_TYPE_MISMATCH, {valueType, propertyType, propertyName}, value->Start());
         return false;
     }
 
@@ -486,7 +489,7 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
     if (methodType.empty()) {
         methodType = TypePrinter::ToString(propertyType);
     }
-    checker->LogError(diagnostic::PROP_INCOMPAT,
+    checker->LogError(diagnostic::PROPERTY_TYPE_MISMATCH,
                       {checker::TypePrinter::ToString(sourceSignature), methodType, propertyName}, value->Start());
 
     return false;
@@ -534,7 +537,7 @@ static bool ReportReadonlyClassPropertyAssignmentIfNeeded(Checker *const checker
         return false;
     }
 
-    checker->LogError(diagnostic::FIELD_ASSIGN_TO_READONLY, {lv->Name()}, propExpr->Start());
+    checker->LogError(diagnostic::ASSIGN_TO_READONLY_FIELD, {lv->Name()}, propExpr->Start());
     propExpr->SetTsType(checker->GlobalTypeError());
     return true;
 }
@@ -547,7 +550,7 @@ static bool ReportObjectLiteralMethodRedefinitionIfNeeded(Checker *const checker
         return false;
     }
 
-    checker->LogError(diagnostic::OBJECT_LITERAL_METHOD_KEY, {}, propExpr->Start());
+    checker->LogError(diagnostic::METHOD_OVERRIDE_IN_OBJECT_LITERAL, {}, propExpr->Start());
     propExpr->SetTsType(checker->GlobalTypeError());
     return true;
 }
@@ -569,7 +572,7 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
     if (Checker::IsVariableGetterSetter(lv)) {
         auto *method = lv->TsType()->AsMethodType();
         if (!method->HasSetter() && !objectType->HasObjectFlag(ObjectFlags::INTERFACE)) {
-            checker->LogError(diagnostic::FIELD_ASSIGN_TO_READONLY, {pname}, propExpr->Start());
+            checker->LogError(diagnostic::ASSIGN_TO_READONLY_FIELD, {pname}, propExpr->Start());
             propExpr->SetTsType(checker->GlobalTypeError());
             return false;
         }
@@ -604,7 +607,7 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
     bool assignable;
     if (!propType->IsMethodType()) {
         assignable = checker::AssignmentContext(checker->Relation(), value, valueType, propType, value->Start(),
-                                                {{diagnostic::PROP_INCOMPAT, {valueType, propType, pname}}})
+                                                {{diagnostic::PROPERTY_TYPE_MISMATCH, {valueType, propType, pname}}})
                          // CC-OFFNXT(G.FMT.06-CPP) project code style
                          .IsAssignable();
     } else {
@@ -695,7 +698,7 @@ static void CheckObjectExprPropsHelper(Checker *checker, ir::ObjectExpression co
     std::unordered_set<util::StringView> initialized;
     for (ir::Expression *propExpr : expr->Properties()) {
         if (!propExpr->IsProperty()) {
-            checker->LogError(diagnostic::OBJECT_LITERAL_NOT_KV, {}, expr->Start());
+            checker->LogError(diagnostic::INVALID_OBJECT_LITERAL_ENTRY, {}, expr->Start());
             propExpr->SetTsType(checker->GlobalTypeError());
             continue;
         }
@@ -707,7 +710,8 @@ static void CheckObjectExprPropsHelper(Checker *checker, ir::ObjectExpression co
 
         varbinder::LocalVariable *lv = objType->GetProperty(checker, *propertyName, searchFlags, propExpr);
         if (lv == nullptr) {
-            checker->LogError(diagnostic::UNDEFINED_PROPERTY, {objType->Name(), *propertyName}, propExpr->Start());
+            checker->LogError(diagnostic::UNKNOWN_OBJECT_LITERAL_PROPERTY, {objType->Name(), *propertyName},
+                              propExpr->Start());
             propExpr->SetTsType(checker->GlobalTypeError());
             continue;
         }
@@ -715,7 +719,7 @@ static void CheckObjectExprPropsHelper(Checker *checker, ir::ObjectExpression co
         // field, has only one initializer.
         if (!initialized.insert(*propertyName).second &&
             (!checker->GetTypeOfVariable(lv)->IsMethodType() || lv->TsType()->AsMethodType()->IsAccessor())) {
-            checker->LogError(diagnostic::OBJ_LIT_PROPERTY_REDECLARATION, {}, propExpr->Start());
+            checker->LogError(diagnostic::DUPLICATE_OBJECT_LITERAL_PROPERTY, {}, propExpr->Start());
         }
         // The property is present in the literal, so it must not be reported as "missing required" later.
         properties.erase(*propertyName);
@@ -739,12 +743,12 @@ static void CheckObjectExprPropsHelper(Checker *checker, ir::ObjectExpression co
                 continue;
             }
             if (VisibleParametersIdentical(checker->Relation(), other.signature, body)) {
-                checker->LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {propertyName->Utf8()}, propExpr->Start());
+                checker->LogError(diagnostic::DUPLICATE_SOURCE_SIGNATURE, {propertyName->Utf8()}, propExpr->Start());
                 break;
             }
             if (other.signature->Kind() == body->Kind() &&
                 RuntimeSignatureParametersIdentical(RuntimeSignature(other.signature), RuntimeSignature(body))) {
-                checker->LogError(diagnostic::FUNCTION_REDECL_BY_ASM_SIG, {propertyName->Utf8()}, propExpr->Start());
+                checker->LogError(diagnostic::DUPLICATE_RUNTIME_SIGNATURE, {propertyName->Utf8()}, propExpr->Start());
                 break;
             }
         }
@@ -758,7 +762,8 @@ static void CheckObjectExprProps(Checker *checker, const ir::ObjectExpression *e
 {
     checker::ObjectType *objType = objectTypeForProperties;
     if (objType->IsGlobalObjectType() && !expr->Properties().empty()) {
-        checker->LogError(diagnostic::ERROR_ARKTS_NO_UNTYPED_OBJ_LITERALS, expr->Start());
+        checker->LogError(diagnostic::NONEMPTY_LITERAL_FOR_OBJECT, expr->Start());
+        return;
     }
 
     std::unordered_map<util::StringView, ObjectType *> propertyWithNonOptionalType;
@@ -780,10 +785,10 @@ static void CheckObjectExprProps(Checker *checker, const ir::ObjectExpression *e
 
     for (const auto &[propName, ownerType] : propertyWithNonOptionalType) {
         if (objType == ownerType) {
-            checker->LogError(diagnostic::OBJECT_LITERAL_NON_OPTIONAL_PROP_LOST, {propName, objType}, expr->Start());
+            checker->LogError(diagnostic::OBJECT_LITERAL_MISSING_PROPERTY, {propName, objType}, expr->Start());
         } else {
-            checker->LogError(diagnostic::OBJECT_LITERAL_NON_OPTIONAL_PROP_OF_SUPER_LOST,
-                              {propName, ownerType, objType}, expr->Start());
+            checker->LogError(diagnostic::OBJECT_LITERAL_MISSING_INHERITED_PROPERTY, {propName, ownerType, objType},
+                              expr->Start());
         }
     }
 }

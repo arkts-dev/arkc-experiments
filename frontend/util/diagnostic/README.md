@@ -30,6 +30,21 @@ the source signatures are distinct. That case is `EP0001`. `EP0002` reports a
 plugin failure without an earlier error. `EP0003` carries a plugin's rejection
 of a source function or call, at that function or call.
 
+## Names and wording
+
+Name the C++ constant after the rule it reports. Reuse it when the same
+rule is checked in another phase. Keep the numeric ID and warning suppression
+name stable when editing the text. Retire a redundant ID in the graveyard.
+
+Write a complete sentence in ArkTS terms. Quote names, types and tokens.
+Identify the operation that failed and, when known, give the actual and
+expected types. Use one-based argument numbers and zero-based array indices.
+Report an inaccessible member without revealing private declarations.
+Suggest a change only if it is legal in the reported context.
+
+Test the rendered message at its source position. Check that recovery
+does not report the same mistake again or hide an independent error.
+
 ## Source locations
 
 The CLI prints a basename when it identifies a single file in the report.

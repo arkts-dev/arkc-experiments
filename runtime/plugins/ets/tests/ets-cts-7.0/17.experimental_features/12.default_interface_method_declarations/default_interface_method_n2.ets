@@ -16,7 +16,7 @@
 /*---
 desc: A default method in an interface body may explicitly be declared private.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0208: 'getHorsePower' is an instance property of 'Vehicle'"
+expected_out: "Semantic error ESE0208: 'getHorsePower' is an instance member of 'Vehicle'."
 ---*/
 
 interface Vehicle {

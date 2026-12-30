@@ -19,21 +19,21 @@ cases:
           let b: int[] = [1, 2, 3]
           let ro: readonly int[] = [...b]
           ro[1] = 1
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
     - use: |-
           // readonly array spread to readonly - cannot modify
           let a: readonly number[] = [1.0, 2.0, 3.0]
           let ro: readonly number[] = [...a]
           ro[0] = 25.0
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
     - use: |-
           // Mutable array spread to readonly with elements - cannot modify
           let b: string[] = ["a", "b"]
           let ro: readonly string[] = ["x", ...b, "y"]
           ro[2] = "modified"
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
 # Cannot modify readonly rest parameters
     - decl: |-
@@ -43,7 +43,7 @@ cases:
       use: |-
           let b: int[] = [1, 2, 3]
           foo(...b)
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
     - decl: |-
           function foo(...p_ro: readonly number[]) {
@@ -52,7 +52,7 @@ cases:
       use: |-
           let a: readonly number[] = [1.0, 2.0]
           foo(...a)
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
     - decl: |-
           function foo(...p_ro: readonly string[]) {
@@ -62,7 +62,7 @@ cases:
           let a: string[] = ["a", "b", "c"]
           let b: string[] = ["d", "e"]
           foo(...a, ...b)
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
 # Cannot modify readonly FixedArray
     - use: |-
@@ -70,14 +70,14 @@ cases:
           let b: FixedArray<int> = [1, 2, 3]
           let ro: readonly FixedArray<int> = [...b]
           ro[0] = 25
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
     - use: |-
           // readonly FixedArray spread to readonly - cannot modify
           let a: readonly FixedArray<number> = [1.0, 2.0, 3.0]
           let ro: readonly FixedArray<number> = [...a]
           ro[1] = 25.0
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
 # Cannot modify readonly tuple
     - use: |-
@@ -85,14 +85,14 @@ cases:
           let b: [int, int] = [1, 2]
           let ro: readonly [int, int] = [...b]
           ro[0] = 25
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
     - use: |-
           // readonly tuple spread to readonly - cannot modify
           let a: readonly [string, string] = ["a", "b"]
           let ro: readonly [string, string] = [...a]
           ro[1] = "modified"
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
 # Cannot modify readonly with value types
     - use: |-
@@ -100,21 +100,21 @@ cases:
           let b: byte[] = [1 as byte, 2 as byte]
           let ro: readonly byte[] = [...b]
           ro[0] = 25 as byte
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
     - use: |-
           // long array spread to readonly - cannot modify
           let b: long[] = [100 as long, 200 as long]
           let ro: readonly long[] = [...b]
           ro[1] = 259 as long
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
     - use: |-
           // char array spread to readonly - cannot modify
           let b: char[] = [c'a', c'b', c'c']
           let ro: readonly char[] = [...b]
           ro[0] = c'Z'
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'
 
 # Function with readonly return - cannot modify return value
     - decl: |-
@@ -124,4 +124,4 @@ cases:
       use: |-
           let result = foo(1, 2, 3)
           result[0] = 25
-      expected: 'Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter'
+      expected: 'Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.'

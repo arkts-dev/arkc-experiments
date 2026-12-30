@@ -23,4 +23,4 @@ namespace NS {
     }
 }
 
-/* @@@ label Error Syntax error ESY0034: Only one static block is allowed in one namespace or class. */
+/* @@@ label Error Syntax error ESY0034: A namespace or class can have only one static block. */

@@ -19,7 +19,7 @@ desc: >-
     if the identifier does not name an accessible member field (see Accessible) in type C
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0065: type Friend has no property named nick
+    Semantic error ESE0065: Type 'Friend' has no property named 'nick'.
 ---*/
 
 class Friend {

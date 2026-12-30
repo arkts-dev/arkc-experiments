@@ -37,6 +37,6 @@ function overwritten(value: Item | undefined): int {
 }
 function main(): void {}
 
-/* @@? 18:35 Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@? 29:12 Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@? 36:12 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 18:35 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@? 29:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@? 36:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

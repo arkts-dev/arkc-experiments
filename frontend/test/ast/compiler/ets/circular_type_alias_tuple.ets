@@ -25,12 +25,12 @@ type K = string | (() => K)
 type L<T> = T
 type M = L<M>
 
-/* @@? 16:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 17:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 18:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 19:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 20:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 22:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 23:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 24:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 26:1 Error Semantic error ESE0311: Circular type alias reference */
+/* @@? 16:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 17:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 18:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 19:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 20:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 22:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 23:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 24:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 26:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */

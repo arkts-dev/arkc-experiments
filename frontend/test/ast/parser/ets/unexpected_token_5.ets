@@ -15,4 +15,4 @@
 
 import * as /* @@ label */~/* @@ label1 */path /* @@ label2 */from /* @@ label3 */'node:path';
 
-/* @@@ label Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@@ label Error Syntax error ESY0112: Expected an identifier. */

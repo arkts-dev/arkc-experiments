@@ -22,6 +22,6 @@ function compare(c: char, n: int, x: Any) {
     const silent = n == c;
 }
 
-/* @@@ direct Warning Warning W378312: This test is always false. */
-/* @@@ reversed Warning Warning W378312: This test is always true. */
-/* @@@ literal Warning Warning W378312: This test is always false. */
+/* @@@ direct Warning Warning W378312: This condition is always false. */
+/* @@@ reversed Warning Warning W378312: This condition is always true. */
+/* @@@ literal Warning Warning W378312: This condition is always false. */

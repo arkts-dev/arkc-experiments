@@ -21,5 +21,5 @@ function main(): void {
    gf("abc" as String, (x: String): Int => { return x=="TEST"?0:1})
 }
 
-/* @@@ label Error Syntax error ESY0133: Default value is allowed only for optional parameters. */
-/* @@? 21:24 Error Semantic error ESE0046: Type '((p1: String) => Int)' is not compatible with type '((p1?: String|undefined) => Int)' at index 2 */
+/* @@@ label Error Syntax error ESY0133: A function type cannot specify a default parameter value. */
+/* @@? 21:24 Error Semantic error ESE0046: Argument 2 has type '((p1: String) => Int)'. Expected '((p1?: String|undefined) => Int)'. */

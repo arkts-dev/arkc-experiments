@@ -21,4 +21,4 @@ function main() {
 }
 
 
-/* @@? 20:10 Error Semantic error ESE0087: Property 'bar' does not exist on type 'export' */
+/* @@? 20:10 Error Semantic error ESE0087: Property 'bar' does not exist on type 'export'. */

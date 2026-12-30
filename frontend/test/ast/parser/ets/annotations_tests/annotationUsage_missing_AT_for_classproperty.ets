@@ -22,8 +22,8 @@ class A{
 }
 
 
-/* @@? 20:12 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 20:12 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 20:12 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 20:12 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 20:28 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 20:12 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 20:28 Error Syntax error ESY0038: A label must precede a loop. */
 /* @@? 20:31 Error Syntax error ESY0227: Unexpected token ')'. */

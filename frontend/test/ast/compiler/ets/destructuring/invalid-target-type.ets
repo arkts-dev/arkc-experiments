@@ -17,4 +17,4 @@ function main() {
   let [a,b,c] = "abc";
 }
 
-/* @@? 17:17 Error Semantic error ESE324680: Destructuring requires an array or tuple, got 'String'. */
+/* @@? 17:17 Error Semantic error ESE324680: Expected an array or tuple for destructuring, got 'String'. */

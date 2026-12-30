@@ -37,7 +37,7 @@ function labeledTest01(): int {
 }
 
 
-/* @@@ label Error Syntax error ESY0224: Identifier expected, got '^'. */
+/* @@@ label Error Syntax error ESY0224: Expected an identifier, got '^'. */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token '^'. */
 /* @@? 27:57 Error Syntax error ESY0227: Unexpected token 'label1'. */
-/* @@? 27:57 Error Semantic error ESE0143: Unresolved reference label1 */
+/* @@? 27:57 Error Semantic error ESE0143: Cannot resolve name 'label1'. */

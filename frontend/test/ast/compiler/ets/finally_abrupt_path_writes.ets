@@ -29,8 +29,8 @@ function breakRunsFinally(tag: string, flag: boolean): int {
     }
     return /* @@ breakExit */x.length;
 }
-/* @@@ finalInput Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ breakExit Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ finalInput Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ breakExit Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function throwRunsFinally(x: string | undefined, fail: boolean, problem: Error): void {
     if (x === undefined) { return; }
@@ -40,4 +40,4 @@ function throwRunsFinally(x: string | undefined, fail: boolean, problem: Error):
         /* @@ throwing */x.length;
     }
 }
-/* @@@ throwing Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ throwing Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

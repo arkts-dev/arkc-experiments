@@ -18,7 +18,7 @@ desc: >-
     If a module header has the declare modifier then the whole module is ambient.
     A compile-time error occurs if non-ambient declarations are present.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0331: An ambient context allows only declarations without implementations."
+expected_out: "Syntax error ESY0331: An ambient declaration cannot include an implementation."
 ---*/
 
 declare module "ambient_module"

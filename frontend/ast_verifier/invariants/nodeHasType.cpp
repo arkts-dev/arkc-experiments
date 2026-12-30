@@ -101,7 +101,7 @@ CheckResult NodeHasType::operator()(const ir::AstNode *ast)
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    AddCheckMessage("NULL_TS_TYPE", *ast);
+    AddCheckMessage("The node has no type.", *ast);
     return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
 }
 
@@ -118,7 +118,7 @@ CheckResult EnumHasCorrectType::operator()(const ir::AstNode *ast)
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    AddCheckMessage("ENUM_HAS_WRONG_TYPE", *ast);
+    AddCheckMessage("The enum type must be numeric or a string.", *ast);
     return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
 }
 

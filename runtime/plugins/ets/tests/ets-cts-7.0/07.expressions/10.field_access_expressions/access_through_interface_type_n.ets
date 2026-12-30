@@ -17,7 +17,7 @@ limitations under the License.
 desc: Access to field though interface type.
 assert: A field access expression cannot denote a package, class type, or interface type.
 tags: [negative,compile-only]
-expected_out: "Syntax error ESY0180: Interface member initialization is prohibited."
+expected_out: "Syntax error ESY0180: An interface member cannot have an initializer."
 ---*/
 
 interface A {

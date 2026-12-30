@@ -35,8 +35,8 @@ function main() {
     let ok: Outer = { inner: {} };
 }
 
-/* @@@ label1 Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ label2 Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ label3 Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ label4 Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ label5 Error Semantic error ESE4002: Cannot assign to a readonly field value */
+/* @@@ label1 Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ label2 Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ label3 Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ label4 Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */
+/* @@@ label5 Error Semantic error ESE4002: Cannot assign to readonly field 'value'. */

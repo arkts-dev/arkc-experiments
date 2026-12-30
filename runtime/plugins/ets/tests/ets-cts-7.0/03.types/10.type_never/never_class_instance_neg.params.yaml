@@ -17,73 +17,73 @@ types:
     - use: |-
           let x: never = new Object()
       stdout: |-
-          "Semantic error ESE0318: Type 'Object' cannot be assigned to type 'never'"
+          "Semantic error ESE0318: Type 'Object' is not assignable to type 'never'."
     #1
     - use: |-
           let x: never = new never()
       stdout: |-
-          "Semantic error ESE0290: Type 'never' is not constructible."
+          "Semantic error ESE0290: Cannot construct a value of type 'never'."
     #2
     - use: |-
           let x: never = null
       stdout: |-
-         "Semantic error ESE0318: Type 'null' cannot be assigned to type 'never'"
+         "Semantic error ESE0318: Type 'null' is not assignable to type 'never'."
     #3
     - use: |-
           let x: never = undefined
       stdout: |-
-          "Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'never'"
+          "Semantic error ESE0318: Type 'undefined' is not assignable to type 'never'."
     #4
     - use: |-
           let x: never = ((): never => { return never })()
       stdout: |-
-          "Semantic error ESE395839: Class cannot be used as an object."
+          "Semantic error ESE395839: A class cannot be used as a value."
     #5
     - use: |-
           let x: never[] = new never[10](never)
       stdout: |-
-          "Semantic error ESE0122: Class name can't be the argument of function or method."
+          "Semantic error ESE0122: Cannot pass a type name as an argument."
 
     #6
     - use: |-
           let x: never[] = [new never] as never[]
       stdout: |-
-          "Semantic error ESE0290: Type 'never' is not constructible."
+          "Semantic error ESE0290: Cannot construct a value of type 'never'."
     #7
     - use: |-
           let x: never[] = [null]
       stdout: |-
-          "Semantic error ESE0227: Array element at index 0 with type 'null' is not compatible with the target array element type 'never'"
+          "Semantic error ESE0227: Array element at index 0 has type 'null'. Expected 'never'."
     #8
     - use: |-
           let x: Array<never> = new Array<never>()
           x.push(null)
       stdout: |-
-          "Semantic error ESE0323: Type 'null' is not compatible with rest parameter type 'never' at index 1"
+          "Semantic error ESE0323: Argument 1 has type 'null'. Expected 'never' for the rest parameter."
     #9
     - use: |-
           let x: [number, never] = [1, null]
       stdout: |-
-          "Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 1"
+          "Semantic error ESE0057: The initializer at index 1 is incompatible with the corresponding tuple element type."
     #10
     - use: |-
           let x: Record<string, never> = { "abc": null }
       stdout: |-
-          "Semantic error ESE0046: Type 'null' is not compatible with type 'never' at index 2"
+          "Semantic error ESE0046: Argument 2 has type 'null'. Expected 'never'."
     #11
     - decl: |-
           class A extends never {}
       use: |-
           let x: A = new A()
       stdout: |-
-          "Semantic error ESE0176: The super type of 'A' class is not extensible."
+          "Semantic error ESE0176: The base type of 'A' cannot be extended."
     #12
     - decl: |-
           class A implements never {}
       use: |-
           let x: A = new A()
       stdout: |-
-          "Semantic error ESE0179: Interface expected here."
+          "Semantic error ESE0179: Expected an interface."
     #13
     - decl: |-
           interface I extends never {}
@@ -91,7 +91,7 @@ types:
       use: |-
           let x: I = new A()
       stdout: |-
-          "Semantic error ESE0179: Interface expected here."
+          "Semantic error ESE0179: Expected an interface."
     #14
     - decl: |-
           function foo(p: never): int {
@@ -100,11 +100,11 @@ types:
       use: |-
           let x: int = foo(null)
       stdout: |-
-          "Semantic error ESE0046: Type 'null' is not compatible with type 'never' at index 1"
+          "Semantic error ESE0046: Argument 1 has type 'null'. Expected 'never'."
     #15
     - decl: |-
         function never() {}
       use: |-
         never()
       stdout: |-
-        "Semantic error ESE0350: Class 'never' is already defined with different type."
+        "Semantic error ESE0350: Class 'never' conflicts with another kind of declaration."

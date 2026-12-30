@@ -18,7 +18,7 @@ desc: >-
         An explicit generic instantiation is a language construct, which provides a list of type arguments
         (see Type Arguments) that specify real types or type parameters to substitute corresponding type parameters of a generic.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE655063: Generic function foo requires explicit type arguments when used as a value."
+expected_out: "Semantic error ESE655063: Generic function 'foo' requires explicit type arguments when used as a value."
 ---*/
 
 // function arguments with tuple

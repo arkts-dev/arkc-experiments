@@ -22,4 +22,4 @@ class BClass extends AClass {
 }
 
 
-/* @@@ label Error Semantic error ESE0136: Method bar(): undefined in BClass not overriding any method */
+/* @@@ label Error Semantic error ESE0136: Method 'bar(): undefined' in 'BClass' does not override any method. */

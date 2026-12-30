@@ -1,1 +1,1 @@
-[used_type_param.ets:16:8] Warning W0009: Unused type parameter 'T' in type alias.
+[used_type_param.ets:16:8] Warning W0009: This type alias does not use type parameter 'T'.

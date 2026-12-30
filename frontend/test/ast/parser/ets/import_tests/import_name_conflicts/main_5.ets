@@ -19,4 +19,4 @@ import /* @@ label */* as b from "./imported_module_2.ets"
 function main() : void {}
 
 
-/* @@@ label Error Semantic error ESE0351: Variable 'b' has already been declared. */
+/* @@@ label Error Semantic error ESE0351: The name 'b' is already declared in this scope. */

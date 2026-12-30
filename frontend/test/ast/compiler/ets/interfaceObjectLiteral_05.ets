@@ -38,5 +38,5 @@ function main() {
 }
 
 // Every abstract overload requires an override-compatible implementation.
-/* @@? 36:11 Error Semantic error ESE381904: Object literal must implement method foo(): String from A. */
+/* @@? 36:11 Error Semantic error ESE381904: The object literal must implement method 'foo(): String' from 'A'. */
 /* @@? 17:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

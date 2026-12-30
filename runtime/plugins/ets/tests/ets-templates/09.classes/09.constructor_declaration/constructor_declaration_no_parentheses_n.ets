@@ -17,7 +17,7 @@
 desc: Bad class constructor syntax
 tags: [compile-only, negative]
 expected_out: |-
-    Syntax error ESY0228: Unexpected token, expected '('.
+    Syntax error ESY0228: Expected '('.
 ---*/
 
 

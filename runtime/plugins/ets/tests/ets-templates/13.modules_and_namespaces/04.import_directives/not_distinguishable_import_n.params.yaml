@@ -19,35 +19,35 @@ cases:
      import {foo} as A from "./modules/mod1"
      import * as A from "./modules/mod2"
    stdout: |-
-     "Syntax error ESY0228: Unexpected token, expected 'from'."
+     "Syntax error ESY0228: Expected 'from'."
  #1
  - doc: import all, same function names from different files
    decl: |-
      import * as A from "./modules/mod2"
      import * as A from "./modules/mod3"
    stdout: |-
-     "Semantic error ESE0351: Variable 'A' has already been declared."  
+     "Semantic error ESE0351: The name 'A' is already declared in this scope."
  #2
  - doc: import default
    decl: |-
      import * as A from "./modules/mod_def"
      import {default as A} from "./modules/mod_def1"
    stdout: |-
-     "Semantic error ESE0350: Function 'A' is already defined with different type."
+     "Semantic error ESE0350: Function 'A' conflicts with another kind of declaration."
  #3
  - doc: import default in a different order
    decl: |-
      import {default as A} from "./modules/mod_def1"
      import * as A from "./modules/mod_def"
    stdout: |-
-     "Semantic error ESE0350: Function 'A' is already defined with different type."
+     "Semantic error ESE0350: Function 'A' conflicts with another kind of declaration."
  #4
  - doc: ambient import same function
    decl: |-
      import foo from "./modules/mod1.d"
      import foo from "./modules/mod2.d"
    stdout: |-
-     "Semantic error ESE0358: Cannot find default imported element in the target"
+     "Semantic error ESE0358: The imported module has no default export."
  #5
  - doc: ambient import same function with selective binding
    decl: |-
@@ -55,4 +55,4 @@ cases:
      import {boo as A} from "./modules/mod3.d"
      A()
    stdout: |-
-     "Semantic error ESE503573: All overloaded functions must be declared in the same module or namespace scope." 
+     "Semantic error ESE503573: Overloads must be declared in the same module or namespace."

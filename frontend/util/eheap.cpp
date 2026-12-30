@@ -62,7 +62,7 @@ void EHeap::FinalizeEHeapSpace()
 
 [[noreturn]] __attribute__((noinline)) void EHeap::OOMAction()
 {
-    std::cerr << "es2panda heap is out of memory, aborting" << std::endl;
+    std::cerr << "The compiler ran out of heap memory." << std::endl;
     std::abort();
 }
 
@@ -70,7 +70,8 @@ void EHeap::FinalizeEHeapSpace()
 
 [[noreturn]] static void MappingFailureAction(char const *msg)
 {
-    std::cerr << msg << ", code=" << GetLastError() << std::endl;
+    const auto error = GetLastError();
+    std::cerr << msg << " (Windows error " << error << ")." << std::endl;
     std::abort();
 }
 
@@ -78,7 +79,7 @@ static void *ReserveMapping(size_t size)
 {
     void *mem = VirtualAlloc(nullptr, size, MEM_RESERVE, PAGE_READWRITE);
     if (mem == nullptr) {
-        MappingFailureAction("Failed to reserve heap mapping");
+        MappingFailureAction("Cannot reserve memory for the compiler heap");
     }
     return mem;
 }
@@ -86,7 +87,7 @@ static void *ReserveMapping(size_t size)
 static void CommitMapping(void *mem, size_t size)
 {
     if (UNLIKELY(VirtualAlloc(mem, size, MEM_COMMIT, PAGE_READWRITE) == nullptr)) {
-        MappingFailureAction("Failed to commit heap mapping");
+        MappingFailureAction("Cannot commit memory for the compiler heap");
     }
 }
 
@@ -109,7 +110,7 @@ static void *ReserveMapping(size_t size)
 {
     void *mem = mmap(nullptr, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
     if (mem == MAP_FAILED) {
-        MappingFailureAction("Failed to reserve heap mapping");
+        MappingFailureAction("Cannot reserve memory for the compiler heap");
     }
     return mem;
 }
@@ -117,7 +118,7 @@ static void *ReserveMapping(size_t size)
 static void CommitMapping(void *mem, size_t size)
 {
     if (UNLIKELY(mprotect(mem, size, PROT_READ | PROT_WRITE) < 0)) {
-        MappingFailureAction("Failed to commit heap mapping");
+        MappingFailureAction("Cannot commit memory for the compiler heap");
     }
 }
 
@@ -172,7 +173,7 @@ EHeap::EHeapSpace::~EHeapSpace()
 
 void EHeap::BrokenEHeapPointerAction(void const *ptr)
 {
-    std::cerr << "Broken es2panda heap pointer: " << ptr << std::endl;
+    std::cerr << "Internal compiler error. Invalid heap pointer " << ptr << "." << std::endl;
     ES2PANDA_UNREACHABLE();
 }
 

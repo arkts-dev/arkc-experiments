@@ -29,12 +29,12 @@ let unionType3: @Anno() @Anno() (@Anno @Anno Int | String)
 let unionType4: @Anno() @Anno() (@Anno @Anno Int | @Anno @Anno String)
 
 
-/* @@? 20:26 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 20:48 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 23:26 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 23:47 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 26:26 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 26:41 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 29:26 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 29:41 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
-/* @@? 29:59 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
+/* @@? 20:26 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 20:48 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 23:26 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 23:47 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 26:26 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 26:41 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 29:26 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 29:41 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */
+/* @@? 29:59 Error Semantic error ESE0041: Annotation 'Anno' is already present here. */

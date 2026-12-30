@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Constructors and class initializers are not members and are not inherited.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0192: Must call super constructor"
+expected_out: "Semantic error ESE0192: An explicit 'super' call is required."
 ---*/
 
 class CA {

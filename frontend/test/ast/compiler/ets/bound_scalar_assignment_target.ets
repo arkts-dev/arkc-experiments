@@ -17,4 +17,4 @@ function unknownTarget<T extends Long>(value: Int): T {
     return value;
 }
 
-/* @@? 17:12 Error Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'T' */
+/* @@? 17:12 Error Semantic error ESE0091: Cannot return a value of type 'Int' where 'T' is required. */

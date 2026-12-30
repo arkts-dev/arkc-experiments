@@ -17,7 +17,7 @@ limitations under the License.
 desc: Inheritance private method from superinterfaces.
 assert: A class does not inherit private or static methods from its superinterfaces.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0139: Signature foo(): Int is not visible here."
+expected_out: "Semantic error ESE0139: Signature 'foo(): Int' is not accessible here."
 ---*/
 
 interface A {

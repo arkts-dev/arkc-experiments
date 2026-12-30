@@ -18,7 +18,7 @@ cases:
     use: |-
       arktest.assertEQ(x, '1')
     expected: |-
-      'Syntax error ESY125125: Cannot initialize x in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''x'' in a declaration file.'
 
   - decl: |-
       A
@@ -26,55 +26,55 @@ cases:
       let x = new A
       arktest.assertEQ(x.a, 'a')
     expected: |-
-      'Syntax error ESY125125: Cannot initialize field in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''field'' in a declaration file.'
   - decl: |-
       a1
     use: |-
       arktest.assertEQ(a1, '1')
     expected: |-
-      'Syntax error ESY125125: Cannot initialize a1 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''a1'' in a declaration file.'
   - decl: |-
       b1
     use: |-
       arktest.assertEQ(b1, 1.0)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize b1 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''b1'' in a declaration file.'
   - decl: |-
       c1
     use: |-
       arktest.assertEQ(c1, c'a')
     expected: |-
-      'Syntax error ESY125125: Cannot initialize c1 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''c1'' in a declaration file.'
   - decl: |-
       d1
     use: |-
       arktest.assertEQ(d1[0], 0.0f)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize d1 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''d1'' in a declaration file.'
   - decl: |-
       e1
     use: |-
       arktest.assertEQ(e1[0], 1)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize e1 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''e1'' in a declaration file.'
   - decl: |-
       a2
     use: |-
       arktest.assertEQ(a2, 1)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize a2 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''a2'' in a declaration file.'
   - decl: |-
       b2
     use: |-
       arktest.assertEQ(b2, 1.0)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize b2 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''b2'' in a declaration file.'
   - decl: |-
       c2
     use: |-
       arktest.assertEQ(c2[0], '1.0')
     expected: |-
-      'Syntax error ESY125125: Cannot initialize c2 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''c2'' in a declaration file.'
 
 # attempting to use initialized ambient constants without typing
   - decl: |-
@@ -82,47 +82,47 @@ cases:
     use: |-
       arktest.assertEQ(QuestionOfAll1, 42)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize QuestionOfAll1 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''QuestionOfAll1'' in a declaration file.'
   - decl: |-
       QuestionOfAll2
     use: |-
       arktest.assertEQ(QuestionOfAll2, 0xBAD3)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize QuestionOfAll2 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''QuestionOfAll2'' in a declaration file.'
   - decl: |-
       BigLongLiteral
     use: |-
       arktest.assertEQ(BigLongLiteral, 9223372036854775807)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize BigLongLiteral in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''BigLongLiteral'' in a declaration file.'
   - decl: |-
       FloatConst1
     use: |-
       arktest.assertEQ(FloatConst1, 3.14f)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize FloatConst1 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''FloatConst1'' in a declaration file.'
   - decl: |-
       FloatConst2
     use: |-
       arktest.assertEQ(FloatConst2, 3.141592)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize FloatConst2 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''FloatConst2'' in a declaration file.'
   - decl: |-
       FloatConst3
     use: |-
       arktest.assertEQ(FloatConst3, 0.5)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize FloatConst3 in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''FloatConst3'' in a declaration file.'
   - decl: |-
       Hello
     use: |-
       arktest.assertEQ(Hello, "Hello")
     expected: |-
-      'Syntax error ESY125125: Cannot initialize Hello in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''Hello'' in a declaration file.'
   - decl: |-
       MultilineSentence
     use: |-
       arktest.assertEQ(MultilineSentence, `This is an example of multi-line string,
         which should be enclosed in backticks (\`)`)
     expected: |-
-      'Syntax error ESY125125: Cannot initialize MultilineSentence in a declaration file.'
+      'Syntax error ESY125125: Cannot initialize ''MultilineSentence'' in a declaration file.'

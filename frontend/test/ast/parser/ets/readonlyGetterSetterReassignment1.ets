@@ -36,4 +36,4 @@ function main() {
 }
 
 
-/* @@? 29:9 Error Semantic error ESE4002: Cannot assign to a readonly field a */
+/* @@? 29:9 Error Semantic error ESE4002: Cannot assign to readonly field 'a'. */

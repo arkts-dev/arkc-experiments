@@ -205,7 +205,7 @@ static Evaluation CompareValues(const ir::BinaryExpression *expr, const Value &l
          (std::holds_alternative<char16_t>(left) && std::holds_alternative<Number>(right)))) {
         return {op == Token::PUNCTUATOR_NOT_EQUAL || op == Token::PUNCTUATOR_NOT_STRICT_EQUAL};
     }
-    return {std::nullopt, &diagnostic::WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION};
+    return {std::nullopt, &diagnostic::INVALID_BINARY_CONSTANT_OPERANDS};
 }
 
 static Evaluation Binary(ArenaAllocator *allocator, const ir::BinaryExpression *expr, Span<const Value> args)
@@ -251,7 +251,7 @@ static Evaluation Binary(ArenaAllocator *allocator, const ir::BinaryExpression *
     if (expr->IsOrderedComparison() || expr->IsEquality()) {
         return CompareValues(expr, left, right);
     }
-    return {std::nullopt, &diagnostic::WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION};
+    return {std::nullopt, &diagnostic::INVALID_BINARY_CONSTANT_OPERANDS};
 }
 
 Evaluation Evaluate(ArenaAllocator *allocator, const ir::Expression *expr, Span<const Value> operands)
@@ -272,7 +272,7 @@ Evaluation Evaluate(ArenaAllocator *allocator, const ir::Expression *expr, Span<
         if (std::holds_alternative<BigInt>(operands[0])) {
             return {};
         }
-        return {std::nullopt, &diagnostic::WRONG_OPERAND_TYPE_FOR_UNARY_EXPRESSION};
+        return {std::nullopt, &diagnostic::INVALID_UNARY_CONSTANT_OPERAND};
     }
     if (expr->IsTemplateLiteral()) {
         return EvaluateString(allocator, expr->AsTemplateLiteral(), operands);

@@ -21,6 +21,6 @@ function foo() {
     E.A ** E.B
 }
 
-/* @@? 17:17 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@? 17:17 Error Syntax error ESY0229: Expected ',' or '}'. */
 /* @@? 18:1 Error Syntax error ESY0227: Unexpected token '}'. */
 /* @@? 21:5 Error Semantic error ESE295768: Exponentiation requires two numeric operands or two bigint operands. */

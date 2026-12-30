@@ -17,7 +17,7 @@ limitations under the License.
 desc: >-
     Attempt to call static protected method outside of a class lead to CTE
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0139: Signature foo(): Int is not visible here."
+expected_out: "Semantic error ESE0139: Signature 'foo(): Int' is not accessible here."
 ---*/
 
 class C {

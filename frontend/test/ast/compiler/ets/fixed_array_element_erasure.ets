@@ -29,7 +29,7 @@ const arrow = (): FixedArray<int> => [1, 2, 3];
 function fromUnknown(x: Any): FixedArray<long> { return /* @@ anyCast */x as FixedArray<long>; }
 function fromSlots(x: FixedArray<long | undefined>): FixedArray<long> { return /* @@ slotCast */x as FixedArray<long>; }
 function preserved(x: Any): FixedArray<long | undefined> { return x as FixedArray<long | undefined>; }
-/* @@@ boxed Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Boolean|undefined', got 'Boolean'. */
+/* @@@ boxed Error Semantic error ESE461884: Expected element type 'Boolean|undefined' for a 'FixedArray' without an initializer, got 'Boolean'. */
 /* @@@ generic Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
 /* @@@ anyCast Warning Warning W369037: Unchecked cast from 'Any' to 'FixedArray<Long>'. */
 /* @@@ slotCast Warning Warning W369037: Unchecked cast from 'FixedArray<(Long|undefined)>' to 'FixedArray<Long>'. */
@@ -59,7 +59,7 @@ function optionalCallback(xs: FixedArray<int | undefined>): void {
     forEach(/* @@ input */xs, (n: int | undefined) => {});
 }
 
-/* @@@ input Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'ValueArray<Char>' at index 1 */
+/* @@@ input Error Semantic error ESE0046: Argument 1 has type 'FixedArray<(Int|undefined)>'. Expected 'ValueArray<Char>'. */
 
 function invalidFill(): void {
     new FixedArray<string>(0, /* @@ wrongFill */"no");
@@ -70,7 +70,7 @@ function consume(x: FixedArray<Entry>): void {}
 function consume(x: Object): void {}
 function rejectedArgument(): void { consume(/* @@ unfilledArgument */new FixedArray<Entry>(1)); }
 
-/* @@@ unfilledArgument Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Entry|undefined', got 'Entry'. */
+/* @@@ unfilledArgument Error Semantic error ESE461884: Expected element type 'Entry|undefined' for a 'FixedArray' without an initializer, got 'Entry'. */
 
 function pack<T extends Object>(...values: FixedArray<T>): FixedArray<T> { return values; }
 function packed<T extends Object>(x: T, xs: FixedArray<T>): void {

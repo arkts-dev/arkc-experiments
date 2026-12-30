@@ -18,8 +18,8 @@ for (let i: int = 0; i < d?length/* @@ label */; ++i/* @@ label1 */) {
 }
 
 
-/* @@? 16:26 Error Semantic error ESE0143: Unresolved reference d */
-/* @@? 16:28 Error Semantic error ESE0143: Unresolved reference length */
-/* @@@ label Error Syntax error ESY0228: Unexpected token, expected ':'. */
+/* @@? 16:26 Error Semantic error ESE0143: Cannot resolve name 'd'. */
+/* @@? 16:28 Error Semantic error ESE0143: Cannot resolve name 'length'. */
+/* @@@ label Error Syntax error ESY0228: Expected ':'. */
 /* @@@ label1 Error Syntax error ESY0230: Expected ';', got ')'. */
-/* @@? 17:5 Error Semantic error ESE0143: Unresolved reference arr */
+/* @@? 17:5 Error Semantic error ESE0143: Cannot resolve name 'arr'. */

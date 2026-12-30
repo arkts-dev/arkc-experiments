@@ -18,4 +18,4 @@ class A {}
 export class B extends /* @@ label */A {}
 
 
-/* @@@ label Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'A' declared at export_class_extends_nonexported.ets:16:7. */
+/* @@@ label Error Semantic error ESE1236581: An exported declaration refers to the unexported type 'A' declared at export_class_extends_nonexported.ets:16:7. */

@@ -17,10 +17,10 @@
 desc: First simple sample from spec
 tags: [not-a-test, compile-only, negative]
 expected_out: |-
-    Syntax error ESY0316: Hard keyword 'class' cannot be used as identifier
-    Syntax error ESY0224: Identifier expected, got 'class'.
-    Syntax error ESY0316: Hard keyword 'abstract' cannot be used as identifier
-    Syntax error ESY0224: Identifier expected, got 'abstract'.
+    Syntax error ESY0316: The keyword 'class' cannot be used as an identifier.
+    Syntax error ESY0224: Expected an identifier, got 'class'.
+    Syntax error ESY0316: The keyword 'abstract' cannot be used as an identifier.
+    Syntax error ESY0224: Expected an identifier, got 'abstract'.
 ---*/
 
 export namespace A {

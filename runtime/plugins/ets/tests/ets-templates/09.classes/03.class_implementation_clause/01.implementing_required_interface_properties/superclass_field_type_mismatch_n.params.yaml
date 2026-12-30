@@ -22,7 +22,7 @@ cases:
       }
       class C extends B implements I {
       }
-    expected_out: "Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'n'"
+    expected_out: "Semantic error ESE0319: Type 'String' is not assignable to type 'Double' for property 'n'."
     doc: superclass field type string conflicts with interface property type number
 
   - decl: |-
@@ -34,7 +34,7 @@ cases:
       }
       class C extends B implements I {
       }
-    expected_out: "Semantic error ESE0319: Type 'Boolean' is not compatible with type 'Int' at property 'n'"
+    expected_out: "Semantic error ESE0319: Type 'Boolean' is not assignable to type 'Int' for property 'n'."
     doc: superclass field type boolean conflicts with interface property type int
 
   - decl: |-
@@ -46,5 +46,5 @@ cases:
       }
       class C extends B implements I {
       }
-    expected_out: "Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'n'"
+    expected_out: "Semantic error ESE0319: Type 'String' is not assignable to type 'Double' for property 'n'."
     doc: superclass field type string conflicts with readonly interface property type number

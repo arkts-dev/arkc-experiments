@@ -18,4 +18,4 @@ function foo(): void {}
 
 export default /* @@ label */{myFunc as default, foo as default}
 
-/* @@? 19:1 Error Syntax error ESY0005: export default is not allowed to export multiple specifiers. */
+/* @@? 19:1 Error Syntax error ESY0005: A default export must name a single binding. */

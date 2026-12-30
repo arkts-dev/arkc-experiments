@@ -79,7 +79,7 @@ static checker::Type *HandleArrayType(checker::Checker *checker, ir::TypeReferen
     }
 
     if (isValueArray && !checker->MaybeUnboxType(elementType)->IsPrimitiveType()) {
-        checker->LogError(diagnostic::VALUE_ARRAY_PRIMITIVE_REQUIRED, {}, ref->Start());
+        checker->LogError(diagnostic::INVALID_VALUE_ARRAY_ELEMENT_TYPE, {}, ref->Start());
         return checker->GlobalTypeError();
     }
 
@@ -109,7 +109,7 @@ static Type *CheckPredefinedBuiltinTypes(Checker *checker, ir::TypeReferencePart
     auto const name = ident->Name();
     if (auto *type = NonGenericBuiltin(checker, name); type != nullptr) {
         if (ref->TypeParams() != nullptr) {
-            checker->LogError(diagnostic::NOT_GENERIC, {name}, ident->Start());
+            checker->LogError(diagnostic::NON_GENERIC_TYPE, {name}, ident->Start());
             return checker->GlobalTypeError();
         }
         return type;
@@ -121,7 +121,7 @@ static Type *CheckPredefinedBuiltinTypes(Checker *checker, ir::TypeReferencePart
         return nullptr;
     }
     if (ref->TypeParams() == nullptr || ref->TypeParams()->Params().size() != 1) {
-        checker->LogError(diagnostic::BUILTIN_TYPE_ARGUMENT, {name}, ident->Start());
+        checker->LogError(diagnostic::BUILTIN_TYPE_ARGUMENT_COUNT, {name}, ident->Start());
         return checker->GlobalTypeError();
     }
     if (isArray) {
@@ -174,7 +174,7 @@ static Type *ResolveInternalType(Checker *checker, ir::TypeReferencePart *node)
 
     if (variable != nullptr && variable->Declaration()->IsTypeAliasDecl()) {
         if (CheckTypeAliaLoop(node, variable)) {
-            checker->LogError(diagnostic::CYCLIC_ALIAS, {}, node->Start());
+            checker->LogError(diagnostic::CYCLIC_TYPE_ALIAS, {}, node->Start());
             return checker->GlobalTypeError();
         }
         return checker->HandleTypeAlias(name, node->TypeParams(),
@@ -304,7 +304,7 @@ static Type *ResolveNode(Checker *checker, ir::TypeReferencePart *node)
     }
 
     if (node->TypeParams() != nullptr && !baseType->IsTypeError()) {
-        checker->LogError(diagnostic::NOT_GENERIC, {baseType}, node->Start());
+        checker->LogError(diagnostic::NON_GENERIC_TYPE, {baseType}, node->Start());
         return node->SetTsType(checker->GlobalTypeError());
     }
 

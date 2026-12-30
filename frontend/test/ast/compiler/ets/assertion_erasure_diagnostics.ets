@@ -24,6 +24,6 @@ function literals(): boolean { return "a" == "b"; }
 /* @@@ parameter Warning Warning W369037: Unchecked cast from 'Object' to 'T'. */
 /* @@@ generic Warning Warning W369037: Unchecked cast from 'Object' to 'AssertionBox<String>'. */
 /* @@@ arrow Warning Warning W369037: Unchecked cast from 'Object' to '((p1: Int) => String)'. */
-/* @@? 22:40 Warning Warning W682544: Cast from 'String' to 'BigInt' always fails. */
-/* @@? 23:39 Warning Warning W378312: This test is always false. */
+/* @@? 22:40 Warning Warning W682544: A cast from 'String' to 'BigInt' always fails. */
+/* @@? 23:39 Warning Warning W378312: This condition is always false. */
 /* @@? 21:53 Warning Warning W816719: This cast has no effect. */

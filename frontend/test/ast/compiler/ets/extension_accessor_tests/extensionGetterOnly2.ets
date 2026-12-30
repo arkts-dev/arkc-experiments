@@ -34,7 +34,7 @@ new A().field++;
 ++new A().field;
 
 
-/* @@? 31:1 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */
-/* @@? 32:1 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */
-/* @@? 33:1 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */
-/* @@? 34:3 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */
+/* @@? 31:1 Error Semantic error ESE0046: Receiver has type 'A'. Expected 'B'. */
+/* @@? 32:1 Error Semantic error ESE0046: Receiver has type 'A'. Expected 'B'. */
+/* @@? 33:1 Error Semantic error ESE0046: Receiver has type 'A'. Expected 'B'. */
+/* @@? 34:3 Error Semantic error ESE0046: Receiver has type 'A'. Expected 'B'. */

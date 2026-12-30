@@ -19,9 +19,9 @@
 
 
 
-/* @@? 17:8 Error Syntax error ESY0025: Annotation can not have method as property. */
+/* @@? 17:8 Error Syntax error ESY0025: An annotation cannot declare a method. */
 /* @@? 17:5 Error Syntax error ESY1111: Missing type annotation for 'foo'. */
-/* @@? 17:8 Error Syntax error ESY0224: Identifier expected, got '('. */
-/* @@? 17:9 Error Syntax error ESY0224: Identifier expected, got ')'. */
-/* @@? 17:10 Error Syntax error ESY0224: Identifier expected, got '{'. */
+/* @@? 17:8 Error Syntax error ESY0224: Expected an identifier, got '('. */
+/* @@? 17:9 Error Syntax error ESY0224: Expected an identifier, got ')'. */
+/* @@? 17:10 Error Syntax error ESY0224: Expected an identifier, got '{'. */
 /* @@? 18:1 Error Syntax error ESY0227: Unexpected token '}'. */

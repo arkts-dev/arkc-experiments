@@ -18,11 +18,11 @@ cases:
           type PathTooMany<T> = T[]
       use: |-
           let x: PathTooMany<int, string> = []
-      expected_out: "Semantic error ESE0274: Expected at least 1 type arguments, but got 2."
+      expected_out: "Semantic error ESE0274: Expected 1 type argument for this type alias, got 2."
 
     - desc: two-parameter generic alias rejects too many type arguments
       defs: |-
           type PairArity<T, U> = [T, U]
       use: |-
           let x: PairArity<int, string, boolean> = [1, 'a']
-      expected_out: "Semantic error ESE0274: Expected at least 2 type arguments, but got 3."
+      expected_out: "Semantic error ESE0274: Expected 2 type arguments for this type alias, got 3."

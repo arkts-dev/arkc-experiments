@@ -22,4 +22,4 @@ export namespace NS {
 }
 
 
-/* @@@ label Error Semantic error ESE0143: Unresolved reference a */
+/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'a'. */

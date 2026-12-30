@@ -47,5 +47,5 @@ function xxx(this:A, id: int) {
 }
 
 
-/* @@@ label1 Error Semantic error ESE0081: The extension function 'sweetness1' has the same name with public method in class B */
-/* @@@ label2 Error Semantic error ESE0081: The extension function 'price' has the same name with public method in class B */
+/* @@@ label1 Error Semantic error ESE0081: Extension function 'sweetness1' conflicts with a public method of 'B'. */
+/* @@@ label2 Error Semantic error ESE0081: Extension function 'price' conflicts with a public method of 'B'. */

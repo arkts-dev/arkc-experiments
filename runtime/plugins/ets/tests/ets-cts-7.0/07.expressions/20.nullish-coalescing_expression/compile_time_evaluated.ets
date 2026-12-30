@@ -17,7 +17,7 @@
 desc: |-
     If an nullish-coalescing expression is known at compile time to always evaluate to the left-hand-side
     expression or to the right-hand-side expression at runtime, then a compile-time warning is issued.
-expected_out: ["Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value.", "Warning W1068706: result of the nullish-coalescing expression is equal to its right-hand-side expression value.", "Warning W1068706: result of the nullish-coalescing expression is equal to its right-hand-side expression value.", "Warning W1068706: result of the nullish-coalescing expression is equal to its right-hand-side expression value.", "Warning W1068706: result of the nullish-coalescing expression is equal to its right-hand-side expression value."]
+expected_out: ["Warning W971874: The '??' expression always evaluates to its left operand.", "Warning W1068706: The '??' expression always evaluates to its right operand.", "Warning W1068706: The '??' expression always evaluates to its right operand.", "Warning W1068706: The '??' expression always evaluates to its right operand.", "Warning W1068706: The '??' expression always evaluates to its right operand."]
 ---*/
 
 

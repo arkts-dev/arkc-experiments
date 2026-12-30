@@ -21,7 +21,7 @@ cases:
       let n: number = 1;
       let s: string = "a";
       [n,s] = [1.5];
-    expected_out: "Semantic error ESE1181350: Tuple has 1 elements, but this pattern needs 2."
+    expected_out: "Semantic error ESE1181350: The tuple has 1 elements. The pattern requires 2."
 
   - doc: "Destructuring Assignment - FixedArrays"
     decl: |-
@@ -31,7 +31,7 @@ cases:
     use: |-
       let str: string = "";
       [str] = fixed_array();
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'String'"
+    expected_out: "Semantic error ESE0318: Type 'Double' is not assignable to type 'String'."
 
   - doc: "Destructuring Assignment - Resizable Arrays"
     decl: |-
@@ -41,7 +41,7 @@ cases:
     use: |-
       let str: string = "";
       [str] = resizable_array();
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'String'"
+    expected_out: "Semantic error ESE0318: Type 'Double' is not assignable to type 'String'."
 
   - doc: |-
       >-
@@ -53,4 +53,4 @@ cases:
       let n1: number = 1;
       let n2: number = 2;
       [n1,n2] = tpl;
-    expected_out: "Semantic error ESE0318: Type 'String' cannot be assigned to type 'Double'"
+    expected_out: "Semantic error ESE0318: Type 'String' is not assignable to type 'Double'."

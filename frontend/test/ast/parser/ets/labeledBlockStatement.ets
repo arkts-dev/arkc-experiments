@@ -18,4 +18,4 @@ label1:/* @@ label */{}
 }
 
 
-/* @@@ label Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@@ label Error Syntax error ESY0038: A label must precede a loop. */

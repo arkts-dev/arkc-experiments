@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Creating an instance of interface type is not possible.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0275: A is an interface therefore cannot be instantiated."
+expected_out: "Semantic error ESE0275: Cannot instantiate interface 'A'."
 ---*/
 
 interface A {}

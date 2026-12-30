@@ -16,6 +16,6 @@
   interface A {
       (arg :string) string
   }
-/* @@? 17:7 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */
+/* @@? 17:7 Error Semantic error ESE0018: This declaration requires an explicit return type. */
 /* @@? 17:21 Error Syntax error ESY0227: Unexpected token 'string'. */
-/* @@? 18:3 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 18:3 Error Syntax error ESY0138: Expected a type. */

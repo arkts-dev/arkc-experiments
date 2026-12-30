@@ -19,7 +19,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0307: Overloaded method is used as value
+    Semantic error ESE0307: An overloaded function or method cannot be used as a value.
 ---*/
 
 function bar(p: string) {

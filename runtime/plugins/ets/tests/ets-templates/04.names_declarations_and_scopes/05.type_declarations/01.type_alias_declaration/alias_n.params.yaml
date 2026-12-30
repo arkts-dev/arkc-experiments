@@ -19,7 +19,7 @@ cases:
 
     - defs: |-
           type .X = Long;
-      expected_out: "Semantic error ESE395839: Class cannot be used as an object."
+      expected_out: "Semantic error ESE395839: A class cannot be used as a value."
 
     - defs: |-
           type null = byte;
@@ -37,58 +37,58 @@ cases:
           interface Weight {}
           class Body implements Weight {}
           type Weight = Double;
-      expected_out: "Semantic error ESE0351: Variable 'Weight' has already been declared."
+      expected_out: "Semantic error ESE0351: The name 'Weight' is already declared in this scope."
 
     - defs: |-
           type self = this;
-      expected_out: "Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions."
+      expected_out: "Syntax error ESY0044: The 'this' type is not allowed here."
 
     - defs: |-
           class A<T, V> {}
           type Box<T> = A<Boolean, T>;
       use: |-
           let v: Box<Int> = new A<Int, Int>();
-      expected_out: "Semantic error ESE0318: Type 'A<Int,Int>' cannot be assigned to type 'A<Boolean,Int>'"
+      expected_out: "Semantic error ESE0318: Type 'A<Int,Int>' is not assignable to type 'A<Boolean,Int>'."
 
     - defs: |-
           type E = E
-      expected_out: "Semantic error ESE0311: Circular type alias reference"
+      expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 
     - defs: |-
           type E = string | E
-      expected_out: "Semantic error ESE0311: Circular type alias reference"
+      expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 
     - defs: |-
           type A<T> = Array<A>
-      expected_out: "Semantic error ESE0155: Type alias declaration is generic, but too few type arguments were provided"
+      expected_out: "Semantic error ESE0155: Too few type arguments for this type alias."
 
     - defs: |-
           type A<T> = A<T>
-      expected_out: "Semantic error ESE0311: Circular type alias reference"
+      expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 
     - defs: |-
           type A = C
           type B = A
           type C = B
-      expected_out: "Semantic error ESE0311: Circular type alias reference"
+      expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 
     # recursive cases
     - defs: |-
           type RU = number | string | RU // TypeError: Circular type alias reference
       use: |-
           let v1: RU = 1.0
-      expected_out: "Semantic error ESE0311: Circular type alias reference"
+      expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 
     - defs: |-
           type RF = (p: RF) => RF
       use: |-
           let v1: RF = (p: RF): RF => { return p }
-      expected_out: "Semantic error ESE0311: Circular type alias reference"
+      expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 
     - defs: |-
         { class ClassNestedInBlock{} }
         type TAlias = ClassNestedInBlock;
-      expected_out: "Syntax error ESY0040: Illegal start of CLASS expression."
+      expected_out: "Syntax error ESY0040: Class declarations are not allowed here."
 
     - defs: |-
           enum Axis { X, Y, Z };
@@ -105,16 +105,16 @@ cases:
     - defs: |-
         @interface ClassAuthor {}
         type A = ClassAuthor
-      expected_out: "Semantic error ESE0159: Annotations cannot be used as a type."
+      expected_out: "Semantic error ESE0159: An annotation cannot be used as a type."
 
     - defs: |-
         @interface ClassAuthor {}
         type A = ClassAuthor | String
-      expected_out: "Semantic error ESE0159: Annotations cannot be used as a type."
+      expected_out: "Semantic error ESE0159: An annotation cannot be used as a type."
 
     - defs: |-
         type A = class MyClassDec {}
-      expected_out: "Syntax error ESY0138: Invalid Type."
+      expected_out: "Syntax error ESY0138: Expected a type."
 
     - defs: |-
         class AliasMe {}
@@ -130,7 +130,7 @@ cases:
         type A<T, U> = T | A<U, T>[]
       use: |-
         let xx: A<Boolean, String> = new A<Boolean, String>()  //CTE: TypeError: The union type is not constructible.
-      expected_out: "Semantic error ESE0300: The union type is not constructible."
+      expected_out: "Semantic error ESE0300: Cannot construct a value of this union type."
 
     - defs: |-
         final class FinitaLaComedia {}
@@ -144,14 +144,14 @@ cases:
         type Alias<T = FinitaLaComedia> = T
       use: |-
         let x: Alias<number> = '1'  //CTE: TypeError: Type '"1"' cannot be assigned to type 'Double'
-      expected_out: "Semantic error ESE0318: Type '\\\"1\\\"' cannot be assigned to type 'Double'"
+      expected_out: "Semantic error ESE0318: Type '\\\"1\\\"' is not assignable to type 'Double'."
 
     - defs: |-
         class FinitaLaComedia {}
         type Alias<T = FinitaLaComedia> = T
       use: |-
         let x: Alias = 1  //CTE: TypeError: Type 'Int' cannot be assigned to type 'FinitaLaComedia'
-      expected_out: "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'FinitaLaComedia'"
+      expected_out: "Semantic error ESE0318: Type 'Int' is not assignable to type 'FinitaLaComedia'."
 
     - defs: |-
         type Alias<T extends string> = T
@@ -183,21 +183,21 @@ cases:
         type TSStyleAlias<T> = { value: T } // SyntaxError: Using object literals to declare types in place is not supported
       use: |-
         let xx: TSStyleAlias<String>;
-      expected_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
+      expected_out: "Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface."
 
     - defs: |-
         class MC {}
         type TSStyleAlias = MC | { } // SyntaxError: Using object literals to declare types in place is not supported
       use: |-
         let xx: TSStyleAlias
-      expected_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
+      expected_out: "Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface."
 
     - defs: |-
         class MC {}
         type TSStyleAlias = MC | undefined | { } // SyntaxError: Using object literals to declare types in place is not supported
       use: |-
         let xx: TSStyleAlias
-      expected_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
+      expected_out: "Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface."
 
     - defs: |-
         type IsString<T> = T extends string ? true : false;
@@ -205,7 +205,7 @@ cases:
         type B = IsString<number>; // false
       use: |-
         let xx: IsString<string>;
-      expected_out: "Syntax error ESY234660: Conditional types are not supported."
+      expected_out: "Syntax error ESY234660: ArkTS does not support conditional types."
 
     - defs: |-
         interface Named { name: string; }        
@@ -213,54 +213,54 @@ cases:
         type Person = Named & Aged // SyntaxError: Intersection types are not supported
       use: |-
         let xx: Person;
-      expected_out: "Syntax error ESY145527: Intersection types are not supported."
+      expected_out: "Syntax error ESY145527: ArkTS does not support intersection types."
 
     - defs: |-
         type CustomReturnType<T> = T extends (...args: Any[]) => infer P ? P : Any
       use: |-
         let xx: CustomReturnType<Long>;
-      expected_out: "Syntax error ESY234660: Conditional types are not supported."
+      expected_out: "Syntax error ESY234660: ArkTS does not support conditional types."
 
     - defs: |-
         type CArrayType<T> = T extends (infer Item)[] ? Item : T
       use: |-
         let xx: CArrayType<Long>;
-      expected_out: "Syntax error ESY234660: Conditional types are not supported."
+      expected_out: "Syntax error ESY234660: ArkTS does not support conditional types."
 
     - defs: |-
         type CCT = [string, string, string?]
       use: |-
         let xx: CCT
-      expected_out: "Syntax error ESY771384: Optional tuple elements are not supported."
+      expected_out: "Syntax error ESY771384: ArkTS does not support optional tuple elements."
 
     - defs: |-
         type Rec<T extends string | number> = T | Rec<T>  // TypeError: Circular type alias reference
       use: |-
         let xx: Rec<String>
-      expected_out: "Semantic error ESE0311: Circular type alias reference"
+      expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 
     - defs: |-
         type NESA<X> = [X, ...X[]] // Syntax Error: Invalid Type
       use: |-
         let xx: NESA<String>
-      expected_out: "Syntax error ESY0138: Invalid Type."
+      expected_out: "Syntax error ESY0138: Expected a type."
 
     - defs: |-
         type ELP = | string  // Syntax Error: Invalid Type
       use: |-
         let xx: ELP
-      expected_out: "Syntax error ESY0138: Invalid Type."
+      expected_out: "Syntax error ESY0138: Expected a type."
 
     - defs: |-
         type C<T> = T
         type A = C<A>
       use: |-
         let aa: A
-      expected_out: "Semantic error ESE0311: Circular type alias reference"
+      expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 
     - defs: |-
         class TLX<T extends {}> {}
-      expected_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
+      expected_out: "Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface."
 
     - defs: |-
         type LongArray = Long[];

@@ -18,32 +18,32 @@ extension_negative:
     use: |-
       I
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0176: The base type of 'C' cannot be extended."
   - decl: |- 
       enum MyEnum { One = 1, Two, Three}
     use: |-
       MyEnum
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0176: The base type of 'C' cannot be extended."
   - decl: |- 
       enum MyEnum { One = 1, Two, Three}
       type MyEnumType = MyEnum
     use: |-
       MyEnumType
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0176: The base type of 'C' cannot be extended."
   - decl: |- 
       type MyUnion = string|number|undefined
     use: |-
       MyUnion
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0176: The base type of 'C' cannot be extended."
   - decl: |- 
       type Foo = () => void
     use: |-
       Foo
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0176: The base type of 'C' cannot be extended."
   - decl: |-
       class A {
         a: int = 1
@@ -85,7 +85,7 @@ extension_negative:
     use: |-
       A<?>
     expected: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   - decl: |- 
       class A<T> {}
     use: |-
@@ -95,7 +95,7 @@ extension_negative:
   - use: |-
       D
     expected: |-
-      "Semantic error ESE0310: Cyclic inheritance involving C."
+      "Semantic error ESE0310: Cyclic inheritance involving 'C'."
   - decl: |- 
       namespace N {
         export class ND {}
@@ -113,24 +113,24 @@ extension_negative:
     use: |-
       Final
     expected: |-
-      "Semantic error ESE0178: Cannot inherit with 'final' modifier."
+      "Semantic error ESE0178: Cannot extend a final class."
   - decl: |-
       type FAS = FixedArray<string>
     use: |-
       FAS
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0176: The base type of 'C' cannot be extended."
   - decl: |-
       type FAN = FixedArray<number>
     use: |-
       FAN
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0176: The base type of 'C' cannot be extended."
   - decl: |-
       class A {}
       type FAC = FixedArray<A>
     use: |-
       FAC
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0176: The base type of 'C' cannot be extended."
 

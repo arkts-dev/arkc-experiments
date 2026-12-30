@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs, if an optional property in an interface is implemented as non-optional field
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0319: Type 'Double' is not compatible with type 'Double|undefined' at property 'n'
+    Semantic error ESE0319: Type 'Double' is not assignable to type 'Double|undefined' for property 'n'.
 ---*/
 
 interface I {

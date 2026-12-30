@@ -29,12 +29,12 @@ cases:
               e = null;    // CTE, cannot assign null to string type
           }
       call: foo()
-      expected: "Semantic error ESE0318: Type 'null' cannot be assigned to type 'String'"
+      expected: "Semantic error ESE0318: Type 'null' is not assignable to type 'String'."
 #3
     - decl: |-
           function foo(e: string = 'abc') {}
       call: foo(null)  // CTE, cannot set null for string type'
-      expected: "Semantic error ESE0046: Type 'null' is not compatible with type 'String|undefined' at index 1"
+      expected: "Semantic error ESE0046: Argument 1 has type 'null'. Expected 'String|undefined'."
 #4
 
     - decl: |-

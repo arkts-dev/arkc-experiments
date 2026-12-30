@@ -21,9 +21,9 @@ desc: A concrete class must implement every distinct inherited abstract signatur
 {% if c.param_b != c.param_c or (c.abstract and c.param_a != c.param_c) %}
 tags: [compile-only, negative]
 {% if c.param_b != c.param_c %}
-expected_out: "Semantic error ESE0190: C is not abstract and does not override abstract method a(f: {{c.param_b}}): {{c.ret_b}} in B"
+expected_out: "Semantic error ESE0190: 'C' must implement abstract method 'a(f: {{c.param_b}}): {{c.ret_b}}' from 'B'."
 {% else %}
-expected_out: "Semantic error ESE0190: C is not abstract and does not override abstract method a(f: {{c.param_a}}): {{c.ret_a}} in A"
+expected_out: "Semantic error ESE0190: 'C' must implement abstract method 'a(f: {{c.param_a}}): {{c.ret_a}}' from 'A'."
 {% endif %}
 {% endif %}
 ---*/

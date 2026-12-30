@@ -18,4 +18,4 @@ class InvalidMethod {
 }
 function main(): void { new InvalidMethod().method("first", "second"); }
 
-/* @@@ cycle Error Semantic error ESE0184: Type parameter 'B' has circular constraint dependency. */
+/* @@@ cycle Error Semantic error ESE0184: Type parameter 'B' has a cyclic constraint. */

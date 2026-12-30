@@ -25,8 +25,8 @@ function uninitializedUtility<T extends Object>(): Awaited<T> {
     return /* @@ local */local;
 }
 /* @@@ local Error Semantic error ESE0375: Variable 'local' is used before being assigned. */
-/* @@@ awaitedField Error Semantic error ESE0280: Property 'value' might not have been initialized. */
-/* @@@ nonnullableField Error Semantic error ESE0280: Property 'value' might not have been initialized. */
+/* @@@ awaitedField Error Semantic error ESE0280: Field 'value' is not initialized. */
+/* @@@ nonnullableField Error Semantic error ESE0280: Field 'value' is not initialized. */
 
 // An upper bound permitting undefined cannot supply an unknown union's default.
 class UnknownNullAlternative<T> {
@@ -35,5 +35,5 @@ class UnknownNullAlternative<T> {
 class UnknownTextAlternative<T> {
     /* @@ textAlternative */value: T | string;
 }
-/* @@@ nullAlternative Error Semantic error ESE0280: Property 'value' might not have been initialized. */
-/* @@@ textAlternative Error Semantic error ESE0280: Property 'value' might not have been initialized. */
+/* @@@ nullAlternative Error Semantic error ESE0280: Field 'value' is not initialized. */
+/* @@@ textAlternative Error Semantic error ESE0280: Field 'value' is not initialized. */

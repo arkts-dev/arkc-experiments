@@ -21,7 +21,7 @@ desc: |-
     Test assertions:
     - Array length is set once at runtime and cannot be changed later.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0024: Setting the length of an array is not permitted"
+expected_out: "Semantic error ESE0024: Cannot assign to the length of an array."
 ---*/
 
 

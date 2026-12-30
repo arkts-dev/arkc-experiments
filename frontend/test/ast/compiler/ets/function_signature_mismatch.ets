@@ -33,4 +33,4 @@ function main() {
 }
 
 
-/* @@? 16:33 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 16:33 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */

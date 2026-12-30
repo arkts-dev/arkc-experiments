@@ -26,6 +26,6 @@ function nonNull<T extends Object>(value: Awaited<T>, other: Object): Object {
     return other;
 }
 
-/* @@@ result Error Semantic error ESE0091: Type 'Awaited<T>' is not compatible with the enclosing method's return type 'Object' */
-/* @@@ assignment Error Semantic error ESE0318: Type 'Awaited<Object>' cannot be assigned to type 'Object' */
-/* @@@ nonnull Error Semantic error ESE0091: Type 'NonNullable<Awaited<T>>' is not compatible with the enclosing method's return type 'Object' */
+/* @@@ result Error Semantic error ESE0091: Cannot return a value of type 'Awaited<T>' where 'Object' is required. */
+/* @@@ assignment Error Semantic error ESE0318: Type 'Awaited<Object>' is not assignable to type 'Object'. */
+/* @@@ nonnull Error Semantic error ESE0091: Cannot return a value of type 'NonNullable<Awaited<T>>' where 'Object' is required. */

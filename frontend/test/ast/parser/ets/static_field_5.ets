@@ -48,4 +48,4 @@ function main() {
 }
 
 
-/* @@? 47:13 Error Semantic error ESE0207: 'boo' is a static property of 'A' */
+/* @@? 47:13 Error Semantic error ESE0207: 'boo' is a static member of 'A'. */

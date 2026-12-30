@@ -16,4 +16,4 @@
 type foo = /* @@ label */;
 
 
-/* @@@ label Error Syntax error ESY0138: Invalid Type. */
+/* @@@ label Error Syntax error ESY0138: Expected a type. */

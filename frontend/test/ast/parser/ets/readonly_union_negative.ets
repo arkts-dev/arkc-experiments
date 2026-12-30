@@ -46,11 +46,11 @@ function main(): void {
 } 
 
 
-/* @@? 19:49 Error Syntax error ESY0141: 'readonly' type modifier is only permitted on resizable array and tuple types. */
-/* @@? 24:51 Error Syntax error ESY0141: 'readonly' type modifier is only permitted on resizable array and tuple types. */
-/* @@? 28:50 Error Syntax error ESY0141: 'readonly' type modifier is only permitted on resizable array and tuple types. */
-/* @@? 32:47 Error Syntax error ESY0141: 'readonly' type modifier is only permitted on resizable array and tuple types. */
-/* @@? 36:55 Error Syntax error ESY0141: 'readonly' type modifier is only permitted on resizable array and tuple types. */
+/* @@? 19:49 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
+/* @@? 24:51 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
+/* @@? 28:50 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
+/* @@? 32:47 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
+/* @@? 36:55 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
 /* @@? 41:5 Error Semantic error ESE0124: Expected 1 argument, got 2. */
 /* @@? 42:5 Error Semantic error ESE0124: Expected 1 argument, got 2. */
 /* @@? 43:5 Error Semantic error ESE0124: Expected 1 argument, got 2. */

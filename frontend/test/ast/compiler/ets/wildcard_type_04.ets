@@ -32,6 +32,6 @@ function foo(obj: object) {
 }
 
 
-/* @@@ label1 Error Semantic error ESE0318: Type 'X<*>' cannot be assigned to type 'X<C>' */
-/* @@@ label2 Error Semantic error ESE0318: Type 'X<*>' cannot be assigned to type 'X<never>' */
-/* @@@ label4 Error Semantic error ESE0046: Type 'C' is not compatible with type '*' at index 1 */
+/* @@@ label1 Error Semantic error ESE0318: Type 'X<*>' is not assignable to type 'X<C>'. */
+/* @@@ label2 Error Semantic error ESE0318: Type 'X<*>' is not assignable to type 'X<never>'. */
+/* @@@ label4 Error Semantic error ESE0046: Argument 1 has type 'C'. Expected '*'. */

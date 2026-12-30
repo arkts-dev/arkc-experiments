@@ -20,6 +20,6 @@ class C{
     m(public x:number) {}
 }
 
-/* @@? 16:12 Error Syntax error ESY0319: A parameter declaration cannot declare a field. */
-/* @@? 19:17 Error Syntax error ESY0319: A parameter declaration cannot declare a field. */
-/* @@? 20:7 Error Syntax error ESY0319: A parameter declaration cannot declare a field. */
+/* @@? 16:12 Error Syntax error ESY0319: A parameter cannot declare a field. */
+/* @@? 19:17 Error Syntax error ESY0319: A parameter cannot declare a field. */
+/* @@? 20:7 Error Syntax error ESY0319: A parameter cannot declare a field. */

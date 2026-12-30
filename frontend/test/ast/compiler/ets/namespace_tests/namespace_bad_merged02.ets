@@ -31,4 +31,4 @@ namespace P {
 
 
 
-/* @@? 20:3 Error Syntax error ESY0006: Unable to merge namespaces 'Y', because their modifiers are different. */
+/* @@? 20:3 Error Syntax error ESY0006: Declarations of namespace 'Y' have different modifiers. */

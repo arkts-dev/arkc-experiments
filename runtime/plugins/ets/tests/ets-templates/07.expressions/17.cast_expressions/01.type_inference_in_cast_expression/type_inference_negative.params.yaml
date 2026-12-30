@@ -13,10 +13,10 @@
 
 ---
 cases:
-  - {type: byte, val: 1285555,   exp_out: "Semantic error ESE1050320: 1285555 won't fit in a byte"}
-  - {type: short, val: 32768,    exp_out: "Semantic error ESE1050320: 32768 won't fit in a short"}
-  - {type: int, val: 2147483648, exp_out: "Semantic error ESE1050320: 2147483648 won't fit in a int"}
-  - {type: long, val: 9223372036854775808, exp_out: "Syntax error ESY0249: Invalid number."}
+  - {type: byte, val: 1285555,   exp_out: "Semantic error ESE1050320: The value 1285555 does not fit in 'byte'."}
+  - {type: short, val: 32768,    exp_out: "Semantic error ESE1050320: The value 32768 does not fit in 'short'."}
+  - {type: int, val: 2147483648, exp_out: "Semantic error ESE1050320: The value 2147483648 does not fit in 'int'."}
+  - {type: long, val: 9223372036854775808, exp_out: "Syntax error ESY0249: Cannot represent this numeric literal."}
 
   - {type: void, val: 1,  exp_out: "Semantic error ESE0326: Cannot cast number literal to 'undefined'"}
 

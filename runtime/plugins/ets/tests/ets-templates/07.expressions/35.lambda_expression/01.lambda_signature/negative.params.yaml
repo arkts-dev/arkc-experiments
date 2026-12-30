@@ -17,14 +17,14 @@ cases:
     impl: |-
         let f = (a: int, a: long) => a + a
     output:
-      - "Semantic error ESE0351: Variable 'a' has already been declared."
+      - "Semantic error ESE0351: The name 'a' is already declared in this scope."
 
   - desc: A formal parameter contains no type provided, and the type cannot be derived by type inference
     impl: |-
         let f = (a, b) => a + b
     output:
-      - "Semantic error ESE0132: The type of parameter 'a' cannot be inferred"
-      - "Semantic error ESE0132: The type of parameter 'b' cannot be inferred"
+      - "Semantic error ESE0132: Cannot infer the type of parameter 'a'."
+      - "Semantic error ESE0132: Cannot infer the type of parameter 'b'."
 
   - desc: A required parameter cannot follow an optional parameter.
     impl: |-
@@ -42,12 +42,12 @@ cases:
     impl: |-
       let f = (...a: string[], b: string) => a[0] + b
     output:
-      - "Syntax error ESY0067: Rest parameter must be the last formal parameter."
-      - "Syntax error ESY0230: Expected '=>', got 'identification literal'."
-      - "Semantic error ESE0143: Unresolved reference b"
+      - "Syntax error ESY0067: A rest element must come last."
+      - "Syntax error ESY0230: Expected '=>', got 'identifier'."
+      - "Semantic error ESE0143: Cannot resolve name 'b'."
       - "Syntax error ESY0227: Unexpected token ':'."
       - "Syntax error ESY0227: Unexpected token 'string'."
-      - "Semantic error ESE0144: Type name 'string' used in the wrong context"
+      - "Semantic error ESE0144: Type 'string' cannot be used here."
       - "Syntax error ESY0227: Unexpected token ')'."
       - "Syntax error ESY0227: Unexpected token '=>'."
 
@@ -61,7 +61,7 @@ cases:
     impl: |-
       let f = <T>(p: T) => T
     output:
-      - "Syntax error ESY12842: Generic lambda expressions are not supported."
+      - "Syntax error ESY12842: ArkTS does not support generic lambdas."
 
   - desc: Readonly array as lambda parameter.
     impl: |-
@@ -69,7 +69,7 @@ cases:
           array[0] = 'test'
       }
     output:
-      - "Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter"
+      - "Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple."
 
   - desc: Readonly tuple as lambda parameter.
     impl: |-
@@ -77,4 +77,4 @@ cases:
           tuple[0] = 1
       }
     output:
-      - "Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter"
+      - "Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple."

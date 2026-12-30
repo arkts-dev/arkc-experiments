@@ -16,7 +16,7 @@
 /*---
 desc: Hoisting not available
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0365: Variable 'y' is accessed before it's initialization."
+expected_out: "Semantic error ESE0365: Variable 'y' is accessed before initialization."
 ---*/
 
 function main(): void {

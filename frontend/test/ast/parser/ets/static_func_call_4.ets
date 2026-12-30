@@ -20,4 +20,4 @@ class A {
 new A().bar()
 
 
-/* @@? 20:9 Error Semantic error ESE0207: 'bar' is a static property of 'A' */
+/* @@? 20:9 Error Semantic error ESE0207: 'bar' is a static member of 'A'. */

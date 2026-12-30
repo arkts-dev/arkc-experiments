@@ -21,4 +21,4 @@ function main(): void {
     invoke(/* @@ argument */5) {};
 }
 
-/* @@@ argument Error Semantic error ESE0046: Type 'Int' is not compatible with type '(() => undefined)' at index 1 */
+/* @@@ argument Error Semantic error ESE0046: Argument 1 has type 'Int'. Expected '(() => undefined)'. */

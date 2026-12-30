@@ -49,12 +49,12 @@ public:
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast)
     {
         const auto *type = Get<NodeHasType>().type_;
-        if (type == nullptr) {
+        // Method overload sets and extension helpers are not value types.
+        if (numberLoweringOccurred_ || type == nullptr || type->IsMethodType() || type->IsExtensionFuncHelperType()) {
             return {CheckDecision::CORRECT, CheckAction::CONTINUE};
         }
-        // NOTE(dkofanov): Broken extension functions.
-        if (!numberLoweringOccurred_ && !type->IsExtensionFuncHelperType() && type->IsPrimitiveType()) {
-            AddCheckMessage("PRIMITIVE_BEFORE_LOWERING", *ast);
+        if (type->IsPrimitiveType()) {
+            AddCheckMessage("The node has a primitive type before numeric lowering.", *ast);
             return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};

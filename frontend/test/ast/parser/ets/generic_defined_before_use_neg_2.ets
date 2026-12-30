@@ -14,4 +14,4 @@
  */
 function foo<T, U=/* @@ label */F, F=T>(){}
 
-/* @@@ label Error Semantic error ESE0183: Type Parameter F should be defined before use. */
+/* @@@ label Error Semantic error ESE0183: Type parameter 'F' must be declared before it is used. */

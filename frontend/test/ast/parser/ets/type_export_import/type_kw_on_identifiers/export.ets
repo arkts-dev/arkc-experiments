@@ -48,8 +48,8 @@ let a = 0;
 
 
 
-/* @@@ first Error Syntax error ESY135857: Type keyword set on both the specifier list and on the specifier itself. */
-/* @@@ second Error Syntax error ESY135857: Type keyword set on both the specifier list and on the specifier itself. */
-/* @@@ third Error Syntax error ESY135857: Type keyword set on both the specifier list and on the specifier itself. */
-/* @@@ fourth Error Syntax error ESY135857: Type keyword set on both the specifier list and on the specifier itself. */
-/* @@? 47:5 Error Semantic error ESE71336: Exported variable 'a' requires type annotation. */
+/* @@@ first Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
+/* @@@ second Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
+/* @@@ third Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
+/* @@@ fourth Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
+/* @@? 47:5 Error Semantic error ESE71336: Exported variable 'a' requires a type annotation. */

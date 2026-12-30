@@ -17,7 +17,7 @@
 desc: ES2PANDA_FAIL - TypeError Function boo is already declared. !!!Pay attention this works in TS!!!
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0130: Function boo is already declared.
+    Semantic error ESE0130: Another overload of 'boo' has the same parameter types.
 ---*/
 
 namespace B {

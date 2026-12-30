@@ -88,9 +88,9 @@ const _exported: ExportedType = _exportedStructure;
 
 export default _exported;
 
-/* @@? 26:26 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 26:26 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 
-/* @@? 61:63 Error Syntax error ESY145527: Intersection types are not supported. */
-/* @@? 62:12 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 62:12 Error Semantic error ESE0144: Type name 'IndexableType' used in the wrong context */
-/* @@? 73:5 Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@? 61:63 Error Syntax error ESY145527: ArkTS does not support intersection types. */
+/* @@? 62:12 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 62:12 Error Semantic error ESE0144: Type 'IndexableType' cannot be used here. */
+/* @@? 73:5 Error Syntax error ESY97169: Index signatures are not supported here. */

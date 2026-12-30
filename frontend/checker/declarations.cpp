@@ -119,7 +119,7 @@ static Type *ResolveParameterType(Checker *checker, ir::ParameterExpression *par
         return type;
     }
     if (!param->Ident()->IsErrorPlaceHolder()) {
-        checker->LogError(diagnostic::INFER_FAILURE_FUNC_PARAM, {param->Ident()->Name()}, param->Start());
+        checker->LogError(diagnostic::PARAMETER_TYPE_INFERENCE_FAILED, {param->Ident()->Name()}, param->Start());
     }
     return checker->GlobalTypeError();
 }
@@ -134,7 +134,7 @@ static bool AppendSignatureInfoParam(Checker *checker, SignatureInfo *info, ir::
     if (param->IsRestParameter()) {
         auto *container = RestParameterContainer(type);
         if (container == nullptr || (!container->IsTypeError() && !container->IsAnyArrayOrTupleType())) {
-            checker->LogError(diagnostic::ONLY_ARRAY_OR_TUPLE_FOR_REST, {}, param->Start());
+            checker->LogError(diagnostic::INVALID_REST_PARAMETER_TYPE, {}, param->Start());
             type = checker->GlobalTypeError();
         } else if (container->IsTupleType() && container->AsTupleType()->GetTupleSize() != 0U) {
             // A nonempty tuple suffix makes every preceding position required.
@@ -305,7 +305,7 @@ SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,
 static void ValidateMainSignature(Checker *checker, ir::ScriptFunction *func)
 {
     if (func->Params().size() >= 2U) {
-        checker->LogDiagnostic(diagnostic::MAIN_INVALID_ARG_COUNT, {}, func->Start());
+        checker->LogDiagnostic(diagnostic::INVALID_MAIN_PARAMETER_COUNT, {}, func->Start());
         return;
     }
 
@@ -313,12 +313,12 @@ static void ValidateMainSignature(Checker *checker, ir::ScriptFunction *func)
         auto const *const param = func->Params()[0]->AsParameterExpression();
 
         if (param->IsRestParameter()) {
-            checker->LogDiagnostic(diagnostic::MAIN_WITH_REST, {}, param->Start());
+            checker->LogDiagnostic(diagnostic::MAIN_WITH_REST_PARAMETER, {}, param->Start());
         }
 
         const auto paramType = param->Variable()->TsType();
         if (!paramType->IsArrayType() || !paramType->AsArrayType()->ElementType()->IsStringType()) {
-            checker->LogDiagnostic(diagnostic::MAIN_PARAM_NOT_ARR_OF_STRING, {}, param->Start());
+            checker->LogDiagnostic(diagnostic::INVALID_MAIN_PARAMETER_TYPE, {}, param->Start());
         }
     }
 }
@@ -453,7 +453,7 @@ static void CheckOverload(Checker *checker, MethodType const *method, Signature 
     auto const &signatures = method->CallSignatures();
     auto *primary = signatures.front();
     if (!HasInvalidParameter(primary) && HaveSamePrimaryParameters(checker->Relation(), primary, overload)) {
-        checker->LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {method->Name().Utf8()}, position);
+        checker->LogError(diagnostic::DUPLICATE_SOURCE_SIGNATURE, {method->Name().Utf8()}, position);
         return;
     }
     for (auto *signature : signatures) {
@@ -464,7 +464,7 @@ static void CheckOverload(Checker *checker, MethodType const *method, Signature 
         // Compare emitted keys across kinds once their layouts are known.
         if (signature->Kind() != overload->Kind()) {
             if (VisibleParametersIdentical(checker->Relation(), signature, overload)) {
-                checker->LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {method->Name().Utf8()}, position);
+                checker->LogError(diagnostic::DUPLICATE_SOURCE_SIGNATURE, {method->Name().Utf8()}, position);
                 return;
             }
             continue;
@@ -472,7 +472,7 @@ static void CheckOverload(Checker *checker, MethodType const *method, Signature 
         // Results and source fixed/rest syntax cannot distinguish overloads
         // whose emitted parameter lists coincide. Override checks run separately.
         if (RuntimeSignatureParametersIdentical(RuntimeSignature(signature), RuntimeSignature(overload))) {
-            checker->LogError(diagnostic::FUNCTION_REDECL_BY_ASM_SIG, {method->Name().Utf8()}, position);
+            checker->LogError(diagnostic::DUPLICATE_RUNTIME_SIGNATURE, {method->Name().Utf8()}, position);
             return;
         }
     }
@@ -646,7 +646,8 @@ FunctionBodyCheck::FunctionBodyCheck(Checker *checker, ir::ScriptFunction *funct
 {
     for (auto *body = previous_; body != nullptr; body = body->previous_) {
         if (body->function_ == function) {
-            checker->LogError(diagnostic::RECURSIVE_RETURN_TYPE, {function->Id()->Name()}, function->Id()->Start());
+            checker->LogError(diagnostic::RECURSIVE_RETURN_TYPE_INFERENCE, {function->Id()->Name()},
+                              function->Id()->Start());
             return;
         }
     }

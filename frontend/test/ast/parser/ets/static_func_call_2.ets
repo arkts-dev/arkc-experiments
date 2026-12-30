@@ -19,4 +19,4 @@ class A {
 }
 
 
-/* @@? 18:18 Error Semantic error ESE0207: 'bar' is a static property of 'A' */
+/* @@? 18:18 Error Semantic error ESE0207: 'bar' is a static member of 'A'. */

@@ -17,4 +17,4 @@ interface A<T> { foo: T }
 interface B<R> { foo: R }
 interface Foo extends A<Int>, B<Double> { }
 
-/* @@? 18:1 Error Semantic error ESE73710: Property 'foo' is declared in A and B interfaces. */
+/* @@? 18:1 Error Semantic error ESE73710: Property 'foo' has conflicting declarations in interfaces 'A' and 'B'. */

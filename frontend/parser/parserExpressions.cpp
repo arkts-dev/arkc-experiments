@@ -67,24 +67,28 @@ ir::Expression *Parser::ParseFunctionParameterExpression(ir::AnnotatedExpression
         Lexer()->NextToken();  // eat '='
 
         if (paramIdent->IsRestElement()) {
-            LogError(diagnostic::NO_DEFAULT_FOR_REST);
+            LogError(diagnostic::OPTIONAL_OR_DEFAULTED_REST_PARAMETER);
         }
 
-        if ((GetContext().Status() & ParserStatus::ALLOW_DEFAULT_VALUE) != 0) {
-            LogError(diagnostic::DEFAULT_ONLY_FOR_OPTIONAL);
+        if ((GetContext().Status() & ParserStatus::IN_FUNCTION_TYPE) != 0) {
+            LogError(diagnostic::DEFAULT_IN_FUNCTION_TYPE);
         }
 
         if (isOptional) {
-            LogError(diagnostic::PARAM_CANNOT_HAVE_QUESTION_MARK, {}, paramIdent->Start());
+            LogError(diagnostic::OPTIONAL_PARAMETER_WITH_INITIALIZER, {}, paramIdent->Start());
         }
+        ir::Expression *defaultValue;
         if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS ||
             Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
-            LogError(diagnostic::VALUE_IS_NOT_SET);
+            LogError(diagnostic::MISSING_PARAMETER_INITIALIZER);
+            defaultValue = AllocBrokenExpression(Lexer()->GetToken().Loc());
+        } else {
+            defaultValue = ParseExpression();
         }
-
-        auto defaultValue = ParseExpression();
         if (!paramIdent->IsIdentifier()) {
-            LogError(diagnostic::IDENTIFIER_EXPECTED);
+            if (!paramIdent->IsRestElement()) {
+                LogError(diagnostic::DEFAULT_PARAMETER_REQUIRES_IDENTIFIER);
+            }
             return AllocBrokenExpression(Lexer()->GetToken().Loc());
         }
 
@@ -94,7 +98,7 @@ ir::Expression *Parser::ParseFunctionParameterExpression(ir::AnnotatedExpression
         paramExpression->SetRange({paramIdent->Start(), paramExpression->Initializer()->End()});
 
         if (paramIdent->TypeAnnotation() == nullptr && defaultValue != nullptr) {
-            LogError(diagnostic::EXPLICIT_PARAM_TYPE, util::DiagnosticMessageParams {}, paramIdent->Start());
+            LogError(diagnostic::MISSING_PARAMETER_TYPE, util::DiagnosticMessageParams {}, paramIdent->Start());
             paramExpression->SetInitializer(nullptr);
         }
     } else if (paramIdent->IsIdentifier()) {
@@ -173,7 +177,7 @@ static bool IsLeftHandSideExpression(lexer::TokenType &operatorType, lexer::Next
 
 ir::Expression *Parser::HandleDeepNesting()
 {
-    LogError(diagnostic::DEEP_NESTING);
+    LogError(diagnostic::NESTING_LIMIT_EXCEEDED);
     while (Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
         Lexer()->NextToken();
     }
@@ -211,7 +215,7 @@ ir::Expression *Parser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFlags 
 
     if (lexer::Token::IsUpdateToken(operatorType)) {
         if (!argument->IsIdentifier() && !argument->IsMemberExpression()) {
-            LogError(diagnostic::INVALID_LEFT_IN_PREFIX);
+            LogError(diagnostic::INVALID_PREFIX_OPERAND);
         }
     }
 
@@ -294,7 +298,7 @@ ir::Expression *Parser::ParsePropertyDefinition(ExpressionParseFlags flags)
         returnProperty->SetRange({start, end});
     } else {
         returnProperty = AllocBrokenExpression(key->Start());
-        LogError(diagnostic::OBJECT_PATTER_CONTAIN_METHODS, {}, returnProperty->Start());
+        LogError(diagnostic::METHOD_IN_OBJECT_PATTERN, {}, returnProperty->Start());
     }
 
     return returnProperty;
@@ -359,7 +363,7 @@ ir::Expression *Parser::ParseDefaultPrimaryExpression(ExpressionParseFlags flags
 {
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS) {
         auto const start = Lexer()->GetToken().Start();
-        LogError(diagnostic::CLASS_EXPRESSION);
+        LogError(diagnostic::UNSUPPORTED_CLASS_EXPRESSION);
         Lexer()->NextToken();
         Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
         ParseSuperClass();
@@ -452,12 +456,12 @@ ir::Expression *Parser::ParsePrimaryExpression(ExpressionParseFlags flags)
             return ParseTemplateLiteral();
         }
         case lexer::TokenType::KEYW_TYPE: {
-            LogError(diagnostic::TYPE_ALIAS_ONLY_TOP_LEVEL);
+            LogError(diagnostic::MISPLACED_TYPE_ALIAS);
             ParseTypeAliasDeclaration();  // Try to parse type alias and drop the result.
             return AllocBrokenExpression(Lexer()->GetToken().Loc());
         }
         case lexer::TokenType::KEYW_FUNCTION: {
-            LogError(diagnostic::FUNC_EXPR);
+            LogError(diagnostic::UNSUPPORTED_FUNCTION_EXPRESSION);
             ParseFunctionDeclaration(true, ir::ModifierFlags::NONE);
             return AllocBrokenExpression(Lexer()->GetToken().Loc());
         }
@@ -661,7 +665,7 @@ ir::Expression *Parser::ParseCoverParenthesizedExpressionAndArrowParameterList()
     ir::Expression *expr = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
-        LogError(diagnostic::ERROR_ARKTS_NO_COMMA_OUTSIDE_LOOPS);
+        LogError(diagnostic::COMMA_OUTSIDE_FOR_LOOP);
         auto sequenceExpression = ParseSequenceExpression(expr);
         Lexer()->NextToken();
         return AllocBrokenExpression(sequenceExpression->Range());
@@ -774,7 +778,7 @@ ir::Expression *Parser::ParsePotentialAsExpression(ir::Expression *primaryExpr)
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::KEYW_AS);
     Lexer()->NextToken();
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CONST) {
-        LogError(diagnostic::AS_CONST_USAGE);
+        LogError(diagnostic::UNSUPPORTED_CONST_ASSERTION);
         Lexer()->NextToken();
         return nullptr;
     }
@@ -832,7 +836,7 @@ ir::Expression *Parser::ParseNewArrayExpression(lexer::SourcePosition start, ir:
 
     const bool multiple = token.Type() == TT::PUNCTUATOR_LEFT_SQUARE_BRACKET;
     if (multiple) {
-        LogError(diagnostic::MULTIDIM_ARRAY_NOT_SUPPORTED);
+        LogError(diagnostic::MULTIPLE_ARRAY_DIMENSIONS);
         while (Lexer()->TryEatTokenType(TT::PUNCTUATOR_LEFT_SQUARE_BRACKET)) {
             ParseExpression();
             ExpectToken(TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
@@ -841,7 +845,7 @@ ir::Expression *Parser::ParseNewArrayExpression(lexer::SourcePosition start, ir:
 
     if (!Lexer()->TryEatTokenType(TT::PUNCTUATOR_LEFT_PARENTHESIS)) {
         if (closed && !multiple) {
-            LogError(diagnostic::CANNOT_INITIALIZE_ARRAY, {}, sizeEnd);
+            LogError(diagnostic::MISSING_ARRAY_INITIALIZER, {}, sizeEnd);
         }
         return AllocBrokenExpression({start, token.Start()});
     }
@@ -889,7 +893,7 @@ ir::Expression *Parser::ParseAsyncExpression()
     }
     Lexer()->NextToken();  // eat 'async'
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_FUNCTION) {
-        LogError(diagnostic::FUNC_EXPR);
+        LogError(diagnostic::UNSUPPORTED_FUNCTION_EXPRESSION);
         ParseFunctionDeclaration(true, ir::ModifierFlags::NONE);
         return AllocBrokenExpression(Lexer()->GetToken().Loc());
     }
@@ -927,11 +931,11 @@ ir::Expression *Parser::ParseArrayOrDestructuringExpression(const ExpressionPars
     if (array->IsArrayPattern()) {
         for (auto *element : elements) {
             if (element->IsArrayPattern()) {
-                LogError(diagnostic::NESTED_ARRAY_PATTERN, {}, element->Start());
+                LogError(diagnostic::UNSUPPORTED_NESTED_ARRAY_PATTERN, {}, element->Start());
             } else if (element->IsRestElement()) {
-                LogError(diagnostic::REST_UNSUPPORTED_IN_DESTRUCTURING, {}, element->Start());
+                LogError(diagnostic::UNSUPPORTED_REST_IN_DESTRUCTURING, {}, element->Start());
             } else if (element->IsAssignmentPattern()) {
-                LogError(diagnostic::DEFAULT_UNSUPPORTED_IN_DESTRUCTURING, {}, element->Start());
+                LogError(diagnostic::DEFAULT_IN_DESTRUCTURING, {}, element->Start());
             }
         }
         auto *pattern = AllocNode<ir::Destructuring>(std::move(elements));
@@ -943,7 +947,7 @@ ir::Expression *Parser::ParseArrayOrDestructuringExpression(const ExpressionPars
         return element->IsOmittedExpression();
     });
     if (end != elements.end()) {
-        LogError(diagnostic::OMITTED_ELEMENTS_NOT_SUPPORTED_IN_ARRAYS, {}, array->Start());
+        LogError(diagnostic::OMITTED_ARRAY_ELEMENT, {}, array->Start());
         elements.erase(end, elements.end());
     }
     return array;
@@ -988,14 +992,14 @@ ir::Expression *Parser::ParseGenericLambdaOrTypeAssertion()
     const auto start = Lexer()->GetToken().Start();
     const auto arrowStart = DiagnosticEngine().Save();
     if (ir::Expression *expr = ParseGenericArrowFunction(); expr != nullptr) {
-        LogError(diagnostic::GENERIC_LAMBDA_NOT_SUPPORTED, util::DiagnosticMessageParams {}, start);
+        LogError(diagnostic::UNSUPPORTED_GENERIC_LAMBDA, util::DiagnosticMessageParams {}, start);
         return AllocBrokenExpression(expr->Range());
     }
     const auto afterArrow = DiagnosticEngine().Save();
     Lexer()->Rewind(savedPosition);
     if (const ir::Expression *typeAssertion = ParseTypeAssertion(); typeAssertion != nullptr) {
         DiagnosticEngine().UndoRange(arrowStart, afterArrow);
-        LogError(diagnostic::TS_TYPE_ASSERTION, util::DiagnosticMessageParams {}, start);
+        LogError(diagnostic::ANGLE_BRACKET_TYPE_ASSERTION, util::DiagnosticMessageParams {}, start);
         ES2PANDA_ASSERT(DiagnosticEngine().IsAnyError());
         return AllocBrokenExpression(typeAssertion->Range());
     }
@@ -1007,7 +1011,7 @@ ir::Expression *Parser::ParseGenericLambdaOrTypeAssertion()
 void Parser::ValidateKeywordIn()
 {
     if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_IN) {
-        LogError(diagnostic::ERROR_ARKTS_NO_IN_OPERATOR);
+        LogError(diagnostic::UNSUPPORTED_IN_OPERATOR);
         Lexer()->NextToken();  // eat 'in'
         if (auto const tokenType = Lexer()->GetToken().Type(); tokenType == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
             ParseObjectExpression();

@@ -52,22 +52,22 @@ throw
 "abc"
 // there were more errors
 
-/* @@? 22:1 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 22:5 Error Semantic error ESE0351: Variable 'x' has already been declared. */
+/* @@? 22:1 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 22:5 Error Semantic error ESE0351: The name 'x' is already declared in this scope. */
 /* @@? 25:5 Error Syntax error ESY0227: Unexpected token 'let'. */
-/* @@? 28:1 Error Semantic error ESE0130: Function f is already declared. */
-/* @@? 28:1 Error Semantic error ESE71336: Exported function 'f' requires type annotation. */
-/* @@? 29:5 Error Syntax error ESY0040: Illegal start of STRUCT expression. */
+/* @@? 28:1 Error Semantic error ESE0130: Another overload of 'f' has the same parameter types. */
+/* @@? 28:1 Error Semantic error ESE71336: Exported function 'f' requires a type annotation. */
+/* @@? 29:5 Error Syntax error ESY0040: Struct declarations are not allowed here. */
 /* @@? 30:9 Error Syntax error ESY0227: Unexpected token 'let'. */
-/* @@? 32:5 Error Syntax error ESY0135: Nested functions are not allowed. */
+/* @@? 32:5 Error Syntax error ESY0135: A function declaration cannot be nested here. */
 /* @@? 36:5 Error Syntax error ESY0230: Expected '{', got 'let'. */
 /* @@? 40:1 Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */
-/* @@? 40:5 Error Syntax error ESY0230: Expected '{', got 'identification literal'. */
-/* @@? 40:8 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 40:5 Error Syntax error ESY0230: Expected '{', got 'identifier'. */
+/* @@? 40:8 Error Syntax error ESY0038: A label must precede a loop. */
 /* @@? 42:1 Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */
 /* @@? 43:5 Error Syntax error ESY0230: Expected '{', got 'let'. */
 /* @@? 45:9 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 47:1 Error Syntax error ESY0040: Illegal start of CLASS expression. */
+/* @@? 47:1 Error Syntax error ESY0040: Class declarations are not allowed here. */
 /* @@? 48:5 Error Syntax error ESY0227: Unexpected token 'let'. */
-/* @@? 52:1 Error Syntax error ESY0172: Illegal newline after throw. */
-/* @@? 74:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 52:1 Error Syntax error ESY0172: A line break cannot follow 'throw'. */
+/* @@? 74:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

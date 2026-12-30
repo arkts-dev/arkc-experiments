@@ -24,4 +24,4 @@ function read(value: First): int {
     return 0;
 }
 
-/* @@@ member Error Semantic error ESE0087: Property 'derived' does not exist on type '(First & (Derived|Other))' */
+/* @@@ member Error Semantic error ESE0087: Property 'derived' does not exist on type '(First & (Derived|Other))'. */

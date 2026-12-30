@@ -108,7 +108,7 @@ cases:
       types:
           - expected_out: |-
                 Semantic error ESE38251: Type '"abc"' cannot be used on the right hand side of an 'instanceof' expression
-                Semantic error ESE0127: No matching call signature for (Boolean)
+                Semantic error ESE0127: No matching call signature for (Boolean).
             type: '"abc"'
 
     - expr: '[1, 2]'
@@ -121,7 +121,7 @@ cases:
           - expected_out: |-
                 Warning W1001506: the value of the instanceof expression is known at compile-time as true
                 Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument.
-                Semantic error ESE0127: No matching call signature for (Boolean)
+                Semantic error ESE0127: No matching call signature for (Boolean).
             type: FixedArray
 
     - decl: 'let a: Array<number> = [1.0, 2.0]'
@@ -133,7 +133,7 @@ cases:
 
           - expected_out: |-
                 Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument.
-                Semantic error ESE0127: No matching call signature for (Boolean)
+                Semantic error ESE0127: No matching call signature for (Boolean).
             type: FixedArray
 
     - decl: 'let a: FixedArray<number> = [1.0, 2.0]'
@@ -145,7 +145,7 @@ cases:
 
           - expected_out: |-
                 Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument.
-                Semantic error ESE0127: No matching call signature for (Boolean)
+                Semantic error ESE0127: No matching call signature for (Boolean).
             type: FixedArray
 
     - decl: |-
@@ -159,7 +159,7 @@ cases:
 
           - expected_out: |-
                 Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument.
-                Semantic error ESE0127: No matching call signature for (Boolean)
+                Semantic error ESE0127: No matching call signature for (Boolean).
             type: FixedArray
 
     - decl: class A<T> {}
@@ -171,8 +171,8 @@ cases:
 
           - expected_out: |-
                 Syntax error ESY18871: Type parameter is erased from type 'A' when used in instanceof expression.
-                Semantic error ESE0171: Type 'A<T>' has 1 number of type parameters, but 0 type arguments were provided.
-                Semantic error ESE0127: No matching call signature for (Boolean)
+                Semantic error ESE0171: Expected 1 type argument for type 'A<T>', got 0.
+                Semantic error ESE0127: No matching call signature for (Boolean).
             type: A<>
 
     - decl: "let a: Record<string, int> = { '1': 1 }"

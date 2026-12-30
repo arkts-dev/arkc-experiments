@@ -18,8 +18,8 @@ cases:
   - type: Required
   - type: Awaited
   - type: NonNullable
-    out: "Syntax error ESY0225: Type alias name cannot be ''NonNullable''."
+    out: "Syntax error ESY0225: A type alias cannot be named ''NonNullable''."
   - type: Record
-    out: "Semantic error ESE0350: Class ''Record'' is already defined with different type."
+    out: "Semantic error ESE0350: Class ''Record'' conflicts with another kind of declaration."
   - type: ReturnType
 

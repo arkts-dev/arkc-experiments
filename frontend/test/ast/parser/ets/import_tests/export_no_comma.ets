@@ -19,4 +19,4 @@ function foo2(): void {}
 export {foo1 /* @@ label */foo2/* @@ label1 */}
 
 
-/* @@@ label Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@@ label Error Syntax error ESY0229: Expected ',' or '}'. */

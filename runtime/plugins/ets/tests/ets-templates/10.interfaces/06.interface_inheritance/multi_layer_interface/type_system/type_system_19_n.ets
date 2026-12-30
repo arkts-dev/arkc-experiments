@@ -17,7 +17,7 @@
 desc: Modify the return value type of the interface.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE985118: 'B.sayHello' returns 'String', incompatible with the interface method 'A.sayHello' returning 'undefined'.
+    Semantic error ESE985118: 'B.sayHello' returns 'String'. Interface method 'A.sayHello' requires a return type compatible with 'undefined'.
 ---*/
 
 interface A {

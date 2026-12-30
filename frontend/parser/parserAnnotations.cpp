@@ -55,7 +55,7 @@ void Parser::ReportGapAfterAtIfAny(lexer::SourcePosition atExclusiveEnd)
         return;
     }
     if (Lexer()->GetToken().Start().index != atExclusiveEnd.index) {
-        LogError(diagnostic::ANNOTATION_AT_NAME_GAP, {}, Lexer()->GetToken().Start());
+        LogError(diagnostic::WHITESPACE_AFTER_AT, {}, Lexer()->GetToken().Start());
     }
 }
 
@@ -177,7 +177,7 @@ ArenaVector<ir::AstNode *> Parser::ParseAnnotationProperties(ir::ModifierFlags m
         }
         RejectDeclareModifier();
         while (IsMemberAccessModifiers(Lexer()->GetToken().Type())) {
-            LogError(diagnostic::ANNOTATION_PROPERTY_ACCESS_MODIFIERS, {}, Lexer()->GetToken().Start());
+            LogError(diagnostic::ANNOTATION_PROPERTY_ACCESS_MODIFIER, {}, Lexer()->GetToken().Start());
             Lexer()->NextToken();
         }
 
@@ -219,7 +219,7 @@ ir::AstNode *Parser::ParseAnnotationProperty(ir::Identifier *fieldName, ir::Modi
     // check no methods
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS ||
         Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
-        LogError(diagnostic::ANNOTATION_METHOD_AS_PROP, {}, Lexer()->GetToken().Start());
+        LogError(diagnostic::ANNOTATION_METHOD, {}, Lexer()->GetToken().Start());
     }
 
     ir::TypeNode *typeAnnotation = nullptr;
@@ -251,11 +251,12 @@ ir::AstNode *Parser::ParseAnnotationProperty(ir::Identifier *fieldName, ir::Modi
 
     if (initializer == nullptr && (memberModifiers & ir::ModifierFlags::ANNOTATION_USAGE) != 0 &&
         !fieldName->IsErrorPlaceHolder()) {
-        LogError(diagnostic::INVALID_ARGUMENT_PASSED, {fieldName->Name().Mutf8()}, Lexer()->GetToken().Start());
+        LogError(diagnostic::MISSING_ANNOTATION_ARGUMENT_VALUE, {fieldName->Name().Mutf8()},
+                 Lexer()->GetToken().Start());
     }
 
     if (initializer != nullptr && !ValidAnnotationValue(initializer)) {
-        LogError(diagnostic::INVALID_VAL_ANNOTATION_FIELD, {}, savePos);
+        LogError(diagnostic::INVALID_ANNOTATION_VALUE_SYNTAX, {}, savePos);
         initializer = AllocBrokenExpression(savePos);
     }
 
@@ -276,7 +277,7 @@ ArenaVector<ir::AnnotationUsage *> Parser::ParseAnnotations(bool isTopLevelSt)
     while (hasMoreAnnotations) {
         if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_INTERFACE) {
             if (!isTopLevelSt) {
-                LogError(diagnostic::ANNOTATION_ONLY_TOP_LEVEL);
+                LogError(diagnostic::NESTED_ANNOTATION_DECLARATION);
             }
             Lexer()->Rewind(save);
             return annotations;
@@ -318,7 +319,7 @@ void Parser::ApplyAnnotationsToNode(ir::AstNode *node, ArenaVector<ir::Annotatio
     }
 
     if ((options & TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW) != 0) {
-        LogError(diagnostic::ANNOTATION_WRONG_DEC, {}, pos);
+        LogError(diagnostic::ANNOTATION_ON_INVALID_DECLARATION, {}, pos);
         return;
     }
 
@@ -402,7 +403,7 @@ void Parser::ApplyAnnotationsToSpecificNodeType(ir::AstNode *node, ArenaVector<i
             node->AsTSEnumDeclaration()->SetAnnotations(std::move(annotations));
             break;
         default:
-            LogError(diagnostic::ANNOTATION_WRONG_DEC, {}, pos);
+            LogError(diagnostic::ANNOTATION_ON_INVALID_DECLARATION, {}, pos);
     }
 }
 
@@ -438,7 +439,8 @@ ir::AnnotationUsage *Parser::ParseAnnotationUsage()
             const auto savePos = Lexer()->GetToken().Start();
             auto *initializer = ParseExpression();
             if (initializer != nullptr && !ValidAnnotationValue(initializer)) {
-                LogError(diagnostic::INVALID_VAL_ANNOTATION_FIELD, {}, savePos);
+                LogError(diagnostic::INVALID_ANNOTATION_VALUE_SYNTAX, {}, savePos);
+                initializer = AllocBrokenExpression(savePos);
             }
 
             auto *singleParam = AllocNode<ir::ClassProperty>(singleParamName, initializer, nullptr,

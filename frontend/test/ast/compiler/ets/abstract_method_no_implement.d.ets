@@ -24,4 +24,4 @@ interface I2 extends I1{
 class A implements I2 {
 }
 
-/* @@? 24:23 Error Semantic error ESE0190: A is not abstract and does not override abstract method foo(value: String): I1 in I1 */
+/* @@? 24:23 Error Semantic error ESE0190: 'A' must implement abstract method 'foo(value: String): I1' from 'I1'. */

@@ -16,7 +16,7 @@
 /*---
 desc: methods returning this, return object, negative.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0031: Only extension function or a class method can return 'this'"
+expected_out: "Semantic error ESE0031: A method returning 'this' must return its receiver."
 ---*/
 
 class C {

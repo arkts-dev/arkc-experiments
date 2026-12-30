@@ -17,7 +17,7 @@ limitations under the License.
 desc: >-
     Overriding a field by a single accessor or by both accessors causes a compile-time error
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE45073: 'num' is defined as a property in class 'C', but is overridden here in 'D' as an accessor."
+expected_out: "Semantic error ESE45073: Field 'num' in 'C' cannot be overridden by an accessor in 'D'."
 ---*/
 
 class C {

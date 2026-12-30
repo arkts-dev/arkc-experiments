@@ -18,7 +18,7 @@ desc: >-
     Static method with keyword 'super'.
     It is a compile-time error to refer to the current object using the keyword this or the keyword super.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0202: 'super' cannot be referenced from a static context"
+expected_out: "Semantic error ESE0202: Cannot use 'super' in a static context."
 ---*/
 
 class A {

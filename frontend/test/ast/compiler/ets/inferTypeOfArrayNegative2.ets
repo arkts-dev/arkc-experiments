@@ -19,4 +19,4 @@ a[1] = "1"
 let b = a[0] + a[1]
 
 
-/* @@? 16:9 Error Semantic error ESE0301: Can't resolve array type */
+/* @@? 16:9 Error Semantic error ESE0301: Cannot infer the array type. */

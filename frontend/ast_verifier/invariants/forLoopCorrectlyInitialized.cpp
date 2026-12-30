@@ -41,12 +41,12 @@ namespace ark::es2panda::compiler::ast_verifier {
 {
     auto const *left = ast->AsForInStatement()->Left();
     if (left == nullptr) {
-        AddCheckMessage("NULL_TYPE FOR-IN-LEFT", *ast);
+        AddCheckMessage("The 'for...in' loop has no target.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 
     if (!left->IsIdentifier() && !left->IsVariableDeclaration()) {
-        AddCheckMessage("INCORRECT FOR-IN-LEFT", *ast);
+        AddCheckMessage("The 'for...in' target must be an identifier or a variable declaration.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 
@@ -57,12 +57,12 @@ namespace ark::es2panda::compiler::ast_verifier {
 {
     auto const *left = ast->AsForOfStatement()->Left();
     if (left == nullptr) {
-        AddCheckMessage("NULL_TYPE FOR-OF-LEFT", *ast);
+        AddCheckMessage("The 'for...of' loop has no target.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 
     if (!left->IsIdentifier() && !left->IsVariableDeclaration()) {
-        AddCheckMessage("INCORRECT FOR-OF-LEFT", *ast);
+        AddCheckMessage("The 'for...of' target must be an identifier or a variable declaration.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 
@@ -75,7 +75,7 @@ namespace ark::es2panda::compiler::ast_verifier {
     if (test == nullptr) {
         auto const *body = ast->AsForUpdateStatement()->Body();
         if (body == nullptr) {
-            AddCheckMessage("NULL_TYPE FOR-TEST AND FOR-BODY", *ast);
+            AddCheckMessage("The 'for' loop has neither a condition nor a body.", *ast);
             return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
 
@@ -83,7 +83,7 @@ namespace ark::es2panda::compiler::ast_verifier {
     }
 
     if (!test->IsExpression()) {
-        AddCheckMessage("NULL_TYPE FOR VAR", *ast);
+        AddCheckMessage("The 'for' loop condition must be an expression.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 

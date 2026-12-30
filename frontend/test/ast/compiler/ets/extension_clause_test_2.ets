@@ -22,4 +22,4 @@ type MyReturnType = ReturnType<Function>
 type ReturnTypeCopy = MyReturnType
 class H extends ReturnTypeCopy { }
 
-/* @@? 23:17 Error Semantic error ESE0176: The super type of 'H' class is not extensible. */
+/* @@? 23:17 Error Semantic error ESE0176: The base type of 'H' cannot be extended. */

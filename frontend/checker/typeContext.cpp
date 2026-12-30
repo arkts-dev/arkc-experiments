@@ -50,7 +50,7 @@ GlobalTypeContext::~GlobalTypeContext() = default;
 void GlobalTypeContext::CheckDomain(const GlobalTypeContext &types) const
 {
     if (&types != this) {
-        LOG(FATAL, ES2PANDA) << "Types belong to different storage domains";
+        LOG(FATAL, ES2PANDA) << "Internal compiler error. The types belong to different storage domains.";
     }
 }
 

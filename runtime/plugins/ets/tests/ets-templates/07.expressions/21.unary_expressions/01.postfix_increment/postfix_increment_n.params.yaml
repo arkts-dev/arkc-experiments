@@ -16,18 +16,18 @@ cases:
     - use: |-
         let s = "100"
         s++
-      expected_out: 'Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type.'
+      expected_out: 'Semantic error ESE0066: This operator requires a numeric operand.'
     - use: |-
         let a: int[] = []
         a++
-      expected_out: 'Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type.'
+      expected_out: 'Semantic error ESE0066: This operator requires a numeric operand.'
     - use: |-
         4++
-      expected_out: 'Syntax error ESY0053: Invalid left-hand side operator.'
+      expected_out: 'Syntax error ESY0053: Invalid target for ''++'' or ''--''.'
     - use: |-
         let x = -5;
         (x++)++
-      expected_out: 'Syntax error ESY0053: Invalid left-hand side operator.'
+      expected_out: 'Syntax error ESY0053: Invalid target for ''++'' or ''--''.'
     - decl: |-
         class C {
             f: number
@@ -35,8 +35,8 @@ cases:
       use: |-
         let c = new C();
         (c?.f)++
-      expected_out: 'Syntax error ESY0053: Invalid left-hand side operator.'
+      expected_out: 'Syntax error ESY0053: Invalid target for ''++'' or ''--''.'
     - use: |-
         let a: Boolean = True
         a++
-      expected_out: 'Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type.'
+      expected_out: 'Semantic error ESE0066: This operator requires a numeric operand.'

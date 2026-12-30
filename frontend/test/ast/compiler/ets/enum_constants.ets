@@ -25,5 +25,5 @@ enum E1 {
 
 enum E2: double { A = 0.0, B = 1, C = 3.14159 }
 
-/* @@? 18:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@? 22:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 18:9 Error Semantic error ESE0342: The enum member must have the enum's base type. */
+/* @@? 22:9 Error Semantic error ESE0342: The enum member must have the enum's base type. */

@@ -22,7 +22,7 @@ function main(): void {
     const other: Map<string, int> = { /* @@ notMap */...123 };
 }
 
-/* @@@ badValue Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 2 */
-/* @@@ badMap Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 1 */
-/* @@@ badMap Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 2 */
-/* @@@ notMap Error Semantic error ESE0393: Only a Map can be spread into a map literal. */
+/* @@@ badValue Error Semantic error ESE0046: Map value has type 'String'. Expected 'Int'. */
+/* @@@ badMap Error Semantic error ESE0046: Map key has type 'Int'. Expected 'String'. */
+/* @@@ badMap Error Semantic error ESE0046: Map value has type 'String'. Expected 'Int'. */
+/* @@@ notMap Error Semantic error ESE0393: Only a 'Map' can be spread into a map literal. */

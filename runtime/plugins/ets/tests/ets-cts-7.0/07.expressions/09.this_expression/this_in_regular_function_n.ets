@@ -17,7 +17,7 @@
 desc: Cannot use 'this' in regular function without receiver.
 assert: A compile-time error occurs if the keyword this appears elsewhere (not in allowed contexts).
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0203: Cannot reference 'this' in this context."
+expected_out: "Semantic error ESE0203: Cannot use 'this' here."
 ---*/
 
 function foo(): void {

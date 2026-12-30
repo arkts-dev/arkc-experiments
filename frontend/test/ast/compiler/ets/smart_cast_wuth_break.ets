@@ -33,4 +33,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'undefined' */
+/* @@@ label Error Semantic error ESE0091: Cannot return a value of type 'String|undefined' where 'undefined' is required. */

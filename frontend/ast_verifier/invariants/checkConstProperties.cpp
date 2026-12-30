@@ -32,7 +32,7 @@ namespace ark::es2panda::compiler::ast_verifier {
         }
         auto property = ast->AsClassProperty();
         if (property->HasAnyModifier(ir::ModifierFlags::CONST)) {
-            AddCheckMessage("Class property cannot be const", *ast);
+            AddCheckMessage("A class property has the 'const' modifier.", *ast);
             return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
     }

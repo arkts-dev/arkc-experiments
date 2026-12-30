@@ -18,4 +18,4 @@ function main(): void {
     tuple[/* @@ label */1.5 as double];
 }
 
-/* @@@ label Error Semantic error ESE0200: Only integer type allowed for element access on tuples. */
+/* @@@ label Error Semantic error ESE0200: A tuple index must be an integer. */

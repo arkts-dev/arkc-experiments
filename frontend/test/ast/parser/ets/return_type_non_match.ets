@@ -16,4 +16,4 @@
    return false;
  }
  
-/* @@? 16:11 Error Semantic error ESE0091: Type 'Boolean' is not compatible with the enclosing method's return type 'undefined' */
+/* @@? 16:11 Error Semantic error ESE0091: Cannot return a value of type 'Boolean' where 'undefined' is required. */

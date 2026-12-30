@@ -20,6 +20,6 @@ namespace MySpace{
     }
 }
 
-/* @@? 18:20 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
-/* @@? 19:9 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */
-/* @@? 19:14 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
+/* @@? 18:20 Error Syntax error ESY0331: An ambient declaration cannot include an implementation. */
+/* @@? 19:9 Error Semantic error ESE0018: This declaration requires an explicit return type. */
+/* @@? 19:14 Error Syntax error ESY0331: An ambient declaration cannot include an implementation. */

@@ -37,7 +37,7 @@ TEST(AniOptionLoggerTest, logger_options_parser_faild)
     ASSERT_EQ(g_msgs[0].level, ANI_LOGLEVEL_ERROR);
     ASSERT_STREQ(g_msgs[0].component.c_str(), "ani");
     ASSERT_THAT(g_msgs[0].message.c_str(),
-                ::testing::HasSubstr("argument --log-components: invalid value: 'invalid_component'."));
+                ::testing::HasSubstr("Invalid value 'invalid_component' for '--log-components'."));
 }
 
 }  // namespace ark::ets::ani::testing

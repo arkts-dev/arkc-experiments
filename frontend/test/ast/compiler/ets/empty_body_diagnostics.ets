@@ -20,5 +20,5 @@ class Unfilled {
     constructor() {}
 }
 
-/* @@? 16:10 Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
-/* @@? 19:14 Error Semantic error ESE0280: Property 'text' might not have been initialized. */
+/* @@? 16:10 Error Semantic error ESE0103: This function must return a value. */
+/* @@? 19:14 Error Semantic error ESE0280: Field 'text' is not initialized. */

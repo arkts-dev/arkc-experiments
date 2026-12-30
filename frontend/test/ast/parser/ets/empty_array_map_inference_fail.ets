@@ -24,7 +24,7 @@
 
 
 
-/* @@? 16:2 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
-/* @@? 20:1 Error Semantic error ESE0301: Can't resolve array type */
-/* @@? 20:8 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
+/* @@? 16:2 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
+/* @@? 20:1 Error Semantic error ESE0301: Cannot infer the array type. */
+/* @@? 20:8 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
 /* @@? 20:18 Error Syntax error ESY0194: This parameter requires an explicit type. */

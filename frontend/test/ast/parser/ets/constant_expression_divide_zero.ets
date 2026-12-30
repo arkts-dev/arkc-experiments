@@ -26,5 +26,5 @@ enum Color {
 
 
 
-/* @@? 20:14 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
+/* @@? 20:14 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
 /* @@? 24:11 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */

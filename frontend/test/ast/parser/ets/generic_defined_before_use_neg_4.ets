@@ -15,4 +15,4 @@
 class SomeType{}
 function foo<T=[/* @@ label */T2, SomeType], T2=SomeType>(){}
 
-/* @@@ label Error Semantic error ESE0183: Type Parameter T2 should be defined before use. */
+/* @@@ label Error Semantic error ESE0183: Type parameter 'T2' must be declared before it is used. */

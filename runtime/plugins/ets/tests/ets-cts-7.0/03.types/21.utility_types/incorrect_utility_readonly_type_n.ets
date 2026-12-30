@@ -17,7 +17,7 @@ limitations under the License.
 desc: Utility type Readonly check
 tags: [compile-only, negative]
 expected_out:
-    - "Syntax error ESY0138: Invalid Type."
+    - "Syntax error ESY0138: Expected a type."
     - "Syntax error ESY178094: Use 'value as T' instead of '<T>value'."
 ---*/
 

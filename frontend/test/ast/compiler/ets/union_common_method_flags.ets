@@ -51,6 +51,6 @@ function f3(x: B | D) {
     x.name();
 }
 
-/* @@? 43:5 Error Semantic error ESE0139: Signature name(): String is not visible here. */
-/* @@? 47:12 Error Semantic error ESE0139: Signature name(): String is not visible here. */
-/* @@? 51:7 Error Semantic error ESE0207: 'name' is a static property of 'D' */
+/* @@? 43:5 Error Semantic error ESE0139: Signature 'name(): String' is not accessible here. */
+/* @@? 47:12 Error Semantic error ESE0139: Signature 'name(): String' is not accessible here. */
+/* @@? 51:7 Error Semantic error ESE0207: 'name' is a static member of 'D'. */

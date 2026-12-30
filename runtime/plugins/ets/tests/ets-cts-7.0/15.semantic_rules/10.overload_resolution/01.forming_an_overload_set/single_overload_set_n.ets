@@ -18,7 +18,7 @@
 /*---
 desc: Only a single overload set is created for each overloaded name in a scope.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0351: Variable 'fb' has already been declared."
+expected_out: "Semantic error ESE0351: The name 'fb' is already declared in this scope."
 ---*/
 
 {{c.decl}}

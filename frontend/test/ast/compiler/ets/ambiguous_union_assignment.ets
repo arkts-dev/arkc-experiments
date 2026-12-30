@@ -17,4 +17,4 @@
 function assign(x: short): void { let y: Int | Long = x; }
 function main(): void {}
 
-/* @@? 17:55 Error Semantic error ESE0255: Ambiguous union type operation */
+/* @@? 17:55 Error Semantic error ESE0255: The value can be converted to more than one member of the union. */

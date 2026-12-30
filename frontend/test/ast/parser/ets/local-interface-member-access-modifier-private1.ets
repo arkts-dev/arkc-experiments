@@ -22,6 +22,6 @@ function foo()
 }
 
 
-/* @@@ label1 Error Syntax error ESY0040: Illegal start of INTERFACE expression. */
-/* @@@ label2 Error Syntax error ESY0030: Local class or interface declaration members can not have access modifies. */
-/* @@@ label2 Error Syntax error ESY0224: Identifier expected, got 'private'. */
+/* @@@ label1 Error Syntax error ESY0040: Interface declarations are not allowed here. */
+/* @@@ label2 Error Syntax error ESY0030: Access modifiers are not allowed on local classes, local interfaces or their members. */
+/* @@@ label2 Error Syntax error ESY0224: Expected an identifier, got 'private'. */

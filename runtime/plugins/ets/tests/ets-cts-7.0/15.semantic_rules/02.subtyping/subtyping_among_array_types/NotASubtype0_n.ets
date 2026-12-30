@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Supertype relation among array types
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'Array<Derived>' cannot be assigned to type 'Array<Base>'"
+expected_out: "Semantic error ESE0318: Type 'Array<Derived>' is not assignable to type 'Array<Base>'."
 ---*/
 
 

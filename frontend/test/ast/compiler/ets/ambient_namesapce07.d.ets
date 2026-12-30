@@ -21,4 +21,4 @@ namespace A.B.C{
 }
 
 
-/* @@? 19:17 Error Syntax error ESY125125: Cannot initialize a in a declaration file. */
+/* @@? 19:17 Error Syntax error ESY125125: Cannot initialize 'a' in a declaration file. */

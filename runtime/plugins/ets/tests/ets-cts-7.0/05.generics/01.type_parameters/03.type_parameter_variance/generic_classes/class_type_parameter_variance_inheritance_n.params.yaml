@@ -16,32 +16,32 @@ cases:
   #0
   - case: { class: class,     param: 'T',     type1: A, type2: B, desc: Invariant }
     stdout: |-
-      "Semantic error ESE0318: Type 'TestClass<B>' cannot be assigned to type 'TestClass<A>'"
+      "Semantic error ESE0318: Type 'TestClass<B>' is not assignable to type 'TestClass<A>'."
   #1
   - case: { class: class,     param: 'T',     type1: B, type2: A, desc: Invariant }
     stdout: |-
-      "Semantic error ESE0318: Type 'TestClass<A>' cannot be assigned to type 'TestClass<B>'"
+      "Semantic error ESE0318: Type 'TestClass<A>' is not assignable to type 'TestClass<B>'."
   #2
   - case: { class: class,     param: 'in T',  type1: A, type2: B, desc: Contravariant }
     stdout: |-
-      "Semantic error ESE0318: Type 'TestClass<B>' cannot be assigned to type 'TestClass<A>'"
+      "Semantic error ESE0318: Type 'TestClass<B>' is not assignable to type 'TestClass<A>'."
   #3
   - case: { class: class,     param: 'out T', type1: B, type2: A, desc: Covariant }
     stdout: |-
-      "Semantic error ESE0318: Type 'TestClass<A>' cannot be assigned to type 'TestClass<B>'"
+      "Semantic error ESE0318: Type 'TestClass<A>' is not assignable to type 'TestClass<B>'."
   #4
   - case: { class: interface, param: 'T',     type1: A, type2: B, desc: Invariant }
     stdout: |-
-      "Semantic error ESE0318: Type 'TestClass<B>' cannot be assigned to type 'TestClass<A>'"
+      "Semantic error ESE0318: Type 'TestClass<B>' is not assignable to type 'TestClass<A>'."
   #5
   - case: { class: interface, param: 'T',     type1: B, type2: A, desc: Invariant }
     stdout: |-
-      "Semantic error ESE0318: Type 'TestClass<A>' cannot be assigned to type 'TestClass<B>'"
+      "Semantic error ESE0318: Type 'TestClass<A>' is not assignable to type 'TestClass<B>'."
   #6
   - case: { class: interface, param: 'in T',  type1: A, type2: B, desc: Contravariant }
     stdout: |-
-      "Semantic error ESE0318: Type 'TestClass<B>' cannot be assigned to type 'TestClass<A>'"
+      "Semantic error ESE0318: Type 'TestClass<B>' is not assignable to type 'TestClass<A>'."
   #7
   - case: { class: interface, param: 'out T', type1: B, type2: A, desc: Covariant }
     stdout: |-
-      "Semantic error ESE0318: Type 'TestClass<A>' cannot be assigned to type 'TestClass<B>'"
+      "Semantic error ESE0318: Type 'TestClass<A>' is not assignable to type 'TestClass<B>'."

@@ -56,8 +56,8 @@ function callbackReplacement(again: boolean, value: Item | undefined): int {
     return 0;
 }
 
-/* @@? 20:24 Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@? 28:24 Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@? 36:16 Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@? 43:24 Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@? 53:24 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 20:24 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@? 28:24 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@? 36:16 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@? 43:24 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@? 53:24 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

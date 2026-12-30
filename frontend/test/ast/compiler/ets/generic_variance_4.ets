@@ -23,4 +23,4 @@ function main(): void {
     let x2: A1<B> = /* @@ label */new A1<A>()
 }
 
-/* @@@ label Error Semantic error ESE0318: Type 'A1<A>' cannot be assigned to type 'A1<B>' */
+/* @@@ label Error Semantic error ESE0318: Type 'A1<A>' is not assignable to type 'A1<B>'. */

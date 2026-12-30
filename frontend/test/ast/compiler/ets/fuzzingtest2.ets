@@ -17,5 +17,5 @@
 /* @@ label */i ??/* @@ label2 */@@
 
 
-/* @@@ label Error Semantic error ESE0143: Unresolved reference i */
+/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'i'. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token '@@'. */

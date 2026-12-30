@@ -47,5 +47,5 @@ constraints:
     use: string
     p: '"str"'
     expected_out:
-        - "Semantic error ESE0127: No matching call signature for foo(\\\"str\\\")"
+        - "Semantic error ESE0127: No matching call signature for foo(\\\"str\\\")."
         - "Semantic error ESE0228: Type argument 'String' does not satisfy constraint 'Char'."

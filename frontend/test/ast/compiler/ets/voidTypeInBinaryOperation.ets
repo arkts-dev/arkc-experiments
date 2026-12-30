@@ -21,4 +21,4 @@ function main(): void {
 }
 
 
-/* @@? 20:22 Error Semantic error ESE0046: Type 'undefined' is not compatible with type 'Boolean' at index 1 */
+/* @@? 20:22 Error Semantic error ESE0046: Argument 1 has type 'undefined'. Expected 'Boolean'. */

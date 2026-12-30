@@ -16,4 +16,4 @@
 let myvar: number = /* @@ label */exist_but_checker_fails_in_file;
 
 
-/* @@@ label Error Semantic error ESE0143: Unresolved reference exist_but_checker_fails_in_file */
+/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'exist_but_checker_fails_in_file'. */

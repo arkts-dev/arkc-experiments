@@ -17,4 +17,4 @@ function func(fn:(x:int)=>string){}
 func((x)=>1)
 
 
-/* @@? 17:11 Error Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'String' */
+/* @@? 17:11 Error Semantic error ESE0091: Cannot return a value of type 'Int' where 'String' is required. */

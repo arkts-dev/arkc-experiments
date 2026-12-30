@@ -17,7 +17,7 @@
 desc: Multiple inheritance conflict detection.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE985118: 'E.draw' returns 'undefined', incompatible with the interface method 'B.draw' returning 'String'.
+    Semantic error ESE985118: 'E.draw' returns 'undefined'. Interface method 'B.draw' requires a return type compatible with 'String'.
 ---*/
 
 let a: number = 10;

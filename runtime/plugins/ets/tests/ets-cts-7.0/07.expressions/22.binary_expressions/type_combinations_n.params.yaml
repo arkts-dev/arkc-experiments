@@ -18,81 +18,81 @@ operations:
     pairs:
       - {
         type1: ["byte", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type2: ["byte", "1"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["long", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["float", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["double", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["bigint", "1n"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
 
   - op: { sign: "/", name: "div" }
     pairs:
       - {
         type1: ["byte", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type2: ["byte", "1"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["long", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["float", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["double", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["bigint", "1n"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
 
   - op: { sign: "%", name: "rem" }
     pairs:
       - {
         type1: ["byte", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type2: ["byte", "1"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["long", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["float", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["double", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["bigint", "1n"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
 
   - op: { sign: "**", name: "exp" }
@@ -118,143 +118,143 @@ operations:
     pairs:
       - {
         type1: ["byte", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type2: ["byte", "1"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type1: ["long", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type1: ["float", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type1: ["double", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type1: ["bigint", "1n"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type2: ["bigint", "1n"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
 
   - op: { sign: "-", name: "subtract" }
     pairs:
       - {
         type1: ["byte", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type2: ["byte", "1"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type1: ["long", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type1: ["float", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type1: ["double", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type1: ["bigint", "1n"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
       - {
         type2: ["bigint", "1n"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'"
+        expected_out: "'Semantic error ESE0108: These operands cannot be added.'"
       }
 
   - op: { sign: "<<", name: "lshift" }
     pairs:
       - {
         type1: ["byte", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type2: ["byte", "1"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["long", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["float", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["double", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["bigint", "1n"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
 
   - op: { sign: ">>", name: "rshift" }
     pairs:
       - {
         type1: ["byte", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type2: ["byte", "1"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["long", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["float", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["double", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["bigint", "1n"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
 
   - op: { sign: ">>>", name: "urshift" }
     pairs:
       - {
         type1: ["byte", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type2: ["byte", "1"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["long", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["float", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["double", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
       - {
         type1: ["bigint", "1n"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type.'"
+        expected_out: "'Semantic error ESE0107: This operator requires numeric operands.'"
       }
 
   - op: { sign: "<", name: "less" }
@@ -482,81 +482,81 @@ operations:
       - type1: ["byte", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type2: ["byte", "1"]
         type1: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["long", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["float", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["double", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["bigint", "1n"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
 
   - op: { sign: "^", name: "xor" }
     pairs:
       - type1: ["byte", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type2: ["byte", "1"]
         type1: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["long", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["float", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["double", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["bigint", "1n"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
 
   - op: { sign: "|", name: "or_bit" }
     pairs:
       - type1: ["byte", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type2: ["byte", "1"]
         type1: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["long", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["float", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["double", "1"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
       - type1: ["bigint", "1n"]
         type2: ["boolean", "true"]
         expected_out: |-
-          "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+          "Semantic error ESE0107: This operator requires numeric operands."
 
   - op: { sign: "<", name: "less1" }
     decl: |-

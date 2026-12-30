@@ -18,4 +18,4 @@ class /* @@ label */var{
 }
 
 
-/* @@@ label Error Syntax error ESY0145: Cannot be used as user-defined type. */
+/* @@@ label Error Syntax error ESY0145: This name is reserved and cannot be used for a user-defined type. */

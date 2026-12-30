@@ -16,5 +16,5 @@
 get duplicateGetter(): number { return 1 }
 get duplicateGetter(): string { return "2" }
 
-/* @@? 17:1 Error Semantic error ESE0130: Function duplicateGetter is already declared. */
-/* @@? 17:5 Error Semantic error ESE0219: Duplicate accessor definition */
+/* @@? 17:1 Error Semantic error ESE0130: Another overload of 'duplicateGetter' has the same parameter types. */
+/* @@? 17:5 Error Semantic error ESE0219: This accessor is already declared. */

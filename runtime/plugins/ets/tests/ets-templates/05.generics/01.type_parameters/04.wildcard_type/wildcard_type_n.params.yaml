@@ -36,8 +36,8 @@ cases:
         }
       }
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for bar(X<*>)"
-      "Semantic error ESE0046: Type 'X<*>' is not compatible with type 'X<Any>' at index 1"
+      "Semantic error ESE0127: No matching call signature for bar(X<*>)."
+      "Semantic error ESE0046: Argument 1 has type 'X<*>'. Expected 'X<Any>'."
 
   # 1
   - decl: |-
@@ -55,7 +55,7 @@ cases:
         }
       }
     expected_out: |-
-      "Semantic error ESE0318: Type 'X1<*>' cannot be assigned to type 'X1<C>'"
+      "Semantic error ESE0318: Type 'X1<*>' is not assignable to type 'X1<C>'."
 
   # 2
   - decl: |-
@@ -73,7 +73,7 @@ cases:
         }
       }
     expected_out: |-
-      "Semantic error ESE0318: Type 'X1<*>' cannot be assigned to type 'X1<never>'"
+      "Semantic error ESE0318: Type 'X1<*>' is not assignable to type 'X1<never>'."
 
   # 3
   - decl: |-
@@ -91,8 +91,8 @@ cases:
         }
       }
     stdout: |-
-      Semantic error ESE0127: No matching call signature for write(C)\n
-      Semantic error ESE0046: Type 'C' is not compatible with type '*' at index 1\n
+      Semantic error ESE0127: No matching call signature for write(C).\n
+      Semantic error ESE0046: Argument 1 has type 'C'. Expected '*'.\n
 
   # 4
   - decl: |-
@@ -110,7 +110,7 @@ cases:
         }
       }
     expected_out: |-
-      "Semantic error ESE0318: Type 'C' cannot be assigned to type '*'"
+      "Semantic error ESE0318: Type 'C' is not assignable to type '*'."
 
   # 5
   - decl: |-
@@ -126,7 +126,7 @@ cases:
         }
       }
     expected_out: |-
-      "Semantic error ESE0318: Type 'X2<C>' cannot be assigned to type 'X2<never>'"
+      "Semantic error ESE0318: Type 'X2<C>' is not assignable to type 'X2<never>'."
 
   # 6
   - decl: |-
@@ -142,7 +142,7 @@ cases:
         }
       }
     expected_out: |-
-      "Semantic error ESE0318: Type 'X3<never>' cannot be assigned to type 'X3<C>'"
+      "Semantic error ESE0318: Type 'X3<never>' is not assignable to type 'X3<C>'."
 
   # 7
   - decl: |-
@@ -158,8 +158,8 @@ cases:
         }
       }
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for write(C)"
-      "Semantic error ESE0046: Type 'C' is not compatible with type 'never' at index 1"
+      "Semantic error ESE0127: No matching call signature for write(C)."
+      "Semantic error ESE0046: Argument 1 has type 'C'. Expected 'never'."
 
   # 8
   - decl: |-
@@ -176,4 +176,4 @@ cases:
     use: |-
       foo4(new X4<number>(1), new X4<string>("a"))
     expected_out: |-
-      "Semantic error ESE0318: Type '*' cannot be assigned to type '*'"
+      "Semantic error ESE0318: Type '*' is not assignable to type '*'."

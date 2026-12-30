@@ -170,9 +170,8 @@ TEST_F(AniOptionsParserTest, invalidExtLoggerOptionValue)
         optionsArray.data(),
     };
     OptionsParser::ErrorMsg errorMsg = parser_.Parse(&opts);
-    ASSERT_ERROR_MSG(errorMsg,
-                     "argument --log-level: invalid value: 'infoX'. Possible values: [\"debug\", \"info\", "
-                     "\"warning\", \"error\", \"fatal\"]");
+    ASSERT_ERROR_MSG(
+        errorMsg, "Invalid value 'infoX' for '--log-level'. Expected 'debug', 'info', 'warning', 'error' or 'fatal'.");
 }
 
 TEST_F(AniOptionsParserTest, validExtRuntimeOptionValue)
@@ -198,7 +197,9 @@ TEST_F(AniOptionsParserTest, invalidExtRuntimeOptionValue)
         optionsArray.data(),
     };
     OptionsParser::ErrorMsg errorMsg = parser_.Parse(&opts);
-    ASSERT_ERROR_MSG(errorMsg, "pandargs: Bool argument compiler-enable-jit has unexpected parameter value no_value");
+    ASSERT_ERROR_MSG(errorMsg,
+                     "Invalid value 'no_value' for '--compiler-enable-jit'. "
+                     "Expected 'true', 'false', 'on', 'off', '1' or '0'.");
 }
 
 TEST_F(AniOptionsParserTest, validExtCompilerOptionValue)
@@ -224,8 +225,9 @@ TEST_F(AniOptionsParserTest, invalidExtCompilerOptionValue)
         optionsArray.data(),
     };
     OptionsParser::ErrorMsg errorMsg = parser_.Parse(&opts);
-    ASSERT_ERROR_MSG(
-        errorMsg, "pandargs: Bool argument compiler-inline-external-methods has unexpected parameter value no_value");
+    ASSERT_ERROR_MSG(errorMsg,
+                     "Invalid value 'no_value' for '--compiler-inline-external-methods'. "
+                     "Expected 'true', 'false', 'on', 'off', '1' or '0'.");
 }
 
 TEST_F(AniOptionsParserTest, validExtCompoundOptions)

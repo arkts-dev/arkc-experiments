@@ -147,14 +147,17 @@ void JsonAddProperty<VerifierInvariants, Messages>(JsonObjectBuilder &outer, Ver
     });
 }
 
-static void DumpJson(const ASTVerifier::GroupedMessages &report, const std::string &filePath)
+static bool DumpJson(const ASTVerifier::GroupedMessages &report, const std::string &filePath)
 {
     JsonObjectBuilder reportJson {};
     for (const auto &[phase, sourceMessages] : report) {
         JsonAddProperty(reportJson, phase, sourceMessages);
     }
     auto str = std::move(reportJson).Build();
-    std::ofstream(filePath, std::ios::trunc | std::ios::out).write(str.data(), str.size());
+    std::ofstream output(filePath);
+    output << str;
+    output.close();
+    return !output.fail();
 }
 
 template <bool IS_WARNING>
@@ -198,7 +201,11 @@ static void DumpLogAstMessages(std::string_view path, const ASTVerifier::Warning
 static void DumpLog(const ASTVerifier::GroupedMessages &report)
 {
     for (const auto &[phase, sourceMessages] : report) {
-        LOG(WARNING, ES2PANDA) << "After " << phase << ':';
+        if (phase == "before" || phase == "after") {
+            LOG(WARNING, ES2PANDA) << (phase == "before" ? "Before" : "After") << " compiler phases:";
+        } else {
+            LOG(WARNING, ES2PANDA) << "After " << phase << ':';
+        }
         for (const auto &[path, astMessages] : sourceMessages) {
             DumpLogAstMessages<Logger::Level::WARNING>(path, astMessages);
             DumpLogAstMessages<Logger::Level::ERROR>(path, astMessages);
@@ -208,13 +215,18 @@ static void DumpLog(const ASTVerifier::GroupedMessages &report)
 
 void ASTVerifier::DumpMessages() const
 {
-    std::string errMsg = "ASTVerifier found broken invariants.";
+    std::string errMsg = "AST verification found invariant violations.";
     if (Options().IsAstVerifierJson()) {
-        DumpJson(report_, Options().GetAstVerifierJsonPath());
-        errMsg += " Dumped to '" + std::string(Options().GetAstVerifierJsonPath()) + "'.";
+        const auto &path = Options().GetAstVerifierJsonPath();
+        if (DumpJson(report_, path)) {
+            errMsg += " See '" + path + "'.";
+        } else {
+            DumpLog(report_);
+            errMsg += " Cannot write the report to '" + path + "'.";
+        }
     } else {
         DumpLog(report_);
-        errMsg += " You may want to pass '--ast-verifier:json' option for more verbose output.";
+        errMsg += " Use '--ast-verifier:json' for a detailed report.";
     }
 
     if (hasErrors_) {

@@ -19,8 +19,8 @@ function main(): void {
 }
 
 
-/* @@? 18:21 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 18:21 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 18:21 Error Syntax error ESY0138: Expected a type. */
+/* @@? 18:21 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 18:21 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 18:24 Error Syntax error ESY0227: Unexpected token 'number'. */
 /* @@? 18:32 Error Syntax error ESY0227: Unexpected token ']'. */

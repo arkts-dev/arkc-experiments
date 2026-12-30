@@ -16,6 +16,6 @@
 export type {B/* @@ label */]
 
 
-/* @@? 16:14 Error Semantic error ESE293854: Cannot find name 'B' to export. */
-/* @@@ label Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@? 16:14 Error Semantic error ESE293854: Cannot export an unknown name 'B'. */
+/* @@@ label Error Syntax error ESY0229: Expected ',' or '}'. */
 /* @@@ label Error Syntax error ESY0227: Unexpected token ']'. */

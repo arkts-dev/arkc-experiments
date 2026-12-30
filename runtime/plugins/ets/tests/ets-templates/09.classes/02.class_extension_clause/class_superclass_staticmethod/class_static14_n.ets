@@ -16,7 +16,7 @@
 /*---
 desc: Calling a static method through an instance.
 tags: [compile-only, negative]
-expected_out: " Semantic error ESE0087: Property 'staticMethod' does not exist on type 'Parent'"
+expected_out: " Semantic error ESE0087: Property 'staticMethod' does not exist on type 'Parent'."
 ---*/
 
 class Parent {

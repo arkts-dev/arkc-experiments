@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if an attempt is made
     to override private member
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE49702: The 'override' modifier is invalid here because the base class 'Base' does not declare this member."
+expected_out: "Semantic error ESE49702: The base class 'Base' has no corresponding field to override."
 ---*/
 
 class Base<T> {

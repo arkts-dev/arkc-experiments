@@ -71,8 +71,8 @@ function previousIteration(value: Item | undefined): int {
     return 0;
 }
 
-/* @@@ stale Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ own Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ sibling Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ saved Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ same_type Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ stale Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ own Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ sibling Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ saved Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ same_type Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

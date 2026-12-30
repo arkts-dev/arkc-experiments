@@ -38,7 +38,7 @@ ir::Module *Parser::ParseNamespaceStatement(ir::ModifierFlags memberModifiers)
 ir::Statement *Parser::ParseNamespace(ir::ModifierFlags flags)
 {
     if ((GetContext().Status() & ParserStatus::IN_NAMESPACE) == 0) {
-        LogError(diagnostic::NAMESPACE_ONLY_TOP_OR_IN_NAMESPACE);
+        LogError(diagnostic::MISPLACED_NAMESPACE);
     }
     ir::Module *ns = ParseNamespaceImp(flags);
     ES2PANDA_ASSERT(ns != nullptr);

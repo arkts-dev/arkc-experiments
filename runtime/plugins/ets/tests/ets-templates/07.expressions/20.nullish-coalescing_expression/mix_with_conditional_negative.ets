@@ -21,7 +21,7 @@ desc: |-
     A compile-time error occurs if the nullish-coalescing operator is mixed with conditional-and or
     conditional-or operators without parentheses.
 tags: [negative, compile-only]
-expected_out: "Syntax error ESY0059: Nullish coalescing operator ?? requires parens when mixing with logical operators."
+expected_out: "Syntax error ESY0059: Parenthesize expressions that mix '??' with '&&' or '||'."
 ---*/
 
 type boolean_nullish = boolean | null | undefined

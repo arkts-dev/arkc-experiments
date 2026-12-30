@@ -16,4 +16,4 @@ enum Colorset {Red, Green,Blue};
 const result = JSON.stringify(Colorset);
 console.log("Hello",result);
 
-/* @@? 16:31 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
+/* @@? 16:31 Error Semantic error ESE0122: Cannot pass a type name as an argument. */

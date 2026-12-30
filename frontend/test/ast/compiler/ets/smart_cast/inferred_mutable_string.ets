@@ -55,5 +55,5 @@ function copySingleton(input: Choice): void {
 
 function main() {}
 
-/* @@@ before Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
-/* @@@ after Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
+/* @@@ before Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int'. */
+/* @@@ after Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int'. */

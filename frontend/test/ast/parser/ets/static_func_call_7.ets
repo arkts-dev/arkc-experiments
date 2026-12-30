@@ -24,4 +24,4 @@ class B extends A {
 }
 
 
-/* @@? 22:11 Error Semantic error ESE0207: 'foo' is a static property of 'A' */
+/* @@? 22:11 Error Semantic error ESE0207: 'foo' is a static member of 'A'. */

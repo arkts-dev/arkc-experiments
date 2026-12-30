@@ -18,4 +18,4 @@ class A {
 }
 
 
-/* @@? 16:7 Error Semantic error ESE0216: Class A cannot extend class Object because the overriding declaration type for field toLocaleString is not compatible with the declaration type required by the base class. */
+/* @@? 16:7 Error Semantic error ESE0216: Class 'A' cannot extend 'Object' because field 'toLocaleString' has an incompatible type. */

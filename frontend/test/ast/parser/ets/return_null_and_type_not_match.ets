@@ -23,5 +23,5 @@ function test():string {
     /* @@ label1 */return;
 }
 
-/* @@@ label Error Semantic error ESE0091: Type 'String' is not compatible with the enclosing method's return type 'Int' */
+/* @@@ label Error Semantic error ESE0091: Cannot return a value of type 'String' where 'Int' is required. */
 /* @@@ label1 Error Semantic error ESE0032: Missing return value. */

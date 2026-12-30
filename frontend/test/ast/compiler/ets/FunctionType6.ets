@@ -22,4 +22,4 @@ class A {
 class B extends A {
   cb = super.foo;
 }
-/* @@? 23:8 Warning Warning W0010: The instance field initializer expression cannot use the super. */
+/* @@? 23:8 Warning Warning W0010: The field initializer uses 'super' before construction is complete. */

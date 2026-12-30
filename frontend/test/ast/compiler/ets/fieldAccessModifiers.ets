@@ -83,92 +83,92 @@ class C extends B {
 }
 
 /* errors in foo_a() */
-/* @@? 23:27 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A' */
-/* @@? 23:41 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A' */
-/* @@? 23:55 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A' */
-/* @@? 23:68 Error Semantic error ESE0087: Property 'b_public' does not exist on type 'A' */
-/* @@? 24:27 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'A' */
-/* @@? 24:41 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'A' */
-/* @@? 24:55 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'A' */
-/* @@? 24:68 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A' */
+/* @@? 23:27 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A'. */
+/* @@? 23:41 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A'. */
+/* @@? 23:55 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A'. */
+/* @@? 23:68 Error Semantic error ESE0087: Property 'b_public' does not exist on type 'A'. */
+/* @@? 24:27 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'A'. */
+/* @@? 24:41 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'A'. */
+/* @@? 24:55 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'A'. */
+/* @@? 24:68 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A'. */
 
 /* errors in foo_a(a: A) */
-/* @@? 27:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A' */
-/* @@? 27:39 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A' */
-/* @@? 27:50 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A' */
-/* @@? 27:60 Error Semantic error ESE0087: Property 'b_public' does not exist on type 'A' */
-/* @@? 28:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'A' */
-/* @@? 28:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'A' */
-/* @@? 28:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'A' */
-/* @@? 28:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A' */
+/* @@? 27:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A'. */
+/* @@? 27:39 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A'. */
+/* @@? 27:50 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A'. */
+/* @@? 27:60 Error Semantic error ESE0087: Property 'b_public' does not exist on type 'A'. */
+/* @@? 28:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'A'. */
+/* @@? 28:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'A'. */
+/* @@? 28:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'A'. */
+/* @@? 28:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A'. */
 
 /* errors in foo_a(b: B) */
-/* @@? 31:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'B' */
-/* @@? 31:39 Error Semantic error ESE0293: Property b_prot is not visible here. */
-/* @@? 32:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B' */
-/* @@? 32:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B' */
-/* @@? 32:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B' */
-/* @@? 32:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B' */
+/* @@? 31:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'B'. */
+/* @@? 31:39 Error Semantic error ESE0293: Property 'b_prot' is not accessible here. */
+/* @@? 32:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B'. */
+/* @@? 32:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B'. */
+/* @@? 32:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B'. */
+/* @@? 32:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B'. */
 
 /* errors in foo_a(c: C) */
-/* @@? 35:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'C' */
-/* @@? 35:39 Error Semantic error ESE0293: Property b_prot is not visible here. */
-/* @@? 36:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'C' */
-/* @@? 36:39 Error Semantic error ESE0293: Property c_prot is not visible here. */
+/* @@? 35:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'C'. */
+/* @@? 35:39 Error Semantic error ESE0293: Property 'b_prot' is not accessible here. */
+/* @@? 36:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'C'. */
+/* @@? 36:39 Error Semantic error ESE0293: Property 'c_prot' is not accessible here. */
 
 /* errors in foo_b() */
-/* @@? 45:27 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'B' */
-/* @@? 47:27 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B' */
-/* @@? 47:41 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B' */
-/* @@? 47:55 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B' */
-/* @@? 47:68 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B' */
+/* @@? 45:27 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'B'. */
+/* @@? 47:27 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B'. */
+/* @@? 47:41 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B'. */
+/* @@? 47:55 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B'. */
+/* @@? 47:68 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B'. */
 
 /* errors in foo_b(a: A) */
-/* @@? 49:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'A' */
-/* @@? 50:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A' */
-/* @@? 50:39 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A' */
-/* @@? 50:50 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A' */
-/* @@? 50:60 Error Semantic error ESE0087: Property 'b_public' does not exist on type 'A' */
-/* @@? 51:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'A' */
-/* @@? 51:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'A' */
-/* @@? 51:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'A' */
-/* @@? 51:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A' */
+/* @@? 49:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'A'. */
+/* @@? 50:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A'. */
+/* @@? 50:39 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A'. */
+/* @@? 50:50 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A'. */
+/* @@? 50:60 Error Semantic error ESE0087: Property 'b_public' does not exist on type 'A'. */
+/* @@? 51:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'A'. */
+/* @@? 51:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'A'. */
+/* @@? 51:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'A'. */
+/* @@? 51:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A'. */
 
 /* errors in foo_b(b: B) */
-/* @@? 53:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'B' */
-/* @@? 55:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B' */
-/* @@? 55:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B' */
-/* @@? 55:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B' */
-/* @@? 55:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B' */
+/* @@? 53:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'B'. */
+/* @@? 55:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B'. */
+/* @@? 55:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B'. */
+/* @@? 55:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B'. */
+/* @@? 55:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B'. */
 
 /* errors in foo_b(c: C) */
-/* @@? 57:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'C' */
-/* @@? 59:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'C' */
-/* @@? 59:39 Error Semantic error ESE0293: Property c_prot is not visible here. */
+/* @@? 57:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'C'. */
+/* @@? 59:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'C'. */
+/* @@? 59:39 Error Semantic error ESE0293: Property 'c_prot' is not accessible here. */
 
 /* errors in foo_c() */
-/* @@? 68:27 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'C' */
-/* @@? 69:27 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'C' */
+/* @@? 68:27 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'C'. */
+/* @@? 69:27 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'C'. */
 
 /* errors in foo_c(a: A) */
-/* @@? 72:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'A' */
-/* @@? 73:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A' */
-/* @@? 73:39 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A' */
-/* @@? 73:50 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A' */
-/* @@? 73:60 Error Semantic error ESE0087: Property 'b_public' does not exist on type 'A' */
-/* @@? 74:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'A' */
-/* @@? 74:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'A' */
-/* @@? 74:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'A' */
-/* @@? 74:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A' */
+/* @@? 72:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'A'. */
+/* @@? 73:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A'. */
+/* @@? 73:39 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A'. */
+/* @@? 73:50 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A'. */
+/* @@? 73:60 Error Semantic error ESE0087: Property 'b_public' does not exist on type 'A'. */
+/* @@? 74:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'A'. */
+/* @@? 74:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'A'. */
+/* @@? 74:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'A'. */
+/* @@? 74:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A'. */
 
 /* errors in foo_c(b: B) */
-/* @@? 76:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'B' */
-/* @@? 77:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'B' */
-/* @@? 78:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B' */
-/* @@? 78:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B' */
-/* @@? 78:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B' */
-/* @@? 78:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B' */
+/* @@? 76:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'B'. */
+/* @@? 77:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'B'. */
+/* @@? 78:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B'. */
+/* @@? 78:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B'. */
+/* @@? 78:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B'. */
+/* @@? 78:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B'. */
 
 /* errors in foo_c(c: C) */
-/* @@? 80:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'C' */
-/* @@? 81:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'C' */
+/* @@? 80:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'C'. */
+/* @@? 81:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'C'. */

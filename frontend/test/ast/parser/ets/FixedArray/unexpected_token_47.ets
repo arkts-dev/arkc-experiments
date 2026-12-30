@@ -17,4 +17,4 @@ let isPrime: FixedArray<int> = new int[[]][[]
 
 
 /* @@? 16:43 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */
-/* @@? 20:79 Error Syntax error ESY0230: Expected ']', got 'end of stream'. */
+/* @@? 20:77 Error Syntax error ESY0230: Expected ']', got 'end of file'. */

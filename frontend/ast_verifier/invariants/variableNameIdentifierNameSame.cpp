@@ -43,7 +43,7 @@ namespace ark::es2panda::compiler::ast_verifier {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    AddCheckMessage("IDENTIFIER_NAME_DIFFERENCE", *id);
+    AddCheckMessage("The identifier and its variable have different names.", *id);
     return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
 }
 

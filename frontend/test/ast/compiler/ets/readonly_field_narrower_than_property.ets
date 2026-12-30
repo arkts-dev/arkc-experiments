@@ -25,5 +25,5 @@ class OnlyNull implements Nullable {
     readonly value: null = null
 }
 
-/* @@? 20:14 Error Semantic error ESE0319: Type 'Derived' is not compatible with type 'Base' at property 'item' */
-/* @@? 25:14 Error Semantic error ESE0319: Type 'null' is not compatible with type 'Object|null' at property 'value' */
+/* @@? 20:14 Error Semantic error ESE0319: Type 'Derived' is not assignable to type 'Base' for property 'item'. */
+/* @@? 25:14 Error Semantic error ESE0319: Type 'null' is not assignable to type 'Object|null' for property 'value'. */

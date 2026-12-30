@@ -15,7 +15,7 @@
 cases:
     - doc: Same name for variables
       expected_out: |-
-          Semantic error ESE0351: Variable 'i' has already been declared.
+          Semantic error ESE0351: The name 'i' is already declared in this scope.
       decl: |-
           namespace ns {
             export let i: int
@@ -24,7 +24,7 @@ cases:
 
     - doc: Same name for variables, second one exported
       expected_out: |-
-          Semantic error ESE0351: Variable 'i' has already been declared.
+          Semantic error ESE0351: The name 'i' is already declared in this scope.
       decl: |-
           namespace ns {
             let i: int
@@ -33,7 +33,7 @@ cases:
 
     - doc: Same name used for different types - function and variable
       expected_out: |-
-          Semantic error ESE0351: Variable 'i' has already been declared.
+          Semantic error ESE0351: The name 'i' is already declared in this scope.
       decl: |-
           namespace ns {
             let i: int
@@ -51,7 +51,7 @@ cases:
 
     - doc: Same name used for different types - class and type
       expected_out: |-
-          Semantic error ESE0351: Variable 'i' has already been declared.
+          Semantic error ESE0351: The name 'i' is already declared in this scope.
       decl: |-
           namespace ns {
             export class i {}
@@ -78,7 +78,7 @@ cases:
 
     - doc: Same name used for merged namespaces
       expected_out: |-
-          Semantic error ESE0351: Variable 'i' has already been declared.
+          Semantic error ESE0351: The name 'i' is already declared in this scope.
       decl: |-
           namespace ns1 {
             export let i: int = 1

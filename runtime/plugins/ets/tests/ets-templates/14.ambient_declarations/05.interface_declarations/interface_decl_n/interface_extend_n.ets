@@ -16,7 +16,7 @@ limitations under the License.
 desc: Ambient Interface implementations
 tags: [negative, compile-only]
 expected_out: >-
-    Semantic error ESE0319: Type 'String' is not compatible with type 'String|undefined' at property 'a'
+    Semantic error ESE0319: Type 'String' is not assignable to type 'String|undefined' for property 'a'.
 ---*/
 
 import { A } from './interface_declarations2.d'

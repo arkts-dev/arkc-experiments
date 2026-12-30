@@ -29,4 +29,4 @@ function main(): void {
     let copied: string[] = [...new NotIterable()]
 }
 
-/* @@? 29:29 Error Semantic error ESE0049: The spread expression of type 'NotIterable' must be of iterable or tuple type. */
+/* @@? 29:29 Error Semantic error ESE0049: Cannot spread a value of type 'NotIterable'. Expected an iterable or tuple. */

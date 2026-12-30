@@ -27,4 +27,4 @@ B.NonNullable<Object>(new Object())
 class NonNullable{}
 
 
-/* @@? 27:7 Error Syntax error ESY0145: Cannot be used as user-defined type. */
+/* @@? 27:7 Error Syntax error ESY0145: This name is reserved and cannot be used for a user-defined type. */

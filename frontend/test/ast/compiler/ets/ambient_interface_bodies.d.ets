@@ -20,5 +20,5 @@ interface XXX {
     foo(a: number): void {}
 }
 
-/* @@? 17:36 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
-/* @@? 20:26 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
+/* @@? 17:36 Error Syntax error ESY0331: An ambient declaration cannot include an implementation. */
+/* @@? 20:26 Error Syntax error ESY0331: An ambient declaration cannot include an implementation. */

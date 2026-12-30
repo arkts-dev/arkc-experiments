@@ -20,5 +20,5 @@ foo<number>(1.0);
 bar<Int, Object>();
 
 
-/* @@? 16:11 Error Syntax error ESY12842: Generic lambda expressions are not supported. */
-/* @@? 17:11 Error Syntax error ESY12842: Generic lambda expressions are not supported. */
+/* @@? 16:11 Error Syntax error ESY12842: ArkTS does not support generic lambdas. */
+/* @@? 17:11 Error Syntax error ESY12842: ArkTS does not support generic lambdas. */

@@ -19,7 +19,7 @@ desc: >-
   expression is assignable to an array element type, then an array literal
   is of the specified type. Otherwise, a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0227: Array element at index 0 with type 'Int' is not compatible with the target array element type 'String'"
+expected_out: "Semantic error ESE0227: Array element at index 0 has type 'Int'. Expected 'String'."
 ---*/
 
 function main() {

@@ -22,4 +22,4 @@ class A {
 }
 
 
-/* @@? 20:12 Error Syntax error ESY0287: Unexpected return value. */
+/* @@? 20:12 Error Syntax error ESY0287: A class initializer cannot return a value. */

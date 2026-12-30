@@ -23,5 +23,5 @@ class A {
   }
 }
 
-/* @@? 19:24 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 21:7 Error Semantic error ESE0202: 'this' cannot be referenced from a static context */
+/* @@? 19:24 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
+/* @@? 21:7 Error Semantic error ESE0202: Cannot use 'this' in a static context. */

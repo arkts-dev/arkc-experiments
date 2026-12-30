@@ -13,500 +13,360 @@
 
 syntax:
 
-- name: ABSTRACT_METHODS_ONLY_IN_ABSTRACT_CLASS
-  id: 184
-  message: "Abstract methods can only appear within an abstract class."
-
-- name: ABSTRACT_METHOD_ASYNC
+- name: ABSTRACT_ASYNC_METHOD
   id: 118
-  message: "Abstract method cannot be async."
+  message: "An abstract method cannot be 'async'."
 
-- name: ACCESS_BEFORE_FIELD_METHOD
-  id: 120
-  message: "Access modifier must precede field and method modifiers."
-
-- name: AMBIENT_BINDING_PATTERN
-  id: 183369
-  message: "A declaration file cannot use a destructuring pattern."
+- name: ABSTRACT_WITHOUT_CLASS
+  id: 184
+  message: "Expected 'class' after 'abstract'."
 
 - name: AMBIENT_CLASS_MISSING_BODY
   id: 4
-  message: "Ambient class declarations must have a body."
+  message: "A class declaration in a declaration file requires a body."
+
+- name: AMBIENT_DESTRUCTURING
+  id: 183369
+  message: "A declaration file cannot use destructuring."
 
 - name: AMBIENT_INITIALIZER
   id: 125125
-  message: "Cannot initialize {} in a declaration file."
+  message: "Cannot initialize '{}' in a declaration file."
 
-- name: AMBIGUOUS_FUNC_TYPE_INUNION
+- name: AMBIENT_MEMBER_ACCESS_MODIFIER
+  id: 238
+  message: "A member of an ambient class cannot use '{}'."
+
+- name: AMBIGUOUS_FUNCTION_TYPE_IN_UNION
   id: 113981
-  message: "Using '{}' function type notation in a union causes ambiguity. Parenthesize the function type or its return type
-    to make the meaning explicit."
+  message: "The function type '{}' is ambiguous in this union. Parenthesize the function type or its return type."
 
 - name: AMBIGUOUS_TRAILING_BLOCK
   id: 345
-  message: "Place the opening brace on the same line as the call, or add a semicolon before the block."
+  message: "This block could be a trailing lambda. Put '{' on the same line as the call or end the call with a semicolon."
 
-- name: ANNOTATION_AT_NAME_GAP
-  id: 125879
-  message: "No white space or line separator is allowed between '@' and the annotation name."
+- name: ANGLE_BRACKET_TYPE_ASSERTION
+  id: 178094
+  message: "Use 'value as T' instead of '<T>value'."
 
 - name: ANNOTATION_DECLARATION_ACCESS_MODIFIER
   id: 210
-  message: "Annotation declaration can not have access modifier."
+  message: "An annotation declaration cannot have an access modifier."
 
-- name: ANNOTATION_METHOD_AS_PROP
+- name: ANNOTATION_METHOD
   id: 25
-  message: "Annotation can not have method as property."
+  message: "An annotation cannot declare a method."
 
 - name: ANNOTATION_NOT_ALLOWED
   id: 113
   message: "Annotations cannot be applied here."
 
-- name: ANNOTATION_ONLY_TOP_LEVEL
-  id: 114
-  message: "Annotations can only be declared at the top level."
-
-- name: ANNOTATION_PAREN_REQUIRED
-  id: 150811
-  message: "Annotation usage must have parentheses when used in front of a parenthesized type."
-
-- name: ANNOTATION_PROPERTY_ACCESS_MODIFIERS
-  id: 24
-  message: "Annotation property can not have access modifiers."
-
-- name: ANNOTATION_WRONG_DEC
+- name: ANNOTATION_ON_INVALID_DECLARATION
   id: 28
-  message: "Annotations are not allowed on this type of declaration."
+  message: "This declaration cannot have annotations."
 
-- name: ANY_UNKNOWN_TYPES
-  id: 102460
-  message: "'any' and 'unknown' types are not supported. Specify types explicitly."
+- name: ANNOTATION_PROPERTY_ACCESS_MODIFIER
+  id: 24
+  message: "An annotation property cannot have an access modifier."
 
-- name: ASSIGN_TO_ARGS_INVALID
+- name: ARROW_IN_EXPRESSION
+  id: 52
+  message: "Expected an expression, got '=>'."
+
+- name: ASSIGN_TO_ARGUMENTS_IN_STRICT_MODE
   id: 57
-  message: "Assigning to 'arguments' in strict mode is invalid."
+  message: "Cannot assign to 'arguments' in strict mode."
 
-- name: ASSIGN_TO_EVAL_INVALID
+- name: ASSIGN_TO_EVAL_IN_STRICT_MODE
   id: 51
-  message: "Assigning to 'eval' in strict mode is invalid."
+  message: "Cannot assign to 'eval' in strict mode."
 
-- name: ASTERIKS_NOT_ALLOWED_IN_SELECTIVE_BINDING
+- name: ASTERISK_IN_NAMED_IMPORT_OR_EXPORT
   id: 102
   message: "A named import or export cannot include '*'."
 
-- name: ASYNC_FLAG_ONLY_FOR_TOP_FUN
-  id: 202
-  message: "At the top level, 'async' applies only to functions."
+- name: ASYNC_ACCESSOR
+  id: 107
+  message: "A getter or setter cannot be 'async'."
 
 - name: ASYNC_IN_AMBIENT_CONTEXT
   id: 106
   message: "An ambient declaration cannot be 'async'."
 
-- name: ASYNC_METHOD_LINE_TERM
-  id: 197
-  message: "Async methods cannot have a line terminator between 'async' and the property name."
+- name: ASYNC_NATIVE_CONFLICT
+  id: 116
+  message: "A function or method cannot be both 'async' and 'native'."
 
-- name: AS_CONST_USAGE
-  id: 311
-  message: "ArkTS does not support 'as const'."
+- name: ASYNC_ON_NON_FUNCTION_DECLARATION
+  id: 202
+  message: "At the top level, 'async' applies only to functions."
 
-- name: AWAIT_IN_ARROW_FUN_PARAM
+- name: ASYNC_PREDEFINED_METHOD
+  id: 220
+  message: "Method '{}' cannot be 'async'."
+
+- name: AWAIT_IN_ARROW_PARAMETER
   id: 46
   message: "'await' is not allowed in arrow function parameters."
   code_fix_ids: [FixRemoveIllegalAwait]
 
-- name: AWAIT_RESERVED_IDENTIFIER_IN_MODULE
-  id: 213
-  message: "'await' is a reserved identifier in module code."
+- name: AWAIT_IN_ASYNC_PARAMETER
+  id: 65
+  message: "An async function parameter cannot contain 'await'."
 
-- name: BINDING_ARGS_INVALID
+- name: BIND_ARGUMENTS_IN_STRICT_MODE
   id: 182
-  message: "Binding 'arguments' in strict mode is invalid."
+  message: "Cannot declare 'arguments' in strict mode."
 
-- name: BINDING_EVAL_INVALID
+- name: BIND_EVAL_IN_STRICT_MODE
   id: 190
-  message: "Binding 'eval' in strict mode is invalid."
+  message: "Cannot declare 'eval' in strict mode."
 
-- name: BINDING_PATTERN_PARAM_CANNOT_BE_OPTIONAL
-  id: 217
-  message: "A binding pattern parameter cannot be optional in an implementation signature."
-
-- name: CALL_SIG_IN_OBJECT
-  id: 103145
-  message: "{} signatures are not supported in object types."
-
-- name: CANNOT_INITIALIZE_ARRAY
-  id: 63526
-  message: "Expected an array initializer in parentheses after the size."
-
-- name: CATCH_CLAUSE_VAR_HAS_INIT
+- name: CATCH_PARAMETER_INITIALIZER
   id: 101
-  message: "Catch clause variable cannot have an initializer."
+  message: "A catch parameter cannot have an initializer."
 
 - name: CATCH_PARAMETER_TYPE
   id: 477937
   message: "A catch parameter cannot have a type annotation."
 
-- name: CLASS_EXPRESSION
-  id: 427078
-  message: "Class expressions are not supported."
-
-- name: COMPUTED_MEMBER_NAME
-  id: 97170
-  message: "Computed member names are not supported."
-
-- name: CONDITIONAL_TYPE
-  id: 234660
-  message: "Conditional types are not supported."
+- name: COMMA_OUTSIDE_FOR_LOOP
+  id: 133681
+  message: "The comma operator is allowed only in 'for' loops."
 
 - name: CONFLICTING_FIELD_MODIFIERS
   id: 127
-  message: "Conflicting modifiers '!' and '?' on field."
+  message: "A field cannot have both '!' and '?'."
 
-- name: CONSTRUCTOR_FUNC_TYPE_NOT_SUPPORTED
-  id: 93489
-  message: "Constructor function types are not supported."
+- name: CONSTRUCTOR_RETURN_TYPE
+  id: 140
+  message: "A constructor cannot declare a return type."
 
 - name: CONSTRUCTOR_TYPE_PARAMETERS
   id: 330
   message: "A constructor cannot declare type parameters."
 
-- name: CONST_WITHOUT_INIT
+- name: CONST_WITHOUT_INITIALIZER
   id: 100
   message: "A 'const' declaration requires an initializer."
 
-- name: DECLARE_MODIFIER
-  id: 104
-  message: "The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files."
+- name: DEFAULT_EXPORT_OF_ANNOTATION
+  id: 42
+  message: "An annotation cannot be a default export."
 
-- name: DEEP_NESTING
-  id: 305
-  message: "Maximum allowed nesting level exceeded."
-
-- name: DEFAULT_ONLY_FOR_OPTIONAL
-  id: 133
-  message: "Default value is allowed only for optional parameters."
-
-- name: DEFAULT_PARAM_IN_DECLARE
-  id: 328
-  message: "A parameter initializer is only allowed in a function or constructor implementation."
-
-- name: DEFAULT_UNSUPPORTED_IN_DESTRUCTURING
+- name: DEFAULT_IN_DESTRUCTURING
   id: 125256
-  message: "Default is not supported in destructuring."
+  message: "ArkTS does not support default values in destructuring."
 
-- name: DUPLICATED_MODIFIER
+- name: DEFAULT_IN_FUNCTION_TYPE
+  id: 133
+  message: "A function type cannot specify a default parameter value."
+
+- name: DEFAULT_IN_REEXPORT
+  id: 244
+  message: "A re-export cannot use 'export default'."
+
+- name: DEFAULT_PARAMETER_REQUIRES_IDENTIFIER
+  id: 131
+  message: "A parameter with a default value must be an identifier."
+
+- name: DUPLICATE_DEFAULT_CLAUSE
+  id: 171
+  message: "A switch cannot have more than one default clause."
+
+- name: DUPLICATE_INDEX_SIGNATURE
+  id: 326
+  message: "Only one index signature is allowed in a class or interface."
+
+- name: DUPLICATE_LABEL
+  id: 214
+  message: "This label is already declared."
+
+- name: DUPLICATE_MODIFIER
   id: 115
   message: "Duplicate modifier '{}'."
 
-- name: DUPLICATE_PROTO_FIELDS
+- name: DUPLICATE_PROTO_FIELD
   id: 119997
-  message: "Duplicate __proto__ fields are not allowed in object literals"
+  message: "An object literal cannot have more than one '__proto__' field."
+
+- name: EMPTY_IMPLEMENTS_CLAUSE
+  id: 185
+  message: "An 'implements' clause cannot be empty."
 
 - name: EMPTY_IMPORT_SPECIFIER_LIST
   id: 10292
-  message: "The import clause contains an empty list."
+  message: "A named import must list at least one binding."
 
-- name: ENUM_INVALID_INIT
-  id: 36
-  message: "Expected an enum member initializer."
+- name: EMPTY_TYPE_PARAMETER_LIST
+  id: 191
+  message: "A type parameter list cannot be empty."
 
-- name: ERROR_ARKTS_NO_COMMA_OUTSIDE_LOOPS
-  id: 133681
-  message: "The comma operator is only allowed in 'for' loops."
-
-- name: ERROR_ARKTS_NO_DEBUGGER_STATEMENT
-  id: 299
-  message: "ArkTS does not support 'debugger' statements."
-
-- name: ERROR_ARKTS_NO_EXPORT_ASSIGNMENT
-  id: 307
-  message: "ArkTS does not support 'export ='."
-
-- name: ERROR_ARKTS_NO_FOR_IN_LOOP
-  id: 6987
-  message: "ArkTS does not support 'for...in' loops."
-
-- name: ERROR_ARKTS_NO_IMPORT_ASSERTIONS
-  id: 313
-  message: "ArkTS does not support import assertions."
-
-- name: ERROR_ARKTS_NO_INTERFACE_CONSTRUCTOR_SIGNATURES
-  id: 81515
-  message: "Interfaces cannot declare constructor signatures."
-
-- name: ERROR_ARKTS_NO_IN_OPERATOR
-  id: 105822
-  message: "'in' operator is not supported. Use 'instanceof' operator to check whether an object is the instance of a class
-    that contains the necessary class member."
-
-- name: ERROR_ARKTS_NO_IS_OPERATOR
-  id: 169587
-  message: "ArkTS does not support type predicates of the form 'x is T'."
-
-- name: ERROR_ARKTS_NO_OBJ_LITERAL_TO_DECL_TYPE
-  id: 177354
-  message: "Inline object types are not supported. Declare a class or interface."
-
-- name: ERROR_ARKTS_NO_PRIVATE_IDENTIFIERS
-  id: 298
-  message: "Use the 'private' modifier instead of a '#' prefix."
-
-- name: ERROR_ARKTS_NO_REQUIRE
-  id: 312
-  message: "ArkTS does not support import assignments. Use an 'import ... from' declaration."
-
-- name: ERROR_ARKTS_NO_SIDE_EFFECT_IMPORT
-  id: 73297
-  message: "Side-effect imports are not supported."
-
-- name: ERROR_ARKTS_NO_UMD
-  id: 114179
-  message: "ArkTS does not support 'export as namespace'."
-
-- name: ERROR_ARKTS_NO_VAR
-  id: 297
-  message: "Use 'let' instead of 'var'."
-
-- name: ESCAPE_SEQUENCES_IN_AS
+- name: ESCAPE_IN_AS_KEYWORD
   id: 108
-  message: "Escape sequences are not allowed in 'as' keyword."
+  message: "The 'as' keyword cannot contain escape sequences."
 
-- name: ESCAPE_SEQUENCES_IN_KEYWORD
+- name: ESCAPE_IN_KEYWORD
   id: 271
-  message: "Escape sequences are not allowed in keyword."
+  message: "A keyword cannot contain escape sequences."
 
-- name: EVAL_OR_ARGUMENTS_IN_STRICT_MODE
-  id: 207
-  message: "'eval' or 'arguments' can't be defined or assigned to in strict mode code."
+- name: EXPECTED_ALTERNATIVE_TOKENS
+  id: 229
+  message: "Expected '{}' or '{}'."
 
-- name: EXPECTED_ARROW_SAME_LINE
-  id: 195
-  message: "expected '=>' on the same line after an argument list, got line terminator."
+- name: EXPECTED_AS
+  id: 95
+  message: "Expected 'as'."
 
-- name: EXPECTED_BRACKIN_INDEX
-  id: 19
-  message: "] expected in index signature."
+- name: EXPECTED_CASE_OR_DEFAULT
+  id: 231
+  message: "Unexpected token '{}'. Expected 'case' or 'default'."
 
-- name: EXPECTED_EXPRESSION_GOT_ARROW
-  id: 52
-  message: "Expected expression, got '=>'."
+- name: EXPECTED_CLASS_MEMBER
+  id: 233
+  message: "Expected a constructor, method, accessor or property."
 
-- name: EXPECTED_PARAM_GOT_PARAM
-  id: 230
-  message: "Expected '{}', got '{}'."
+- name: EXPECTED_FUNCTION_NAME
+  id: 147
+  message: "Expected a function name."
 
-- name: EXPLICIT_OVERLOAD_LIST
-  id: 496052
-  message: "Explicit overload lists are not supported. Declare the overloads with the same name."
-
-- name: EXPLICIT_PARAM_TYPE
-  id: 194
-  message: "This parameter requires an explicit type."
-  code_fix_ids: [AddNameToNamelessParameter]
-
-- name: EXPORT_DEFAULT_NO_REEXPORT
-  id: 244
-  message: "Cannot use 'export default' in re-export context"
-
-- name: EXPORT_DEFAULT_WITH_MUPLTIPLE_SPECIFIER
-  id: 5
-  message: "export default is not allowed to export multiple specifiers."
-
-- name: EXPORT_NON_DECLARATION
-  id: 43
-  message: "Export is allowed only for declarations."
-
-- name: EXTENSION_GETTER_WRONG_PARAM
-  id: 22
-  message: "Extension Getter can only have 1 parameter."
-
-- name: EXTENSION_SETTER_WRONG_PARAM
-  id: 23
-  message: "Extension Setter can only have 2 parameters."
-
-- name: FIELD_IN_PARAM
-  id: 319
-  message: "A parameter declaration cannot declare a field."
-
-- name: FIELD_TYPE_ANNOTATION_MISSING
-  id: 121
-  message: "Field type annotation expected."
-
-- name: FOR_AWAIT_UNSUPPORTED
-  id: 413048
-  message: "'for await' is not supported."
-
-- name: FOR_IN_LOOP_HAS_INIT
-  id: 164
-  message: "for-in loop variable declaration may not have an initializer."
-
-- name: FOR_OF_LOOP_HAS_INIT
-  id: 168
-  message: "for-of loop variable declaration may not have an initializer."
-
-- name: FUNC_EXPR
-  id: 320
-  message: "Function expressions are not supported. Use an arrow function."
-
-- name: FUNC_PARAM_THIS_FIRST
-  id: 158
-  message: "Function Parameter 'this' must be the first."
-
-- name: FUN_PARAM_THIS_MISSING_TYPE
-  id: 99
-  message: "The function parameter 'this' must explicitly specify the typeAnnotation."
-
-- name: GENERATORS_ONLY_TOP_LEVEL_OR_INSIDE_BLOCK
-  id: 173
-  message: "Generators can only be declared at the top level or inside a block."
-
-- name: GENERATOR_FUNCTION
-  id: 314
-  message: "Generator functions are not supported, please use async/await mechanism for multitasking"
-
-- name: GENERIC_LAMBDA_NOT_SUPPORTED
-  id: 12842
-  message: "Generic lambda expressions are not supported."
-
-- name: GETTER_FORMAL_PARAMS
-  id: 58
-  message: "Getter must not have formal parameters."
-
-- name: GETTER_SETTER_NOT_ABSTRACT
-  id: 31
-  message: "Interface accessors must be abstract."
-
-- name: HARD_KEYWORD_IDENT
-  id: 316
-  message: "Hard keyword '{}' cannot be used as identifier"
-
-- name: HEXADECIMAL_EXPECTED
+- name: EXPECTED_HEXADECIMAL_DIGIT
   id: 248
-  message: "Hexadecimal digit expected."
+  message: "Expected a hexadecimal digit."
 
-- name: IDENTIFIER_EXPECTED
-  id: 131
-  message: "Identifier is needed here."
+- name: EXPECTED_IDENTIFIER
+  id: 112
+  message: "Expected an identifier."
 
-- name: IDENTIFIER_EXPECTED_HERE
+- name: EXPECTED_IDENTIFIER_GOT_TOKEN
   id: 224
-  message: "Identifier expected, got '{}'."
+  message: "Expected an identifier, got '{}'."
 
-- name: ID_EXPECTED
+- name: EXPECTED_NAME
   id: 122
-  message: "Identifier expected."
+  message: "Expected a {} name."
 
-- name: ILLEGAL_AWAIT_IN_ASYNC_FUN
-  id: 65
-  message: "Illegal await-expression in formal parameters of async function."
+- name: EXPECTED_SINGLE_LOOP_BINDING
+  id: 211
+  message: "Expected a single binding for the loop variable."
 
-- name: ILLEGAL_EXPRESSION_WRAP
-  id: 196
-  message: "Illegal expression. Wrap left hand side or entire exponentiation in parentheses."
+- name: EXPECTED_STRING_LITERAL
+  id: 151
+  message: "Expected a string literal."
 
-- name: ILLEGAL_NEW_LINE
-  id: 172
-  message: "Illegal newline after throw."
+- name: EXPECTED_TEMPLATE_DELIMITER
+  id: 259
+  message: "Expected '${' or '`'."
 
-- name: ILLEGAL_START_STRUCT_CLASS
-  id: 40
-  message: "Illegal start of {} expression."
+- name: EXPECTED_TOKEN
+  id: 228
+  message: "Expected '{}'."
 
-- name: ILLEGAL_USE_STRICT
-  id: 199
-  message: "Illegal 'use strict' directive in function with non-simple parameter list."
+- name: EXPECTED_TYPE
+  id: 138
+  message: "Expected a type."
+
+- name: EXPECTED_VARIABLE_DECLARATION
+  id: 126
+  message: "Expected a variable declaration."
+
+- name: EXPECTED_WHILE
+  id: 170
+  message: "Expected 'while'."
+
+- name: EXPORT_OF_NON_DECLARATION
+  id: 43
+  message: "Only declarations can be exported here."
+
+- name: EXTENSION_GETTER_PARAMETER_COUNT
+  id: 22
+  message: "An extension getter accepts only the receiver."
+
+- name: EXTENSION_SETTER_PARAMETER_COUNT
+  id: 23
+  message: "An extension setter requires a receiver and one value parameter."
+
+- name: FOR_IN_INITIALIZER
+  id: 164
+  message: "A 'for...in' loop variable cannot have an initializer."
+
+- name: FOR_OF_INITIALIZER
+  id: 168
+  message: "A 'for...of' loop variable cannot have an initializer."
+
+- name: GETTER_WITH_PARAMETERS
+  id: 58
+  message: "A getter cannot declare parameters."
 
 - name: IMPLEMENTATION_IN_AMBIENT_CONTEXT
   id: 331
-  message: "An ambient context allows only declarations without implementations."
+  message: "An ambient declaration cannot include an implementation."
 
-- name: IMPLEMENTS_CLAUSE_EMPTY
-  id: 185
-  message: "Implements clause can not be empty."
-
-- name: IMPLICIT_OCTAL_NOT_ALLOWED
+- name: IMPLICIT_OCTAL_LITERAL
   id: 257
-  message: "Implicit octal literal not allowed."
+  message: "Implicit octal literals are not allowed."
 
-- name: IMPORT_ITSELF
-  id: 175127
-  message: "Module '{}' must not import itself."
+- name: INCOMPLETE_FOR_HEADER
+  id: 167
+  message: "Incomplete 'for' loop header."
 
-- name: IMPORT_TOP_LEVEL
-  id: 226
-  message: "Import declarations can only be used on the top level and before any other declaration, top level statement or
-    directive."
+- name: INDEX_GETTER_PARAMETER_COUNT
+  id: 221
+  message: "Method '{}' must have exactly one required parameter."
 
-- name: IMPROPER_NESTING_CLASS
-  id: 233
-  message: "Unexpected token. A constructor, method, accessor, or property was expected."
+- name: INDEX_SETTER_PARAMETER_COUNT
+  id: 222
+  message: "Method '{}' must have exactly two required parameters."
 
-- name: INDEXED_ACCESS_TYPE
-  id: 49888
-  message: "Indexed access types are not supported."
+- name: INTERFACE_CONSTRUCTOR_SIGNATURE
+  id: 81515
+  message: "Interfaces cannot declare constructor signatures."
 
-- name: INDEX_MISSING_IDENTIFIER
-  id: 21
-  message: "Return type of index signature from exported class or interface need to be identifier."
-
-- name: INDEX_MISSING_TYPE
-  id: 20
-  message: "An index signature must have a type annotation."
-
-- name: INDEX_SIGNATURE
-  id: 97169
-  message: "Index signatures are not supported."
-
-- name: INDEX_TYPE_EXPECTED
-  id: 17
-  message: "Index type expected in index signature."
-
-- name: INDEX_TYPE_NOT_NUMBER
-  id: 18
-  message: "Invalid index type '{}' in index signature."
-
-- name: INSUFFICIENT_PARAM_IN_ARROW_FUN
-  id: 64
-  message: "Insufficient formal parameter in arrow function."
-
-- name: INTERFACE_DEC_IMPLEMENTS
+- name: INTERFACE_IMPLEMENTS_CLAUSE
   id: 177
-  message: "Interface declaration cannot have 'implements' clause."
+  message: "An interface cannot have an 'implements' clause."
 
-- name: INTERFACE_DEFINITE_ASSIGNMENT_NOT_ALLOWED
-  id: 162966
-  message: "Definite assignment assertions '!' are not allowed in interface properties."
-
-- name: INTERFACE_FIELDS_TYPE_ANNOTATION
-  id: 119
-  message: "Interface fields must have type annotation."
-
-- name: INTERFACE_MEMBER_INIT_NOT_ALLOWED
+- name: INTERFACE_MEMBER_INITIALIZER
   id: 180
-  message: "Interface member initialization is prohibited."
+  message: "An interface member cannot have an initializer."
 
-- name: INTERSECTION_TYPES
-  id: 145527
-  message: "Intersection types are not supported."
+- name: INTERFACE_PROPERTY_WITH_DEFINITE_ASSIGNMENT
+  id: 162966
+  message: "An interface property cannot use the definite assignment assertion '!'."
 
 - name: INVALID_ANNOTATION_NAME
   id: 329
   message: "Invalid annotation name."
 
-- name: INVALID_ARGUMENT_PASSED
-  id: 26
-  message: "Invalid argument passed to '{}'."
+- name: INVALID_ANNOTATION_VALUE_SYNTAX
+  id: 27
+  message: "This expression is not allowed as an annotation value."
 
-- name: INVALID_BIGINT
+- name: INVALID_ARRAY_DESTRUCTURING_TARGET
+  id: 204
+  message: "Invalid assignment target in array destructuring."
+
+- name: INVALID_ARROW_PARAMETER
+  id: 64
+  message: "Invalid arrow function parameter."
+
+- name: INVALID_ARROW_PARAMETER_BINDING
+  id: 148
+  message: "Invalid binding in an arrow function parameter list."
+
+- name: INVALID_ASSIGNMENT_TARGET
+  id: 72
+  message: "Invalid assignment target."
+
+- name: INVALID_BIGINT_LITERAL
   id: 255
-  message: "Invalid BigInt number."
+  message: "Invalid bigint literal."
 
-- name: INVALID_CHAR
+- name: INVALID_CHARACTER
   id: 77
   message: "Invalid character."
 
-- name: INVALID_CHAR_ESCAPE
+- name: INVALID_CHARACTER_ESCAPE
   id: 258
   message: "Invalid character escape sequence."
 
@@ -522,278 +382,339 @@ syntax:
   id: 266
   message: "Invalid digit."
 
-- name: INVALID_EXPORT_DEFAULT
-  id: 42
-  message: "Can not export annotation default."
-
-- name: INVALID_IDENTIFIER_PART
-  id: 263
-  message: "Invalid identifier part."
-
-- name: INVALID_LEFT_FOR_IN
+- name: INVALID_FOR_IN_TARGET
   id: 174
-  message: "Invalid left-hand side in for-in statement."
+  message: "Invalid assignment target in 'for...in' loop."
 
-- name: INVALID_LEFT_FOR_IN_OF
-  id: 167
-  message: "Invalid left-hand side in 'For[In/Of]Statement'."
+- name: INVALID_IDENTIFIER_CHARACTER
+  id: 263
+  message: "Invalid character in identifier."
 
-- name: INVALID_LEFT_HAND_IN_FOR_OF
-  id: 211
-  message: "Invalid left-hand side in 'for' statement: must have a single binding."
+- name: INVALID_INDEX_SIGNATURE_KEY_TYPE
+  id: 18
+  message: "Invalid index type '{}'. Expected 'number', 'int' or 'string'."
 
-- name: INVALID_LEFT_IN_PREFIX
-  id: 71
-  message: "Invalid left-hand side in prefix operation."
+- name: INVALID_INDEX_SIGNATURE_TYPE
+  id: 21
+  message: "Expected a valid type in the index signature."
 
-- name: INVALID_LEFT_SIDE_ARRAY_DESTRUCTURING
-  id: 204
-  message: "Invalid left-hand side in array destructuring pattern."
+- name: INVALID_INIT_MODULE_ARGUMENT
+  id: 321
+  message: "'initModule' requires exactly one string literal argument."
 
-- name: INVALID_LEFT_SIDE_IN_ASSIGNMENT
-  id: 72
-  message: "Invalid left-hand side in assignment expression."
+- name: INVALID_INSTANCEOF_TARGET
+  id: 130
+  message: "Expected a type after 'instanceof'."
 
-- name: INVALID_LEFT_SITE_OPERATOR
-  id: 53
-  message: "Invalid left-hand side operator."
-
-- name: INVALID_NUM
-  id: 249
-  message: "Invalid number."
-
-- name: INVALID_NUMERIC_LIT
+- name: INVALID_NUMERIC_LITERAL
   id: 251
   message: "Invalid numeric literal."
 
-- name: INVALID_NUMERIC_SEP
+- name: INVALID_NUMERIC_SEPARATOR
   id: 254
   message: "Invalid numeric separator."
-
-- name: INVALID_NUMERIC_SEP_AT_END_OF_NUM
-  id: 250
-  message: "Numeric separators are not allowed at the end of numeric literals."
 
 - name: INVALID_OCTAL_DIGIT
   id: 239
   message: "Invalid octal digit."
 
+- name: INVALID_PREFIX_OPERAND
+  id: 71
+  message: "Invalid operand for a prefix operator."
+
+- name: INVALID_READONLY_TYPE
+  id: 141
+  message: "The 'readonly' type modifier requires a resizable array or tuple type."
+
 - name: INVALID_REST_ELEMENT
   id: 55
   message: "Invalid rest element."
-
-- name: INVALID_RIGHT_INSTANCEOF
-  id: 130
-  message: "Invalid right-hand side in 'instanceof' expression."
 
 - name: INVALID_SHORTHAND_PROPERTY_INITIALIZER
   id: 18822
   message: "Invalid shorthand property initializer."
   code_fix_ids: [fixPropertyAssignment]
 
-- name: INVALID_TYPE
-  id: 138
-  message: "Invalid Type."
+- name: INVALID_THIS_TYPE_POSITION
+  id: 44
+  message: "The 'this' type is not allowed here."
 
-- name: INVALID_TYPE_ANNOTATION_IN_FOR
-  id: 212
-  message: "Type annotation is not allowed when existing variable is used as loop iterator in 'for' statement."
+- name: INVALID_TYPE_ALIAS_NAME
+  id: 225
+  message: "A type alias cannot be named '{}'."
 
 - name: INVALID_UNICODE_ESCAPE
   id: 91
   message: "Invalid Unicode escape."
 
-- name: INVALID_VAL_ANNOTATION_FIELD
-  id: 27
-  message: "Invalid value for annotation field, expected a constant literal."
+- name: INVALID_UPDATE_TARGET
+  id: 53
+  message: "Invalid target for '++' or '--'."
 
-- name: LABEL_ALREADY_DECLARED
-  id: 214
-  message: "Label already declared."
+- name: INVALID_USER_DEFINED_TYPE_NAME
+  id: 145
+  message: "This name is reserved and cannot be used for a user-defined type."
 
-- name: LATE_INITIALIZATION_FIELD_HAS_DEFAULT_VALUE
+- name: ITERATOR_METHOD_WITH_PARAMETERS
+  id: 223
+  message: "Method '{}' cannot have parameters."
+
+- name: KEYWORD_AS_IDENTIFIER
+  id: 316
+  message: "The keyword '{}' cannot be used as an identifier."
+
+- name: LATE_FIELD_WITH_INITIALIZER
   id: 304
-  message: "Late-initialized field cannot have default value."
+  message: "A late-initialized field cannot have an initializer."
 
-- name: LATE_INITIALIZATION_FIELD_INVALID_MODIFIER
-  id: 139768
-  message: "Late-initialized field cannot be readonly."
+- name: LEADING_ZERO_IN_STRICT_DECIMAL
+  id: 256
+  message: "A decimal integer literal cannot have a leading zero in strict mode."
 
-- name: LEXICAL_DEC_NOT_ALLOWED_IN_SINGLE_STATEMENT_CONTEXT
+- name: LEXICAL_DECLARATION_OUTSIDE_BLOCK
   id: 175
-  message: "Lexical declaration is not allowed in single statement context."
+  message: "A lexical declaration in this position requires a block."
 
-- name: LOCAL_CLASS_ACCESS_MOD
+- name: LOCAL_ACCESS_MODIFIER
   id: 30
-  message: "Local class or interface declaration members can not have access modifies."
+  message: "Access modifiers are not allowed on local classes, local interfaces or their members."
 
-- name: MISSING_CATCH_OR_FINALLY_AFTER_TRY
+- name: METHOD_IN_OBJECT_PATTERN
+  id: 62
+  message: "An object pattern cannot contain methods."
+
+- name: MISPLACED_ACCESS_MODIFIER
+  id: 120
+  message: "An access modifier must precede all other field or method modifiers."
+
+- name: MISPLACED_FUNCTION_DECLARATION
+  id: 198
+  message: "A function declaration is not allowed here in strict mode."
+
+- name: MISPLACED_GENERATOR_DECLARATION
+  id: 173
+  message: "A generator declaration is not allowed here."
+
+- name: MISPLACED_IMPORT
+  id: 226
+  message: "Imports must be at the top level, before other declarations, statements and directives."
+
+- name: MISPLACED_NAMESPACE
+  id: 134
+  message: "A namespace must be declared at the top level or inside another namespace."
+
+- name: MISPLACED_TYPE_ALIAS
+  id: 129
+  message: "A type alias must be declared at the top level."
+
+- name: MISPLACED_TYPE_DECLARATION
+  id: 40
+  message: "{} declarations are not allowed here."
+
+- name: MISSING_ANNOTATION_ARGUMENT_VALUE
+  id: 26
+  message: "Missing value for annotation field '{}'."
+
+- name: MISSING_ANNOTATION_PARENTHESES
+  id: 150811
+  message: "An annotation before a parenthesized type requires its own parentheses."
+
+- name: MISSING_ARRAY_INITIALIZER
+  id: 63526
+  message: "Expected an array initializer in parentheses after the size."
+
+- name: MISSING_CATCH_OR_FINALLY
   id: 39
   message: "A 'try' block requires a 'catch' or 'finally' clause."
+
+- name: MISSING_DESTRUCTURING_INITIALIZER
+  id: 186
+  message: "A destructuring declaration requires an initializer."
 
 - name: MISSING_ELEMENT_INDEX
   id: 15348
   message: "An element access requires an index."
 
-- name: MISSING_INIT_IN_DEST_DEC
-  id: 186
-  message: "Missing initializer in destructuring declaration."
+- name: MISSING_ENUM_INITIALIZER
+  id: 36
+  message: "Expected an enum member initializer."
 
-- name: MISSING_INIT_OR_TYPE
-  id: 105
-  message: "A variable declaration requires a type or an initializer."
+- name: MISSING_FIELD_TYPE
+  id: 121
+  message: "Expected a field type annotation."
+
+- name: MISSING_INDEX_RESULT_TYPE
+  id: 20
+  message: "Expected ':' and a result type after ']'."
+
+- name: MISSING_INDEX_SIGNATURE_BRACKET
+  id: 19
+  message: "Expected ']' after the index type."
+
+- name: MISSING_INDEX_TYPE_ANNOTATION
+  id: 17
+  message: "Expected ':' and an index type after the index name."
+
+- name: MISSING_INTERFACE_FIELD_TYPE
+  id: 119
+  message: "An interface field requires a type annotation."
 
 - name: MISSING_LOOP_AFTER_LABEL
   id: 38
-  message: "Label must be followed by a loop statement."
+  message: "A label must precede a loop."
 
 - name: MISSING_LOOP_BODY
   id: 300
-  message: "Missing body in {} statement"
+  message: "Expected a loop body for '{}'."
 
 - name: MISSING_LOOP_CONDITION
   id: 301
-  message: "Missing condition in {} statement"
+  message: "Expected a condition for '{}'."
+
+- name: MISSING_PARAMETER_INITIALIZER
+  id: 128
+  message: "Expected a default value after '='."
+
+- name: MISSING_PARAMETER_TYPE
+  id: 194
+  message: "This parameter requires an explicit type."
+  code_fix_ids: [AddNameToNamelessParameter]
+
+- name: MISSING_RECEIVER_TYPE
+  id: 99
+  message: "The 'this' parameter requires an explicit type."
 
 - name: MISSING_TYPE_ANNOTATION
   id: 1111
   message: "Missing type annotation for '{}'."
 
-- name: MODIFIERS_OF_GET_SET_LIMITED
-  id: 107
-  message: "Modifiers of getter and setter are limited to ('abstract', 'static', 'final', 'override', 'native')."
+- name: MISSING_VARIABLE_TYPE_OR_INITIALIZER
+  id: 105
+  message: "A variable declaration requires a type or an initializer."
 
 - name: MODULE_OUTSIDE_PROJECT
   id: 1024116
   message: "This file declares module '{}' outside its project source set."
 
-- name: MORE_INDEXER
-  id: 326
-  message: "Only one index signature is allowed in a class or interface."
-
-- name: MULTIDIM_ARRAY_NOT_SUPPORTED
+- name: MULTIPLE_ARRAY_DIMENSIONS
   id: 97506
   message: "Cannot allocate multiple array dimensions in one expression."
 
-- name: MULTIPLE_DEFAULT
-  id: 171
-  message: "Multiple default clauses."
+- name: MULTIPLE_DEFAULT_EXPORT_SPECIFIERS
+  id: 5
+  message: "A default export must name a single binding."
 
-- name: MULTIPLE_STATIC_BLOCK
+- name: MULTIPLE_STATIC_BLOCKS
   id: 34
-  message: "Only one static block is allowed in one namespace or class."
+  message: "A namespace or class can have only one static block."
+
+- name: MULTIPLE_TUPLE_SPREADS
+  id: 143
+  message: "A tuple type can contain only one spread element."
 
 - name: NAMESPACE_ANNOTATION_CONFLICT
   id: 7
-  message: "Annotation conflict! Multiple namespace declarations for '{}' cannot each have annotations."
+  message: "Only one declaration of namespace '{}' can have annotations."
 
 - name: NAMESPACE_EXPORT_ALIAS
   id: 328818
   message: "Cannot rename an export inside a namespace."
 
-- name: NAMESPACE_MERGE_ERROR
+- name: NAMESPACE_MODIFIER_MISMATCH
   id: 6
-  message: "Unable to merge namespaces '{}', because their modifiers are different."
+  message: "Declarations of namespace '{}' have different modifiers."
 
-- name: NAMESPACE_ONLY_TOP_OR_IN_NAMESPACE
-  id: 134
-  message: "Namespace is allowed only at the top level or inside a namespace."
-
-- name: NATIVE_FLAG_ONLY_FOR_TOP_FUN
+- name: NATIVE_ON_NON_FUNCTION_DECLARATION
   id: 203
-  message: "At the top level, 'native' applies only to functions."
+  message: "At the top level, 'native' applies only to functions, getters and setters."
 
-- name: NATIVE_METHOD_ASYNC
-  id: 116
-  message: "A native method cannot be async."
+- name: NESTED_ANNOTATION_DECLARATION
+  id: 114
+  message: "An annotation must be declared at the top level."
 
-- name: NESTED_ARRAY_PATTERN
-  id: 385758
-  message: "Nested array patterns are not supported."
-
-- name: NESTED_FUNCTIONS_NOT_ALLOWED
+- name: NESTED_FUNCTION_DECLARATION
   id: 135
-  message: "Nested functions are not allowed."
+  message: "A function declaration cannot be nested here."
 
-- name: NEWLINE_NOT_ALLOWED_IN_STRING
+- name: NESTING_LIMIT_EXCEEDED
+  id: 305
+  message: "Maximum nesting depth exceeded."
+
+- name: NEWLINE_AFTER_ASYNC
+  id: 197
+  message: "A line break cannot separate 'async' from the method name."
+
+- name: NEWLINE_AFTER_THROW
+  id: 172
+  message: "A line break cannot follow 'throw'."
+
+- name: NEWLINE_BEFORE_ARROW
+  id: 195
+  message: "The '=>' token must follow the parameter list on the same line."
+
+- name: NEWLINE_IN_STRING
   id: 265
-  message: "Newline is not allowed in strings"
+  message: "A string literal cannot contain an unescaped line break."
 
-- name: NON_OCTAL_DECIAML_INTEGER_LIT_IN_STRICT_MODE
-  id: 256
-  message: "NonOctalDecimalIntegerLiteral is not enabled in strict mode code."
+- name: NON_ABSTRACT_INTERFACE_ACCESSOR
+  id: 31
+  message: "An interface accessor must be abstract."
 
-- name: NOT_ALLOWED_USER_DEFINED_TYPE
-  id: 145
-  message: "Cannot be used as user-defined type."
+- name: NUMBER_CONVERSION_FAILED
+  id: 249
+  message: "Cannot represent this numeric literal."
 
-- name: NO_DEFAULT_FOR_REST
-  id: 192
-  message: "Rest parameter cannot have the default value."
+- name: NUMERIC_LITERAL_TOO_LARGE
+  id: 262
+  message: "This numeric literal is too large."
 
-- name: NULLISH_COALESCING_MISSING_PARENS
-  id: 59
-  message: "Nullish coalescing operator ?? requires parens when mixing with logical operators."
+- name: OBJECT_REST_REQUIRES_IDENTIFIER
+  id: 156
+  message: "An object rest binding must be an identifier."
 
-- name: NUMERIC_SEP_UNDERSCORE_IN_NUMBER
-  id: 252
-  message: "Numeric separator '_' is not allowed in numbers that start with '0'."
-
-- name: OBJECT_PATTER_CONTAIN_METHODS
-  id: 62
-  message: "Object pattern can't contain methods."
-
-- name: OCTAL_ESCAPE_IN_TEMPLATE_STRINGS
+- name: OCTAL_ESCAPE_IN_TEMPLATE
   id: 247
-  message: "Octal escape sequences are not allowed in template strings."
+  message: "A template literal cannot contain octal escape sequences."
 
-- name: OMITTED_ELEMENTS_NOT_SUPPORTED_IN_ARRAYS
+- name: OMITTED_ARRAY_ELEMENT
   id: 167720
   message: "An array literal cannot contain omitted elements."
 
-- name: ONLY_AMBIENT_MODULES_QUOTED_NAMES
-  id: 181
-  message: "Only ambient modules can use quoted names."
+- name: OPTIONAL_BINDING_PATTERN_PARAMETER
+  id: 217
+  message: "A destructured parameter cannot be optional in a function implementation."
 
-- name: ONLY_SPREAD_AT_LAST_INDEX
-  id: 143
-  message: "Only one spread type declaration allowed, at the last index."
+- name: OPTIONAL_FOR_OF_VARIABLE
+  id: 96
+  message: "A 'for...of' loop variable cannot be optional."
 
-- name: ONLY_STRING_LITERAL_IN_INIT_MODULE
-  id: 321
-  message: "'initModule' requires exactly one string literal argument."
+- name: OPTIONAL_OR_DEFAULTED_REST_PARAMETER
+  id: 192
+  message: "A rest parameter cannot be optional or have a default value."
 
-- name: OPTIONAL_METHOD
-  id: 129375
-  message: "Optional methods are not supported."
+- name: OPTIONAL_PARAMETER_WITH_INITIALIZER
+  id: 216
+  message: "A parameter cannot have both '?' and an initializer."
 
-- name: OPTIONAL_TUPLE_ELEMENT
-  id: 771384
-  message: "Optional tuple elements are not supported."
+- name: OPTIONAL_SETTER_PARAMETER
+  id: 13534
+  message: "A setter parameter cannot be optional."
 
 - name: OPTIONAL_VARIABLE
   id: 306
   message: "A variable declaration cannot use '?'."
 
-- name: OPTIONAL_VAR_IN_FOR_OF
-  id: 96
-  message: "Optional variable is not allowed in for of statements."
-
 - name: OVERRIDE_IN_INTERFACE
   id: 189
-  message: "'override' modifier cannot appear in interfaces."
+  message: "An interface member cannot use 'override'."
 
-- name: OVERRIDE_NOT_STATIC
-  id: 69198
-  message: "Not allowed to contain the modifier 'static' along with the modifier 'override'."
+- name: PARAMETER_INITIALIZER_WITHOUT_BODY
+  id: 328
+  message: "Only a function or constructor implementation can specify default parameter values."
 
-- name: PACKAGE_REMOVED
-  id: 139148
-  message: "Use 'module' instead of 'package'."
-
-- name: PARAM_CANNOT_HAVE_QUESTION_MARK
-  id: 216
-  message: "A parameter cannot have both '?' and an initializer."
+- name: PARAMETER_PROPERTY
+  id: 319
+  message: "A parameter cannot declare a field."
 
 - name: PARENTHESIZE_TYPE_ASSERTION
   id: 107812
@@ -801,263 +722,335 @@ syntax:
 
 - name: PREDEFINED_TYPE_AS_IDENTIFIER
   id: 295
-  message: "{} is a predefined type, cannot be used as an identifier"
+  message: "'{}' is a predefined type and cannot be used as an identifier."
 
-- name: PRIMITIVE_NOT_ALLOWED
-  id: 137
-  message: "Primitive type is not allowed here."
-
-- name: PRIVATE_INTERFACE_MISSING_BODY
+- name: PRIVATE_INTERFACE_METHOD_WITHOUT_BODY
   id: 32
-  message: "Private interface methods must have body."
+  message: "A private interface method requires a body."
 
-- name: PROHIBITED_ACCESS_MODIFIER_IN_AMBIENT_CLASS
-  id: 238
-  message: "Methods or fields should not be decorated with {} in ambient class."
+- name: QUOTED_MODULE_NAME
+  id: 181
+  message: "Only an ambient module can have a quoted name."
 
 - name: READONLY_INTERFACE_METHOD
   id: 33
-  message: "Modifier 'readonly' cannot be applied to an interface method."
+  message: "An interface method cannot be 'readonly'."
 
-- name: READONLY_ONLY_ON_ARRAY_OR_TUPLE
-  id: 141
-  message: "'readonly' type modifier is only permitted on resizable array and tuple types."
+- name: READONLY_LATE_FIELD
+  id: 139768
+  message: "A late-initialized field cannot be 'readonly'."
 
-- name: REPEATED_TYPE_KEYWORD
+- name: RECEIVER_NOT_ALLOWED
+  id: 240
+  message: "A 'this' parameter is not allowed here."
+
+- name: RECEIVER_NOT_FIRST
+  id: 158
+  message: "The 'this' parameter must come first."
+
+- name: REDUNDANT_TYPE_KEYWORD
   id: 135857
-  message: "Type keyword set on both the specifier list and on the specifier itself."
+  message: "Use 'type' on the clause or on the individual specifier, but not both."
 
-- name: REQUIRED_PARAM_AFTER_OPTIONAL
+- name: REQUIRED_PARAMETER_AFTER_OPTIONAL
   id: 219
   message: "A required parameter cannot follow an optional parameter."
 
-- name: REQUIRED_TYPE_PARAM_AFTER_OPTIONAL
+- name: REQUIRED_TYPE_PARAMETER_AFTER_OPTIONAL
   id: 179
-  message: "Required type parameters may not follow optional type parameters."
+  message: "A required type parameter cannot follow an optional type parameter."
 
-- name: RESTPARAM_ID_IN_DEC_CONTEXT
-  id: 156
-  message: "RestParameter must be followed by an identifier in declaration contexts"
+- name: RESERVED_AWAIT_IN_MODULE
+  id: 213
+  message: "'await' is reserved in modules."
 
-- name: REST_PARAM_NOT_LAST
+- name: RESERVED_KEYWORD_IN_STRICT_MODE
+  id: 264
+  message: "This keyword is reserved in strict mode."
+
+- name: RESERVED_TYPE_OR_VARIABLE_NAME
+  id: 242
+  message: "'{}' is reserved and cannot be used as a variable or type name."
+
+- name: REST_ELEMENT_NOT_LAST
   id: 67
-  message: "Rest parameter must be the last formal parameter."
+  message: "A rest element must come last."
 
-- name: REST_UNSUPPORTED_IN_DESTRUCTURING
-  id: 165518
-  message: "Rest is not supported in destructuring."
-
-- name: RETURN_IN_FUN_BODY
-  id: 163
-  message: "return keyword should be used in function body."
-
-- name: RETURN_WITH_VALUE
-  id: 287
-  message: "Unexpected return value."
-
-- name: RE_EXPORTING_LOCAL_BINDINGS_IS_NOT_ALLOWED
-  id: 138237
-  message: "Re-exporting local bindings is not allowed"
-
-- name: SETTER_FORMAL_PARAMS
-  id: 63
-  message: "Setter must have exactly one formal parameter."
-
-- name: SETTER_NO_RETURN_TYPE
-  id: 241
-  message: "Setter must not have return type even if it is void."
-
-- name: SETTER_OPTIONAL_PARAM
-  id: 13534
-  message: "Setter cannot have optional parameter."
-
-- name: SETTER_REST_PARAM
+- name: REST_SETTER_PARAMETER
   id: 36775
-  message: "Setter cannot have rest parameter."
+  message: "A setter cannot have a rest parameter."
 
-- name: SPECIAL_PREDEFINED_METHOD_CANNOT_BE_ASYNC
-  id: 220
-  message: "Method '{}' cannot be async."
+- name: RETURN_OUTSIDE_FUNCTION
+  id: 163
+  message: "Cannot use 'return' outside a function."
 
-- name: SPECIAL_PREDEFINED_METHOD_SHOULD_HAVE_ONE_PARAM
-  id: 221
-  message: "Method '{}' must have exactly one required parameter."
+- name: RETURN_VALUE_IN_CLASS_INITIALIZER
+  id: 287
+  message: "A class initializer cannot return a value."
 
-- name: SPECIAL_PREDEFINED_METHOD_SHOULD_HAVE_TWO_PARAMS
-  id: 222
-  message: "Method '{}' must have exactly two required parameters."
+- name: SELF_IMPORT
+  id: 175127
+  message: "A module cannot import or re-export itself."
 
-- name: SPECIAL_PREDEFINED_METHOD_SHOULD_NOT_HAVE_PARAMS
-  id: 223
-  message: "Method '{}' cannot have parameters."
+- name: SEPARATOR_AFTER_LEADING_ZERO
+  id: 252
+  message: "A numeric separator cannot follow a leading zero."
 
-- name: SPREAD_MUST_BE_LAST_IN_TUPLE
-  id: 136
-  message: "Spread type must be at the last index in the tuple type."
+- name: SETTER_PARAMETER_COUNT
+  id: 63
+  message: "A setter must have exactly one parameter."
 
-- name: STATIC_LATE_INITIALIZATION_FIELD_INVALID_MODIFIER
+- name: SETTER_RETURN_TYPE
+  id: 241
+  message: "A setter cannot declare a return type, even 'void'."
+
+- name: STATIC_LATE_FIELD
   id: 303
-  message: "Late-initialized field cannot be defined as static."
+  message: "A late-initialized field cannot be 'static'."
 
-- name: STRICT_MODE_FUNC_DECL
-  id: 198
-  message: "In strict mode code, functions can only be declared at top level, inside a block, or as the body of an if statement."
+- name: STATIC_OVERRIDE_MODIFIER
+  id: 69198
+  message: "A static member cannot use 'override'."
 
-- name: THIS_IN_NON_STATIC_METHOD
-  id: 44
-  message: "A 'this' type is available only as return type in a non-static method of a class or struct and extension functions."
+- name: STRICT_MODE_EVAL_OR_ARGUMENTS
+  id: 207
+  message: "Cannot declare or assign to 'eval' or 'arguments' in strict mode."
 
-- name: THIS_OPTIONAL_CHAIN_NOT_SUPPORTED
-  id: 115549
-  message: "'this?.' optional chaining is not supported."
+- name: TOKEN_MISMATCH
+  id: 230
+  message: "Expected '{}', got '{}'."
 
-- name: TOO_LARGE_NUM
-  id: 262
-  message: "Number is too large."
+- name: TRAILING_NUMERIC_SEPARATOR
+  id: 250
+  message: "A numeric literal cannot end with a separator."
 
-- name: TRAILING_COMMA_NOT_ALLOWED
-  id: 150
-  message: "Trailing comma is not allowed in this context."
+- name: TUPLE_SPREAD_NOT_LAST
+  id: 136
+  message: "A spread element must come last in a tuple type."
 
-- name: TS_TYPE_ASSERTION
-  id: 178094
-  message: "Use 'value as T' instead of '<T>value'."
-
-- name: TYPEOF_IN_ANNOTATION
+- name: TYPEOF_IN_TYPE_ANNOTATION
   id: 309
-  message: "Result of 'typeof' operator is not supported to be used as type annotation."
+  message: "A type annotation cannot use 'typeof'."
 
-- name: TYPE_ALIAS_INVALID_NAME
-  id: 225
-  message: "Type alias name cannot be '{}'."
+- name: TYPE_ON_EXISTING_LOOP_VARIABLE
+  id: 212
+  message: "A loop using an existing variable cannot add a type annotation."
 
-- name: TYPE_ALIAS_ONLY_TOP_LEVEL
-  id: 129
-  message: "Type alias is allowed only as top-level declaration."
-
-- name: TYPE_ANNOTATION_FOR_CONSTRUCTOR
-  id: 140
-  message: "Type annotation isn't allowed for constructor."
-
-- name: TYPE_PARAM_LIST_EMPTY
-  id: 191
-  message: "Type parameter list cannot be empty."
-
-- name: UNEXPECTED_ARROWPARAM_ELEMENT
-  id: 148
-  message: "Unexpected ArrowParameter element."
-
-- name: UNEXPECTED_ID
+- name: UNEXPECTED_IDENTIFIER
   id: 45
   message: "Unexpected identifier."
 
-- name: UNEXPECTED_QUESTIONMARK
+- name: UNEXPECTED_PRIMITIVE_TYPE
+  id: 137
+  message: "A primitive type is not allowed here."
+
+- name: UNEXPECTED_QUESTION_MARK
   id: 172384
   message: "Unexpected token '?'."
 
-- name: UNEXPECTED_STRICT_MODE_RESERVED_KEYWORD
-  id: 264
-  message: "Unexpected strict mode reserved keyword."
-
 - name: UNEXPECTED_SUPER
   id: 61
-  message: "Unexpected super keyword."
-
-- name: UNEXPECTED_THIS
-  id: 240
-  message: "Unexpected 'this' keyword in non-receiver context."
+  message: "Unexpected 'super' keyword."
 
 - name: UNEXPECTED_TOKEN
   id: 16
   message: "Unexpected token."
 
-- name: UNEXPECTED_TOKEN_AS
-  id: 95
-  message: "Unexpected token, expected 'as'."
-
-- name: UNEXPECTED_TOKEN_EXPECTED_BACKTICK_OR_DOLLAR_LBRACE
-  id: 259
-  message: "Unexpected token, expected '${' or '`'"
-
-- name: UNEXPECTED_TOKEN_EXPECTED_PARAM
-  id: 228
-  message: "Unexpected token, expected '{}'."
-
-- name: UNEXPECTED_TOKEN_EXPECTED_PARAM_OR_PARAM
-  id: 229
-  message: "Unexpected token, expected '{}' or '{}'."
-
-- name: UNEXPECTED_TOKEN_ID
-  id: 112
-  message: "Unexpected token, expected an identifier."
-
-- name: UNEXPECTED_TOKEN_ID_FUN
-  id: 147
-  message: "Unexpected token, expected function identifier."
-
-- name: UNEXPECTED_TOKEN_PARAM
+- name: UNEXPECTED_TOKEN_WITH_SPELLING
   id: 227
   message: "Unexpected token '{}'."
 
-- name: UNEXPECTED_TOKEN_PARAM_EXPECTED_CASE_OR_DEFAULT
-  id: 231
-  message: "Unexpected token '{}', expected 'case' or 'default'."
+- name: UNEXPECTED_TRAILING_COMMA
+  id: 150
+  message: "A trailing comma is not allowed here."
 
-- name: UNEXPECTED_TOKEN_STRING_LITERAL
-  id: 151
-  message: "Unexpected token, expected string literal."
+- name: UNPARENTHESIZED_EXPONENTIATION
+  id: 196
+  message: "Parenthesize the left operand or the entire exponentiation."
 
-- name: UNEXPECTED_TOKEN_WHILE
-  id: 170
-  message: "Unexpected token, expected 'while'."
+- name: UNPARENTHESIZED_NULLISH_COALESCING
+  id: 59
+  message: "Parenthesize expressions that mix '??' with '&&' or '||'."
 
-- name: UNSUPPORTED_CHAR_LIT
+- name: UNSUPPORTED_ANY_OR_UNKNOWN
+  id: 102460
+  message: "ArkTS does not support the types 'any' and 'unknown'."
+
+- name: UNSUPPORTED_BINARY_IN
+  id: 58212
+  message: "Cannot use 'in' as a binary operator."
+
+- name: UNSUPPORTED_CHARACTER_LITERAL
   id: 261
   message: "Unsupported character literal."
 
+- name: UNSUPPORTED_CLASS_EXPRESSION
+  id: 427078
+  message: "ArkTS does not support class expressions."
+
+- name: UNSUPPORTED_COMPUTED_MEMBER_NAME
+  id: 97170
+  message: "ArkTS does not support computed member names."
+
+- name: UNSUPPORTED_CONDITIONAL_TYPE
+  id: 234660
+  message: "ArkTS does not support conditional types."
+
+- name: UNSUPPORTED_CONSTRUCTOR_TYPE
+  id: 93489
+  message: "ArkTS does not support constructor types."
+
+- name: UNSUPPORTED_CONST_ASSERTION
+  id: 311
+  message: "ArkTS does not support 'as const'."
+
 - name: UNSUPPORTED_CONST_ENUM
   id: 440
-  message: "'const' is not supported on an enum declaration."
+  message: "An enum declaration cannot use 'const'."
 
-- name: UNSUPPORTED_IN_OPERATOR_TYPE
-  id: 58212
-  message: "ArkTS does not support the binary 'in' operator."
+- name: UNSUPPORTED_DEBUGGER_STATEMENT
+  id: 299
+  message: "ArkTS does not support 'debugger' statements."
 
-- name: UNTERMINATED_MULTI_LINE_COMMENT
-  id: 245
-  message: "Unterminated multi-line comment."
+- name: UNSUPPORTED_DECLARE_MODIFIER
+  id: 104
+  message: "ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file."
 
-- name: UNTERMINATED_STRING
-  id: 253
-  message: "Unterminated string."
+- name: UNSUPPORTED_EXPORT_ASSIGNMENT
+  id: 307
+  message: "ArkTS does not support 'export ='."
 
-- name: USING_RESERVED_NAME_AS_VARIABLE_OR_TYPE_NAME
-  id: 242
-  message: "'{}' is reserved and cannot be used as a variable/type name"
+- name: UNSUPPORTED_EXPORT_AS_NAMESPACE
+  id: 114179
+  message: "ArkTS does not support 'export as namespace'."
 
-- name: VALUE_IS_NOT_SET
-  id: 128
-  message: "You didn't set the value."
+- name: UNSUPPORTED_FOR_AWAIT
+  id: 413048
+  message: "ArkTS does not support 'for await' loops."
 
-- name: VARIANCE_NOD_ALLOWED
-  id: 98
-  message: "A variance modifier is not allowed here."
+- name: UNSUPPORTED_FOR_IN
+  id: 6987
+  message: "ArkTS does not support 'for...in' loops."
 
-- name: VAR_DEC_EXPECTED
-  id: 126
-  message: "Variable declaration expected."
+- name: UNSUPPORTED_FUNCTION_EXPRESSION
+  id: 320
+  message: "ArkTS does not support function expressions. Use an arrow function."
 
-- name: WITH_DEPRECATED
+- name: UNSUPPORTED_GENERATOR
+  id: 314
+  message: "ArkTS does not support generator functions."
+
+- name: UNSUPPORTED_GENERIC_LAMBDA
+  id: 12842
+  message: "ArkTS does not support generic lambdas."
+
+- name: UNSUPPORTED_IMPORT_ASSERTION
+  id: 313
+  message: "ArkTS does not support import assertions."
+
+- name: UNSUPPORTED_IMPORT_ASSIGNMENT
+  id: 312
+  message: "ArkTS does not support import assignments. Use 'import ... from' instead."
+
+- name: UNSUPPORTED_INDEXED_ACCESS_TYPE
+  id: 49888
+  message: "ArkTS does not support indexed access types."
+
+- name: UNSUPPORTED_INDEX_SIGNATURE
+  id: 97169
+  message: "Index signatures are not supported here."
+
+- name: UNSUPPORTED_INLINE_OBJECT_TYPE
+  id: 177354
+  message: "ArkTS does not support inline object types. Declare a class or interface."
+
+- name: UNSUPPORTED_INTERSECTION_TYPE
+  id: 145527
+  message: "ArkTS does not support intersection types."
+
+- name: UNSUPPORTED_IN_OPERATOR
+  id: 105822
+  message: "ArkTS does not support the 'in' operator."
+
+- name: UNSUPPORTED_NESTED_ARRAY_PATTERN
+  id: 385758
+  message: "ArkTS does not support nested array patterns."
+
+- name: UNSUPPORTED_OBJECT_TYPE_SIGNATURE
+  id: 103145
+  message: "{} signatures are not supported in object types."
+
+- name: UNSUPPORTED_OPTIONAL_CHAIN_ON_THIS
+  id: 115549
+  message: "ArkTS does not support optional chaining on 'this'."
+
+- name: UNSUPPORTED_OPTIONAL_METHOD
+  id: 129375
+  message: "ArkTS does not support optional methods."
+
+- name: UNSUPPORTED_OPTIONAL_TUPLE_ELEMENT
+  id: 771384
+  message: "ArkTS does not support optional tuple elements."
+
+- name: UNSUPPORTED_OVERLOAD_LIST
+  id: 496052
+  message: "ArkTS does not support explicit overload lists. Declare the overloads with the same name."
+
+- name: UNSUPPORTED_PACKAGE_DECLARATION
+  id: 139148
+  message: "Use 'module' instead of 'package'."
+
+- name: UNSUPPORTED_PRIVATE_IDENTIFIER
+  id: 298
+  message: "Use the 'private' modifier instead of a '#' prefix."
+
+- name: UNSUPPORTED_REST_IN_DESTRUCTURING
+  id: 165518
+  message: "ArkTS does not support rest elements in destructuring."
+
+- name: UNSUPPORTED_SIDE_EFFECT_IMPORT
+  id: 73297
+  message: "ArkTS does not support side-effect imports."
+
+- name: UNSUPPORTED_TYPE_PREDICATE
+  id: 169587
+  message: "ArkTS does not support type predicates of the form 'x is T'."
+
+- name: UNSUPPORTED_VAR
+  id: 297
+  message: "Use 'let' instead of 'var'."
+
+- name: UNSUPPORTED_WITH_STATEMENT
   id: 161
   message: "ArkTS does not support 'with' statements."
 
-- name: YIELD_IN_ARROW_FUN_PARAM
-  id: 66
-  message: "yield is not allowed in arrow function parameters."
+- name: UNTERMINATED_BLOCK_COMMENT
+  id: 245
+  message: "Unterminated block comment."
 
-- name: YIELD_IN_GENERATOR_PARAM
+- name: UNTERMINATED_STRING
+  id: 253
+  message: "Unterminated string literal."
+
+- name: USE_STRICT_WITH_NON_SIMPLE_PARAMETERS
+  id: 199
+  message: "A function with a non-simple parameter list cannot contain a 'use strict' directive."
+
+- name: VARIANCE_NOT_ALLOWED
+  id: 98
+  message: "A variance modifier is not allowed here."
+
+- name: WHITESPACE_AFTER_AT
+  id: 125879
+  message: "Whitespace is not allowed between '@' and the annotation name."
+
+- name: YIELD_IN_ARROW_PARAMETER
+  id: 66
+  message: "'yield' is not allowed in arrow function parameters."
+
+- name: YIELD_IN_GENERATOR_PARAMETER
   id: 54
-  message: "Yield is not allowed in generator parameters."
+  message: "'yield' is not allowed in generator parameters."
 
 graveyard:
 - 2
@@ -1193,6 +1186,7 @@ graveyard:
 - 82935
 - 116901
 - 133690
+- 138237
 - 167923
 - 206401
 - 1024113

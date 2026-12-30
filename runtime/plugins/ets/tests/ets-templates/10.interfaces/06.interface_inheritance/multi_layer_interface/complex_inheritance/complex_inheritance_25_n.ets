@@ -17,7 +17,7 @@
 desc: Static class method is not implementing interface non-static method
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0190: Parent is not abstract and does not override abstract method greet(): String in G
+    Semantic error ESE0190: 'Parent' must implement abstract method 'greet(): String' from 'G'.
 ---*/
 
 interface G {

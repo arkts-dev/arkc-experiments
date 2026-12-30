@@ -16,7 +16,7 @@
 /*---
  desc: Declare type inside namespace
  tags: [compile-only, negative]
- expected_out: "Semantic error ESE0206: 'TX' is not exported in 'spaceone'"
+ expected_out: "Semantic error ESE0206: 'TX' is not exported by 'spaceone'."
  ---*/
 
 namespace spaceone {

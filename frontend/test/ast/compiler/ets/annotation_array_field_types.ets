@@ -46,5 +46,5 @@ class MissingTag {}
 /* @@@ list Error Semantic error ESE0042: Type 'Array<Int>' cannot be used for an annotation field. */
 /* @@@ nested Error Semantic error ESE0042: Type 'FixedArray<ValueArray<Int>>' cannot be used for an annotation field. */
 /* @@@ mixed Error Semantic error ESE0042: Type 'FixedArray<(String|Tag|undefined)>' cannot be used for an annotation field. */
-/* @@@ noWord Error Syntax error ESY0027: Invalid value for annotation field, expected a constant literal. */
-/* @@@ noTag Error Syntax error ESY0027: Invalid value for annotation field, expected a constant literal. */
+/* @@@ noWord Error Syntax error ESY0027: This expression is not allowed as an annotation value. */
+/* @@@ noTag Error Syntax error ESY0027: This expression is not allowed as an annotation value. */

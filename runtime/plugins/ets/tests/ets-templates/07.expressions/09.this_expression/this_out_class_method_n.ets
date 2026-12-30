@@ -17,7 +17,7 @@
 desc: A static method has no instance receiver.
 assert: The keyword this can only be used as an expression in the body of an instance method of a class, enum or interface.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+expected_out: "Semantic error ESE0202: Cannot use 'this' in a static context."
 ---*/
 
 class A {

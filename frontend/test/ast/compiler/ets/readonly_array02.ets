@@ -23,4 +23,4 @@ function main() {
 
 
 
-/* @@? 21:5 Error Semantic error ESE0250: Object type doesn't have proper index access method. */
+/* @@? 21:5 Error Semantic error ESE0250: This type has no index accessor. */

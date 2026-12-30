@@ -18,4 +18,4 @@ import * as ns1 from "./namespace_import1"
 export function A(): int {
     return ns1.a;
 }
-/* @@? 19:16 Error Semantic error ESE0087: Property 'a' does not exist on type 'namespace_import1' */
+/* @@? 19:16 Error Semantic error ESE0087: Property 'a' does not exist on type 'namespace_import1'. */

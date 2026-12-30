@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Functions must be declared on the top-level.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0224: Identifier expected, got 'function'."
+expected_out: "Syntax error ESY0224: Expected an identifier, got 'function'."
 ---*/
 
 interface I {

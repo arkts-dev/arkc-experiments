@@ -23,4 +23,4 @@ class A {
     }
     current : C | undefined
 }
-/* @@? 22:13 Warning Warning W378312: This test is always false. */
+/* @@? 22:13 Warning Warning W378312: This condition is always false. */

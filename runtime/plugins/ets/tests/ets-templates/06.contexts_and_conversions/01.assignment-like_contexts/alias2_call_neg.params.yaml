@@ -16,19 +16,19 @@ cases:
   - src_type: Char
     dst_type: Int
     values: ["c'\\u0000'", "c'X'", "c'\\uffff'"]
-    expected_out: "Semantic error ESE0046: Type 'Char' is not compatible with type 'Int' at index 1"
+    expected_out: "Semantic error ESE0046: Argument 1 has type 'Char'. Expected 'Int'."
 
   - src_type: Char
     dst_type: Long
     values: ["c'\\u0000'", "c'X'", "c'\\uffff'"]
-    expected_out: "Semantic error ESE0046: Type 'Char' is not compatible with type 'Long' at index 1"
+    expected_out: "Semantic error ESE0046: Argument 1 has type 'Char'. Expected 'Long'."
 
   - src_type: Char
     dst_type: Float
     values: ["c'\\u0000'", "c'X'", "c'\\uffff'"]
-    expected_out: "Semantic error ESE0046: Type 'Char' is not compatible with type 'Float' at index 1"
+    expected_out: "Semantic error ESE0046: Argument 1 has type 'Char'. Expected 'Float'."
 
   - src_type: Char
     dst_type: Double
     values: ["c'\\u0000'", "c'X'", "c'\\uffff'"]
-    expected_out: "Semantic error ESE0046: Type 'Char' is not compatible with type 'Double' at index 1"
+    expected_out: "Semantic error ESE0046: Argument 1 has type 'Char'. Expected 'Double'."

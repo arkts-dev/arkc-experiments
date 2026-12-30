@@ -18,4 +18,4 @@ namespace this {
 }
 
 
-/* @@? 16:11 Error Syntax error ESY0316: Hard keyword 'this' cannot be used as identifier */
+/* @@? 16:11 Error Syntax error ESY0316: The keyword 'this' cannot be used as an identifier. */

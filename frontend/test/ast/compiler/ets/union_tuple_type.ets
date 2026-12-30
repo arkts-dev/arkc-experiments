@@ -51,10 +51,10 @@ let v17: Int|[(Int|(String|[(Boolean|undefined), Int])), Int] = [ [true, 10], 20
 let v18: Int|[(Int|String), (Int|(Boolean|[(String|null), Int]))] = [ "test", [null, 30] ]
 let v19: Int|[(Int|(String|[(Boolean|undefined), Int])), Int] = y
 
-/* @@? 20:9 Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */
-/* @@? 25:46 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int|[Int|null|undefined, Int, Int]' */
-/* @@? 30:44 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int|[Int|null, String|undefined]' */
-/* @@? 34:61 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int|[[Int|null, Int], [String, String|undefined]]' */
-/* @@? 41:36 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int|[Int|String, Int]' */
-/* @@? 47:75 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int|[String, Int]|Boolean|[String|undefined, Int|null]' */
-/* @@? 52:65 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int|[Int|String|[Boolean|undefined, Int], Int]' */
+/* @@? 20:9 Warning Warning W971874: The '??' expression always evaluates to its left operand. */
+/* @@? 25:46 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int|[Int|null|undefined, Int, Int]'. */
+/* @@? 30:44 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int|[Int|null, String|undefined]'. */
+/* @@? 34:61 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int|[[Int|null, Int], [String, String|undefined]]'. */
+/* @@? 41:36 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int|[Int|String, Int]'. */
+/* @@? 47:75 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int|[String, Int]|Boolean|[String|undefined, Int|null]'. */
+/* @@? 52:65 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int|[Int|String|[Boolean|undefined, Int], Int]'. */

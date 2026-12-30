@@ -19,7 +19,7 @@ desc: >-
     does not include an expression.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0033: Return statement with expression isn't allowed in constructor.
+    Semantic error ESE0033: A constructor cannot return a value.
 ---*/
 
 class A {

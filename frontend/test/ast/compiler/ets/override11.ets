@@ -22,4 +22,4 @@ class B extends A<Object> {
 }
 
 
-/* @@? 21:14 Error Semantic error ESE0141: 'B.fn' returns 'undefined', incompatible with the base method 'A<T>.fn' returning 'Int'. */
+/* @@? 21:14 Error Semantic error ESE0141: 'B.fn' returns 'undefined'. Base method 'A<T>.fn' requires a return type compatible with 'Int'. */

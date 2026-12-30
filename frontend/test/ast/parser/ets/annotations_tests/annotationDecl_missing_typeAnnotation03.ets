@@ -18,4 +18,4 @@
 }
 
 
-/* @@? 18:1 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 18:1 Error Syntax error ESY0138: Expected a type. */

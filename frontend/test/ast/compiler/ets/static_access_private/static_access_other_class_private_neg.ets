@@ -23,4 +23,4 @@ class X {
     private secret: string = "hidden"
 }
 
-/* @@? 18:18 Error Semantic error ESE0087: Property 'secret' does not exist on type 'X' */
+/* @@? 18:18 Error Semantic error ESE0087: Property 'secret' does not exist on type 'X'. */

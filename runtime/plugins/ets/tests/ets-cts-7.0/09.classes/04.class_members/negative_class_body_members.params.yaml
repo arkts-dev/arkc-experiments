@@ -15,19 +15,19 @@
 class_members:
   - m: "class B{}"
     exp_out: |-
-      "Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected."
+      "Syntax error ESY0233: Expected a constructor, method, accessor or property."
   - m: "abstract class B{}"
     exp_out: |-
-      "Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected."
+      "Syntax error ESY0233: Expected a constructor, method, accessor or property."
   - m: "protected interface I{}"
     exp_out: |-
-      "Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected."
+      "Syntax error ESY0233: Expected a constructor, method, accessor or property."
   - m: "enum Color {Red, Green}"
     exp_out: |-
-      "Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected."
+      "Syntax error ESY0233: Expected a constructor, method, accessor or property."
   - m: "type a = int"
     exp_out: |-
-      "Syntax error ESY0121: Field type annotation expected."
+      "Syntax error ESY0121: Expected a field type annotation."
   - m: "throw new Error(\"incorrect\")"
     exp_out: |-
       "Syntax error ESY0227: Unexpected token 'throw'."
@@ -57,10 +57,10 @@ class_members:
       "Syntax error ESY103145: Call signatures are not supported in object types."
   - m: "[]"
     exp_out: |-
-      "Syntax error ESY97170: Computed member names are not supported."
+      "Syntax error ESY97170: ArkTS does not support computed member names."
   - m: "[][]"
     exp_out: |-
-      "Syntax error ESY97170: Computed member names are not supported."
+      "Syntax error ESY97170: ArkTS does not support computed member names."
   - m: "++"
     exp_out: |-
       "Syntax error ESY0227: Unexpected token '++'."
@@ -78,7 +78,7 @@ class_members:
       "Syntax error ESY0227: Unexpected token 'if'."
   - m: "new Object()"
     exp_out: |-
-      "Syntax error ESY0228: Unexpected token, expected '('."
+      "Syntax error ESY0228: Expected '('."
   - m: "Math.round(1.2)"
     exp_out: |-
       "Syntax error ESY0227: Unexpected token '.'."

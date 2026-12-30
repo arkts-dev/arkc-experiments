@@ -31,6 +31,6 @@ function bar(x: A|B) {
     /* @@ label2 */x.bar("123")
 }
 
-/* @@? 27:21 Error Semantic error ESE0087: Property 'foo' does not exist on type 'A' */
-/* @@? 31:22 Error Semantic error ESE0087: Property 'bar' does not exist on type 'A' */
-/* @@? 31:22 Error Semantic error ESE0087: Property 'bar' does not exist on type 'B' */
+/* @@? 27:21 Error Semantic error ESE0087: Property 'foo' does not exist on type 'A'. */
+/* @@? 31:22 Error Semantic error ESE0087: Property 'bar' does not exist on type 'A'. */
+/* @@? 31:22 Error Semantic error ESE0087: Property 'bar' does not exist on type 'B'. */

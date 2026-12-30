@@ -15,7 +15,7 @@
 cases:
     # readonly array
     - expected_out: |-
-          Semantic error ESE0318: Type 'ReadonlyArray<null|T>' cannot be assigned to type 'Array<null|T>'
+          Semantic error ESE0318: Type 'ReadonlyArray<null|T>' is not assignable to type 'Array<null|T>'.
       decl: |-
           class A<T> {
               fld: (null|T)[]
@@ -25,7 +25,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter
+          Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.
       decl: |-
           class A<T, U> {
               fld: ReadonlyArray<T|U|null>
@@ -36,7 +36,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter
+          Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.
       decl: |-
           class A<T> {
               fld: ReadonlyArray<T|null>
@@ -48,7 +48,7 @@ cases:
 
     # readonly tuple
     - expected_out: |-
-          Semantic error ESE0318: Type 'readonly [T, U]' cannot be assigned to type '[T, U]'
+          Semantic error ESE0318: Type 'readonly [T, U]' is not assignable to type '[T, U]'.
       decl: |-
           class A<T, U> {
               fld: [T, U]
@@ -58,7 +58,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter
+          Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.
       decl: |-
           class A<T extends string[], U> {
               fld: readonly [T, U]
@@ -69,7 +69,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter
+          Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.
       decl: |-
           class A<T extends string, U> {
               fld: readonly [FixedArray<T>, (p: T) => Array<T>]
@@ -106,7 +106,7 @@ cases:
 
     # rest parameter with [] array
     - expected_out: |-
-          Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter
+          Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.
       decl: |-
           class A<T extends Object> {
               fld: readonly T[][]
@@ -118,7 +118,7 @@ cases:
 
     # rest parameter with Array<T> array
     - expected_out: |-
-          Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter
+          Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.
       decl: |-
           class A<T> {
               fld: ReadonlyArray<ReadonlyArray<T|null>>
@@ -130,7 +130,7 @@ cases:
 
     # rest parameter with tuple
     - expected_out: |-
-          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_10.A("abc", "def")
+          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_10.A("abc", "def").
       decl: |-
           class A<T, U> {
               fld: [T, T, U]
@@ -142,7 +142,7 @@ cases:
           let a = new A<string, number>('abc', 'def') // CTE: not enough arguments
 
     - expected_out: |-
-          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_11.A("abc", "def", Double, Double)
+          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_11.A("abc", "def", Double, Double).
       decl: |-
           class A<T, U> {
               fld: [T, T, U]
@@ -154,7 +154,7 @@ cases:
           let a = new A<string, number>('abc', 'def', 1.0, 2.0) // CTE: too many arguments
 
     - expected_out: |-
-          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_12.A(Boolean, "abc", Double)
+          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_12.A(Boolean, "abc", Double).
       decl: |-
           class A<T, U> {
               fld: [T, T, U]
@@ -166,7 +166,7 @@ cases:
           let a = new A<string, number>(true, 'abc', 2.0) // CTE: wrong argument type
 
     - expected_out: |-
-          Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter
+          Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple.
       decl: |-
           class A<T, V, W> {
               fld: readonly [T|undefined, V|W]
@@ -178,7 +178,7 @@ cases:
 
     # [] spread to rest
     - expected_out: |-
-          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_14.A(Array<Double>)
+          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_14.A(Array<Double>).
       decl: |-
           class A<T> {
               p: T[]
@@ -192,7 +192,7 @@ cases:
 
     # tuple spread to rest
     - expected_out: |-
-          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_15.A(Boolean, [String, Double|undefined])
+          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_15.A(Boolean, [String, Double|undefined]).
       decl: |-
           class A<T, U, V> {
               tup: readonly [T, U, V|undefined]
@@ -205,7 +205,7 @@ cases:
           let a = new A<boolean, string, number>(true, ...tup) // CTE: spread argument must correspond to rest parameter
 
     - expected_out: |-
-          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_16.A([String, Double|undefined])
+          Semantic error ESE0127: No matching construct signature for cons_parameters_gen_n_16.A([String, Double|undefined]).
       decl: |-
           class A<T, U, V> {
               tup: readonly [T, U, V|undefined]

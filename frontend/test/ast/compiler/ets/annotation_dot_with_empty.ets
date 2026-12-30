@@ -20,5 +20,5 @@ class MyTest {
 
 /* @@? 17:6 Error Syntax error ESY0329: Invalid annotation name. */
 /* @@? 17:6 Error Semantic error ESE0371: Cannot find type 'Consume'. */
-/* @@? 18:5 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 18:22 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 18:5 Error Syntax error ESY0122: Expected a qualified name. */
+/* @@? 18:22 Error Syntax error ESY0121: Expected a field type annotation. */

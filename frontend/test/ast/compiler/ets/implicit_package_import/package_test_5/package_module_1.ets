@@ -15,4 +15,4 @@
 
 let myvar: number = /* @@ label */wont_exist;
 
-/* @@@ label Error Semantic error ESE0143: Unresolved reference wont_exist */
+/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'wont_exist'. */

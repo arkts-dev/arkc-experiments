@@ -25,7 +25,7 @@ enum EStrNotInit {
     Str2
 }
 
-/* @@? 18:15 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@? 19:12 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@? 20:12 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 18:15 Error Semantic error ESE0342: The enum member must have the enum's base type. */
+/* @@? 19:12 Error Semantic error ESE0342: The enum member must have the enum's base type. */
+/* @@? 20:12 Error Semantic error ESE0342: The enum member must have the enum's base type. */
 /* @@? 25:9 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */

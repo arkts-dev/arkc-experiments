@@ -22,7 +22,7 @@ desc: >-
     The signature of m1 or some method m1 overrides (directly or indirectly) has the same erasure as the signature
     of m2 or some method m2 overrides (directly or indirectly).
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0130: Function m is already declared."
+expected_out: "Semantic error ESE0130: Another overload of 'm' has the same parameter types."
 ---*/
 
 class C {

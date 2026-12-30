@@ -36,5 +36,5 @@ function applyArray(): int {
     return value + /* @@ replaced_in_array */saved.value;
 }
 
-/* @@@ replaced Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ replaced_in_array Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ replaced Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ replaced_in_array Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

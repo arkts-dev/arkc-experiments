@@ -26,4 +26,4 @@ class B extends A{
 
 
 
-/* @@? 20:17 Error Semantic error ESE0216: Class B cannot extend class A because the overriding declaration type for method foo is not compatible with the declaration type required by the base class. */
+/* @@? 20:17 Error Semantic error ESE0216: Class 'B' cannot extend 'A' because method 'foo' has an incompatible type. */

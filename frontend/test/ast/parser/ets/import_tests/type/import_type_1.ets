@@ -18,4 +18,4 @@ import {/* @@ label */A} from "./type"
 let aa:A;
 
 
-/* @@@ label Error Semantic error ESE0356: Cannot find imported element 'A' */
+/* @@@ label Error Semantic error ESE0356: Cannot find imported name 'A'. */

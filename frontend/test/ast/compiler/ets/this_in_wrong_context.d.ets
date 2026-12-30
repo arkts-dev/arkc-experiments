@@ -18,7 +18,7 @@ export @interface ClassAuthor {
 }
 
 /* @@? 17:12 Error Semantic error ESE0371: Cannot find type 'Color'. */
-/* @@? 17:22 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
-/* @@? 17:23 Error Semantic error ESE0203: Cannot reference 'this' in this context. */
+/* @@? 17:22 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@? 17:23 Error Semantic error ESE0203: Cannot use 'this' here. */
 
-/* @@? 17:23 Warning Warning W0010: The instance field initializer expression cannot use the this. */
+/* @@? 17:23 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */

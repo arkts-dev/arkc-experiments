@@ -22,7 +22,7 @@ desc: >-
     'Readonly' type modifier is only permitted on resizable array and tuple types
 tags: [compile-only, negative]
 expected_out: >-
-    Syntax error ESY0141: 'readonly' type modifier is only permitted on resizable array and tuple types.
+    Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type.
 ---*/
 
 {{c.decl}}

@@ -19,7 +19,7 @@ cases:
       let v: A<X> = new A<X>(new Y())  // Y is not X
     bound: ' extends Object'
     stdout: |-
-      "Semantic error ESE0046: Type 'Y' is not compatible with type 'X' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'Y'. Expected 'X'."
   #1
   - use: |-
       let v: A<X> = new A<X>(new X())  // X is out of the bound
@@ -30,17 +30,17 @@ cases:
   - use: |-
       let v: A<X> = new A<X|null>(null) // shouldn't assign to subclass
     stdout: |-
-      "Semantic error ESE0318: Type 'A<X|null>' cannot be assigned to type 'A<X>'"
+      "Semantic error ESE0318: Type 'A<X|null>' is not assignable to type 'A<X>'."
   #3
   - use: |-
       let v: A<null|X> = new A<X>(new X()) // syntax error
     stdout: |-
-      "Semantic error ESE0318: Type 'A<X>' cannot be assigned to type 'A<null|X>'"
+      "Semantic error ESE0318: Type 'A<X>' is not assignable to type 'A<null|X>'."
   #4
   - use: |-
       let v: A<A<X>> = new A<A<X>>(new A<Y>(new Y()))  // A<Y> is not A<X>
     stdout: |-
-      "Semantic error ESE0046: Type 'A<Y>' is not compatible with type 'A<X>' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'A<Y>'. Expected 'A<X>'."
 
   # type argument is interface
   #5
@@ -48,27 +48,27 @@ cases:
       let v: A<I> = new A<I>(new Y())  // Y doesn't implement I
     bound: ' extends Object|null'
     stdout: |-
-      "Semantic error ESE0046: Type 'Y' is not compatible with type 'I' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'Y'. Expected 'I'."
   #6
   - use: |-
       let v: A<A<I>> = new A<A<I>>(new A<Y>(new Y()))  // A<Y> is not A<I>
     stdout: |-
-      "Semantic error ESE0046: Type 'A<Y>' is not compatible with type 'A<I>' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'A<Y>'. Expected 'A<I>'."
 
   # type argument is array of classes, interfaces, enums
   #7
   - use: |-
       let v: A<X[]> = new A<X[]>(new Y[0](new Y())) // Y[] is not X[]
     stdout: |-
-      "Semantic error ESE0127: No matching construct signature for class_args_neg_7.A(Array<Y>)"
+      "Semantic error ESE0127: No matching construct signature for class_args_neg_7.A(Array<Y>)."
   #8
   - use: |-
       let v: A<A<X>[]> = new A<A<X>[]>(new A<Y>[0](new A<Y>())) // A<X>[] is not A<Y>[]
     stdout:
-       - "Semantic error ESE0127: No matching construct signature for class_args_neg_8.A(...)"
+       - "Semantic error ESE0127: No matching construct signature for class_args_neg_8.A(...)."
        - "Semantic error ESE0124: Expected 1 arguments, got 0."
-       - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
-       - "Semantic error ESE0127: No matching construct signature for class_args_neg_8.A()"
+       - "Semantic error ESE0127: No matching call signature for create(Int, ...)."
+       - "Semantic error ESE0127: No matching construct signature for class_args_neg_8.A()."
   #9
   - use: |-
       let v: A<A<X[]>[]> = new A<A<X[]>[]>(new A<Y[]>[0](new A<Y[]>()))  // Y[] is not X[]
@@ -80,15 +80,15 @@ cases:
       let v: A<I[]> = new A<I[]>(new Y[0](new Y()))  // Y doesn't implement I
     bound: ' extends Object'
     stdout: |-
-      "Semantic error ESE0046: Type 'Array<Y>' is not compatible with type 'Array<I>' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'Array<Y>'. Expected 'Array<I>'."
   #11
   - use: |-
       let v: A<A<I>[]> = new A<A<I>[]>(new A<Y>[0](new A<Y>()))  // Y doesn't implement I
     stdout:
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_11.A(...)"
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_11.A(...)."
       - "Semantic error ESE0124: Expected 1 arguments, got 0."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_11.A()"
+      - "Semantic error ESE0127: No matching call signature for create(Int, ...)."
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_11.A()."
   #12
   - use: |-
       let v: A<A<I[]>[]> = new A<A<I[]>[]>(new A<Y[]>[0](new A<Y[]>()))  // Y doesn't implement I
@@ -99,18 +99,18 @@ cases:
   - use: |-
       let v: A<Color[]> = new A<Color[]>(new Size[0](new Size()))  // Size is not Color
     stdout:
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_13.A(...)"
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_13.A(...)."
       - "Semantic error ESE0124: Expected 3 arguments, got 0."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_13.Size()"
+      - "Semantic error ESE0127: No matching call signature for create(Int, ...)."
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_13.Size()."
   #14
   - use: |-
       let v: A<A<Color[]>[]> = new A<A<Color[]>[]>(new A<Size[]>[0](new A<Size[]>()))  // Size[] is not Color[]
     stdout:
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_14.A(...)"
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_14.A(...)."
       - "Semantic error ESE0124: Expected 1 arguments, got 0."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_14.A()"
+      - "Semantic error ESE0127: No matching call signature for create(Int, ...)."
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_14.A()."
 
   # type argument is alias
   #15
@@ -119,38 +119,38 @@ cases:
     decl: |-
       type B = Y
     stdout: |-
-      "Semantic error ESE0046: Type 'X' is not compatible with type 'Y' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'X'. Expected 'Y'."
   #16
   - use: |-
       let v: A<B> = new A<B>(new A<X>(new X()))  // A<X> is not A<Y>
     decl: |-
       type B = A<Y>
     stdout: |-
-      "Semantic error ESE0127: No matching construct signature for class_args_neg_16.A(A<X>)"
+      "Semantic error ESE0127: No matching construct signature for class_args_neg_16.A(A<X>)."
   #17
   - use: |-
       let v: A<B> = new A<B>(new X[0](new X()))  // X[] is not Y[]
     decl: |-
       type B = Y[]
     stdout: |-
-      "Semantic error ESE0046: Type 'Array<X>' is not compatible with type 'Array<Y>' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'Array<X>'. Expected 'Array<Y>'."
   #18
   - use: |-
       let v: A<B> = new A<B>(new A<X>[0](new A<X>()))  // A<X>[] is not A<Y>[]
     decl: |-
       type B = A<Y>[]
     stdout:
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_18.A(...)"
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_18.A(...)."
       - "Semantic error ESE0124: Expected 1 arguments, got 0."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_18.A()"
+      - "Semantic error ESE0127: No matching call signature for create(Int, ...)."
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_18.A()."
   #19
   - use: |-
       let v: A<B> = new A<B>(new A<X[]>[0]())  // X is not Y
     decl: |-
       type B = A<Y[]>[]
     stdout: |-
-      "Semantic error ESE0127: No matching construct signature for class_args_neg_19.A(Array<A<Array<X>>>)"
+      "Semantic error ESE0127: No matching construct signature for class_args_neg_19.A(Array<A<Array<X>>>)."
   #20
   - use: |-
       let v: A<A<B>[]> = new A<A<B>[]>(new A<B>[0](new B()))  // arg is out of bound
@@ -165,49 +165,49 @@ cases:
   - use: |-
       let v: A<I[]> = new A<I[]>(new I[0](new I())) // Cannot use array creation expression with interfaces.
     stdout:
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_21.A(...)"
-      - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_21.A(...)."
+      - "Semantic error ESE0275: Cannot instantiate interface 'I'."
+      - "Semantic error ESE0127: No matching call signature for create(Int, ...)."
 
   #22
   - use: |-
       let v: A<A<I[]>[]> = new A<A<I[]>[]>([new A<I[]>(new I[0](new I()))]) // Cannot use array creation expression with interfaces.
     stdout:
-      - "Semantic error ESE0127: No matching construct signature for class_args_neg_22.A(...)"
-      - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
+      - "Semantic error ESE0127: No matching construct signature for class_args_neg_22.A(...)."
+      - "Semantic error ESE0275: Cannot instantiate interface 'I'."
+      - "Semantic error ESE0127: No matching call signature for create(Int, ...)."
 
   # type argument is tuple
   #23
   - use: |-
       let v: A<[X, X]> = new A<[X, X]|null>(null) // shouldn't assign to subclass
     stdout: |-
-      "Semantic error ESE0318: Type 'A<[X, X]|null>' cannot be assigned to type 'A<[X, X]>'"
+      "Semantic error ESE0318: Type 'A<[X, X]|null>' is not assignable to type 'A<[X, X]>'."
   #24
   - use: |-
       let v: A<null|[X, X]> = new A<[X, X]>([new X(), new X()]) // syntax error
     stdout: |-
-      "Semantic error ESE0318: Type 'A<[X, X]>' cannot be assigned to type 'A<null|[X, X]>'"
+      "Semantic error ESE0318: Type 'A<[X, X]>' is not assignable to type 'A<null|[X, X]>'."
   #25
   - use: |-
       let v: A<A<[X, X]>> = new A<A<[X, X]>>(new A<[Y, Y]>([new Y(), new Y()]))
     stdout: |-
-      "Semantic error ESE0046: Type 'A<[Y, Y]>' is not compatible with type 'A<[X, X]>' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'A<[Y, Y]>'. Expected 'A<[X, X]>'."
 
   # type argument is FixedArray
   #26
   - use: |-
       let v: A<FixedArray<X>> = new A<FixedArray<X>|null>(null) // shouldn't assign to subclass
     stdout: |-
-      "Semantic error ESE0318: Type 'A<FixedArray<X>|null>' cannot be assigned to type 'A<FixedArray<X>>'"
+      "Semantic error ESE0318: Type 'A<FixedArray<X>|null>' is not assignable to type 'A<FixedArray<X>>'."
   #27
   - use: |-
       let v: A<null|FixedArray<X>> = new A<FixedArray<X>>([new X()]) // syntax error
     stdout: |-
-      "Semantic error ESE0318: Type 'A<FixedArray<X>>' cannot be assigned to type 'A<null|FixedArray<X>>'"
+      "Semantic error ESE0318: Type 'A<FixedArray<X>>' is not assignable to type 'A<null|FixedArray<X>>'."
   #28
   - use: |-
       let v: A<A<FixedArray<X>>> = new A<A<FixedArray<X>>>([new A<FixedArray<Y>>(new Y())])
       // A<FixedArray<Y>> is not A<FixedArray<X>>
     stdout: |-
-      "Semantic error ESE0046: Type 'Y' is not compatible with type 'FixedArray<Y>' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'Y'. Expected 'FixedArray<Y>'."

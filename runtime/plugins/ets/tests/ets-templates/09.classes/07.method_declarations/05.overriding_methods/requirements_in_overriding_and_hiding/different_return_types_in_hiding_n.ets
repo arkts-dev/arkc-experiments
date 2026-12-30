@@ -19,7 +19,7 @@ desc: >-
     If a method declaration d1 with return type R1 overrides or hides the declaration of another method d2 with
     return type R2, then d1 must be return-type-substitutable for d2, or a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0136: Method m(): B in C not overriding any method"
+expected_out: "Semantic error ESE0136: Method 'm(): B' in 'C' does not override any method."
 ---*/
 
 class A {

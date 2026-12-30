@@ -27,6 +27,6 @@ Obb.foos(){}
 const obb = new Obb();
 obb.collect() {}
 
-/* @@? 24:11 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'A<undefined>' at index 1 */
-/* @@? 28:15 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'Iterable<[String, Any]>' at index 1 */
-/* @@? 28:5 Error Semantic error ESE0207: 'collect' is a static property of 'Obb' */
+/* @@? 24:11 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected 'A<undefined>'. */
+/* @@? 28:15 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected 'Iterable<[String, Any]>'. */
+/* @@? 28:5 Error Semantic error ESE0207: 'collect' is a static member of 'Obb'. */

@@ -151,7 +151,7 @@ bool Phase::Apply(public_lib::Context *ctx)
 
 #ifndef NDEBUG
     if (!Precondition()) {
-        ctx->GetChecker()->LogError(diagnostic::PRECOND_FAILED, {Name()}, lexer::SourcePosition {});
+        ctx->GetChecker()->LogError(diagnostic::PRECONDITION_FAILED, {Name()}, lexer::SourcePosition {});
         return false;
     }
 #endif
@@ -162,7 +162,7 @@ bool Phase::Apply(public_lib::Context *ctx)
 
 #ifndef NDEBUG
     if (!Postcondition()) {
-        ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {Name()}, lexer::SourcePosition {});
+        ctx->GetChecker()->LogError(diagnostic::POSTCONDITION_FAILED, {Name()}, lexer::SourcePosition {});
         return false;
     }
 #endif

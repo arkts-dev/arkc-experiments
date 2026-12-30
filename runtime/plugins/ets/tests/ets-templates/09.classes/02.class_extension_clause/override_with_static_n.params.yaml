@@ -21,7 +21,7 @@ cases:
        class A extends AC {
          static x: Object
        }
-   expected_out: "Semantic error ESE0280: Property 'x' might not have been initialized."
+   expected_out: "Semantic error ESE0280: Field 'x' is not initialized."
 
  - decl: |-
        abstract class AC {
@@ -31,7 +31,7 @@ cases:
        class A extends AC {
          x: Object
        }
-   expected_out: "Semantic error ESE0280: Property 'x' might not have been initialized."
+   expected_out: "Semantic error ESE0280: Field 'x' is not initialized."
 
  - decl: |-
        abstract class AC {

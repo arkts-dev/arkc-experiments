@@ -19,4 +19,4 @@ function main() : void
 }
 
 
-/* @@@ label Error Syntax error ESY0040: Illegal start of ENUM expression. */
+/* @@@ label Error Syntax error ESY0040: Enum declarations are not allowed here. */

@@ -21,4 +21,4 @@ function main(): int {
   return 0;
 }
 
-/* @@@ label Error Semantic error ESE146473: Cannot infer a specific type of the Array Expression, ambiguous between type `FixedArray<String>` and type `FixedArray<Int>`. */
+/* @@@ label Error Semantic error ESE146473: The array literal could have type 'FixedArray<String>' or 'FixedArray<Int>'. Specify the type. */

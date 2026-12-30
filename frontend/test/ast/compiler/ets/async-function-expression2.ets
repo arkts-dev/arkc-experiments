@@ -47,21 +47,21 @@ function relationalStoreCustomDirTest() {
     })
 }
 
-/* @@? 17:5 Error Semantic error ESE0143: Unresolved reference it */
-/* @@? 17:14 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
-/* @@? 17:23 Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@? 17:5 Error Semantic error ESE0143: Cannot resolve name 'it'. */
+/* @@? 17:14 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
+/* @@? 17:23 Error Syntax error ESY0228: Expected '('. */
 /* @@? 17:31 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 17:31 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 17:31 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 19:5 Error Semantic error ESE0143: Unresolved reference it */
-/* @@? 19:14 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
-/* @@? 19:23 Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@? 17:31 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 17:31 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 19:5 Error Semantic error ESE0143: Cannot resolve name 'it'. */
+/* @@? 19:14 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
+/* @@? 19:23 Error Syntax error ESY0228: Expected '('. */
 /* @@? 19:31 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 19:31 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 19:31 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 31:5 Error Semantic error ESE0143: Unresolved reference it */
-/* @@? 31:14 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
-/* @@? 31:23 Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@? 19:31 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 19:31 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 31:5 Error Semantic error ESE0143: Cannot resolve name 'it'. */
+/* @@? 31:14 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
+/* @@? 31:23 Error Syntax error ESY0228: Expected '('. */
 /* @@? 31:31 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 31:31 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 31:31 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 31:31 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 31:31 Error Syntax error ESY0112: Expected an identifier. */

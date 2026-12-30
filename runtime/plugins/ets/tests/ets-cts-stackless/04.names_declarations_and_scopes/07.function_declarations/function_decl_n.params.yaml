@@ -65,4 +65,4 @@ function_decls:
     # generator functions are not supported
     - decl: 'function* generator() {}'
       call: 'generator();'
-      expected_out: "Syntax error ESY0314: Generator functions are not supported, please use async/await mechanism for multitasking"
+      expected_out: "Syntax error ESY0314: ArkTS does not support generator functions."

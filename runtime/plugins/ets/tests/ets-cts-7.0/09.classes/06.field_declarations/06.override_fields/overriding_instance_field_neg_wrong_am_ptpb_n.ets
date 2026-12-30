@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if: Access Modifiers of the overriding field
     and of the overridden field are different.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE1600001: Access modifier of field 'num' in class 'D' and in the base class 'C' must be the same."
+expected_out: "Semantic error ESE1600001: Field 'num' in 'D' must have the same access modifier as in 'C'."
 ---*/
 
 class C {

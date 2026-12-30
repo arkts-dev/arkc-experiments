@@ -18,4 +18,4 @@ function main() {
     console.log(/* @@ label */a[0])
 }
 
-/* @@? 18:31 Error Semantic error ESE0250: Object type doesn't have proper index access method. */
+/* @@? 18:31 Error Semantic error ESE0250: This type has no index accessor. */

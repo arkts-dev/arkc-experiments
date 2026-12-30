@@ -35,4 +35,4 @@ function cachedOperation(signal: Promise<int>): Promise<int> {
     return pending;
 }
 
-/* @@@ replay Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ replay Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

@@ -25,5 +25,5 @@ function call(): void {
     /* @@ lambda */{}
 }
 
-/* @@@ statement Error Syntax error ESY0345: Place the opening brace on the same line as the call, or add a semicolon before the block. */
-/* @@@ lambda Error Syntax error ESY0345: Place the opening brace on the same line as the call, or add a semicolon before the block. */
+/* @@@ statement Error Syntax error ESY0345: This block could be a trailing lambda. Put '{' on the same line as the call or end the call with a semicolon. */
+/* @@@ lambda Error Syntax error ESY0345: This block could be a trailing lambda. Put '{' on the same line as the call or end the call with a semicolon. */

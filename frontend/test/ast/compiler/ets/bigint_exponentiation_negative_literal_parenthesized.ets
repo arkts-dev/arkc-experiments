@@ -17,4 +17,4 @@ function main(): void {
     let x = 2n ** (-1n)
 }
 
-/* @@? 17:19 Error Semantic error ESE655064: Exponentiation expressions cannot have a negative bigint exponent. */
+/* @@? 17:19 Error Semantic error ESE655064: A bigint exponent cannot be negative. */

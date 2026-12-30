@@ -33,5 +33,5 @@ class Derived extends Base {
     }
 }
 
-/* @@@ label Error Semantic error ESE0235: Using this is not allowed in constructor */
-/* @@@ lambdaLabel Error Semantic error ESE0235: Using this is not allowed in constructor */
+/* @@@ label Error Semantic error ESE0235: Cannot use 'this' in an argument to 'super()' or 'this()'. */
+/* @@@ lambdaLabel Error Semantic error ESE0235: Cannot use 'this' in an argument to 'super()' or 'this()'. */

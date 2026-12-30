@@ -17,7 +17,7 @@ limitations under the License.
 desc: >-
     Field marked with the modifier override does not override a field from a superclass.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE46316: The 'override' modifier is invalid here because class 'A' does not extends another class."
+expected_out: "Semantic error ESE46316: Cannot override a field because class 'A' has no explicit base class."
 ---*/
 
 interface I {

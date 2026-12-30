@@ -26,4 +26,4 @@ class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
+/* @@@ label Error Semantic error ESE0318: Type 'String' is not assignable to type 'Int'. */

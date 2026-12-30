@@ -23,4 +23,4 @@
     x.get(0)
 }
 
-/* @@? 23:11 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 1 */
+/* @@? 23:11 Error Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'String'. */

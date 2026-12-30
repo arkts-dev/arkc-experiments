@@ -28,13 +28,13 @@ function castValueKoBoolean(value ?: boolect) {
 /* @@? 17:26 Error Semantic error ESE0371: Cannot find type 'Sean'. */
 /* @@? 21:3 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 21:5 Error Syntax error ESY0227: Unexpected token 'xml'. */
-/* @@? 21:5 Error Semantic error ESE0143: Unresolved reference xml */
+/* @@? 21:5 Error Semantic error ESE0143: Cannot resolve name 'xml'. */
 /* @@? 21:36 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 21:36 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 21:38 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 21:36 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 21:38 Error Semantic error ESE395839: A class cannot be used as a value. */
 /* @@? 21:38 Error Syntax error ESY0227: Unexpected token 'Object'. */
 /* @@? 21:44 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 21:46 Error Syntax error ESY0227: Unexpected token '{'. */
 
-/* @@? 23:18 Error Syntax error ESY0265: Newline is not allowed in strings */
-/* @@? 41:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 23:18 Error Syntax error ESY0265: A string literal cannot contain an unescaped line break. */
+/* @@? 41:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

@@ -21,6 +21,6 @@ function main() {
   [d, [e, f]] = [1, [2, 3]];
 }
 
-/* @@? 17:11 Error Syntax error ESY385758: Nested array patterns are not supported. */
-/* @@? 18:7 Error Syntax error ESY385758: Nested array patterns are not supported. */
-/* @@? 21:7 Error Syntax error ESY385758: Nested array patterns are not supported. */
+/* @@? 17:11 Error Syntax error ESY385758: ArkTS does not support nested array patterns. */
+/* @@? 18:7 Error Syntax error ESY385758: ArkTS does not support nested array patterns. */
+/* @@? 21:7 Error Syntax error ESY385758: ArkTS does not support nested array patterns. */

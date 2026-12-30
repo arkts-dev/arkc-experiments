@@ -19,7 +19,7 @@ desc: >-
     and its setter is provided, then this property can be used as a part of an object literal.
     Otherwise, a compile-time error occurs
 tags: [compile-only, negative]
-expected_out: 'Semantic error ESE4002: Cannot assign to a readonly field attr'
+expected_out: 'Semantic error ESE4002: Cannot assign to readonly field ''attr''.'
 ---*/
 
 class Err {

@@ -18,4 +18,4 @@ interface Foo {
 }
 
 
-/* @@@ label Error Syntax error ESY0224: Identifier expected, got 'async'. */
+/* @@@ label Error Syntax error ESY0224: Expected an identifier, got 'async'. */

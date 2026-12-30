@@ -23,5 +23,5 @@ function main() {
   [,x] = tuple1; // CTE
 }
 
-/* @@? 22:4 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'String' */
-/* @@? 23:5 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Double' */
+/* @@? 22:4 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'String'. */
+/* @@? 23:5 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Double'. */

@@ -23,6 +23,6 @@ cases:
     check: |-
       let a: t = "_foo"
     stdout: |-
-      "Semantic error ESE0318: Type '\"_foo\"' cannot be assigned to type '\"foo\"'"  
+      "Semantic error ESE0318: Type '\"_foo\"' is not assignable to type '\"foo\"'."
 
   

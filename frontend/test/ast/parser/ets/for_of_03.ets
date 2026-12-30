@@ -24,5 +24,5 @@ function main(): void {
 }
 
 
-/* @@@ label Error Syntax error ESY0211: Invalid left-hand side in 'for' statement: must have a single binding. */
+/* @@@ label Error Syntax error ESY0211: Expected a single binding for the loop variable. */
 /* @@@ label1 Error Syntax error ESY0230: Expected ')', got '{'. */

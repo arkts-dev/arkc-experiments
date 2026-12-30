@@ -46,7 +46,7 @@ TEST_F(MetadataTestImport, metadata_not_supported)
     // Reading of metadata is disabled by default in `RunCheckerWithMetadata`
     ASSERT_EQ(RunCheckerWithMetadata(testDataDir + "/main.ets"), nullptr);
 
-    ASSERT_EQ(GetAnyError().GetId(), diagnostic::UNSUPPORTED_IMPORT_WITH_METADATA.Id())
+    ASSERT_EQ(GetAnyError().GetId(), diagnostic::UNSUPPORTED_METADATA_IMPORT.Id())
         << "`UNSUPPORTED_IMPORT_WITH_METADATA` error should be reported as reading of metadata is not enabled";
 }
 

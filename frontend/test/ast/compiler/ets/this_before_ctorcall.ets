@@ -25,5 +25,5 @@ class Derived extends Base {
     }
 }
 
-/* @@? 22:13 Error Semantic error ESE0679: 'this' cannot be referenced before super() call or this() call. */
-/* @@? 23:19 Error Semantic error ESE0679: 'this' cannot be referenced before super() call or this() call. */
+/* @@? 22:13 Error Semantic error ESE0679: Cannot reference 'this' before 'super()' or 'this()'. */
+/* @@? 23:19 Error Semantic error ESE0679: Cannot reference 'this' before 'super()' or 'this()'. */

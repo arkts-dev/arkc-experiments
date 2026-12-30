@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Only one default export is allowed in a module.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0374: Only one default export is allowed in a module"
+expected_out: "Semantic error ESE0374: A module can have only one default export."
 ---*/
 
 class D {}

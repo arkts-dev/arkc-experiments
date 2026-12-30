@@ -21,5 +21,5 @@ interface Y {
 }
 
 
-/* @@@ label1 Error Syntax error ESY129375: Optional methods are not supported. */
-/* @@@ label2 Error Syntax error ESY129375: Optional methods are not supported. */
+/* @@@ label1 Error Syntax error ESY129375: ArkTS does not support optional methods. */
+/* @@@ label2 Error Syntax error ESY129375: ArkTS does not support optional methods. */

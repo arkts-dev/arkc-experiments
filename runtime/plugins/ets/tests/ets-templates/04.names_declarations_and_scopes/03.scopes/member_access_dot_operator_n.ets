@@ -20,7 +20,7 @@ desc: >-
     Class, interface, and enumeration members can only be accessed 
     by applying the dot operator to an instance or to a type.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0143: Unresolved reference {{c.member}}"
+expected_out: "Semantic error ESE0143: Cannot resolve name '{{c.member}}'."
 ---*/
 
 class C {

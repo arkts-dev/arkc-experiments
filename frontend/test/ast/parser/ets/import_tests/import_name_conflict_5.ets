@@ -19,4 +19,4 @@ function bar(): int {
     return 42;
 }
 
-/* @@@ label Error Semantic error ESE503573: All overloaded functions must be declared in the same module or namespace scope. */
+/* @@@ label Error Semantic error ESE503573: Overloads must be declared in the same module or namespace. */

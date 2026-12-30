@@ -20,8 +20,8 @@ function main(): void {
 }
 
 
-/* @@? 18:29 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 18:29 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 18:29 Error Syntax error ESY0138: Expected a type. */
+/* @@? 18:29 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 18:29 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 18:32 Error Syntax error ESY0227: Unexpected token 'Int'. */
 /* @@? 18:37 Error Syntax error ESY0227: Unexpected token ']'. */

@@ -19,4 +19,4 @@
 function foo(): void {}
 
 
-/* @@@ label Error Semantic error ESE0230: Annotation missing '@' symbol before annotation name. */
+/* @@@ label Error Semantic error ESE0230: Expected '@' before the annotation name. */

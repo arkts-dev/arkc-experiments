@@ -17,5 +17,5 @@ interface I { foo(): Object { return 1 } }
 class C implements I { override foo(): Any { return 2 } }
 
 
-/* @@? 17:36 Error Semantic error ESE985118: 'C.foo' returns 'Any', incompatible with the interface method 'I.foo' returning 'Object'. */
+/* @@? 17:36 Error Semantic error ESE985118: 'C.foo' returns 'Any'. Interface method 'I.foo' requires a return type compatible with 'Object'. */
 

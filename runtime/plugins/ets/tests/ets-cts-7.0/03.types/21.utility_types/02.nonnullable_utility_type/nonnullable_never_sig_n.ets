@@ -16,7 +16,7 @@
 /*---
 desc: NonNullable with type never
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0046: Type 'null' is not compatible with type 'never' at index 1"
+expected_out: "Semantic error ESE0046: Argument 1 has type 'null'. Expected 'never'."
 ---*/
 
 function foo(f: NonNullable<never|null|undefined>): never {

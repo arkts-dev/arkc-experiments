@@ -27,7 +27,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0293: Property x is not visible here.
+      Semantic error ESE0293: Property 'x' is not accessible here.
 
   - doc: access private field - implement method from abstract class
     decl: |-
@@ -41,7 +41,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0293: Property x is not visible here.
+      Semantic error ESE0293: Property 'x' is not accessible here.
 
   - doc: access private field - use abstract class field inside child class method
     decl: |-
@@ -54,7 +54,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0293: Property x is not visible here.
+      Semantic error ESE0293: Property 'x' is not accessible here.
 
   - doc: access private static field - from overridden method
     decl: |-
@@ -70,7 +70,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0293: Property x is not visible here.
+      Semantic error ESE0293: Property 'x' is not accessible here.
 
   - doc: access private static field
     decl: |-
@@ -83,7 +83,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0293: Property x is not visible here.
+      Semantic error ESE0293: Property 'x' is not accessible here.
 
   - doc: access private method - from overridden method
     decl: |-
@@ -101,7 +101,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature getValue(): Int is not visible here.
+      Semantic error ESE0139: Signature 'getValue(): Int' is not accessible here.
 
   - doc: access private method
     decl: |-
@@ -116,7 +116,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature getValue(): Int is not visible here.
+      Semantic error ESE0139: Signature 'getValue(): Int' is not accessible here.
 
   - doc: access private static method - from overridden method
     decl: |-
@@ -134,7 +134,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature getValue(): Int is not visible here.
+      Semantic error ESE0139: Signature 'getValue(): Int' is not accessible here.
 
   - doc: access private static method - from overridden method, use class name to access static field
     decl: |-
@@ -152,7 +152,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature getValue(): Int is not visible here.
+      Semantic error ESE0139: Signature 'getValue(): Int' is not accessible here.
 
   - doc: access private static method
     decl: |-
@@ -167,7 +167,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature getValue(): Int is not visible here.
+      Semantic error ESE0139: Signature 'getValue(): Int' is not accessible here.
 
   - doc: access private getter - from overridden method
     decl: |-
@@ -187,7 +187,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature val(): Int is not visible here.
+      Semantic error ESE0139: Signature 'val(): Int' is not accessible here.
 
   - doc: access private getter
     decl: |-
@@ -203,7 +203,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature val(): Int is not visible here.
+      Semantic error ESE0139: Signature 'val(): Int' is not accessible here.
 
   - doc: access private static getter - from overridden method
     decl: |-
@@ -222,7 +222,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature val(): Int is not visible here.
+      Semantic error ESE0139: Signature 'val(): Int' is not accessible here.
 
   - doc: access private static getter
     decl: |-
@@ -238,7 +238,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature val(): Int is not visible here.
+      Semantic error ESE0139: Signature 'val(): Int' is not accessible here.
 
   - doc: access private setter - from overridden method
     decl: |-
@@ -257,7 +257,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature val(i: Int): undefined is not visible here.
+      Semantic error ESE0139: Signature 'val(i: Int): undefined' is not accessible here.
 
   - doc: access private setter
     decl: |-
@@ -273,7 +273,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature val(i: Int): undefined is not visible here.
+      Semantic error ESE0139: Signature 'val(i: Int): undefined' is not accessible here.
 
   - doc: access private static setter - from overridden method
     decl: |-
@@ -292,7 +292,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature val(i: Int): undefined is not visible here.
+      Semantic error ESE0139: Signature 'val(i: Int): undefined' is not accessible here.
 
   - doc: access private static setter
     decl: |-
@@ -308,4 +308,4 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0139: Signature val(i: Int): undefined is not visible here.
+      Semantic error ESE0139: Signature 'val(i: Int): undefined' is not accessible here.

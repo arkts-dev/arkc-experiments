@@ -24,5 +24,5 @@ class CustomError extends Error {
 }
 
 
-/* @@? 22:12 Error Semantic error ESE0087: Property 'setPrototypeOf' does not exist on type 'Object' */
-/* @@? 22:36 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 22:12 Error Semantic error ESE0087: Property 'setPrototypeOf' does not exist on type 'Object'. */
+/* @@? 22:36 Error Syntax error ESY0138: Expected a type. */

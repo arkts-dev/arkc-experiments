@@ -14,7 +14,7 @@
 ---
 cases:
     - expected_out: |-
-          Semantic error ESE0309: Recursive constructor invocation
+          Semantic error ESE0309: Recursive constructor call.
       decl: |-
           class A {
               constructor() {
@@ -26,7 +26,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE0309: Recursive constructor invocation
+          Semantic error ESE0309: Recursive constructor call.
       decl: |-
           class A {
               constructor() {

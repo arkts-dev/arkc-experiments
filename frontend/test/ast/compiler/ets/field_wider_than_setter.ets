@@ -23,4 +23,4 @@ class Wide implements Sink {
     item: Object = new Item()
 }
 
-/* @@? 23:5 Error Semantic error ESE0319: Type 'Object' is not compatible with type 'Item' at property 'item' */
+/* @@? 23:5 Error Semantic error ESE0319: Type 'Object' is not assignable to type 'Item' for property 'item'. */

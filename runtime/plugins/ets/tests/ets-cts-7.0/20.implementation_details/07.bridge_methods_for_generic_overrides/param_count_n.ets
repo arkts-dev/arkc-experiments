@@ -16,7 +16,7 @@
 /*---
 desc: Override with different parameter count.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0136: Method method(v: Double, extra: Double): Double in Child not overriding any method"
+expected_out: "Semantic error ESE0136: Method 'method(v: Double, extra: Double): Double' in 'Child' does not override any method."
 ---*/
 
 class Base<T> {

@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Using type undefined as type annotation is not recommended, except in nullish types.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0046: Type 'undefined' is not compatible with type 'Int' at index 2"
+expected_out: "Semantic error ESE0046: Assigned value has type 'undefined'. Expected 'Int'."
 ---*/
 
 function main(): void {

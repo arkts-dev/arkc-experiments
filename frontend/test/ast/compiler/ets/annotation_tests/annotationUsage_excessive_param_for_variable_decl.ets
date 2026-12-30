@@ -28,5 +28,5 @@ function main() : void {
 }
 
 
-/* @@? 22:2 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
-/* @@? 26:6 Error Semantic error ESE0068: The number of arguments provided for the annotation exceeds the number of fields defined. */
+/* @@? 22:2 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */
+/* @@? 26:6 Error Semantic error ESE0068: The annotation has more arguments than declared fields. */

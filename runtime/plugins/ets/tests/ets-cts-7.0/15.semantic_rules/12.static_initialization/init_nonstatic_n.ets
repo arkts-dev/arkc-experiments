@@ -18,7 +18,7 @@ desc: >-
     Static initialization is not working with non-static fields
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0143: Unresolved reference v
+    Semantic error ESE0143: Cannot resolve name 'v'.
 ---*/
 
 class C {

@@ -25,4 +25,4 @@ function miss(value: Word | string): string {
     return /* @@ miss */value;
 }
 
-/* @@@ miss Error Semantic error ESE0091: Type 'Word|String' is not compatible with the enclosing method's return type 'String' */
+/* @@@ miss Error Semantic error ESE0091: Cannot return a value of type 'Word|String' where 'String' is required. */

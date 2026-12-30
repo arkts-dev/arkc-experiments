@@ -16,5 +16,4 @@
 function sum(...numbers: number = 0): number {}
 
 
-/* @@? 16:35 Error Syntax error ESY0192: Rest parameter cannot have the default value. */
-/* @@? 16:36 Error Syntax error ESY0131: Identifier is needed here. */
+/* @@? 16:35 Error Syntax error ESY0192: A rest parameter cannot be optional or have a default value. */

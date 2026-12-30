@@ -17,4 +17,4 @@ interface DefaultEntry { read(): int { return 1; } }
 interface RequiredEntry { read(): int; }
 class Reader implements DefaultEntry, RequiredEntry /* @@ missing */{}
 
-/* @@@ missing Error Semantic error ESE0190: Reader is not abstract and does not override abstract method read(): Int in RequiredEntry */
+/* @@@ missing Error Semantic error ESE0190: 'Reader' must implement abstract method 'read(): Int' from 'RequiredEntry'. */

@@ -20,5 +20,5 @@ let x: readonly [int, string] = /* @@ label2 */[]
 foo(/* @@ label1 */x)
 
 
-/* @@@ label2 Error Semantic error ESE0231: Initializer has 0 elements, but tuple requires 2 */
-/* @@@ label1 Error Semantic error ESE0046: Type 'readonly [Int, String]' is not compatible with type '[Int, String]' at index 1 */
+/* @@@ label2 Error Semantic error ESE0231: The initializer has 0 elements. The tuple requires 2. */
+/* @@@ label1 Error Semantic error ESE0046: Argument 1 has type 'readonly [Int, String]'. Expected '[Int, String]'. */

@@ -18,4 +18,4 @@ class A {
 
 
 
-/* @@ label *//* @@? 21:93 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@ label *//* @@? 21:91 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

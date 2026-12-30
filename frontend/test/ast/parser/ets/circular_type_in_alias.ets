@@ -17,6 +17,6 @@ type Loop<T, U extends Loop<T, U>> = {
     [P in T]: U[P] extends boolean ? number : string;
 };
 
-/* @@? 16:24 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 16:38 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@? 17:5 Error Syntax error ESY97170: Computed member names are not supported. */
+/* @@? 16:24 Error Semantic error ESE0311: A type alias cannot depend on itself. */
+/* @@? 16:38 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@? 17:5 Error Syntax error ESY97170: ArkTS does not support computed member names. */

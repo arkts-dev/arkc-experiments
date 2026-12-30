@@ -20,7 +20,7 @@ cases:
       use: |-
           let v: MOD_ALIAS0 = true  // should not be visible here
           let ok = true
-      expected: "Semantic error ESE0355: Imported element not exported 'MOD_ALIAS0'"
+      expected: "Semantic error ESE0355: The imported module does not export 'MOD_ALIAS0'."
 
     # use an alias defined and not exported from another unit
 
@@ -41,4 +41,4 @@ cases:
       use: |-
           let v: MOD_ALIAS5 = 1.0  // should not be visible here
           let ok = true
-      expected: "Semantic error ESE0349: Variable 'MOD_ALIAS5' is already defined."
+      expected: "Semantic error ESE0349: Variable 'MOD_ALIAS5' is already declared."

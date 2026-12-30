@@ -18,7 +18,7 @@ desc: Pass Array as FixedArray parameter
 tags:
 - negative
 - compile-only
-expected_err: "Semantic error ESE0127: No matching call signature for processFixed(Array<Double>)Semantic error ESE0046: Type 'Array<Double>' is not compatible with type 'FixedArray<Double>' at index 1"
+expected_err: "Semantic error ESE0127: No matching call signature for processFixed(Array<Double>).Semantic error ESE0046: Argument 1 has type 'Array<Double>'. Expected 'FixedArray<Double>'."
 ---*/
 
 function processFixed(arr: FixedArray<number>): void {

@@ -20,6 +20,4 @@
 @MyAnno(/* @@ label */(a: int) => {})
 class B{}
 
-/* @@@ label Error Syntax error ESY0027: Invalid value for annotation field, expected a constant literal. */
-/* @@@ label Error Semantic error ESE0318: Type '((p1: Int) => undefined)' cannot be assigned to type 'String' */
-/* @@@ label Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
+/* @@@ label Error Syntax error ESY0027: This expression is not allowed as an annotation value. */

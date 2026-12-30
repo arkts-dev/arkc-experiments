@@ -19,7 +19,7 @@ tags: [compile-only, negative]
 files:
     - ./namespace_storage.ets
 expected_out: |-
-    Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String'
+    Semantic error ESE0318: Type 'Int' is not assignable to type 'String'.
 ---*/
 
 import {Space2 as Space1} from "./namespace_storage"

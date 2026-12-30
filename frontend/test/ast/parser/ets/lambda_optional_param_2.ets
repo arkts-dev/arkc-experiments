@@ -21,4 +21,4 @@ function main(): void {
    gf("abc" as String, /* @@ label */(x: String): Int => { return x=="TEST"?0:1})
 }
 
-/* @@@ label Error Semantic error ESE0046: Type '((p1: String) => Int)' is not compatible with type '((p1?: String|undefined) => Int)' at index 2 */
+/* @@@ label Error Semantic error ESE0046: Argument 2 has type '((p1: String) => Int)'. Expected '((p1?: String|undefined) => Int)'. */

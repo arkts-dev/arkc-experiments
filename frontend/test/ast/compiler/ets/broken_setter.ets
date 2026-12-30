@@ -27,5 +27,5 @@ class A{
 
 function foo(p:A){}
 
-/* @@? 19:10 Error Syntax error ESY0063: Setter must have exactly one formal parameter. */
-/* @@? 23:5 Error Semantic error ESE0130: Function p is already declared. */
+/* @@? 19:10 Error Syntax error ESY0063: A setter must have exactly one parameter. */
+/* @@? 23:5 Error Semantic error ESE0130: Another overload of 'p' has the same parameter types. */

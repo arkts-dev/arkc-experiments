@@ -19,7 +19,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0293: Property secretProp is not visible here.
+    Semantic error ESE0293: Property 'secretProp' is not accessible here.
 ---*/
 
 class SecretClass {

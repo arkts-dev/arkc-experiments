@@ -19,7 +19,7 @@ desc: >-
     (number[] and string[]) causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type 'Array<Double>|Array<String>' is not compatible with type 'Array<Double>' at property 'CONSTANT'
+    Semantic error ESE0319: Type 'Array<Double>|Array<String>' is not assignable to type 'Array<Double>' for property 'CONSTANT'.
 ---*/
 
 interface InterfaceA {

@@ -16,7 +16,7 @@
 /*---
 desc: A subclass calls a static method of its superclass, and the superclass method depends on instance properties.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0208: 'instanceProperty' is an instance property of 'Parent'"
+expected_out: "Semantic error ESE0208: 'instanceProperty' is an instance member of 'Parent'."
 ---*/
 
 class Parent {

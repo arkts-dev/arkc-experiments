@@ -18,7 +18,7 @@ desc: >-
     Float operand promotes result to float type, so assigning
     to an integer type causes a compile-time error.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'Float' cannot be assigned to type 'Int'"
+expected_out: "Semantic error ESE0318: Type 'Float' is not assignable to type 'Int'."
 ---*/
 
 function main(): void {

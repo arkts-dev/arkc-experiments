@@ -13,7 +13,7 @@
 # limitations under the License.
 #
 Warning W0073: Duplicate export of 'declare'.
-Semantic error ESE293854: Cannot find name 'declare' to export.
+Semantic error ESE293854: Cannot export an unknown name 'declare'.
 Syntax error ESY0227: Unexpected token 'default'.
 Syntax error ESY0227: Unexpected token 'let'.
 Syntax error ESY0227: Unexpected token 'default'.

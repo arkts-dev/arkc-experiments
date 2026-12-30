@@ -14,5 +14,5 @@
  */
 
 type RD5<T = RD5> = Array<T>
-/* @@? 16:14 Error Semantic error ESE0398: Default type of type parameter has circular dependency. */
+/* @@? 16:14 Error Semantic error ESE0398: The default type for this parameter depends on itself. */
 

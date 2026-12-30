@@ -23,4 +23,4 @@ cases:
     type: Klazz<A, B, C>
     expr: new Klazz<A, B, C>()
     expected: |-
-      Syntax error ESY145527: Intersection types are not supported.
+      Syntax error ESY145527: ArkTS does not support intersection types.

@@ -22,4 +22,4 @@ function fail(flag: boolean, value: int): short {
     return /* @@ call */read({value: /* @@ property */flag ? 1 : value}, narrow);
 }
 
-/* @@@ property Error Semantic error ESE0319: Type 'Int' is not compatible with type 'Short' at property 'value' */
+/* @@@ property Error Semantic error ESE0319: Type 'Int' is not assignable to type 'Short' for property 'value'. */

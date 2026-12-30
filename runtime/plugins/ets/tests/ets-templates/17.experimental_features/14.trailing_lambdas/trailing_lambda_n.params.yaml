@@ -35,7 +35,7 @@ cases:
     use: |-
       let a = new A()
       a.foo() { arktest.assertEQ(i, 5) }
-    exp_out: "Semantic error ESE0143: Unresolved reference i"
+    exp_out: "Semantic error ESE0143: Cannot resolve name 'i'."
 
   # call without trailing lambda block
   - decl: |- 
@@ -69,4 +69,4 @@ cases:
     use: |-
       let a = new A()
       a.foo() {}
-    exp_out: "Semantic error ESE0140: No matching call signature with trailing lambda"
+    exp_out: "Semantic error ESE0140: No call signature matches this trailing lambda."

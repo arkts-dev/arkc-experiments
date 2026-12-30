@@ -23,4 +23,4 @@ let a = new G<String>();
 a.y();
 
 
-/* @@? 23:3 Error Semantic error ESE0207: 'y' is a static property of 'G<T>' */
+/* @@? 23:3 Error Semantic error ESE0207: 'y' is a static member of 'G<T>'. */

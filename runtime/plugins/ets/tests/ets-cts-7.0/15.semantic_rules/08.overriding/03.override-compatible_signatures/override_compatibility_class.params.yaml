@@ -40,7 +40,7 @@ cases:
       doc: Class/Interface type
       params: override-compatible with same type parameter
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: Base): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: Base): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: Derived): void {
               res = 1

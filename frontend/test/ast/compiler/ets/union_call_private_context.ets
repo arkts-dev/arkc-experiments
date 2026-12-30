@@ -17,4 +17,4 @@ class A { private f(cb: (x: string) => string): int { return cb("a").length; } }
 class B { f(cb: (x: string) => string): int { return cb("a").length; } }
 function invalid(value: A | B): int { return /* @@ call */value.f(x => x); }
 
-/* @@? 18:65 Error Semantic error ESE0087: Property 'f' does not exist on type 'A' */
+/* @@? 18:65 Error Semantic error ESE0087: Property 'f' does not exist on type 'A'. */

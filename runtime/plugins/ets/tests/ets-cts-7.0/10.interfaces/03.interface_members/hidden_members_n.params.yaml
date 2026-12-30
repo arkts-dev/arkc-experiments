@@ -15,7 +15,7 @@
 cases:
   - doc: Superinterface provides no access to own private methods for subinterface
     error: |-
-      "Semantic error ESE0087: Property 'foo' does not exist on type 'II'"
+      "Semantic error ESE0087: Property 'foo' does not exist on type 'II'."
     decl: |-
       interface I {
         private foo(): int { return 1 }
@@ -25,7 +25,7 @@ cases:
       }
   - doc: Superinterface provides no access to own private methods for class
     error: |-
-      "Semantic error ESE0087: Property 'foo' does not exist on type 'C'"
+      "Semantic error ESE0087: Property 'foo' does not exist on type 'C'."
     decl: |-
       interface I {
         private foo(): int { return 1 }
@@ -35,7 +35,7 @@ cases:
       }
   - doc: Superinterface provides no access to own private methods outside
     error: |-
-      "Semantic error ESE0087: Property 'foo' does not exist on type 'I'"
+      "Semantic error ESE0087: Property 'foo' does not exist on type 'I'."
     decl: |-
       interface I {
         private foo(): int { return 1 }

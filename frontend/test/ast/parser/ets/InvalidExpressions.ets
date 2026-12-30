@@ -56,51 +56,45 @@ function f6(a: int = 9 @@): void;
 
 function f7(a: (b: int = 0) => int): void {
 }
-
-
-/* @@? 16:35 Error Syntax error ESY0192: Rest parameter cannot have the default value. */
-/* @@? 16:37 Error Syntax error ESY0131: Identifier is needed here. */
+/* @@? 16:35 Error Syntax error ESY0192: A rest parameter cannot be optional or have a default value. */
 /* @@? 16:40 Error Semantic error ESE0371: Cannot find type 'bool'. */
 /* @@? 17:21 Error Syntax error ESY0227: Unexpected token '...'. */
-/* @@? 17:21 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 17:21 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 17:24 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 18:14 Error Semantic error ESE0365: Variable 'x' is accessed before it's initialization. */
+/* @@? 18:14 Error Semantic error ESE0365: Variable 'x' is accessed before initialization. */
 /* @@? 22:13 Error Syntax error ESY0216: A parameter cannot have both '?' and an initializer. */
 /* @@? 24:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 24:22 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 24:22 Error Syntax error ESY0128: You didn't set the value. */
-/* @@? 24:23 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 27:8 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 24:22 Error Syntax error ESY0128: Expected a default value after '='. */
+/* @@? 27:8 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 27:10 Error Syntax error ESY0227: Unexpected token 'int'. */
-/* @@? 28:7 Error Syntax error ESY0053: Invalid left-hand side operator. */
-/* @@? 30:5 Error Syntax error ESY0071: Invalid left-hand side in prefix operation. */
-/* @@? 30:8 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
-/* @@? 33:27 Error Syntax error ESY0192: Rest parameter cannot have the default value. */
-/* @@? 33:29 Error Syntax error ESY0131: Identifier is needed here. */
+/* @@? 28:7 Error Syntax error ESY0053: Invalid target for '++' or '--'. */
+/* @@? 30:5 Error Syntax error ESY0071: Invalid operand for a prefix operator. */
+/* @@? 30:8 Error Syntax error ESY0072: Invalid assignment target. */
+/* @@? 33:27 Error Syntax error ESY0192: A rest parameter cannot be optional or have a default value. */
 /* @@? 33:31 Error Syntax error ESY0216: A parameter cannot have both '?' and an initializer. */
 /* @@? 35:10 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 35:12 Error Syntax error ESY0228: Unexpected token, expected ')'. */
+/* @@? 35:12 Error Syntax error ESY0228: Expected ')'. */
 /* @@? 35:16 Error Syntax error ESY0227: Unexpected token '=>'. */
-/* @@? 37:5 Error Semantic error ESE0351: Variable 'x' has already been declared. */
+/* @@? 37:5 Error Semantic error ESE0351: The name 'x' is already declared in this scope. */
 /* @@? 37:15 Error Syntax error ESY0227: Unexpected token '=>'. */
 /* @@? 37:18 Error Syntax error ESY0227: Unexpected token '77'. */
-/* @@? 38:5 Error Semantic error ESE0351: Variable 'x' has already been declared. */
-/* @@? 39:5 Error Semantic error ESE0351: Variable 'x' has already been declared. */
+/* @@? 38:5 Error Semantic error ESE0351: The name 'x' is already declared in this scope. */
+/* @@? 39:5 Error Semantic error ESE0351: The name 'x' is already declared in this scope. */
 /* @@? 39:16 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 47:15 Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@? 47:15 Error Syntax error ESY0228: Expected '('. */
 /* @@? 47:17 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 47:17 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 47:17 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 48:5 Error Syntax error ESY0230: Expected '=>', got '}'. */
 /* @@? 48:5 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@? 48:5 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 50:10 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'Int|undefined' at index 1 */
+/* @@? 48:5 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 50:10 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected 'Int|undefined'. */
 /* @@? 51:13 Error Syntax error ESY0227: Unexpected token '.99'. */
-/* @@? 51:16 Error Syntax error ESY0053: Invalid left-hand side operator. */
+/* @@? 51:16 Error Syntax error ESY0053: Invalid target for '++' or '--'. */
 /* @@? 55:1 Error Syntax error ESY0227: Unexpected token 'function'. */
 /* @@? 55:12 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 55:24 Error Syntax error ESY0227: Unexpected token '@@'. */
 /* @@? 57:1 Error Syntax error ESY0227: Unexpected token 'function'. */
-/* @@? 57:26 Error Syntax error ESY0133: Default value is allowed only for optional parameters. */
-/* @@? 30:10 Error Semantic error ESE0143: Unresolved reference type */
-/* @@? 35:9 Error Semantic error ESE0395: Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'. */
-/* @@? 107:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 57:26 Error Syntax error ESY0133: A function type cannot specify a default parameter value. */
+/* @@? 30:10 Error Semantic error ESE0143: Cannot resolve name 'type'. */
+/* @@? 35:9 Error Semantic error ESE0395: Expected a parameter name, an optional parameter or a rest parameter. */
+/* @@? 101:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

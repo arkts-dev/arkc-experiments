@@ -22,5 +22,5 @@ var not_ok = false
 // Second level import import with both types of error
 
 
-/* @@? 17:17 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
+/* @@? 17:17 Error Semantic error ESE0318: Type 'Int' is not assignable to type 'String'. */
 /* @@? 20:5 Error Syntax error ESY0297: Use 'let' instead of 'var'. */

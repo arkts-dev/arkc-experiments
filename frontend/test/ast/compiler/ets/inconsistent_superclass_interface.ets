@@ -17,4 +17,4 @@ interface Marker<T> {}
 class Base<T> implements Marker<T> {}
 class Child extends Base<int> implements /* @@ conflict */Marker<string> {}
 
-/* @@@ conflict Error Semantic error ESE0181: Implements generic interface 'Marker<T>' with different instantiations. */
+/* @@@ conflict Error Semantic error ESE0181: Interface 'Marker<T>' is inherited with different type arguments. */

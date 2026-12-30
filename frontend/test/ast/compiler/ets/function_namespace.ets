@@ -19,7 +19,7 @@ export namespace taskpool {
 
 
 /* @@? 17:1 Error Syntax error ESY0227: Unexpected token 'export'. */
-/* @@? 17:8 Error Syntax error ESY0134: Namespace is allowed only at the top level or inside a namespace. */
+/* @@? 17:8 Error Syntax error ESY0134: A namespace must be declared at the top level or inside another namespace. */
 /* @@? 18:32 Error Semantic error ESE0371: Cannot find type 'Task'. */
-/* @@? 25:79 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 25:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 25:77 Error Syntax error ESY0016: Unexpected token. */
+/* @@? 25:77 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

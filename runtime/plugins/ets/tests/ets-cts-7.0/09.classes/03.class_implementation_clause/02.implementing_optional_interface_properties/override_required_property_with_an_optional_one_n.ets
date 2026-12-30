@@ -18,7 +18,7 @@ desc: >-
     A field that can return undefined cannot implement a required number property.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0319: Type 'Double|undefined' is not compatible with type 'Double' at property 'n'
+    Semantic error ESE0319: Type 'Double|undefined' is not assignable to type 'Double' for property 'n'.
 ---*/
 
 interface I {

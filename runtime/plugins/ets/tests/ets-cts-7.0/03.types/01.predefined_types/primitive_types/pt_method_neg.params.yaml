@@ -13,6 +13,6 @@
 
 ---
 primitives:
-  - { type: 'undefined', expected: "Semantic error ESE0010: Value is possibly nullish." }
-  - { type: 'null' , expected: "Semantic error ESE0010: Value is possibly nullish."}
-  - { type: 'void' , expected: "Semantic error ESE0010: Value is possibly nullish."}
+  - { type: 'undefined', expected: "Semantic error ESE0010: This value may be 'null' or 'undefined'." }
+  - { type: 'null' , expected: "Semantic error ESE0010: This value may be 'null' or 'undefined'."}
+  - { type: 'void' , expected: "Semantic error ESE0010: This value may be 'null' or 'undefined'."}

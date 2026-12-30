@@ -18,7 +18,7 @@ desc: >-
     A subclass calls a static method of its superclass, and the superclass method
     depends on a static method of the subclass.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0138: Invalid Type."
+expected_out: "Syntax error ESY0138: Expected a type."
 ---*/
 
 class Parent {

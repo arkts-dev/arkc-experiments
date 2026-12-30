@@ -19,5 +19,5 @@ async function foo(): Promise<Object> {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Object' */
-/* @@@ label1 Error Semantic error ESE0091: Type 'null' is not compatible with the enclosing method's return type 'Promise<Object>' */
+/* @@@ label Error Semantic error ESE0318: Type 'null' is not assignable to type 'Object'. */
+/* @@@ label1 Error Semantic error ESE0091: Cannot return a value of type 'null' where 'Promise<Object>' is required. */

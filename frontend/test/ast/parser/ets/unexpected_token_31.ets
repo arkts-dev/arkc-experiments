@@ -19,12 +19,12 @@ function foo(...^number: int[]): int {
 
 
 /* @@? 16:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 16:17 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 16:17 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 16:18 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 16:18 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
+/* @@? 16:18 Error Syntax error ESY0067: A rest element must come last. */
 /* @@? 16:31 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 16:32 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 16:34 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 16:38 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 17:5 Error Syntax error ESY0163: return keyword should be used in function body. */
-/* @@? 17:12 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
+/* @@? 17:5 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
+/* @@? 17:12 Error Semantic error ESE0144: Type 'number' cannot be used here. */

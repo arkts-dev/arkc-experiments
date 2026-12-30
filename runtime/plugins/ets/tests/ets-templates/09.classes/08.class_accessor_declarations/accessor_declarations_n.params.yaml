@@ -34,7 +34,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0136: Method age1(value: Int): undefined in B not overriding any method
+      Semantic error ESE0136: Method 'age1(value: Int): undefined' in 'B' does not override any method.
 
   - decl: |-
       class A {
@@ -55,7 +55,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0136: Method age1(): Int in B not overriding any method
+      Semantic error ESE0136: Method 'age1(): Int' in 'B' does not override any method.
 
   - decl: |-
       class A {
@@ -79,7 +79,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0136: Method age1(value: Int): undefined in B not overriding any method
+      Semantic error ESE0136: Method 'age1(value: Int): undefined' in 'B' does not override any method.
 
   # setter has no parameters
   - decl: |-
@@ -95,7 +95,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY0063: Setter must have exactly one formal parameter.
+      Syntax error ESY0063: A setter must have exactly one parameter.
 
   # setter has more than one parameter
   - decl: |-
@@ -111,7 +111,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY0063: Setter must have exactly one formal parameter.
+      Syntax error ESY0063: A setter must have exactly one parameter.
 
   # setter has a parameter with optional (default) value
   - decl: |-
@@ -127,7 +127,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY13534: Setter cannot have optional parameter.
+      Syntax error ESY13534: A setter parameter cannot be optional.
 
   # setter has a parameter with optional value
   - decl: |-
@@ -141,7 +141,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY13534: Setter cannot have optional parameter.
+      Syntax error ESY13534: A setter parameter cannot be optional.
 
   # name of an accessor is the same as that of a non-static field of same class
   - decl: |-
@@ -154,7 +154,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0351: Variable 'age' has already been declared.
+      Semantic error ESE0351: The name 'age' is already declared in this scope.
 
   - decl: |-
       class A {
@@ -166,7 +166,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY0058: Getter must not have formal parameters.
+      Syntax error ESY0058: A getter cannot declare parameters.
 
   - decl: |-
       class A {
@@ -182,7 +182,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY0058: Getter must not have formal parameters.
+      Syntax error ESY0058: A getter cannot declare parameters.
 
   # name of an accessor is the same as that of a non-static field of parent class
   - decl: |-
@@ -197,7 +197,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE45073: 'age' is defined as a property in class 'Base', but is overridden here in 'A' as an accessor.
+      Semantic error ESE45073: Field 'age' in 'Base' cannot be overridden by an accessor in 'A'.
 
   - decl: |-
       class Base {
@@ -211,7 +211,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE45073: 'age' is defined as a property in class 'Base', but is overridden here in 'A' as an accessor.
+      Semantic error ESE45073: Field 'age' in 'Base' cannot be overridden by an accessor in 'A'.
 
   - decl: |-
       class Base {
@@ -229,7 +229,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE45073: 'age' is defined as a property in class 'Base', but is overridden here in 'A' as an accessor.
+      Semantic error ESE45073: Field 'age' in 'Base' cannot be overridden by an accessor in 'A'.
 
   # name of an accessor is the same as that of a method of same class
   - decl: |-
@@ -265,7 +265,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0218: Method cannot use the same name as age accessor property
+      Semantic error ESE0218: A method cannot have the same name as accessor 'age'.
 
   # name of an accessor is the same as that of a method of parent class
   - decl: |-
@@ -284,7 +284,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0216: Class A cannot extend class Base because the overriding declaration type for method age is not compatible with the declaration type required by the base class.
+      Semantic error ESE0216: Class 'A' cannot extend 'Base' because method 'age' has an incompatible type.
 
   - decl: |-
       class Base {
@@ -304,7 +304,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0216: Class A cannot extend class Base because the overriding declaration type for method age is not compatible with the declaration type required by the base class.
+      Semantic error ESE0216: Class 'A' cannot extend 'Base' because method 'age' has an incompatible type.
 
   # name of an accessor is the same as that of a method of interface
   - decl: |-
@@ -323,7 +323,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0215: Class A cannot implement interface Base because the declaration type for method age is not compatible with the declaration type required by the interface.
+      Semantic error ESE0215: Class 'A' cannot implement 'Base' because method 'age' has an incompatible type.
 
   - decl: |-
       interface Base {
@@ -341,7 +341,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0215: Class A cannot implement interface Base because the declaration type for method age is not compatible with the declaration type required by the interface.
+      Semantic error ESE0215: Class 'A' cannot implement 'Base' because method 'age' has an incompatible type.
 
   # (static case) setter has no parameters
   - decl: |-
@@ -357,7 +357,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY0063: Setter must have exactly one formal parameter.
+      Syntax error ESY0063: A setter must have exactly one parameter.
 
   # (static case) setter has more than one parameter
   - decl: |-
@@ -373,7 +373,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY0063: Setter must have exactly one formal parameter.
+      Syntax error ESY0063: A setter must have exactly one parameter.
 
   # (static case) setter has a parameter with optional (default) value
   - decl: |-
@@ -389,7 +389,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY13534: Setter cannot have optional parameter.
+      Syntax error ESY13534: A setter parameter cannot be optional.
 
   # (static case) setter has a parameter with optional value
   - decl: |-
@@ -403,7 +403,7 @@ cases:
           }
       }
     exp_out: |-
-      Syntax error ESY13534: Setter cannot have optional parameter.
+      Syntax error ESY13534: A setter parameter cannot be optional.
 
   # (static case) name of an accessor is the same as that of a method of same class
   - decl: |-
@@ -419,7 +419,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0218: Method cannot use the same name as age accessor property
+      Semantic error ESE0218: A method cannot have the same name as accessor 'age'.
 
   - decl: |-
       class A {
@@ -434,7 +434,7 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0218: Method cannot use the same name as age accessor property
+      Semantic error ESE0218: A method cannot have the same name as accessor 'age'.
 
   - decl: |-
       class A {
@@ -453,4 +453,4 @@ cases:
           }
       }
     exp_out: |-
-      Semantic error ESE0218: Method cannot use the same name as age accessor property
+      Semantic error ESE0218: A method cannot have the same name as accessor 'age'.

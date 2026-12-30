@@ -16,7 +16,7 @@
 /*---
 desc: Ambient enum declaration must not have const prefix
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0440: 'const' is not supported on an enum declaration."
+expected_out: "Syntax error ESY0440: An enum declaration cannot use 'const'."
 ---*/
 
 declare const enum Err2 { A, B }

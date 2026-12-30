@@ -16,6 +16,6 @@
 while (false) export /* @@ label */{
 }
 
-/* @@? 16:15 Error Syntax error ESY0300: Missing body in while statement */
+/* @@? 16:15 Error Syntax error ESY0300: Expected a loop body for 'while'. */
 /* @@? 16:15 Error Syntax error ESY0227: Unexpected token 'export'. */
 /* @@? 16:15 Warning Warning W3614: Nothing is exported. */

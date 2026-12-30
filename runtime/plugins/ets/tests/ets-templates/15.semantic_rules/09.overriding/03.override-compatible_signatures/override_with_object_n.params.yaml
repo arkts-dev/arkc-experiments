@@ -20,7 +20,7 @@ cases:
       derived: |-
         override foo(i: [Object, Base]): void {}
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: [Object, Base]): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: [Object, Base]): undefined' in 'Derived' does not override any method."
     # override-incompatible argument type
 #1
     - base: |-
@@ -28,7 +28,7 @@ cases:
       derived: |-
           override foo(i: [Object, Base]): void {}
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: [Object, Base]): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: [Object, Base]): undefined' in 'Derived' does not override any method."
 
     # override-incompatible argument type
 #2
@@ -37,7 +37,7 @@ cases:
       derived: |-
           override foo(i: [Object, Object]): void {}
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: [Object, Object]): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: [Object, Object]): undefined' in 'Derived' does not override any method."
 
     # override-incompatible return type
 #3
@@ -50,7 +50,7 @@ cases:
               return [new Object(), new Base()];
           }
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '[Object, Base]', incompatible with the base method 'Base.foo' returning '[Object, Object]'."
+        "Semantic error ESE0141: 'Derived.foo' returns '[Object, Base]'. Base method 'Base.foo' requires a return type compatible with '[Object, Object]'."
 
     # override-incompatible return type
 #4
@@ -63,7 +63,7 @@ cases:
               return [new Object(), new Object()];
           }
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '[Object, Object]', incompatible with the base method 'Base.foo' returning '[Object, Base]'."
+        "Semantic error ESE0141: 'Derived.foo' returns '[Object, Object]'. Base method 'Base.foo' requires a return type compatible with '[Object, Base]'."
 
     # override-incompatible return type
 #5
@@ -76,7 +76,7 @@ cases:
               return [new Base(), new Base()];
           }
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '[Base, Base]', incompatible with the base method 'Base.foo' returning '[Object, Object]'."
+        "Semantic error ESE0141: 'Derived.foo' returns '[Base, Base]'. Base method 'Base.foo' requires a return type compatible with '[Object, Object]'."
 
     # override-incompatible argument (covariance)
 #6
@@ -85,7 +85,7 @@ cases:
       derived: |-
           override foo(i: Base): void {}
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: Base): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: Base): undefined' in 'Derived' does not override any method."
 
     # override-incompatible return value (contravariance)
 #7
@@ -98,7 +98,7 @@ cases:
               return new Object();
           }
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'Object', incompatible with the base method 'Base.foo' returning 'Base'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'Object'. Base method 'Base.foo' requires a return type compatible with 'Base'."
 
     # override-incompatible argument (contravariance)
 #8
@@ -111,7 +111,7 @@ cases:
               i(new Object());
           }
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: ((p1: Object) => Base)): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: ((p1: Object) => Base)): undefined' in 'Derived' does not override any method."
 
     # override-incompatible return type (covariance)
 #9
@@ -124,7 +124,7 @@ cases:
               i(new Object());
           }
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: ((p1: Object) => Base)): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: ((p1: Object) => Base)): undefined' in 'Derived' does not override any method."
 
     # override-incompatible argument (contravariance)
 #10
@@ -133,7 +133,7 @@ cases:
       derived: |-
           override foo(i: Base[]): void {}
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: Array<Base>): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: Array<Base>): undefined' in 'Derived' does not override any method."
 
     # override-incompatible argument (contravariance)
 #11
@@ -142,7 +142,7 @@ cases:
       derived: |-
           override foo(i: Base[]): void {}
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: Array<Base>): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: Array<Base>): undefined' in 'Derived' does not override any method."
 
     # override-incompatible argument (covariance)
 #12
@@ -151,7 +151,7 @@ cases:
       derived: |-
           override foo(i: Object[]): void {}
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: Array<Object>): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: Array<Object>): undefined' in 'Derived' does not override any method."
 
     # override-incompatible return type (contravariance)
 #13
@@ -164,7 +164,7 @@ cases:
               return new Object[2];
           }
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'Array<Object>', incompatible with the base method 'Base.foo' returning 'Array<Base>'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'Array<Object>'. Base method 'Base.foo' requires a return type compatible with 'Array<Base>'."
 
     # Any vs Object: override-incompatible argument (Object not contravariant to Any)
 #14
@@ -173,7 +173,7 @@ cases:
       derived: |-
           override foo(i: Object): void {}
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: Object): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: Object): undefined' in 'Derived' does not override any method."
 
     # Any vs Object: override-incompatible return type (Any not covariant to Object)
 #15
@@ -186,7 +186,7 @@ cases:
               return 1;
           }
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'Any', incompatible with the base method 'Base.foo' returning 'Object'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'Any'. Base method 'Base.foo' requires a return type compatible with 'Object'."
 
     # FixedArray<Any/Object>: override-incompatible argument (FixedArray<Object> not contravariant to FixedArray<Any>)
 #16
@@ -195,7 +195,7 @@ cases:
       derived: |-
           override foo(i: FixedArray<Object>): void {}
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: FixedArray<Object>): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: FixedArray<Object>): undefined' in 'Derived' does not override any method."
 
     # FixedArray<Any/Object>: override-incompatible return type (FixedArray<Any> not covariant to FixedArray<Object>)
 #17
@@ -208,4 +208,4 @@ cases:
               return [1, null];
           }
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'FixedArray<Any>', incompatible with the base method 'Base.foo' returning 'FixedArray<Object>'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'FixedArray<Any>'. Base method 'Base.foo' requires a return type compatible with 'FixedArray<Object>'."

@@ -22,8 +22,8 @@ cases:
           }
       doc: cannot narrow down the parameter from writable to readonly form
       expected_out:
-          - "Semantic error ESE0337: Cannot implement interface I: property 'f' must have a setter, but the
-            implementation is readonly"
+          - "Semantic error ESE0337: Interface 'I' requires a setter for property 'f'. The implementation is readonly."
+
 
     - decl: |-
           interface I {
@@ -34,7 +34,7 @@ cases:
           }
       doc: writable parameter requires both getter and setter
       expected_out:
-          - 'Semantic error ESE0189: C is not abstract and does not implement setter for f property in I'
+          - 'Semantic error ESE0189: ''C'' must implement the setter for property ''f'' from ''I''.'
 
     - decl: |-
           interface I {
@@ -45,7 +45,7 @@ cases:
           }
       doc: writable parameter requires both getter and setter
       expected_out:
-          - 'Semantic error ESE0188: C is not abstract and does not implement getter for f property in I'
+          - 'Semantic error ESE0188: ''C'' must implement the getter for property ''f'' from ''I''.'
 
     - decl: |-
           interface I {
@@ -56,7 +56,7 @@ cases:
           }
       doc: incorrect field type
       expected_out:
-          - "Semantic error ESE0319: Type 'Boolean' is not compatible with type 'Int' at property 'f'"
+          - "Semantic error ESE0319: Type 'Boolean' is not assignable to type 'Int' for property 'f'."
 
     - decl: |-
           interface I {
@@ -65,4 +65,4 @@ cases:
           class C implements I {}
       doc: required property is not initialized
       expected_out:
-          - 'Semantic error ESE0188: C is not abstract and does not implement getter for f property in I'
+          - 'Semantic error ESE0188: ''C'' must implement the getter for property ''f'' from ''I''.'

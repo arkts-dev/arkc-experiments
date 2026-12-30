@@ -27,7 +27,7 @@ cases:
   
   - use: foo1 <out X> (new X())
     stdout: |-
-      "Semantic error ESE0143: Unresolved reference out"
+      "Semantic error ESE0143: Cannot resolve name 'out'."
 
   - use: let v = foo2 <in> (new X())
     stdout: |-
@@ -43,4 +43,4 @@ cases:
   
   - use: let v = foo2 <out X> (new X())
     stdout: |-
-      "Semantic error ESE0143: Unresolved reference out"
+      "Semantic error ESE0143: Cannot resolve name 'out'."

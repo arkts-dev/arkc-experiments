@@ -16,6 +16,6 @@
 const foo = async (): [Promise<string>, Promise<null>] => ["hello", null]
 const bar = async (): Promise<string> | Promise<null> => ["hello", null]
 
-/* @@? 16:23 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
-/* @@? 17:23 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
+/* @@? 16:23 Error Semantic error ESE0001: An async function must return a 'Promise'. */
+/* @@? 17:23 Error Semantic error ESE0001: An async function must return a 'Promise'. */
 

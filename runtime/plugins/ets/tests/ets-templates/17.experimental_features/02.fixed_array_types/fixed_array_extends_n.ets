@@ -17,7 +17,7 @@
 /*---
 desc: FixedArray inheritance prohibited
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0176: The super type of 'FixedArrayExtender' class is not extensible."
+expected_out: "Semantic error ESE0176: The base type of 'FixedArrayExtender' cannot be extended."
 ---*/
 
 class FixedArrayExtender extends FixedArray<String> {

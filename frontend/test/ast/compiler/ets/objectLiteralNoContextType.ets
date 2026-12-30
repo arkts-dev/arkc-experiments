@@ -16,4 +16,4 @@
 let /* @@ label */x = {};
 
 
-/* @@@ label Error Semantic error ESE0174: Cannot infer type for x because class composite needs an explicit target type */
+/* @@@ label Error Semantic error ESE0174: Specify a type for 'x'. The object literal needs a target type. */

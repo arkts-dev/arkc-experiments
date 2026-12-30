@@ -1,1 +1,1 @@
-[boost_equal_statements_1.ets:18:21] Warning W378312: This test is always false.
+[boost_equal_statements_1.ets:18:21] Warning W378312: This condition is always false.

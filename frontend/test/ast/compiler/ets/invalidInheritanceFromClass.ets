@@ -31,5 +31,5 @@ function main(): void {
     arktest.assertEQ(instance.getX(), true);
 }
 
-/* @@@ label Error Semantic error ESE0216: Class B cannot extend class A because the overriding declaration type for field x is not compatible with the declaration type required by the base class. */
+/* @@@ label Error Semantic error ESE0216: Class 'B' cannot extend 'A' because field 'x' has an incompatible type. */
 /* @@@ label1 Error Semantic error ESE0002: Type 'Boolean' has no call signatures. */

@@ -26,4 +26,4 @@ function name(this: Fruit) {
 }
 
 
-/* @@@ label Error Semantic error ESE0130: Function name is already declared. */
+/* @@@ label Error Semantic error ESE0130: Another overload of 'name' has the same parameter types. */

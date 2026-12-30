@@ -14,7 +14,7 @@ limitations under the License.
 ---*/
 
 {% for c in cases %}
-{% set def = "Syntax error ESY0242: ''" ~ c.type ~ "'' is reserved and cannot be used as a variable/type name" %}
+{% set def = "Syntax error ESY0242: ''" ~ c.type ~ "'' is reserved and cannot be used as a variable or type name." %}
 {% set response = c.out|default(def) %}
 
 /*---

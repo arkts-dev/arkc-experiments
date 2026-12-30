@@ -29,15 +29,15 @@ interface B {
     adRequestParams: advertising.adRequestParams;
 }
 
-/* @@? 20:14 Error Semantic error ESE0087: Property 'buttonsOptions' does not exist on type 'Index' */
-/* @@? 21:27 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 20:14 Error Semantic error ESE0087: Property 'buttonsOptions' does not exist on type 'Index'. */
+/* @@? 21:27 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 21:27 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 21:30 Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@? 21:30 Error Syntax error ESY0228: Expected '('. */
 /* @@? 21:31 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 21:31 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 22:30 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 21:31 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 22:30 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@? 23:11 Error Syntax error ESY0230: Expected '{', got ';'. */
 /* @@? 23:11 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 24:5 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 24:5 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 28:11 Error Semantic error ESE0371: Cannot find type 'ResourceStr'. */
 /* @@? 29:22 Error Semantic error ESE0371: Cannot find type 'advertising'. */

@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: An object reference used for Field Access must be a non-nullish reference type T. Otherwise, a compile-time error occurs.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0010: Value is possibly nullish."
+expected_out: "Semantic error ESE0010: This value may be 'null' or 'undefined'."
 ---*/
 
 class A {

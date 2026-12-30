@@ -15,4 +15,4 @@
 
 enum a
 
-/* @@? 18:79 Error Syntax error ESY0230: Expected '{', got 'end of stream'. */
+/* @@? 18:77 Error Syntax error ESY0230: Expected '{', got 'end of file'. */

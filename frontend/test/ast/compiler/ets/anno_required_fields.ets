@@ -24,6 +24,6 @@ function main() {}
 
 /* @@? 16:19 Error Syntax error ESY0230: Expected '{', got '.'. */
 /* @@? 16:20 Error Syntax error ESY1111: Missing type annotation for 'ClassAuthor'. */
-/* @@? 16:32 Error Syntax error ESY0224: Identifier expected, got '{'. */
-/* @@? 17:29 Error Syntax error ESY0027: Invalid value for annotation field, expected a constant literal. */
+/* @@? 16:32 Error Syntax error ESY0224: Expected an identifier, got '{'. */
+/* @@? 17:29 Error Syntax error ESY0027: This expression is not allowed as an annotation value. */
 /* @@? 22:2 Error Semantic error ESE0371: Cannot find type 'ClassAuthor'. */

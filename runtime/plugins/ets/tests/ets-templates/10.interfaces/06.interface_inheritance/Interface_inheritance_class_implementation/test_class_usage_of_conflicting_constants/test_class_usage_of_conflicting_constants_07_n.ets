@@ -19,8 +19,8 @@ desc: >-
     property by overriding in a class method.
 tags: [compile-only, negative]
 expected_error: >-
-    "Semantic error ESE45073: 'CONST' is defined as a property in class 'C',
-    but is overridden here in 'D' as an accessor."
+    "Semantic error ESE45073: Field 'CONST' in 'C' cannot be overridden by an accessor in 'D'."
+
 ---*/
 
 interface I {

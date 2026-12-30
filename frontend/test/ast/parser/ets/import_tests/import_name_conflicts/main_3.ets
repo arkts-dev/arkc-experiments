@@ -20,4 +20,4 @@ import {C as /* @@ label */B} from "./imported_module_2.ets";
 function main() : void {}
 
 
-/* @@@ label Error Semantic error ESE0349: Class 'B' is already defined. */
+/* @@@ label Error Semantic error ESE0349: Class 'B' is already declared. */

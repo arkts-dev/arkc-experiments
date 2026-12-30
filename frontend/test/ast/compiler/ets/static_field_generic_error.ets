@@ -22,9 +22,9 @@ class A<T> {
     static a4: T;
 }
 
-/* @@? 18:18 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 19:16 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 20:17 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 21:21 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 21:27 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 22:16 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
+/* @@? 18:18 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'. */
+/* @@? 19:16 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'. */
+/* @@? 20:17 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'. */
+/* @@? 21:21 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'. */
+/* @@? 21:27 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'. */
+/* @@? 22:16 Error Semantic error ESE170021: A static member cannot use the enclosing type parameter 'T'. */

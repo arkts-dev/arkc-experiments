@@ -21,6 +21,6 @@ function main(){
 }
 
 
-/* @@? 19:22 Error Syntax error ESY0230: Expected '<', got 'identification literal'. */
+/* @@? 19:22 Error Syntax error ESY0230: Expected '<', got 'identifier'. */
 /* @@? 19:31 Error Syntax error ESY0230: Expected '>', got ';'. */
-/* @@? 20:7 Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Object' */
+/* @@? 20:7 Error Semantic error ESE0318: Type 'null' is not assignable to type 'Object'. */

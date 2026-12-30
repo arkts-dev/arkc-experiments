@@ -24,4 +24,4 @@ class B extends A {
 }
 
 
-/* @@@ label Error Semantic error ESE0192: Must call super constructor */
+/* @@@ label Error Semantic error ESE0192: An explicit 'super' call is required. */

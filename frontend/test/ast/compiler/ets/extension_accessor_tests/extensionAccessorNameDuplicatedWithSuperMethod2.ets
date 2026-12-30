@@ -36,5 +36,5 @@ set name(this: B, n: string) /* @@ label2 */{
 }
 
 
-/* @@@ label1 Error Semantic error ESE0080: The extension accessor 'name' has the same name with method in class A */
-/* @@@ label2 Error Semantic error ESE0080: The extension accessor 'name' has the same name with method in class A */
+/* @@@ label1 Error Semantic error ESE0080: Extension accessor 'name' conflicts with a method of 'A'. */
+/* @@@ label2 Error Semantic error ESE0080: Extension accessor 'name' conflicts with a method of 'A'. */

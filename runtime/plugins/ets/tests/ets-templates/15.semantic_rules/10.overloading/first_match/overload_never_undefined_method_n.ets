@@ -19,7 +19,7 @@ desc: >-
     share the same assembly descriptor and must be rejected as duplicate overloads.
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0131: Function foo with this assembly signature already declared.
+    Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types.
 ---*/
 
 class A {

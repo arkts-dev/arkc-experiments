@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Three-level covariant chain. CovC<Object> is not a subtype of CovA<String>.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'CovC<Object>' cannot be assigned to type 'CovA<String>'"
+expected_out: "Semantic error ESE0318: Type 'CovC<Object>' is not assignable to type 'CovA<String>'."
 ---*/
 
 class CovA<out T> {

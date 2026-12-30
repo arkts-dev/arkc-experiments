@@ -265,14 +265,14 @@ static bool ValidateCallAccess(ir::CallExpression const *ast, ir::MemberExpressi
 [[nodiscard]] CheckResult ModifierAccessValid::operator()(checker::Checker *checker, ir::AstNode const *ast)
 {
     if (ast->IsMemberExpression() && !ValidateMemberAccess(checker, ast->AsMemberExpression())) {
-        AddCheckMessage("PROPERTY_NOT_VISIBLE_HERE", *ast);
+        AddCheckMessage("The property is inaccessible at this reference.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
     if (ast->IsCallExpression()) {
         auto *call = ast->AsCallExpression();
         auto *callee = call->Callee();
         if (callee != nullptr && callee->IsMemberExpression() && !ValidateCallAccess(call, callee->AsMemberExpression())) {
-            AddCheckMessage("PROPERTY_NOT_VISIBLE_HERE", *callee);
+            AddCheckMessage("The method is inaccessible at this call.", *callee);
             return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
     }

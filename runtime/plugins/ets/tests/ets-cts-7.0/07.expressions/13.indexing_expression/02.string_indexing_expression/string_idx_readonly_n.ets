@@ -17,7 +17,7 @@
 /*---
 desc: String value is immutable, and is not allowed to change a value of a string element by indexing.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0250: Object type doesn't have proper index access method."
+expected_out: "Semantic error ESE0250: This type has no index accessor."
 ---*/
 
 let str: string = "abcdefg"

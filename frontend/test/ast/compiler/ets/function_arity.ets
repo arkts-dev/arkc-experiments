@@ -37,15 +37,15 @@ function check(none: None, one: One, pair: Pair, either: None | One): void {
     collect<FixedArray<B>>(new A());
 }
 
-/* @@? 28:20 Error Semantic error ESE0318: Type '(() => Int)' cannot be assigned to type '((p1: Int) => Int)' */
-/* @@? 30:21 Error Semantic error ESE0318: Type '((p1: Int) => Int)' cannot be assigned to type '((...p1: FixedArray<Int>) => Int)' */
-/* @@? 31:24 Error Semantic error ESE0318: Type '((...p1: [Int, Int]) => Int)' cannot be assigned to type '((p1: Int, ...p2: [Int]) => Int)' */
-/* @@? 32:22 Error Semantic error ESE0318: Type '(() => Int)' cannot be assigned to type '((...p1: []) => Int)' */
-/* @@? 33:40 Error Semantic error ESE0318: Type '((...p1: [Int, Int]) => Int)' cannot be assigned to type '((p1: Int, p2: Int) => Int)' */
-/* @@? 34:33 Error Semantic error ESE0318: Type '((p1: Int|undefined) => Int)' cannot be assigned to type '((p1?: Int|undefined) => Int)' */
-/* @@? 35:11 Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '((p1: Int) => Int)' at index 1 */
+/* @@? 28:20 Error Semantic error ESE0318: Type '(() => Int)' is not assignable to type '((p1: Int) => Int)'. */
+/* @@? 30:21 Error Semantic error ESE0318: Type '((p1: Int) => Int)' is not assignable to type '((...p1: FixedArray<Int>) => Int)'. */
+/* @@? 31:24 Error Semantic error ESE0318: Type '((...p1: [Int, Int]) => Int)' is not assignable to type '((p1: Int, ...p2: [Int]) => Int)'. */
+/* @@? 32:22 Error Semantic error ESE0318: Type '(() => Int)' is not assignable to type '((...p1: []) => Int)'. */
+/* @@? 33:40 Error Semantic error ESE0318: Type '((...p1: [Int, Int]) => Int)' is not assignable to type '((p1: Int, p2: Int) => Int)'. */
+/* @@? 34:33 Error Semantic error ESE0318: Type '((p1: Int|undefined) => Int)' is not assignable to type '((p1?: Int|undefined) => Int)'. */
+/* @@? 35:11 Error Semantic error ESE0046: Argument 1 has type '(() => Int)'. Expected '((p1: Int) => Int)'. */
 /* @@? 36:5 Error Semantic error ESE0289: This expression is not callable. */
-/* @@? 37:28 Error Semantic error ESE0323: Type 'A' is not compatible with rest parameter type 'B' at index 1 */
+/* @@? 37:28 Error Semantic error ESE0323: Argument 1 has type 'A'. Expected 'B' for the rest parameter. */
 
 function unresolved<T extends FixedArray<A>>(fn: (...xs: T) => int): void {
     collect<T>();
@@ -59,6 +59,6 @@ function unresolved<T extends FixedArray<A>>(fn: (...xs: T) => int): void {
 /* @@? 53:5 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
 /* @@? 51:5 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
 /* @@? 52:5 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
-/* @@? 54:52 Error Semantic error ESE0318: Type '((...p1: T) => Int)' cannot be assigned to type '((...p1: FixedArray<A>) => Int)' */
+/* @@? 54:52 Error Semantic error ESE0318: Type '((...p1: T) => Int)' is not assignable to type '((...p1: FixedArray<A>) => Int)'. */
 /* @@? 55:23 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
 /* @@? 56:21 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */

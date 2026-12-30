@@ -19,7 +19,7 @@ desc: >-
     An error is reported when the subclass recompiles the parent class method.
 tags: [negative, compile-only]
 expected_out: >-
-    Semantic error ESE0141: 'Child.getValue' returns 'String', incompatible with the base method 'Parent.getValue' returning 'Double'.
+    Semantic error ESE0141: 'Child.getValue' returns 'String'. Base method 'Parent.getValue' requires a return type compatible with 'Double'.
 ---*/
 
 class Parent {

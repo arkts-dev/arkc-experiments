@@ -18,4 +18,4 @@ function foo(a: Array<int>): void
 function foo(a: Array<string>): void
 
 
-/* @@? 18:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
+/* @@? 18:1 Error Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types. */

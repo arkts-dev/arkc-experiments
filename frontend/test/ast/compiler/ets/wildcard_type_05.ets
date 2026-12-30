@@ -31,5 +31,5 @@ function bar(obj: object) {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'C' cannot be assigned to type '*' */
-/* @@@ propertyWrite Error Semantic error ESE0318: Type 'C' cannot be assigned to type '*' */
+/* @@@ label Error Semantic error ESE0318: Type 'C' is not assignable to type '*'. */
+/* @@@ propertyWrite Error Semantic error ESE0318: Type 'C' is not assignable to type '*'. */

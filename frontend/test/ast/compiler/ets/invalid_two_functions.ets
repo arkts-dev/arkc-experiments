@@ -21,6 +21,6 @@ const b = a.map(function (e) {
 });
 
 
-/* @@? 16:2 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
-/* @@? 19:17 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
+/* @@? 16:2 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
+/* @@? 19:17 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
 /* @@? 19:28 Error Syntax error ESY0194: This parameter requires an explicit type. */

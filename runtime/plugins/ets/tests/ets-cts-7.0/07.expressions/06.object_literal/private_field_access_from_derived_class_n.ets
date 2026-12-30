@@ -17,7 +17,7 @@
 desc: Checking a private field from a derived class inside a composite class
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0065: type Child has no property named name
+    Semantic error ESE0065: Type 'Child' has no property named 'name'.
 ---*/
 
 class Person {

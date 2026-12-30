@@ -16,7 +16,7 @@
 import { /* @@ byName */getInstanceFieldByNameInternal, /* @@ fields */getInstanceFieldsInternal,
     /* @@ attr */Attributes, /* @@ access */AccessModifier } from "arkruntime";
 
-/* @@@ byName Error Semantic error ESE0356: Cannot find imported element 'getInstanceFieldByNameInternal' */
-/* @@@ fields Error Semantic error ESE0356: Cannot find imported element 'getInstanceFieldsInternal' */
-/* @@@ attr Error Semantic error ESE0356: Cannot find imported element 'Attributes' */
-/* @@@ access Error Semantic error ESE0356: Cannot find imported element 'AccessModifier' */
+/* @@@ byName Error Semantic error ESE0356: Cannot find imported name 'getInstanceFieldByNameInternal'. */
+/* @@@ fields Error Semantic error ESE0356: Cannot find imported name 'getInstanceFieldsInternal'. */
+/* @@@ attr Error Semantic error ESE0356: Cannot find imported name 'Attributes'. */
+/* @@@ access Error Semantic error ESE0356: Cannot find imported name 'AccessModifier'. */

@@ -30,5 +30,5 @@ function main() {
     arktest.assertEQ(a.a, false);
 }
 
-/* @@? 22:18 Error Semantic error ESE4002: Cannot assign to a readonly field a */
-/* @@? 22:18 Warning Warning W0010: The instance field initializer expression cannot use the this. */
+/* @@? 22:18 Error Semantic error ESE4002: Cannot assign to readonly field 'a'. */
+/* @@? 22:18 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */

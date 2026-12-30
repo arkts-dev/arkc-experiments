@@ -64,7 +64,7 @@ Type *Checker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantia
     }
 
     if (utilityType == compiler::Signatures::AWAITED_TYPE_NAME && HasUnresolvedRecursiveAlias(baseType)) {
-        LogError(diagnostic::CYCLIC_ALIAS, {}, typeParams->Start());
+        LogError(diagnostic::CYCLIC_TYPE_ALIAS, {}, typeParams->Start());
         return GlobalTypeError();
     }
 
@@ -78,7 +78,7 @@ Type *Checker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantia
         return returnType;
     }
 
-    LogError(diagnostic::UTILITY_TYPE_UNIMPLEMENTED, {}, typeParams->Start());
+    LogError(diagnostic::UNSUPPORTED_UTILITY_TYPE, {}, typeParams->Start());
     return baseType;
 }
 
@@ -245,7 +245,7 @@ static void ValidateReturnTypeUtilityType(Checker *checker, const Type *typeToVa
                                           const ir::TSTypeParameterInstantiation *const typeParams)
 {
     if (typeToValidate->IsTypeError()) {
-        checker->LogError(diagnostic::RETURN_TYPE_UTILITY_INCORRECT_PARAM, {baseType}, typeParams->Start());
+        checker->LogError(diagnostic::INVALID_RETURN_TYPE_ARGUMENT, {baseType}, typeParams->Start());
     }
 }
 

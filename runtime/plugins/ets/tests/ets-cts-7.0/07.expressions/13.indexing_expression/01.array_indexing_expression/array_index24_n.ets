@@ -16,7 +16,7 @@
 /*---
 desc: Test the array index typedArray.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0046: Type 'Uint8Array' is not compatible with type 'Int' at index 1"
+expected_out: "Semantic error ESE0046: Index has type 'Uint8Array'. Expected 'Int'."
 ---*/
 
 function main(): void {

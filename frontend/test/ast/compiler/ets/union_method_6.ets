@@ -25,19 +25,19 @@ function test1(v: A|C) {
     v.foo("123")
 }
 
-/* @@? 21:8 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 21:8 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 21:8 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 21:18 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 21:20 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 21:29 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 21:29 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 21:29 Error Syntax error ESY0227: Unexpected token '.'. */
 /* @@? 21:33 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 21:34 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 21:34 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 21:34 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 21:34 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 21:34 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 21:34 Error Syntax error ESY0227: Unexpected token 'C:'. */
 /* @@? 21:39 Error Syntax error ESY0227: Unexpected token '+'. */
-/* @@? 21:41 Error Semantic error ESE0351: Variable 'v' has already been declared. */
-/* @@? 21:42 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 21:41 Error Semantic error ESE0351: The name 'v' is already declared in this scope. */
+/* @@? 21:42 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 21:42 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 22:1 Error Syntax error ESY0227: Unexpected token '}'. */

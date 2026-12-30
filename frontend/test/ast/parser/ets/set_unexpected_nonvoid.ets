@@ -19,4 +19,4 @@ class SomeClass {
 
 
 /* @@? 17:5 Error Syntax error ESY0222: Method '$_set' must have exactly two required parameters. */
-/* @@? 17:11 Error Semantic error ESE0094: Method '$_set' must return void. */
+/* @@? 17:11 Error Semantic error ESE0094: Method '$_set' must return 'void'. */

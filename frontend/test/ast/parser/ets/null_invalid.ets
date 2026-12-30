@@ -17,4 +17,4 @@ const n = null;
 let o : Object = /* @@ label */n;
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Object' */
+/* @@@ label Error Semantic error ESE0318: Type 'null' is not assignable to type 'Object'. */

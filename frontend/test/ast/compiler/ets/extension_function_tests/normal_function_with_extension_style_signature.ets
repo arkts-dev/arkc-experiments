@@ -31,4 +31,4 @@ function main() {
 }
 
 
-/* @@? 30:12 Error Semantic error ESE0087: Property 'price' does not exist on type 'Banana' */
+/* @@? 30:12 Error Semantic error ESE0087: Property 'price' does not exist on type 'Banana'. */

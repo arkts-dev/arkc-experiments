@@ -13,6 +13,6 @@
 
 cases:
   - {check_value_type: "Cat",
-      expected_out: "\"Semantic error ESE0318: Type 'Cat' cannot be assigned to type 'Dog'\""}
+      expected_out: "\"Semantic error ESE0318: Type 'Cat' is not assignable to type 'Dog'.\""}
   - {check_value_type: "Animal",
-      expected_out: "\"Semantic error ESE0318: Type 'Animal' cannot be assigned to type 'Dog'\""}
+      expected_out: "\"Semantic error ESE0318: Type 'Animal' is not assignable to type 'Dog'.\""}

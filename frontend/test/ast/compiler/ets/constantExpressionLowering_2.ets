@@ -17,4 +17,4 @@ enum CCCCCCCCC {}
 
 CCCCCCCCC[foo()].foo();
 
-/* @@? 18:11 Error Semantic error ESE0143: Unresolved reference foo */
+/* @@? 18:11 Error Semantic error ESE0143: Cannot resolve name 'foo'. */

@@ -68,7 +68,7 @@ class E extends A {
     }
 }
 
-/* @@? 37:17 Error Semantic error ESE0679: 'super' cannot be referenced before super() call or this() call. */
-/* @@? 48:17 Error Semantic error ESE0679: 'super' cannot be referenced before super() call or this() call. */
-/* @@? 55:17 Error Semantic error ESE0679: 'super' cannot be referenced before super() call or this() call. */
-/* @@? 66:23 Error Semantic error ESE0377: Class field 'fld' defined by the parent class is not accessible in the child class via super. */
+/* @@? 37:17 Error Semantic error ESE0679: Cannot reference 'super' before 'super()' or 'this()'. */
+/* @@? 48:17 Error Semantic error ESE0679: Cannot reference 'super' before 'super()' or 'this()'. */
+/* @@? 55:17 Error Semantic error ESE0679: Cannot reference 'super' before 'super()' or 'this()'. */
+/* @@? 66:23 Error Semantic error ESE0377: Cannot access inherited field 'fld' through 'super'. */

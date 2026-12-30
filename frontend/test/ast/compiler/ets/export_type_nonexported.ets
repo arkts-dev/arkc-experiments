@@ -18,4 +18,4 @@ class C {}
 export type A = /* @@ label */C
 
 
-/* @@@ label Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'C' declared at export_type_nonexported.ets:16:7. */
+/* @@@ label Error Semantic error ESE1236581: An exported declaration refers to the unexported type 'C' declared at export_type_nonexported.ets:16:7. */

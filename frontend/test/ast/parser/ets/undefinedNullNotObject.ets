@@ -19,4 +19,4 @@ function main(){
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'Object' cannot be assigned to type 'undefined|null' */
+/* @@@ label Error Semantic error ESE0318: Type 'Object' is not assignable to type 'undefined|null'. */

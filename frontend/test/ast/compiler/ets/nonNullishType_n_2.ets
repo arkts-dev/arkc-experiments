@@ -26,5 +26,5 @@ function main(){
 
 
 
-/* @@? 23:7 Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Int|A' */
-/* @@? 24:7 Error Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Int|A' */
+/* @@? 23:7 Error Semantic error ESE0318: Type 'null' is not assignable to type 'Int|A'. */
+/* @@? 24:7 Error Semantic error ESE0318: Type 'undefined' is not assignable to type 'Int|A'. */

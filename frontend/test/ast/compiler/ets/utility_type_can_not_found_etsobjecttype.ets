@@ -27,4 +27,4 @@ class X<T extends BaseObject> {
 
 
 /* @@? 16:31 Error Semantic error ESE0371: Cannot find type 'xny'. */
-/* @@? 23:14 Error Semantic error ESE0063: Target type for class composite needs to be an object type, found 'T' */
+/* @@? 23:14 Error Semantic error ESE0063: Expected an object type for this object literal, got 'T'. */

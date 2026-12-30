@@ -23,4 +23,4 @@ function foo(x?: UT) {
     /* @@ label */x?.[0];
 }
 
-/* @@@ label Error Semantic error ESE0250: Object type doesn't have proper index access method. */
+/* @@@ label Error Semantic error ESE0250: This type has no index accessor. */

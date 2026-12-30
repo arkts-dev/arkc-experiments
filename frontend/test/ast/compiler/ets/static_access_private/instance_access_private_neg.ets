@@ -25,4 +25,4 @@ class A {
 
 class C extends A {}
 
-/* @@? 22:16 Error Semantic error ESE0139: Signature count(): Double is not visible here. */
+/* @@? 22:16 Error Semantic error ESE0139: Signature 'count(): Double' is not accessible here. */

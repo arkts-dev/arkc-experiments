@@ -20,7 +20,7 @@ cases:
       use: |-
           let val = foo(1, 2.0, 3.4)
       expected_out: |-
-          Semantic error ESE0091: Type 'Array<T|U>' is not compatible with the enclosing method's return type 'FixedArray<S>|FixedArray<T>|FixedArray<U>'
+          Semantic error ESE0091: Cannot return a value of type 'Array<T|U>' where 'FixedArray<S>|FixedArray<T>|FixedArray<U>' is required.
     - decl: |-
           function foo<S, T, U>(a: T, b: U, c: S): FixedArray<S>|FixedArray<T>|FixedArray<U> {
               return [b, c]
@@ -28,7 +28,7 @@ cases:
       use: |-
           let val = foo(1, 2.0, 3.4)
       expected_out: |-
-          Semantic error ESE0091: Type 'Array<U|S>' is not compatible with the enclosing method's return type 'FixedArray<S>|FixedArray<T>|FixedArray<U>'
+          Semantic error ESE0091: Cannot return a value of type 'Array<U|S>' where 'FixedArray<S>|FixedArray<T>|FixedArray<U>' is required.
     - decl: |-
           function foo<S, T, U>(a: T, b: U, c: S): FixedArray<S>|FixedArray<T>|FixedArray<U> {
               return [a, c]
@@ -36,4 +36,4 @@ cases:
       use: |-
           let val = foo(1, 2.0, 3.4)
       expected_out: |-
-          Semantic error ESE0091: Type 'Array<T|S>' is not compatible with the enclosing method's return type 'FixedArray<S>|FixedArray<T>|FixedArray<U>'
+          Semantic error ESE0091: Cannot return a value of type 'Array<T|S>' where 'FixedArray<S>|FixedArray<T>|FixedArray<U>' is required.

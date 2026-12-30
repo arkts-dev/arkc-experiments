@@ -31,8 +31,8 @@ function main() {
 }
 
 
-/* @@? 28:9 Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Float' at index 1 */
-/* @@? 29:9 Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Float' at index 1 */
-/* @@? 30:9 Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Float' at index 1 */
-/* @@? 20:26 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Float' */
-/* @@? 23:23 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Float' */
+/* @@? 28:9 Error Semantic error ESE0046: Argument 1 has type 'Double'. Expected 'Float'. */
+/* @@? 29:9 Error Semantic error ESE0046: Argument 1 has type 'Double'. Expected 'Float'. */
+/* @@? 30:9 Error Semantic error ESE0046: Argument 1 has type 'Double'. Expected 'Float'. */
+/* @@? 20:26 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'Float'. */
+/* @@? 23:23 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'Float'. */

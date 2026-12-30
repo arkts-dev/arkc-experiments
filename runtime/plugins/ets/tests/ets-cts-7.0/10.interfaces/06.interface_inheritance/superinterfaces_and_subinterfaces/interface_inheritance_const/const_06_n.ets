@@ -19,7 +19,7 @@ desc: ->
       with a private modifier
 tags: [compile-only, negative]
 expected_out: >-
-    Syntax error ESY0224: Identifier expected, got 'private'.
+    Syntax error ESY0224: Expected an identifier, got 'private'.
 ---*/
 
 interface I {

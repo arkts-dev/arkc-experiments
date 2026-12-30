@@ -16,4 +16,4 @@ cases:
   - check:
     - never
     stdout: |-
-      "Semantic error ESE395839: Class cannot be used as an object."
+      "Semantic error ESE395839: A class cannot be used as a value."

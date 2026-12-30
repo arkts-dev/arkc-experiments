@@ -18,4 +18,4 @@ function foo (x: readonly int/* @@ label */) {
 }
 
 
-/* @@@ label Error Syntax error ESY0141: 'readonly' type modifier is only permitted on resizable array and tuple types. */
+/* @@@ label Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */

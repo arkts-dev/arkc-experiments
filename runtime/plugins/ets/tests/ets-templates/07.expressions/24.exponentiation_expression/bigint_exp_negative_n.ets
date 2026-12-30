@@ -19,7 +19,7 @@ desc: >-
   If the second operand of type bigint is negative,
   then a compile-time error occurs when detected at compile time.
 tags: [compile-only, negative]
-expected_out: 'Semantic error ESE655064: Exponentiation expressions cannot have a negative bigint exponent.'
+expected_out: 'Semantic error ESE655064: A bigint exponent cannot be negative.'
 ---*/
 
 function main(): void {

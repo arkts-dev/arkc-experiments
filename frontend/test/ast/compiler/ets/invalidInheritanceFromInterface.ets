@@ -31,5 +31,5 @@ function main(): void {
     arktest.assertEQ(instance.getX(), true);
 }
 
-/* @@? 16:1 Error Semantic error ESE0215: Class B cannot implement interface A because the declaration type for field x is not compatible with the declaration type required by the interface. */
+/* @@? 16:1 Error Semantic error ESE0215: Class 'B' cannot implement 'A' because field 'x' has an incompatible type. */
 /* @@? 25:15 Error Semantic error ESE0002: Type 'Boolean' has no call signatures. */

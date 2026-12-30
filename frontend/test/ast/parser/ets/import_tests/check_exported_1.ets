@@ -21,4 +21,4 @@ function main(): void {
 }
 
 
-/* @@? 20:9 Error Semantic error ESE0087: Property 'bar' does not exist on type 'import_tests.check_exported_2' */
+/* @@? 20:9 Error Semantic error ESE0087: Property 'bar' does not exist on type 'import_tests.check_exported_2'. */

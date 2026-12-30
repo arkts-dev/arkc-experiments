@@ -23,4 +23,4 @@ class A{
     }
 };
 
-/* @@? 22:18 Error Semantic error ESE0306: Protected method is used as value */
+/* @@? 22:18 Error Semantic error ESE0306: Protected methods cannot be used as values. */

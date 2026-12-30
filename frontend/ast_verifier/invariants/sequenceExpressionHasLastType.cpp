@@ -32,15 +32,15 @@ namespace ark::es2panda::compiler::ast_verifier {
     const auto *expr = ast->AsSequenceExpression();
     const auto *last = expr->Sequence().back();
     if (expr->TsType() == nullptr) {
-        AddCheckMessage("Sequence expression type is null", *expr);
+        AddCheckMessage("The sequence expression has no type.", *expr);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
     if (last->TsType() == nullptr) {
-        AddCheckMessage("Sequence expression last type is null", *last);
+        AddCheckMessage("The last expression in the sequence has no type.", *last);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
     if (expr->TsType() != last->TsType()) {
-        AddCheckMessage("Sequence expression type and last expression type are not the same", *expr);
+        AddCheckMessage("The sequence and its last expression have different types.", *expr);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
     return {CheckDecision::CORRECT, CheckAction::CONTINUE};

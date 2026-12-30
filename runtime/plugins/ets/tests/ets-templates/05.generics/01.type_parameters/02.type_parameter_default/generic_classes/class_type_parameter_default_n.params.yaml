@@ -36,7 +36,7 @@ cases:
       class SomeType {}
       class OtherType {}
     stdout: |-
-      "Syntax error ESY0179: Required type parameters may not follow optional type parameters."
+      "Syntax error ESY0179: A required type parameter cannot follow an optional type parameter."
   #3
   - case: 
       T = 5
@@ -44,7 +44,7 @@ cases:
       class SomeType {}
       class OtherType {}
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   #4
   - case:
       T = true
@@ -52,7 +52,7 @@ cases:
       class SomeType {}
       class OtherType {}
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   #5
   - case:
       T = Base<T>
@@ -60,7 +60,7 @@ cases:
       class SomeType {}
       class OtherType {}
     stdout: |-
-      "Semantic error ESE0183: Type Parameter T should be defined before use."
+      "Semantic error ESE0183: Type parameter 'T' must be declared before it is used."
   #6
   - case:
       T1, T2 = SomeType, T3
@@ -68,7 +68,7 @@ cases:
       class SomeType {}
       class OtherType {}
     stdout: |-
-      "Syntax error ESY0179: Required type parameters may not follow optional type parameters."
+      "Syntax error ESY0179: A required type parameter cannot follow an optional type parameter."
   #7
   - case:
       T1 = T2, T2 = T1
@@ -76,7 +76,7 @@ cases:
       class SomeType {}
       class OtherType {}
     stdout: |-
-      "Semantic error ESE0183: Type Parameter T2 should be defined before use."  
+      "Semantic error ESE0183: Type parameter 'T2' must be declared before it is used."
   #8
   - case:
       in out U, out T = SomeType
@@ -84,4 +84,4 @@ cases:
       class SomeType {}
       class OtherType {}
     stdout: |-
-      "Syntax error ESY0121: Field type annotation expected."
+      "Syntax error ESY0121: Expected a field type annotation."

@@ -17,7 +17,7 @@
 desc: The method with the same name has the same type and number of parameters, but a method has a this parameter.
 tags: [compile-only, negative]
 expected_out: >-
-    Syntax error ESY0240: Unexpected 'this' keyword in non-receiver context.
+    Syntax error ESY0240: A 'this' parameter is not allowed here.
 ---*/
 
 interface Parent2 {

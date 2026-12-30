@@ -17,4 +17,4 @@
 let tuple: [string,number] = /* @@ label */[]
 
 
-/* @@@ label Error Semantic error ESE0231: Initializer has 0 elements, but tuple requires 2 */
+/* @@@ label Error Semantic error ESE0231: The initializer has 0 elements. The tuple requires 2. */

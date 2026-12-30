@@ -164,6 +164,9 @@ public:
 %   next unless defined? op.possible_values
 %   is_string = op.type == 'std::string' || op.type == 'arg_list_t'
 %   possible_values = op.possible_values.map { |e| is_string ? Common::to_raw(e) : e }.join(', ')
+%   name = op.sub_option? ? "#{op.parent.name}:#{op.name}" : op.name
+%   choices = op.possible_values.map { |e| "'#{e}'" }
+%   expected = choices.size == 1 ? choices.first : "#{choices[0...-1].join(', ')} or #{choices.last}"
         {
             std::unordered_set<<%= is_string ? "std::string" : op.type %>> possible_values{<%= possible_values %>};
 %   if op.type != 'arg_list_t'
@@ -173,8 +176,8 @@ public:
 %   end
             for (const auto &value : values) {
                 if (possible_values.find(value) == possible_values.cend()) {
-                    return Error("argument --<%= op.name %>: invalid value: '" + <%= is_string ? "value" : "std::to_string(value)" %> + \
-                                 R"('. Possible values: <%= op.possible_values %>)");
+                    return Error("Invalid value '" + <%= is_string ? "value" : "std::to_string(value)" %> +
+                                 R"(' for '--<%= name %>'. Expected <%= expected %>.)");
                 }
             }
         }

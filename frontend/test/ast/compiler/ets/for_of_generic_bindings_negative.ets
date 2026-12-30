@@ -28,7 +28,7 @@ function element<T>(values: Iterable<T>): void {
     for (let /* @@ element */value: int of values) {}
 }
 
-/* @@@ unbounded Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
-/* @@@ optional Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
-/* @@@ nonnull Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
-/* @@@ element Error Semantic error ESE0069: Source element type 'T' is not assignable to the loop iterator type 'Int'. */
+/* @@@ unbounded Error Semantic error ESE0076: A 'for...of' loop requires an iterable value. */
+/* @@@ optional Error Semantic error ESE0076: A 'for...of' loop requires an iterable value. */
+/* @@@ nonnull Error Semantic error ESE0076: A 'for...of' loop requires an iterable value. */
+/* @@@ element Error Semantic error ESE0069: Element type 'T' is not assignable to loop variable type 'Int'. */

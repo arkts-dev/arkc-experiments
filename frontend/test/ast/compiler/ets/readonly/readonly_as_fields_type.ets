@@ -20,6 +20,6 @@ class A {
 }    
     
 
-/* @@@ A_a Error Syntax error ESY0138: Invalid Type. */
-/* @@@ A_b Error Syntax error ESY0138: Invalid Type. */
-/* @@@ A_c Error Syntax error ESY0138: Invalid Type. */
+/* @@@ A_a Error Syntax error ESY0138: Expected a type. */
+/* @@@ A_b Error Syntax error ESY0138: Expected a type. */
+/* @@@ A_c Error Syntax error ESY0138: Expected a type. */

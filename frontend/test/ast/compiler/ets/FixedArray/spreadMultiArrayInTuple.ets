@@ -22,9 +22,9 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0231: Initializer has 2 elements, but tuple requires 4 */
-/* @@@ label1 Error Semantic error ESE0055: 'Array<Int|String>' cannot be spread in tuple. */
-/* @@@ label2 Error Semantic error ESE0055: 'Array<Int|String>' cannot be spread in tuple. */
-/* @@@ label3 Error Semantic error ESE0231: Initializer has 3 elements, but tuple requires 4 */
-/* @@@ label4 Error Semantic error ESE0055: 'Array<Int>' cannot be spread in tuple. */
-/* @@@ label5 Error Semantic error ESE0055: 'Array<String>' cannot be spread in tuple. */
+/* @@@ label Error Semantic error ESE0231: The initializer has 2 elements. The tuple requires 4. */
+/* @@@ label1 Error Semantic error ESE0055: Cannot spread 'Array<Int|String>' into a tuple. */
+/* @@@ label2 Error Semantic error ESE0055: Cannot spread 'Array<Int|String>' into a tuple. */
+/* @@@ label3 Error Semantic error ESE0231: The initializer has 3 elements. The tuple requires 4. */
+/* @@@ label4 Error Semantic error ESE0055: Cannot spread 'Array<Int>' into a tuple. */
+/* @@@ label5 Error Semantic error ESE0055: Cannot spread 'Array<String>' into a tuple. */

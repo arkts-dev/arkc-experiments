@@ -18,7 +18,7 @@ desc: >-
     Call to a superconstructor if a class has an extension clause.
     A compile-time error occurs if: An argument of the call uses this or super.
 expected_out: |-
-    Syntax error ESY0061: Unexpected super keyword.
+    Syntax error ESY0061: Unexpected 'super' keyword.
 tags: [compile-only, negative]
 ---*/
 

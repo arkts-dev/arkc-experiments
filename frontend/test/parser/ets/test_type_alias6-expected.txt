@@ -164,4 +164,4 @@
     }
   }
 }
-[test_type_alias6.ets:17:5] Semantic error ESE0351: Variable 'x' has already been declared.
+[test_type_alias6.ets:17:5] Semantic error ESE0351: The name 'x' is already declared in this scope.

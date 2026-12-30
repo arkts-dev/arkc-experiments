@@ -16,7 +16,7 @@
 /*---
 desc: Declarations must be distinguishable in a declaration space.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0350: Class 'Array' is already defined with different type."
+expected_out: "Semantic error ESE0350: Class 'Array' conflicts with another kind of declaration."
 ---*/
 
 // CTE: Name of the declaration clashes with the predefined type or standard library entity name.

@@ -26,14 +26,14 @@ cases:
       f = b
       let a: A = new A()
       a.b()
-    out: "Semantic error ESE0087: Property 'b' does not exist on type 'A'"
+    out: "Semantic error ESE0087: Property 'b' does not exist on type 'A'."
   - decl: |
       class B<T> { }
       type FB<T> = (this: B<T>, x: T) => T
     use: |
       let fb1: FB<int> = (this: B<int>, x: int): int => { return x }
       arktest.assertEQ(new B<char>().fb1(1), 1)
-    out: "Semantic error ESE0087: Property 'fb1' does not exist on type 'B'"
+    out: "Semantic error ESE0087: Property 'fb1' does not exist on type 'B'."
   - decl: |
       class A { }
       type F1 = (this: A) => boolean
@@ -50,8 +50,8 @@ cases:
       f2 = foo
       arktest.assertTrue(new A().f2())
     out: |
-      Semantic error ESE0087: Property 'f2' does not exist on type 'A'\n
-      Semantic error ESE0087: Property 'f2' does not exist on type 'A'\n
+      Semantic error ESE0087: Property 'f2' does not exist on type 'A'.\n
+      Semantic error ESE0087: Property 'f2' does not exist on type 'A'.\n
   - decl: |
       function foo<T extends Object>(this: T, functor: (this: T)=> void): void {
         functor(this)
@@ -68,10 +68,10 @@ cases:
       let z = x.bar
       let y = x.bar<int>
     out: |
-      Semantic error ESE655063: Generic function bar requires explicit type arguments when used as a value.\n
-      Semantic error ESE0087: Property 'bar' does not exist on type 'Int'\n
-      Semantic error ESE0087: Property 'bar' does not exist on type 'Int'\n
-      Semantic error ESE0087: Property 'bar' does not exist on type 'Int'\n
+      Semantic error ESE655063: Generic function 'bar' requires explicit type arguments when used as a value.\n
+      Semantic error ESE0087: Property 'bar' does not exist on type 'Int'.\n
+      Semantic error ESE0087: Property 'bar' does not exist on type 'Int'.\n
+      Semantic error ESE0087: Property 'bar' does not exist on type 'Int'.\n
   - decl: |
       class A {
         readonly fld = 0
@@ -79,7 +79,7 @@ cases:
       type Foo = (this: A) => number
     use: |
       let f1: Foo = (this: A): number => { return this.fld++ }
-    out: "Semantic error ESE4002: Cannot assign to a readonly field fld"
+    out: "Semantic error ESE4002: Cannot assign to readonly field 'fld'."
   - decl: |
       class A {
         readonly fld = 0
@@ -88,7 +88,7 @@ cases:
     use: |
       let f1 = bar
     out: |
-      Semantic error ESE4002: Cannot assign to a readonly field fld\n
+      Semantic error ESE4002: Cannot assign to readonly field 'fld'.\n
   - decl: |
       class A { p: string = "abc" }
       class B extends A {
@@ -103,7 +103,7 @@ cases:
 
       let f: FA
       f = fb
-    out: "Semantic error ESE0318: Type '((p1: B) => String)' cannot be assigned to type '((p1: A) => String)'"
+    out: "Semantic error ESE0318: Type '((p1: B) => String)' is not assignable to type '((p1: A) => String)'."
   
   - decl: |
       class A { }
@@ -113,8 +113,8 @@ cases:
       let f: FA = (this: A): Function => { return this.f }
       a.f()
     out: |
-      Semantic error ESE0087: Property 'f' does not exist on type 'A'\n
-      Semantic error ESE0087: Property 'f' does not exist on type 'A'
+      Semantic error ESE0087: Property 'f' does not exist on type 'A'.\n
+      Semantic error ESE0087: Property 'f' does not exist on type 'A'.
   - decl: |
       interface I { }
       type FI = (this: I) => Function
@@ -123,8 +123,8 @@ cases:
       let f: FI = (this: I): Function => { return this.f }
       i.f()
     out: |
-      Semantic error ESE0087: Property 'f' does not exist on type 'I'\n
-      Semantic error ESE0087: Property 'f' does not exist on type 'I'
+      Semantic error ESE0087: Property 'f' does not exist on type 'I'.\n
+      Semantic error ESE0087: Property 'f' does not exist on type 'I'.
   - decl: | # The method call syntax cannot be used when assigning the actual entity to a variable of function type with receiver
       class A {}
       type FA = (this: A) => void
@@ -132,4 +132,4 @@ cases:
     use: |
       let a: A = new A()
       let f: FA = a.foo
-    out: "Semantic error ESE0087: Property 'foo' does not exist on type 'A'"
+    out: "Semantic error ESE0087: Property 'foo' does not exist on type 'A'."

@@ -17,7 +17,7 @@
 desc: Cannot use 'this' at top-level.
 assert: A compile-time error occurs if the keyword this appears elsewhere (not in allowed contexts).
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0202: 'this' cannot be referenced from a static context"
+expected_out: "Semantic error ESE0202: Cannot use 'this' in a static context."
 ---*/
 
 let x = this;

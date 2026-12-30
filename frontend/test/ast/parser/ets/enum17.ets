@@ -19,4 +19,4 @@ enum InvalidInitTypeEnum {
   Blue
 }
 
-/* @@? 19:3 Error Semantic error ESE0345: Value is out of range */
+/* @@? 19:3 Error Semantic error ESE0345: This constant cannot be represented exactly in the target type. */

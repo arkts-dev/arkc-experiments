@@ -17,18 +17,18 @@ cases:
           n = 42
       doc: optional property is implemented as non-optional
       expected_out:
-          - "Semantic error ESE0319: Type 'Int' is not compatible with type 'Double|undefined' at property 'n'"
+          - "Semantic error ESE0319: Type 'Int' is not assignable to type 'Double|undefined' for property 'n'."
 
     - decl: |-
           readonly n = 42
       doc: optional property is implemented as readonly
       expected_out:
-          - "Semantic error ESE0337: Cannot implement interface I: property 'n' must have a setter, but the
-            implementation is readonly"
-          - "Semantic error ESE0319: Type 'Int' is not compatible with type 'Double|undefined' at property 'n'"
+          - "Semantic error ESE0337: Interface 'I' requires a setter for property 'n'. The implementation is readonly."
+
+          - "Semantic error ESE0319: Type 'Int' is not assignable to type 'Double|undefined' for property 'n'."
 
     - decl: |-
           n: int|number|undefined = 42
       doc: optional property is implemented as extended union
       expected_out:
-          - "Semantic error ESE0319: Type 'Int|Double|undefined' is not compatible with type 'Double|undefined' at property 'n'"
+          - "Semantic error ESE0319: Type 'Int|Double|undefined' is not assignable to type 'Double|undefined' for property 'n'."

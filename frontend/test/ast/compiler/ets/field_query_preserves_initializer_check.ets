@@ -21,4 +21,4 @@ class FieldQueryInitializer {
     label: string = 1;
 }
 
-/* @@? 21:21 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
+/* @@? 21:21 Error Semantic error ESE0318: Type 'Int' is not assignable to type 'String'. */

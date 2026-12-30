@@ -26,5 +26,5 @@ function foo(): int {
 }
 
 
-/* @@@ label Warning Warning W0021: Finally clause cannot complete normally */
+/* @@@ label Warning Warning W0021: The 'finally' clause cannot complete normally. */
 /* @@@ label1 Warning Warning W0026: Unreachable statement. */

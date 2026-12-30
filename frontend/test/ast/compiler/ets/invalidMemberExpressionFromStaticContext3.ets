@@ -23,4 +23,4 @@ class A {
 }
 
 
-/* @@? 21:11 Error Semantic error ESE0208: 'foo_in_A' is an instance property of 'A' */
+/* @@? 21:11 Error Semantic error ESE0208: 'foo_in_A' is an instance member of 'A'. */

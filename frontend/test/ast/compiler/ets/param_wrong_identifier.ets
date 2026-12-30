@@ -38,12 +38,12 @@ function main() {
   } catch (e) { }
 }
 
-/* @@? 28:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 29:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 30:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 31:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 32:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 33:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 34:8 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 35:35 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 37:37 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
+/* @@? 28:10 Error Semantic error ESE0122: Cannot pass a type name as an argument. */
+/* @@? 29:10 Error Semantic error ESE0122: Cannot pass a type name as an argument. */
+/* @@? 30:10 Error Semantic error ESE0122: Cannot pass a type name as an argument. */
+/* @@? 31:10 Error Semantic error ESE0122: Cannot pass a type name as an argument. */
+/* @@? 32:10 Error Semantic error ESE0122: Cannot pass a type name as an argument. */
+/* @@? 33:10 Error Semantic error ESE0122: Cannot pass a type name as an argument. */
+/* @@? 34:8 Error Semantic error ESE0122: Cannot pass a type name as an argument. */
+/* @@? 35:35 Error Semantic error ESE0122: Cannot pass a type name as an argument. */
+/* @@? 37:37 Error Semantic error ESE0122: Cannot pass a type name as an argument. */

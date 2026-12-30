@@ -115,7 +115,7 @@ bool Checker::CheckNonNullish(ir::Expression const *expr)
         return true;
     }
 
-    LogError(diagnostic::POSSIBLY_NULLISH, {}, expr->Start());
+    LogError(diagnostic::POSSIBLY_NULLISH_VALUE, {}, expr->Start());
     return false;
 }
 
@@ -502,7 +502,8 @@ Type *Checker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
     std::unordered_set<const ir::TSTypeAliasDeclaration *> typeAliases;
     auto isAllowedRecursion = IsAllowedTypeAliasRecursion(aliasTypeNode, typeAliases);
 
-    TypeStackElement tse(this, aliasTypeNode, {{diagnostic::CYCLIC_ALIAS}}, aliasTypeNode->Start(), isAllowedRecursion);
+    TypeStackElement tse(this, aliasTypeNode, {{diagnostic::CYCLIC_TYPE_ALIAS}}, aliasTypeNode->Start(),
+                         isAllowedRecursion);
 
     if (tse.HasTypeError()) {
         return var->SetTsType(GlobalTypeError());
@@ -653,7 +654,7 @@ static bool CheckAmbientAnnotationFieldInitializer(Checker *checker, ir::Express
             if (CheckAmbientAnnotationFieldInitializerValue(checker, init, expected)) {
                 break;
             }
-            checker->LogError(diagnostic::AMBIENT_ANNOT_FIELD_INIT_MISMATCH, {}, init->Start());
+            checker->LogError(diagnostic::AMBIENT_ANNOTATION_INITIALIZER_MISMATCH, {}, init->Start());
             return false;
         }
         default:
@@ -705,7 +706,7 @@ static bool CheckAmbientAnnotationFieldInitializerValue(Checker *checker, ir::Ex
         case ir::AstNodeType::UNARY_EXPRESSION: {
             if (!IsValidateUnaryExpression(init->AsUnaryExpression()->OperatorType()) ||
                 !IsValidateUnaryExpression(expected->AsUnaryExpression()->OperatorType())) {
-                checker->LogError(diagnostic::ILLEGAL_UNARY_OP, {}, init->Start());
+                checker->LogError(diagnostic::INVALID_UNARY_OPERATOR, {}, init->Start());
                 return false;
             }
             if (init->AsUnaryExpression()->OperatorType() != expected->AsUnaryExpression()->OperatorType()) {
@@ -736,7 +737,7 @@ void Checker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::An
         auto fieldName = id->Name();
         auto fieldDeclIter = fieldMap.find(fieldName);
         if (fieldDeclIter == fieldMap.end()) {
-            LogError(diagnostic::AMBIENT_ANNOT_IMPL_OF_UNDEFINED_FIELD, {fieldName, annoDecl->GetBaseName()->Name()},
+            LogError(diagnostic::UNDECLARED_ANNOTATION_FIELD, {fieldName, annoDecl->GetBaseName()->Name()},
                      field->Start());
             continue;
         }
@@ -744,7 +745,7 @@ void Checker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::An
         auto *fieldDecl = fieldDeclIter->second;
         Analyzer().CheckNode(fieldDecl);
         if (!Relation()->IsIdenticalTo(field->TsType(), fieldDecl->TsType())) {
-            LogError(diagnostic::AMBIENT_ANNOT_FIELD_TYPE_MISMATCH, {fieldName, annoDecl->GetBaseName()->Name()},
+            LogError(diagnostic::AMBIENT_ANNOTATION_FIELD_TYPE_MISMATCH, {fieldName, annoDecl->GetBaseName()->Name()},
                      field->TypeAnnotation()->Start());
         }
 
@@ -752,14 +753,14 @@ void Checker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::An
         bool initializerInvalid = field->Value() != nullptr && fieldDecl->Value() != nullptr &&
                                   !CheckAmbientAnnotationFieldInitializer(this, field->Value(), fieldDecl->Value());
         if (hasValueMismatch || initializerInvalid) {
-            LogError(diagnostic::AMBIENT_ANNOT_FIELD_MISMATCH, {fieldName, annoDecl->GetBaseName()->Name()},
-                     field->Start());
+            LogError(diagnostic::AMBIENT_ANNOTATION_FIELD_INITIALIZER_MISMATCH,
+                     {fieldName, annoDecl->GetBaseName()->Name()}, field->Start());
         }
         fieldMap.erase(fieldDeclIter);
     }
 
     for (auto it : fieldMap) {
-        LogError(diagnostic::AMBIENT_ANNOT_FIELD_MISSING_IMPL,
+        LogError(diagnostic::MISSING_ANNOTATION_FIELD_IMPLEMENTATION,
                  {it.second->Key()->AsIdentifier()->Name(), annoDecl->GetBaseName()->Name()}, annoImpl->Start());
     }
 }
@@ -815,7 +816,7 @@ static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAn
 {
     if (returnTypeAnnotation->IsUnionType()) {
         for (auto *type : returnTypeAnnotation->AsUnionType()->Types()) {
-            if (CheckAndLogInvalidThisUsage(checker, type, diagnostic::NOT_ALLOWED_THIS_IN_UNION_TYPE)) {
+            if (CheckAndLogInvalidThisUsage(checker, type, diagnostic::THIS_IN_UNION_TYPE)) {
                 return;
             }
             ValidateThisUsage(checker, type);
@@ -824,7 +825,7 @@ static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAn
     }
     if (returnTypeAnnotation->IsTuple()) {
         for (auto *type : returnTypeAnnotation->AsTuple()->GetTupleTypeAnnotationsList()) {
-            if (CheckAndLogInvalidThisUsage(checker, type, diagnostic::NOT_ALLOWED_THIS_IN_TUPLE_TYPE)) {
+            if (CheckAndLogInvalidThisUsage(checker, type, diagnostic::THIS_IN_TUPLE_TYPE)) {
                 return;
             }
             ValidateThisUsage(checker, type);
@@ -836,7 +837,7 @@ static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAn
          checker->IsValueArray(returnTypeAnnotation->AsTypeReference()->Part()))) {
         if (returnTypeAnnotation->AsTypeReference()->Part()->TypeParams() != nullptr) {
             auto elementType = returnTypeAnnotation->AsTypeReference()->Part()->TypeParams()->Params()[0];
-            if (CheckAndLogInvalidThisUsage(checker, elementType, diagnostic::NOT_ALLOWED_THIS_IN_ARRAY_TYPE)) {
+            if (CheckAndLogInvalidThisUsage(checker, elementType, diagnostic::THIS_AS_ARRAY_ELEMENT_TYPE)) {
                 return;
             }
             ValidateThisUsage(checker, elementType);
@@ -857,7 +858,7 @@ void Checker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotat
 
         auto annoName = anno->GetBaseName()->Name();
         if (seenAnnotations.find(annoName) != seenAnnotations.end()) {
-            LogError(diagnostic::ANNOT_DUPLICATE, {annoName}, anno->Start());
+            LogError(diagnostic::DUPLICATE_ANNOTATION, {annoName}, anno->Start());
         }
         seenAnnotations.insert(annoName);
     }
@@ -1020,7 +1021,7 @@ static void CheckAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno)
 {
     if (anno->GetBaseName()->Name().Utf8() == compiler::Signatures::BUILTIN_TARGET &&
         !anno->Parent()->IsAnnotationDeclaration()) {
-        checker->LogError(diagnostic::INVALID_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_TARGET},
+        checker->LogError(diagnostic::MISPLACED_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_TARGET},
                           anno->Start());
         return;
     }
@@ -1074,7 +1075,7 @@ static void CheckAnnotationRetention(Checker *checker, ir::AnnotationUsage *anno
 {
     if (anno->GetBaseName()->Name().Mutf8() == compiler::Signatures::BUILTIN_RETENTION &&
         !anno->Parent()->IsAnnotationDeclaration()) {
-        checker->LogError(diagnostic::INVALID_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_RETENTION},
+        checker->LogError(diagnostic::MISPLACED_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_RETENTION},
                           anno->Start());
         return;
     }
@@ -1085,7 +1086,7 @@ static void CheckAnnotationRetention(Checker *checker, ir::AnnotationUsage *anno
     auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
     checker->Analyzer().CheckNode(annoDecl);
     if (IsValidSourceRetentionUsage(anno, annoDecl)) {
-        checker->LogError(diagnostic::ANNOTATION_ON_LAMBDA_LOCAL_TYPE, {}, anno->Start());
+        checker->LogError(diagnostic::INVALID_ANNOTATION_RETENTION, {}, anno->Start());
     }
 }
 
@@ -1095,6 +1096,9 @@ static void HandleAnnotationRetention(Checker *checker, ir::AnnotationUsage *ann
         return;
     }
     const auto value = anno->Properties()[0]->AsClassProperty()->Value();
+    if (value->IsBrokenExpression()) {
+        return;
+    }
     if (value->IsStringLiteral()) {
         const auto policyStr = value->AsStringLiteral()->Str().Mutf8();
         if (policyStr == compiler::Signatures::SOURCE_POLICY) {
@@ -1110,7 +1114,7 @@ static void HandleAnnotationRetention(Checker *checker, ir::AnnotationUsage *ann
             return;
         }
     }
-    checker->LogError(diagnostic::ANNOTATION_POLICY_INVALID, {}, anno->Properties()[0]->Start());
+    checker->LogError(diagnostic::INVALID_ANNOTATION_POLICY, {}, anno->Properties()[0]->Start());
 }
 
 static void HandleAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl)
@@ -1145,7 +1149,7 @@ static void HandleAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno, 
         auto targetVal = it->second;
         auto res = seenTargets.insert(targetVal);
         if (!res.second) {
-            checker->LogError(diagnostic::ANNOTATION_TARGET_DUPLICATE, {it->first}, memberExpr->Start());
+            checker->LogError(diagnostic::DUPLICATE_ANNOTATION_TARGET, {it->first}, memberExpr->Start());
             continue;
         }
         targets.push_back(targetVal);
@@ -1166,7 +1170,7 @@ void Checker::CheckStandardAnnotation(ir::AnnotationUsage *anno)
     auto annoName = annoDecl->InternalName().Mutf8();
     if (annoName.rfind(compiler::Signatures::STD_ANNOTATIONS) != 0 &&
         annoName != "arkruntime.annotation.AccessRestriction") {  // #34625
-        LogError(diagnostic::STANDARD_ANNOTATION_REQUIRED, {}, anno->Start());
+        LogError(diagnostic::NONSTANDARD_ANNOTATION_ON_ANNOTATION, {}, anno->Start());
     }
     if (annoName == compiler::Signatures::STD_ANNOTATIONS_RETENTION) {
         HandleAnnotationRetention(this, anno, anno->Parent()->AsAnnotationDeclaration());
@@ -1254,7 +1258,7 @@ static void CheckAnnotationValue(Checker *checker, ir::ClassProperty *property)
 {
     auto *value = property->Value();
     if (!IsValidAnnotationPropInitializer(checker, value, property->TsType()) && !value->IsBrokenExpression()) {
-        checker->LogError(diagnostic::ANNOTATION_FIELD_NONLITERAL, {}, value->Start());
+        checker->LogError(diagnostic::NON_CONSTANT_ANNOTATION_VALUE, {}, value->Start());
     }
 }
 
@@ -1262,7 +1266,7 @@ void Checker::CheckAnnotationPropertyType(ir::ClassProperty *property)
 {
     auto *type = property->TsType();
     if (type != nullptr && !type->IsTypeError() && !IsAnnotationFieldType(this, type) && !ContainsTypeError(type)) {
-        LogError(diagnostic::ANNOT_FIELD_INVALID_TYPE, {type}, property->Start());
+        LogError(diagnostic::INVALID_ANNOTATION_FIELD_TYPE, {type}, property->Start());
     }
     CheckAnnotationValue(this, property);
 }
@@ -1283,7 +1287,7 @@ static void ValidateAnnotationArgumentProperty(Checker *checker, ir::ClassProper
     Type *valueType = checker->Analyzer().CheckNode(value);
     if (declaredType != nullptr && valueType != nullptr && !valueType->IsTypeError()) {
         AssignmentContext(checker->Relation(), value, valueType, declaredType, value->Start(),
-                          {{diagnostic::INVALID_ASSIGNMNENT, {valueType, declaredType}}})
+                          {{diagnostic::ASSIGNMENT_TYPE_MISMATCH, {valueType, declaredType}}})
             .IsAssignable();
     }
 
@@ -1297,7 +1301,7 @@ void Checker::CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::Annotat
 {
     auto *param = st->Properties().at(0)->AsClassProperty();
     if (annoDecl->Properties().size() > 1) {
-        LogError(diagnostic::ANNOT_MULTIPLE_FIELD, {st->GetBaseName()->Name()}, st->Start());
+        LogError(diagnostic::MULTIPLE_REQUIRED_ANNOTATION_FIELDS, {st->GetBaseName()->Name()}, st->Start());
     }
 
     auto *declaredProperty =
@@ -1317,7 +1321,7 @@ void Checker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::S
         }
         auto result = fieldMap.find(id->Name());
         if (result == fieldMap.end()) {
-            LogError(diagnostic::ANNOT_PROP_UNDEFINED, {id->Name(), baseName}, param->Start());
+            LogError(diagnostic::UNKNOWN_ANNOTATION_FIELD, {id->Name(), baseName}, param->Start());
             continue;
         }
 

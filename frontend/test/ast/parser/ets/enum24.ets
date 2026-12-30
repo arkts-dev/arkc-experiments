@@ -22,4 +22,4 @@ enum Direction {
 
 
 
-/* @@@ label Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@@ label Error Semantic error ESE0342: The enum member must have the enum's base type. */

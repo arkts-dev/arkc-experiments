@@ -17,5 +17,5 @@ function testInfo() {
     DataView => ""[main]()
 }
 
-/* @@? 17:5 Error Semantic error ESE0132: The type of parameter 'DataView' cannot be inferred */
-/* @@? 17:20 Error Semantic error ESE0143: Unresolved reference main */
+/* @@? 17:5 Error Semantic error ESE0132: Cannot infer the type of parameter 'DataView'. */
+/* @@? 17:20 Error Semantic error ESE0143: Cannot resolve name 'main'. */

@@ -25,7 +25,7 @@ cases:
           }
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: ((p1: Base) => Derived)): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: ((p1: Base) => Derived)): undefined' in 'Derived' does not override any method."
 #1
     - base: |-
           foo(i: (j: Base) => Base): void {
@@ -37,7 +37,7 @@ cases:
           }
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: ((p1: Derived) => Derived)): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: ((p1: Derived) => Derived)): undefined' in 'Derived' does not override any method."
 #2
     - base: |-
           foo(i: (j: Derived) => Base): void {
@@ -49,7 +49,7 @@ cases:
           }
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: ((p1: Base) => Base)): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: ((p1: Base) => Base)): undefined' in 'Derived' does not override any method."
 #3
     - base: |-
           foo(i: (j: Derived) => Base): void {
@@ -61,7 +61,7 @@ cases:
           }
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: ((p1: Base) => Derived)): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: ((p1: Base) => Derived)): undefined' in 'Derived' does not override any method."
 #4
     - base: |-
           foo(i: (j: Derived) => Base): void {
@@ -73,7 +73,7 @@ cases:
           }
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: ((p1: Derived) => Derived)): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: ((p1: Derived) => Derived)): undefined' in 'Derived' does not override any method."
 #5
     - base: |-
           foo(i: (j: Derived) => Derived): void {
@@ -85,7 +85,7 @@ cases:
           }
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: ((p1: Base) => Base)): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: ((p1: Base) => Base)): undefined' in 'Derived' does not override any method."
 #6
     - base: |-
           foo(i: (j: Derived) => Derived): void {
@@ -97,7 +97,7 @@ cases:
           }
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: ((p1: Base) => Derived)): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: ((p1: Base) => Derived)): undefined' in 'Derived' does not override any method."
 
     # FUNCTION, RETURN TYPE
 #7
@@ -113,7 +113,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Base)'."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Base)'. Base method 'Base.foo' requires a return type compatible with '((p1: Base) => Base)'."
 #8
     - base: |-
           foo(): (i: Base) => Base {
@@ -127,7 +127,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Derived)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Base)'."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Derived)'. Base method 'Base.foo' requires a return type compatible with '((p1: Base) => Base)'."
 #9
     - base: |-
           foo(): (i: Base) => Derived {
@@ -141,7 +141,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Base) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Derived)'."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Base) => Base)'. Base method 'Base.foo' requires a return type compatible with '((p1: Base) => Derived)'."
 #10
     - base: |-
           foo(): (i: Base) => Derived {
@@ -155,7 +155,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Derived)'."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Base)'. Base method 'Base.foo' requires a return type compatible with '((p1: Base) => Derived)'."
 #11
     - base: |-
           foo(): (i: Base) => Derived {
@@ -169,7 +169,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Derived)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Derived)'."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Derived)'. Base method 'Base.foo' requires a return type compatible with '((p1: Base) => Derived)'."
 #12
     - base: |-
           foo(): (i: Derived) => Derived {
@@ -183,7 +183,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Base) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Derived) => Derived)'."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Base) => Base)'. Base method 'Base.foo' requires a return type compatible with '((p1: Derived) => Derived)'."
 #13
     - base: |-
           foo(): (i: Derived) => Derived {
@@ -197,4 +197,4 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Derived) => Derived)'."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Base)'. Base method 'Base.foo' requires a return type compatible with '((p1: Derived) => Derived)'."

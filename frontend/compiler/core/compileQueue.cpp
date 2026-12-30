@@ -57,7 +57,7 @@ static bool VerifyEntries(public_lib::Context *context)
 {
     auto reject = [&](ir::ScriptFunction const *function, std::string message) {
         message += " before emission of " + function->Scope()->InternalName().Mutf8();
-        context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {message}, function->Start());
+        context->GetChecker()->LogError(diagnostic::POSTCONDITION_FAILED, {message}, function->Start());
         return false;
     };
     // The assembler has separate static and instance tables. Their mangled

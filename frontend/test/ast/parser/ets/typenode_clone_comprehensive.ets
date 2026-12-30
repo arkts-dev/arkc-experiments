@@ -67,47 +67,47 @@ let test1: ComplexType<string>;
 let test2: ComplexType<string>;
 let test3: ComplexType<string>;
 
-/* @@@ label1 Error Semantic error ESE0350: Variable 'ObjectType' is already defined with different type. */
-/* @@? 21:34 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@@ label1 Error Semantic error ESE0350: Variable 'ObjectType' conflicts with another kind of declaration. */
+/* @@? 21:34 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@? 21:45 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 21:56 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 35:47 Error Syntax error ESY49888: Indexed access types are not supported. */
-/* @@@ label2 Error Semantic error ESE0350: Class 'TupleType' is already defined with different type. */
+/* @@? 35:47 Error Syntax error ESY49888: ArkTS does not support indexed access types. */
+/* @@@ label2 Error Semantic error ESE0350: Class 'TupleType' conflicts with another kind of declaration. */
 /* @@? 38:34 Error Semantic error ESE0371: Cannot find type 'a'. */
 /* @@? 38:35 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 38:35 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 38:35 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 38:37 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 38:37 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
+/* @@? 38:37 Error Semantic error ESE0144: Type 'number' cannot be used here. */
 /* @@? 38:43 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 38:45 Error Syntax error ESY0227: Unexpected token 'b'. */
-/* @@? 38:48 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 38:48 Error Semantic error ESE0144: Type name 'string' used in the wrong context */
+/* @@? 38:48 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 38:48 Error Semantic error ESE0144: Type 'string' cannot be used here. */
 /* @@? 38:54 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 41:19 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@? 41:22 Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@? 41:19 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@? 41:22 Error Syntax error ESY97169: Index signatures are not supported here. */
 /* @@? 41:24 Error Syntax error ESY0227: Unexpected token 'in'. */
-/* @@? 41:21 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 41:21 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 41:32 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 41:32 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 41:32 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 41:33 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 41:35 Error Syntax error ESY0295: string is a predefined type, cannot be used as an identifier */
-/* @@? 44:48 Error Syntax error ESY49888: Indexed access types are not supported. */
-/* @@@ label3 Error Semantic error ESE0350: Class 'UnionType' is already defined with different type. */
+/* @@? 41:35 Error Syntax error ESY0295: 'string' is a predefined type and cannot be used as an identifier. */
+/* @@? 44:48 Error Syntax error ESY49888: ArkTS does not support indexed access types. */
+/* @@@ label3 Error Semantic error ESE0350: Class 'UnionType' conflicts with another kind of declaration. */
 /* @@? 54:28 Error Semantic error ESE0371: Cannot find type 'InvalidMap'. */
-/* @@? 57:45 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 57:45 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@? 58:12 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 59:22 Error Syntax error ESY49888: Indexed access types are not supported. */
+/* @@? 59:22 Error Syntax error ESY49888: ArkTS does not support indexed access types. */
 /* @@? 59:25 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 60:28 Error Syntax error ESY49888: Indexed access types are not supported. */
+/* @@? 60:28 Error Syntax error ESY49888: ArkTS does not support indexed access types. */
 /* @@? 60:40 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 61:26 Error Syntax error ESY49888: Indexed access types are not supported. */
+/* @@? 61:26 Error Syntax error ESY49888: ArkTS does not support indexed access types. */
 /* @@? 61:30 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 62:13 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@? 62:16 Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@? 62:13 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@? 62:16 Error Syntax error ESY97169: Index signatures are not supported here. */
 /* @@? 62:18 Error Syntax error ESY0227: Unexpected token 'in'. */
 /* @@? 62:22 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 62:22 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 62:22 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 62:23 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 62:35 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 62:36 Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@? 62:35 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 62:36 Error Syntax error ESY97169: Index signatures are not supported here. */
 /* @@? 62:37 Error Syntax error ESY0227: Unexpected token ']'. */

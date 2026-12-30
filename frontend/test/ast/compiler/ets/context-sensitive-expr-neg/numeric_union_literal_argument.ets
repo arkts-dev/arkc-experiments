@@ -22,4 +22,4 @@ function check(): void {
     accept(/* @@ ambiguous */127);
 }
 
-/* @@@ ambiguous Error Semantic error ESE101680: Ambiguous value 127, fits into multiple types */
+/* @@@ ambiguous Error Semantic error ESE101680: The numeric literal '127' fits more than one member of the union. */

@@ -20,4 +20,4 @@ function main(): void {
 }
 
 
-/* @@? 16:17 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */
+/* @@? 16:17 Error Semantic error ESE0018: This declaration requires an explicit return type. */

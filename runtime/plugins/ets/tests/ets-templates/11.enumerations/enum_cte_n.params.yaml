@@ -43,7 +43,7 @@ cases:
         let c = Green
     stdout:
       - |-
-        "Semantic error ESE0143: Unresolved reference Green"
+        "Semantic error ESE0143: Cannot resolve name 'Green'."
     test_suffix: "awqbtn"
     ids: "0-8"
 
@@ -88,7 +88,7 @@ cases:
         Color.Green = [set_val]
     stdout:
       - |-
-        "Semantic error ESE4002: Cannot assign to a readonly field Green"
+        "Semantic error ESE4002: Cannot assign to readonly field 'Green'."
     test_suffix: "mrembv"
     ids: "9-17"
 
@@ -127,7 +127,7 @@ cases:
         Color.Green = Color.Blue
     stdout:
       - |-
-        "Semantic error ESE4002: Cannot assign to a readonly field Green"
+        "Semantic error ESE4002: Cannot assign to readonly field 'Green'."
     test_suffix: "mrembem"
     ids: "18-26"
 
@@ -141,39 +141,39 @@ cases:
       - decl_data: |-
           enum Color { Red, Green, Blue }
         set_val: "5"
-        error_message: "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'Color'"
+        error_message: "Semantic error ESE0318: Type 'Int' is not assignable to type 'Color'."
       - decl_data: |-
           enum Color: long { Red, Green, Blue }
         set_val: "5 as long"
-        error_message: "Semantic error ESE0318: Type 'Long' cannot be assigned to type 'Color'"
+        error_message: "Semantic error ESE0318: Type 'Long' is not assignable to type 'Color'."
       - decl_data: |-
           enum Color: int { Red, Green, Blue }
         set_val: "5"
-        error_message: "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'Color'"
+        error_message: "Semantic error ESE0318: Type 'Int' is not assignable to type 'Color'."
       - decl_data: |-
           enum Color: short { Red, Green, Blue }
         set_val: "5 as short"
-        error_message: "Semantic error ESE0318: Type 'Short' cannot be assigned to type 'Color'"
+        error_message: "Semantic error ESE0318: Type 'Short' is not assignable to type 'Color'."
       - decl_data: |-
           enum Color: byte { Red, Green, Blue }
         set_val: "5 as byte"
-        error_message: "Semantic error ESE0318: Type 'Byte' cannot be assigned to type 'Color'"
+        error_message: "Semantic error ESE0318: Type 'Byte' is not assignable to type 'Color'."
       - decl_data: |-
           enum Color: double { Red = 4.5, Green = 5.7, Blue = 8.5 }
         set_val: "5.4"
-        error_message: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Color'"
+        error_message: "Semantic error ESE0318: Type 'Double' is not assignable to type 'Color'."
       - decl_data: |-
           enum Color: float { Red = 4.5f, Green = 5.7f, Blue = 8.5f }
         set_val: "5.4f"
-        error_message: "Semantic error ESE0318: Type 'Float' cannot be assigned to type 'Color'"
+        error_message: "Semantic error ESE0318: Type 'Float' is not assignable to type 'Color'."
       - decl_data: |-
           enum Color { Red = "red", Green = "green", Blue = "blue" }
         set_val: "\"new\" as string"
-        error_message: "Semantic error ESE0318: Type 'String' cannot be assigned to type 'Color'"
+        error_message: "Semantic error ESE0318: Type 'String' is not assignable to type 'Color'."
       - decl_data: |-
           enum Color: string { Red = "red", Green = "green", Blue = "blue" }
         set_val: "\"new\" as string"
-        error_message: "Semantic error ESE0318: Type 'String' cannot be assigned to type 'Color'"
+        error_message: "Semantic error ESE0318: Type 'String' is not assignable to type 'Color'."
     decl: |-
       [decl_data]
     sub_cases_logic:
@@ -227,7 +227,7 @@ cases:
         (Color as Any).Green = [set_val]
     stdout:
       - |-
-        "Semantic error ESE0144: Enum name 'Color' used in the wrong context"
+        "Semantic error ESE0144: Enum 'Color' cannot be used here."
     test_suffix: "mremuta"
     ids: "36-44"
 
@@ -274,9 +274,9 @@ cases:
         let v: Color = Color.Unexist
     stdout:
       - |-
-        "Semantic error ESE0087: Property 'Unexist' does not exist on type 'Color'"
+        "Semantic error ESE0087: Property 'Unexist' does not exist on type 'Color'."
       - |-
-        "Semantic error ESE0087: Property 'Unexist' does not exist on type 'Color'"
+        "Semantic error ESE0087: Property 'Unexist' does not exist on type 'Color'."
     test_suffix: "aornefe"
     ids: "45-62"
 
@@ -305,7 +305,7 @@ cases:
     logic: ""
     stdout:
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
     test_suffix: "ciast"
     ids: "63-64"
 
@@ -338,7 +338,7 @@ cases:
     logic: ""
     stdout:
       - |-
-        "Semantic error ESE0351: Variable 'A' has already been declared."
+        "Semantic error ESE0351: The name 'A' is already declared in this scope."
     test_suffix: "sn"
     ids: "65-73"
 
@@ -362,10 +362,10 @@ cases:
     check_variants:
       - decl_data: |-
           enum Enum { A = 5.5 }
-        error: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        error: "Semantic error ESE0342: The enum member must have the enum's base type."
       - decl_data: |-
           enum Enum { A = 5.5f }
-        error: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        error: "Semantic error ESE0342: The enum member must have the enum's base type."
       - decl_data: |-
           enum Enum { A = c'5' }
         error: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
@@ -477,7 +477,7 @@ cases:
     logic: ""
     stdout:
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0342: The enum member must have the enum's base type."
     test_suffix: "mot"
     ids: "86-100"
 
@@ -514,5 +514,5 @@ cases:
     logic: ""
     stdout:
       - |-
-        "Syntax error ESY0440: 'const' is not supported on an enum declaration."
+        "Syntax error ESY0440: An enum declaration cannot use 'const'."
     test_suffix: "ce"

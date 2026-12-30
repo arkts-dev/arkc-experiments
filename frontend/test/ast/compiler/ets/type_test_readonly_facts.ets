@@ -28,5 +28,5 @@ function writeBound<T extends Numbers | Other>(value: T): void {
     }
 }
 
-/* @@@ readonly Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
-/* @@@ bound Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
+/* @@@ readonly Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */
+/* @@@ bound Error Semantic error ESE0058: Cannot assign to an element of a readonly array or tuple. */

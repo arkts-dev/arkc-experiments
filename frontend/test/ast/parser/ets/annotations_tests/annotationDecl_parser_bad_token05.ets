@@ -20,4 +20,4 @@ import * as Src from "./annotation_export"
 class A{}
 
 
-/* @@@ label Error Semantic error ESE0396: MyAnno is an annotation therefore cannot be instantiated. */
+/* @@@ label Error Semantic error ESE0396: Cannot instantiate annotation 'MyAnno'. */

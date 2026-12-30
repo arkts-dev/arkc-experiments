@@ -700,5 +700,5 @@
     }
   }
 }
-[inferTypeOfArray.ets:17:9] Semantic error ESE0301: Can't resolve array type
-[inferTypeOfArray.ets:21:9] Semantic error ESE0301: Can't resolve array type
+[inferTypeOfArray.ets:17:9] Semantic error ESE0301: Cannot infer the array type.
+[inferTypeOfArray.ets:21:9] Semantic error ESE0301: Cannot infer the array type.

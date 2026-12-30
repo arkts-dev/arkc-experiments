@@ -26,7 +26,7 @@ cases:
           // select method with no boxing/unboxing
           let c: C = new C
       expected_out: |-
-          Semantic error ESE0130: Function met is already declared.
+          Semantic error ESE0130: Another overload of 'met' has the same parameter types.
 
     - decl: |-
           class C {
@@ -41,7 +41,7 @@ cases:
           // select method with rest parameter
           let c: C = new C
       expected_out: |-
-          Semantic error ESE0131: Function met with this assembly signature already declared.
+          Semantic error ESE0131: Another overload of 'met' has the same runtime parameter types.
 
     - decl: |-
           class C {
@@ -58,7 +58,7 @@ cases:
           arktest.assertEQ( c.met(0.0),  "nD1" )
           arktest.assertEQ( c.met(new Number()),  "ND1" )
       expected_out: |-
-          Semantic error ESE0130: Function met is already declared.
+          Semantic error ESE0130: Another overload of 'met' has the same parameter types.
 
     - decl: |-
           class C {
@@ -75,7 +75,7 @@ cases:
           arktest.assertEQ( c.met(0.0),  "nD2" )
           arktest.assertEQ( c.met(new Number()),  "ND2" )
       expected_out: |-
-          Semantic error ESE0130: Function met is already declared.
+          Semantic error ESE0130: Another overload of 'met' has the same parameter types.
 
     # step2_12
     # The best candidate is the candidate that requires no transformation for all arguments.
@@ -102,8 +102,8 @@ cases:
           arktest.assertEQ( c.met(0.0),  "n" )
           arktest.assertEQ( c.met(new Number()),  "n" )
       expected_out: |-
-          Semantic error ESE0130: Function met is already declared.
-          Semantic error ESE0131: Function met with this assembly signature already declared.
+          Semantic error ESE0130: Another overload of 'met' has the same parameter types.
+          Semantic error ESE0131: Another overload of 'met' has the same runtime parameter types.
 
     #step2_13
     - decl: |-
@@ -124,4 +124,4 @@ cases:
         arktest.assertEQ( c.met(0.0),  "test" )
         arktest.assertEQ( c.met(0.0, 1, 2, 3),  'spread_test' )
       expected_out: |-
-        Semantic error ESE0131: Function met with this assembly signature already declared.
+        Semantic error ESE0131: Another overload of 'met' has the same runtime parameter types.

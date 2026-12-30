@@ -34,6 +34,6 @@ function baz(x: string | undefined): boolean {
 function quz(x: string | int): boolean {
     return x instanceof Object
 }
-/* @@? 20:16 Warning Warning W378312: This test is always true. */
-/* @@? 27:12 Warning Warning W378312: This test is always false. */
-/* @@? 35:12 Warning Warning W378312: This test is always true. */
+/* @@? 20:16 Warning Warning W378312: This condition is always true. */
+/* @@? 27:12 Warning Warning W378312: This condition is always false. */
+/* @@? 35:12 Warning Warning W378312: This condition is always true. */

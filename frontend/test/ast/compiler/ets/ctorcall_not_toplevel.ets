@@ -22,4 +22,4 @@ class Derived extends Base {
     }
 }
 
-/* @@? 20:13 Error Semantic error ESE2077: 'super' call must be a root-level statement in constructor */
+/* @@? 20:13 Error Semantic error ESE2077: A 'super' call must be a top-level statement in the constructor body. */

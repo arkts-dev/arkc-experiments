@@ -16,8 +16,8 @@
 WE: readonly true;
 let: readonly;
 
-/* @@? 16:5 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 16:5 Error Semantic error ESE0143: Unresolved reference readonly */
+/* @@? 16:5 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 16:5 Error Semantic error ESE0143: Cannot resolve name 'readonly'. */
 /* @@? 16:14 Error Syntax error ESY0227: Unexpected token 'true'. */
-/* @@? 17:4 Error Syntax error ESY0224: Identifier expected, got ':'. */
-/* @@? 17:14 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 17:4 Error Syntax error ESY0224: Expected an identifier, got ':'. */
+/* @@? 17:14 Error Syntax error ESY0138: Expected a type. */

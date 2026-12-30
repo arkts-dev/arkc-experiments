@@ -18,4 +18,4 @@ class A{
 }
 
 
-/* @@? 17:13 Error Syntax error ESY0303: Late-initialized field cannot be defined as static. */
+/* @@? 17:13 Error Syntax error ESY0303: A late-initialized field cannot be 'static'. */

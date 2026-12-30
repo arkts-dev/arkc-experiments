@@ -18,27 +18,27 @@ cases:
       - code: |-
             let a: Object[] = [1, 3, undefined]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 2 with type 'undefined' is not compatible with the target array element type 'Object'
+            Semantic error ESE0227: Array element at index 2 has type 'undefined'. Expected 'Object'.
       - code: |-
             let a: Object[] = [1, null, 3]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 1 with type 'null' is not compatible with the target array element type 'Object'
+            Semantic error ESE0227: Array element at index 1 has type 'null'. Expected 'Object'.
       - code: |-
             let a: int[] = [1, 3, 5.7]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 2 with type 'Double' is not compatible with the target array element type 'Int'
+            Semantic error ESE0227: Array element at index 2 has type 'Double'. Expected 'Int'.
       - code: |-
             let a: int[] = [1, "abc", 5]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 1 with type '"abc"' is not compatible with the target array element type 'Int'
+            Semantic error ESE0227: Array element at index 1 has type '"abc"'. Expected 'Int'.
       - code: |-
             let a: string[] = ["abc", 3, "efg"]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 1 with type 'Int' is not compatible with the target array element type 'String'
+            Semantic error ESE0227: Array element at index 1 has type 'Int'. Expected 'String'.
       - code: |-
             let a: boolean[] = [true, false, "true"]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 2 with type '"true"' is not compatible with the target array element type 'Boolean'
+            Semantic error ESE0227: Array element at index 2 has type '"true"'. Expected 'Boolean'.
 
   - desc: |-
       Create 1D Array with not covariant subtypes
@@ -50,11 +50,11 @@ cases:
       - code: |-
             let dogs: Dog[] = [new Dog, new Animal, new Dog]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 1 with type 'Animal' is not compatible with the target array element type 'Dog'
+            Semantic error ESE0227: Array element at index 1 has type 'Animal'. Expected 'Dog'.
       - code: |-
             let dogs: Dog[] = [new Dog, new Dog, new Cat]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 2 with type 'Cat' is not compatible with the target array element type 'Dog'
+            Semantic error ESE0227: Array element at index 2 has type 'Cat'. Expected 'Dog'.
 
   - desc: |-
       Create 1D Array with not covariant function subtypes
@@ -87,20 +87,20 @@ cases:
       - code: |-
             let a: HandlerReq[] = [handlerCInt]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 0 with type '((p1: C, p2: Int) => B)' is not compatible with the target array element type '((p1: B, p2: Int) => B)'
+            Semantic error ESE0227: Array element at index 0 has type '((p1: C, p2: Int) => B)'. Expected '((p1: B, p2: Int) => B)'.
       - code: |-
             let a: HandlerReq[] = [handlerBInt]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 0 with type '((p1: B, p2: Int) => A)' is not compatible with the target array element type '((p1: B, p2: Int) => B)'
+            Semantic error ESE0227: Array element at index 0 has type '((p1: B, p2: Int) => A)'. Expected '((p1: B, p2: Int) => B)'.
       - code: |-
             let a: HandlerReq[] = [handlerB]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 0 with type '((p1: B) => A)' is not compatible with the target array element type '((p1: B, p2: Int) => B)'
+            Semantic error ESE0227: Array element at index 0 has type '((p1: B) => A)'. Expected '((p1: B, p2: Int) => B)'.
       - code: |-
             let a: HandlerReq[] = [handlerBIntInt]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 0 with type '((p1: B, p2: Int, p3: Int) => B)' is not compatible with the target array element type '((p1: B, p2: Int) => B)'
+            Semantic error ESE0227: Array element at index 0 has type '((p1: B, p2: Int, p3: Int) => B)'. Expected '((p1: B, p2: Int) => B)'.
       - code: |-
             let a: HandlerReq[] = [handlerNothing]
         expected_out: |-
-            Semantic error ESE0227: Array element at index 0 with type '(() => C)' is not compatible with the target array element type '((p1: B, p2: Int) => B)'
+            Semantic error ESE0227: Array element at index 0 has type '(() => C)'. Expected '((p1: B, p2: Int) => B)'.

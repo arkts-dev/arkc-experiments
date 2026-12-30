@@ -18,4 +18,4 @@ interface I {
 }
 
 
-/* @@@ label Error Syntax error ESY0224: Identifier expected, got 'static'. */
+/* @@@ label Error Syntax error ESY0224: Expected an identifier, got 'static'. */

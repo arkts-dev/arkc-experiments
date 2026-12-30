@@ -33,4 +33,4 @@ export default function TestFuncToo(): void {}
 /* @@? 20:15 Warning Warning W0135: The entry point parameter must have type 'FixedArray<string>'. */
 /* @@? 24:10 Warning Warning W0133: An entry point accepts at most one argument. */
 /* @@? 24:10 Warning Warning W0373: Overloaded 'main' functions are ambiguous as entry points. */
-/* @@? 29:1 Error Semantic error ESE0374: Only one default export is allowed in a module */
+/* @@? 29:1 Error Semantic error ESE0374: A module can have only one default export. */

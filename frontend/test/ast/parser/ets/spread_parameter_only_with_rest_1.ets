@@ -22,5 +22,5 @@ let args_array: number[] = [2, 3]
 /* @@ label2 */foo(4, ...args_array)
 
 
-/* @@@ label1 Error Semantic error ESE44192: The function or method being called needs a rest parameter to accept arguments passed via the spread operator. */
-/* @@@ label2 Error Semantic error ESE44192: The function or method being called needs a rest parameter to accept arguments passed via the spread operator. */
+/* @@@ label1 Error Semantic error ESE44192: A spread argument requires a rest parameter. */
+/* @@@ label2 Error Semantic error ESE44192: A spread argument requires a rest parameter. */

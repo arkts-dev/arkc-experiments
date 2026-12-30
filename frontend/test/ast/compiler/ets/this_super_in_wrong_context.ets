@@ -38,9 +38,9 @@ class A extends Base {
         return 1;
     }
 }
-/* @@? 29:12 Warning Warning W0010: The instance field initializer expression cannot use the super. */
-/* @@? 30:12 Warning Warning W0010: The instance field initializer expression cannot use the this. */
-/* @@? 31:12 Warning Warning W0010: The instance field initializer expression cannot use the this. */
-/* @@? 32:12 Warning Warning W0010: The instance field initializer expression cannot use the this. */
-/* @@? 32:22 Warning Warning W0010: The instance field initializer expression cannot use the super. */
-/* @@? 33:18 Warning Warning W0010: The instance field initializer expression cannot use the this. */
+/* @@? 29:12 Warning Warning W0010: The field initializer uses 'super' before construction is complete. */
+/* @@? 30:12 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */
+/* @@? 31:12 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */
+/* @@? 32:12 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */
+/* @@? 32:22 Warning Warning W0010: The field initializer uses 'super' before construction is complete. */
+/* @@? 33:18 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */

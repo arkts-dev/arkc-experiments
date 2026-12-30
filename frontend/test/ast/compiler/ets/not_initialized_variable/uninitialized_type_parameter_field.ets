@@ -21,4 +21,4 @@ class OptionalSlot<T> {
     value: T | undefined = undefined;
 }
 
-/* @@@ field Error Semantic error ESE0280: Property 'value' might not have been initialized. */
+/* @@@ field Error Semantic error ESE0280: Field 'value' is not initialized. */

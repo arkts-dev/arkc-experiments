@@ -31,5 +31,5 @@ function writeDerived(derived: Reader): void {
     derived.value = 2
 }
 
-/* @@? 27:17 Error Semantic error ESE0293: Property value is not visible here. */
-/* @@? 31:13 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
+/* @@? 27:17 Error Semantic error ESE0293: Property 'value' is not accessible here. */
+/* @@? 31:13 Error Semantic error ESE0209: Cannot assign to a readonly property. */

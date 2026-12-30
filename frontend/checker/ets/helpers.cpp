@@ -197,7 +197,7 @@ bool Checker::IsVariableExtensionAccessor(const varbinder::Variable *var)
 static void LogUnresolvedReferenceError(Checker *checker, ir::Identifier *const ident)
 {
     if (!ident->IsErrorPlaceHolder()) {
-        checker->LogError(diagnostic::UNRESOLVED_REF, {ident->Name()}, ident->Start());
+        checker->LogError(diagnostic::UNRESOLVED_REFERENCE, {ident->Name()}, ident->Start());
     }
 }
 
@@ -222,11 +222,11 @@ void Checker::WrongContextErrorClassifyByType(ir::Identifier *ident)
          varbinder::VariableFlags::ANNOTATIONUSAGE | varbinder::VariableFlags::TYPE_ALIAS |
          varbinder::VariableFlags::TYPE))) {
         case varbinder::VariableFlags::CLASS:
-            ThrowErrorWithSpecificCategoryName(this, diagnostic::NOT_AS_OBJECT, "Class", ident);
+            ThrowErrorWithSpecificCategoryName(this, diagnostic::NON_VALUE_DECLARATION, "class", ident);
             return;
 
         case varbinder::VariableFlags::NAMESPACE:
-            ThrowErrorWithSpecificCategoryName(this, diagnostic::NOT_AS_OBJECT, "Namespace", ident);
+            ThrowErrorWithSpecificCategoryName(this, diagnostic::NON_VALUE_DECLARATION, "namespace", ident);
             return;
 
         case varbinder::VariableFlags::METHOD:
@@ -254,22 +254,17 @@ void Checker::WrongContextErrorClassifyByType(ir::Identifier *ident)
             break;
 
         default:
-            ThrowErrorWithSpecificCategoryName(this, diagnostic::ID_WRONG_CTX, ident->Name().Mutf8(), ident);
+            ThrowErrorWithSpecificCategoryName(this, diagnostic::INVALID_IDENTIFIER_USE, ident->Name().Mutf8(), ident);
             return;
     }
     ident->SetTsType(GlobalTypeError());
-    LogError(diagnostic::ID_IN_WRONG_CTX, {identCategoryName.c_str(), ident->Name()}, ident->Start());
+    LogError(diagnostic::INVALID_NAMED_DECLARATION_USE, {identCategoryName.c_str(), ident->Name()}, ident->Start());
 }
 
 static void NotResolvedError(Checker *checker, ir::Identifier *const ident, const varbinder::Variable *classVar,
                              const ObjectType *classType)
 {
     if (classVar == nullptr || (classVar->TsType() != nullptr && classVar->TsType()->IsTypeError())) {
-        if (ident->Name() == compiler::Signatures::DELETE) {
-            checker->LogError(diagnostic::TYPES_CANNOT_BE_MODIFIED_AT_RUNTIME, {ident->Name()}, ident->Start());
-            return;
-        }
-
         LogUnresolvedReferenceError(checker, ident);
         return;
     }
@@ -277,14 +272,14 @@ static void NotResolvedError(Checker *checker, ir::Identifier *const ident, cons
     if (checker->IsVariableStatic(classVar)) {
         const auto *declaringType =
             classVar->IsLocalVariable() ? GetStaticPropertyDeclType(classVar->AsLocalVariable()) : nullptr;
-        checker->LogError(diagnostic::STATIC_PROP_INVALID_CTX,
+        checker->LogError(diagnostic::STATIC_MEMBER_THROUGH_INSTANCE,
                           {ident->Name(), declaringType != nullptr ? declaringType : classType}, ident->Start());
     } else {
         if (util::Helpers::IsStaticMemberUse(ident)) {
             LogUnresolvedReferenceError(checker, ident);
             return;
         }
-        checker->LogError(diagnostic::PROP_ACCESS_WITHOUT_THIS, {ident->Name()}, ident->Start());
+        checker->LogError(diagnostic::PROPERTY_REQUIRES_THIS, {ident->Name()}, ident->Start());
     }
 }
 
@@ -295,7 +290,7 @@ static void ExtraCheckForResolvedError(Checker *checker, ir::Identifier *const i
     auto *parentClass = checker->FindAncestorGivenByType(ident, ir::AstNodeType::CLASS_DEFINITION);
     if (class_type != nullptr && parentClass != nullptr && parentClass->AsClassDefinition()->IsLocal() &&
         parentClass != class_type->GetDeclNode()) {
-        checker->LogError(diagnostic::PROPERTY_CAPTURE,
+        checker->LogError(diagnostic::ENCLOSING_PROPERTY_CAPTURE,
                           {ident->Name(), class_type->Name(), parentClass->AsClassDefinition()->Ident()->Name()},
                           ident->Start());
     }
@@ -383,7 +378,7 @@ static Type *GetIdentifierReferenceType(Checker *checker, ir::Identifier *ident,
     if ((flags & PropertySearchFlags::IS_GETTER) != 0) {
         getter = ResolveOrdinaryGetter(checker, method, ident->Start());
         if (getter == nullptr && !HasOrdinaryAccessor(method, AccessorKind::GETTER)) {
-            checker->LogError(diagnostic::READ_FROM_WRITEONLY_PROP, {}, ident->Start());
+            checker->LogError(diagnostic::READ_WITHOUT_GETTER, {}, ident->Start());
         }
     }
     if (getter != nullptr) {
@@ -393,12 +388,12 @@ static Type *GetIdentifierReferenceType(Checker *checker, ir::Identifier *ident,
         auto *use = extracted == nullptr ? ident->Parent()->AsExpression() : ident;
         setter = ResolveOrdinarySetter(checker, method, GetStoreOperand(ident, extracted), use);
         if (setter == nullptr && !HasOrdinaryAccessor(method, AccessorKind::SETTER)) {
-            checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, ident->Start());
+            checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROPERTY, {}, ident->Start());
         }
     }
     if (getter != nullptr && setter != nullptr && setter->Params().size() == 1U &&
         !checker->Relation()->IsAssignableTo(getter->ReturnType(), setter->Params()[0]->TsType())) {
-        checker->LogError(diagnostic::INVALID_ASSIGNMNENT_2,
+        checker->LogError(diagnostic::GETTER_SETTER_TYPE_MISMATCH,
                           {getter->ReturnType(), setter->Params()[0]->TsType()}, ident->Start());
     }
     ident->SetAccessors(checker->Allocator()->New<AccessorResolution>(getter, setter));
@@ -556,7 +551,7 @@ static checker::Type *PreferredObjectTypeFromAnnotation(checker::Type *annotatio
 bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression *init, checker::Type *annotationType)
 {
     if (init->IsMemberExpression() && init->AsMemberExpression()->Object()->IsObjectExpression()) {
-        LogError(diagnostic::MEMBER_OF_OBJECT_LIT, {}, expr->Start());
+        LogError(diagnostic::MEMBER_ACCESS_ON_OBJECT_LITERAL, {}, expr->Start());
     }
 
     if (annotationType != nullptr && annotationType->IsTypeError()) {
@@ -602,14 +597,14 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
                         checker::Type *annotationType, varbinder::Variable *const bindingVar)
 {
     if (init->IsTypeReference()) {
-        LogError(diagnostic::INVALID_TYPE_AS_VALUE, {init->AsTypeReference()->BaseName()->Name()}, init->Start());
+        LogError(diagnostic::TYPE_NAME_AS_VALUE, {init->AsTypeReference()->BaseName()->Name()}, init->Start());
     }
     if (typeAnnotation == nullptr) {
         if (init->IsObjectExpression()) {
             auto name = ident->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
                             ? util::StringView("the default export")
                             : ident->Name();
-            LogError(diagnostic::CANNOT_INFER_OBJ_LIT, {name}, ident->Start());
+            LogError(diagnostic::UNTYPED_OBJECT_LITERAL_INITIALIZER, {name}, ident->Start());
             return false;
         } else if (init->IsArrowFunctionExpression()) {
             // NOTE: when there is lambda expression which is not fully annotated, there should be no CTE
@@ -644,7 +639,8 @@ static void CheckEnumType(Checker *checker, ir::Expression *init, checker::Type 
 {
     if (initType->IsObjectType() && initType->AsObjectType()->HasObjectFlag(ObjectFlags::ENUM) &&
         !init->IsMemberExpression()) {
-        checker->LogError(diagnostic::TYPE_MISMATCH_ENUM, {initType->AsObjectType()->Name(), varName}, init->Start());
+        checker->LogError(diagnostic::INVALID_ENUM_INITIALIZER_TYPE, {initType->AsObjectType()->Name(), varName},
+                          init->Start());
     }
 }
 
@@ -698,7 +694,7 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
     if (annotationType != nullptr) {
         if (typeAnnotation != nullptr) {
             const AssignmentContext context(Relation(), init, initType, annotationType, init->Start(),
-                                            {{diagnostic::INVALID_ASSIGNMNENT, {initType, annotationType}}});
+                                            {{diagnostic::ASSIGNMENT_TYPE_MISMATCH, {initType, annotationType}}});
             if (!context.IsAssignable()) {
                 return GlobalTypeError();
             }
@@ -740,19 +736,18 @@ void Checker::SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpressi
     Expect(base, type);
 }
 
-static bool CheckMinimumTypeArgsPresent(Checker *checker, const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                        const ir::TSTypeParameterInstantiation *typeParams)
+static bool CheckAliasArgumentCount(Checker *checker, const ir::TSTypeAliasDeclaration *alias,
+                                    const ir::TSTypeParameterInstantiation *arguments)
 {
-    size_t minNumberOfTypeParams =
-        std::count_if(typeAliasNode->TypeParams()->Params().begin(), typeAliasNode->TypeParams()->Params().end(),
-                      [](const ir::TSTypeParameter *param) { return param->DefaultType() == nullptr; });
-    if (minNumberOfTypeParams > typeParams->Params().size() ||
-        typeParams->Params().size() > typeAliasNode->TypeParams()->Params().size()) {
-        checker->LogError(diagnostic::EXPECTED_TYPE_ARGUMENTS, {minNumberOfTypeParams, typeParams->Params().size()},
-                          typeParams->Start());
+    auto const &parameters = alias->TypeParams()->Params();
+    size_t const required = std::count_if(parameters.begin(), parameters.end(),
+                                          [](auto *param) { return param->DefaultType() == nullptr; });
+    auto const count = arguments->Params().size();
+    if (count >= required && count <= parameters.size()) {
         return true;
     }
-
+    checker->LogError(diagnostic::TYPE_ALIAS_ARGUMENT_COUNT_MISMATCH,
+                      {util::TypeArgumentCount(required, parameters.size()), count}, arguments->Start());
     return false;
 }
 
@@ -776,13 +771,13 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
                                                  return param->DefaultType() == nullptr;
                                              }) == params.end();
         if (!isAllTypeParamsHasDefaultType) {
-            LogError(diagnostic::GENERIC_ALIAS_WITHOUT_PARAMS, {}, name->Start());
+            LogError(diagnostic::MISSING_ALIAS_TYPE_ARGUMENTS, {}, name->Start());
             return GlobalTypeError();
         }
     }
 
     if (typeParams != nullptr && typeAliasNode->TypeParams() == nullptr) {
-        LogError(diagnostic::NON_GENERIC_ALIAS_WITH_PARAMS, {}, typeParams->Start());
+        LogError(diagnostic::TYPE_ARGUMENTS_ON_NONGENERIC_ALIAS, {}, typeParams->Start());
         return GlobalTypeError();
     }
 
@@ -794,7 +789,7 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
         for (auto *const origTypeParam : typeParams->Params()) {
             Analyzer().CheckNode(origTypeParam);
         }
-        if (CheckMinimumTypeArgsPresent(this, typeAliasNode, typeParams)) {
+        if (!CheckAliasArgumentCount(this, typeAliasNode, typeParams)) {
             return GlobalTypeError();
         }
     }
@@ -810,7 +805,7 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
         auto *typeAliasType = typeAliasTypeName->Variable()->TsType();
         if (typeAliasType->IsTypeParameter()) {
             ir::TypeNode *typeNode = ResolveTypeNodeForTypeArg(typeAliasNode, typeParams, idx);
-            checker::TypeStackElement tse(this, typeNode, {{diagnostic::TYPE_PARAM_CIRCULAR_DEFAULT_TYPE}},
+            checker::TypeStackElement tse(this, typeNode, {{diagnostic::CYCLIC_TYPE_PARAMETER_DEFAULT}},
                                           typeNode->Start());
             Type *paramType = nullptr;
             if (tse.HasTypeError()) {
@@ -836,7 +831,7 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
 
 Type *Checker::GetReferencedTypeFromBase([[maybe_unused]] Type *baseType, [[maybe_unused]] ir::Expression *name)
 {
-    return TypeError(name, diagnostic::INVALID_TYPE_REF, name->Start());
+    return TypeError(name, diagnostic::INVALID_TYPE_REFERENCE, name->Start());
 }
 
 Type *Checker::GetReferencedTypeBase(ir::Expression *name)
@@ -890,7 +885,8 @@ static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *r
             auto const *owner = parameter->Parent()->Parent();
             if ((owner->IsClassDefinition() || owner->IsTSInterfaceDeclaration()) &&
                 util::Helpers::IsStaticMemberUse(name)) {
-                checker->LogError(diagnostic::STATIC_REF_TO_NONSTATIC, {refVar->Name()}, name->Start());
+                checker->LogError(diagnostic::ENCLOSING_TYPE_PARAMETER_IN_STATIC_MEMBER, {refVar->Name()},
+                                  name->Start());
                 return checker->GlobalTypeError();
             }
             return refVar->TsType();
@@ -1026,7 +1022,7 @@ static bool CheckReturnTypeOfIteratorMethod(Checker *checker, Signature const *s
         return true;
     }
     if (reportDiagnostics) {
-        checker->LogError(diagnostic::ITERATOR_DOESNT_RETURN_ITERABLE, {}, position);
+        checker->LogError(diagnostic::INVALID_ITERATOR_RETURN_TYPE, {}, position);
     }
     return false;
 }
@@ -1037,14 +1033,14 @@ static Signature const *GetIteratorMethodSignature(Checker *checker, Type *metho
     auto *const methodFunctionType = methodType->AsMethodType();
     if (methodFunctionType == nullptr) {
         if (reportDiagnostics) {
-            checker->LogError(diagnostic::MISSING_ITERATOR_METHOD_WITH_SIG, {}, position);
+            checker->LogError(diagnostic::ITERATOR_SIGNATURE_MISMATCH, {}, position);
         }
         return nullptr;
     }
 
     auto *const signature = FindZeroArgSignature(methodFunctionType, owner);
     if (signature == nullptr && reportDiagnostics) {
-        checker->LogError(diagnostic::MISSING_ITERATOR_METHOD_WITH_SIG, {}, position);
+        checker->LogError(diagnostic::ITERATOR_SIGNATURE_MISMATCH, {}, position);
     }
     return signature;
 }
@@ -1055,7 +1051,7 @@ static IteratorProtocol ResolveIteratorNext(Checker *checker, Type *returnType, 
 {
     if (returnType == nullptr || !returnType->IsObjectType()) {
         if (reportDiagnostics) {
-            checker->LogError(diagnostic::ITERATOR_DOESNT_RETURN_ITERABLE, {}, position);
+            checker->LogError(diagnostic::INVALID_ITERATOR_RETURN_TYPE, {}, position);
         }
         return {checker->GlobalTypeError()};
     }
@@ -1108,7 +1104,7 @@ IteratorProtocol Checker::ResolveIterator(ObjectType *sourceType, const ir::Expr
         auto const &callSignatures = functionType->CallSignatures();
         if (callSignatures.empty() || callSignatures[0] == nullptr || callSignatures[0]->Owner() == nullptr) {
             if (reportDiagnostics) {
-                LogError(diagnostic::MISSING_ITERATOR_METHOD_WITH_SIG, {}, position);
+                LogError(diagnostic::ITERATOR_SIGNATURE_MISMATCH, {}, position);
             }
             return {GlobalTypeError()};
         }
@@ -1118,7 +1114,7 @@ IteratorProtocol Checker::ResolveIterator(ObjectType *sourceType, const ir::Expr
     auto *const methodType = GetTypeOfVariable(method);
     if (methodType == nullptr || !methodType->IsMethodType()) {
         if (reportDiagnostics) {
-            LogError(diagnostic::MISSING_ITERATOR_METHOD_WITH_SIG, {}, position);
+            LogError(diagnostic::ITERATOR_SIGNATURE_MISMATCH, {}, position);
         }
         return {GlobalTypeError()};
     }
@@ -1131,7 +1127,8 @@ IteratorProtocol Checker::ResolveIterator(ObjectType *sourceType, const ir::Expr
     ES2PANDA_ASSERT(signature->Function() != nullptr);
     if (IsClassStaticMethod(sourceType, signature)) {
         if (reportDiagnostics) {
-            LogError(diagnostic::PROP_IS_STATIC, {compiler::Signatures::ITERATOR_METHOD, sourceType->Name()}, position);
+            LogError(diagnostic::STATIC_MEMBER_AS_INSTANCE, {compiler::Signatures::ITERATOR_METHOD, sourceType->Name()},
+                     position);
         }
         return {GlobalTypeError()};
     }
@@ -1308,7 +1305,7 @@ static bool CheckFunctionContainsClashingSignature(Checker *checker, const check
             checker::TypePrinter::Print(signature, ss, true);
             auto sigStr2 = ss.str();
             checker->LogError(
-                diagnostic::FUNCTION_REDECLERATION,
+                diagnostic::CONFLICTING_FUNCTION_SIGNATURES,
                 {it->Function()->Id()->Name(), sigStr1.c_str(), signature->Function()->Id()->Name(), sigStr2.c_str()},
                 signature->Function()->ReturnTypeAnnotation()->Start());
             return false;
@@ -1430,7 +1427,7 @@ bool Checker::CheckNumberOfTypeArguments(ObjectType *const type, ir::TSTypeParam
     auto const &typeParams = type->TypeArguments();
     if (typeParams.empty()) {
         if (typeArgs != nullptr) {
-            LogError(diagnostic::NOT_GENERIC, {type}, pos);
+            LogError(diagnostic::NON_GENERIC_TYPE, {type}, pos);
             return false;
         }
         return true;
@@ -1440,14 +1437,14 @@ bool Checker::CheckNumberOfTypeArguments(ObjectType *const type, ir::TSTypeParam
         return param->IsTypeParameter() && param->AsTypeParameter()->GetDefaultType() == nullptr;
     });
     if (typeArgs == nullptr && minimumTypeArgs > 0) {
-        LogError(diagnostic::GENERIC_WITHOUT_TYPE_PARAMS, {type}, pos);
+        LogError(diagnostic::MISSING_TYPE_ARGUMENTS, {type}, pos);
         return false;
     }
 
     if (typeArgs != nullptr &&
         ((minimumTypeArgs > typeArgs->Params().size()) || (typeParams.size() < typeArgs->Params().size()))) {
-        LogError(diagnostic::GENERIC_TYPE_PARAM_COUNT_MISMATCH, {type, minimumTypeArgs, typeArgs->Params().size()},
-                 pos);
+        LogError(diagnostic::TYPE_ARGUMENT_COUNT_MISMATCH,
+                 {util::TypeArgumentCount(minimumTypeArgs, typeParams.size()), type, typeArgs->Params().size()}, pos);
         return false;
     }
     return true;
@@ -1520,13 +1517,13 @@ static void CheckParameterVariance(Checker *checker, ObjectType const *owner, Ty
         return;
     }
     if (variance == Variance::INVARIANT) {
-        checker->LogError(diagnostic::VARIANT_PARAM_IN_INVARIANT_POSITION,
+        checker->LogError(diagnostic::VARIANT_PARAMETER_IN_INVARIANT_POSITION,
                           {declaration->Name()->Name(), declaredVariance == Variance::OUT ? "out" : "in"},
                           source->Start());
     } else if (variance == Variance::OUT) {
-        checker->LogError(diagnostic::VARIANCE_TPARAM_IN_OUT, {declaration->Name()->Name()}, source->Start());
+        checker->LogError(diagnostic::IN_PARAMETER_IN_OUTPUT_POSITION, {declaration->Name()->Name()}, source->Start());
     } else {
-        checker->LogError(diagnostic::VARIANCE_TPARAM_OUT_IN, {declaration->Name()->Name()}, source->Start());
+        checker->LogError(diagnostic::OUT_PARAMETER_IN_INPUT_POSITION, {declaration->Name()->Name()}, source->Start());
     }
 }
 

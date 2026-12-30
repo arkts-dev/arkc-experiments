@@ -31,5 +31,5 @@ for (let value = 40 /* @@ label2 */of iterable2) {
 }
 
 
-/* @@@ label1 Error Syntax error ESY0168: for-of loop variable declaration may not have an initializer. */
-/* @@@ label2 Error Syntax error ESY0168: for-of loop variable declaration may not have an initializer. */
+/* @@@ label1 Error Syntax error ESY0168: A 'for...of' loop variable cannot have an initializer. */
+/* @@@ label2 Error Syntax error ESY0168: A 'for...of' loop variable cannot have an initializer. */

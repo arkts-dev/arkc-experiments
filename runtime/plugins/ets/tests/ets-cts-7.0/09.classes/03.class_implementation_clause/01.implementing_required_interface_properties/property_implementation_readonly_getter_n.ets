@@ -20,8 +20,8 @@ assert: >-
     in the form of a readonly field causes a compile-time error
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0337: Cannot implement interface Style: property 'color' must have a setter, but the implementation is readonly
-    Semantic error ESE0337: Cannot implement interface Style: property 'writable' must have a setter, but the implementation is readonly
+    Semantic error ESE0337: Interface 'Style' requires a setter for property 'color'. The implementation is readonly.
+    Semantic error ESE0337: Interface 'Style' requires a setter for property 'writable'. The implementation is readonly.
 ---*/
 
 interface Style {

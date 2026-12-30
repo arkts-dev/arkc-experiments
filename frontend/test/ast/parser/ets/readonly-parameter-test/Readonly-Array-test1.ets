@@ -20,4 +20,4 @@ function foo(x : readonly Array<int>)
     x1 = /* @@ label */x
 }
 
-/* @@@ label Error Semantic error ESE0318: Type 'readonly Array<Int>' cannot be assigned to type 'Array<Int>' */
+/* @@@ label Error Semantic error ESE0318: Type 'readonly Array<Int>' is not assignable to type 'Array<Int>'. */

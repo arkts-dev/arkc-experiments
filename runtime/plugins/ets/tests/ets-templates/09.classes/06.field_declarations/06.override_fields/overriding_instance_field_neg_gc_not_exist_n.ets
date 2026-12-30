@@ -17,7 +17,7 @@ limitations under the License.
 desc: >-
     Field marked with the modifier override does not override a field from a superclass.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE49702: The 'override' modifier is invalid here because the base class 'Base' does not declare this member."
+expected_out: "Semantic error ESE49702: The base class 'Base' has no corresponding field to override."
 ---*/
 
 class Base<T> {

@@ -33,6 +33,6 @@ interface TestInterface {
     @anno
     interfaceProperty: number;
 }
-/* @@? 16:78 Error Semantic error ESE263981: Annotation target 'NAMESPACE' is duplicated. */
-/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on VARIABLE. It is only allowed on: NAMESPACE, INTERFACE. */
-/* @@? 33:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_PROPERTY. It is only allowed on: NAMESPACE, INTERFACE. */
+/* @@? 16:78 Error Semantic error ESE263981: Duplicate annotation target 'NAMESPACE'. */
+/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'VARIABLE'. Allowed targets are NAMESPACE, INTERFACE. */
+/* @@? 33:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are NAMESPACE, INTERFACE. */

@@ -20,4 +20,4 @@ function bar(): int {
 }
 
 
-/* @@@ label Error Semantic error ESE293854: Cannot find name 'foo' to export. */
+/* @@@ label Error Semantic error ESE293854: Cannot export an unknown name 'foo'. */

@@ -22,4 +22,4 @@ class B extends /* @@ label */A {
 }
 
 
-/* @@@ label Error Semantic error ESE0216: Class B cannot extend class A because the overriding declaration type for method name is not compatible with the declaration type required by the base class. */
+/* @@@ label Error Semantic error ESE0216: Class 'B' cannot extend 'A' because method 'name' has an incompatible type. */

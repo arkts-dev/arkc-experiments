@@ -22,7 +22,7 @@ assert: >-
     to have abstract methods.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0190: A is not abstract and does not override abstract method foo(): Int in C
+    Semantic error ESE0190: 'A' must implement abstract method 'foo(): Int' from 'C'.
 ---*/
 
 final class A implements C {

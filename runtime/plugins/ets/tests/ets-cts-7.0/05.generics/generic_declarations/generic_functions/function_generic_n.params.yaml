@@ -22,7 +22,7 @@ cases_n:
     logic: |-
       let result = processType<number>(2);
     stdout: |-
-      "Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String."
+      "Semantic error ESE0108: These operands cannot be added."
   #1
   - desc: Tests that when the generic is int of number type, not supporting - operation.
     decl: |-
@@ -33,7 +33,7 @@ cases_n:
     logic: |-
       let result = processType<number>(2);
     stdout: |-
-      "Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String."
+      "Semantic error ESE0108: These operands cannot be added."
   #2
   - desc: Tests that when the generic is int of number type, not supporting * operation.
     decl: |-
@@ -44,7 +44,7 @@ cases_n:
     logic: |-
       let result = processType<number>(2);
     stdout: |-
-      "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+      "Semantic error ESE0107: This operator requires numeric operands."
   #3
   - desc: Tests that when the generic is int of number type, not supporting / operation.
     decl: |-
@@ -55,7 +55,7 @@ cases_n:
     logic: |-
       let result = processType<number>(2);
     stdout: |-
-      "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+      "Semantic error ESE0107: This operator requires numeric operands."
   #4
   - desc: Tests that when the generic is int of number type, not supporting % operation.
     decl: |-
@@ -66,4 +66,4 @@ cases_n:
     logic: |-
       let result = processType<number>(2);
     stdout: |-
-      "Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type."
+      "Semantic error ESE0107: This operator requires numeric operands."

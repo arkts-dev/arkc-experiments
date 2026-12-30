@@ -17,13 +17,13 @@ cases:
     - logic: "let a = new string[-1]((inx: int) => 'a')"
 
     - logic: let a = new int[Long.MIN_VALUE](0)
-      expected_out: "Semantic error ESE0046: Type 'Long' is not compatible with type 'Int' at index 1"
+      expected_out: "Semantic error ESE0046: Array length has type 'Long'. Expected 'Int'."
 
     - logic: let a = new int[Long.MAX_VALUE](0)
-      expected_out: "Semantic error ESE0046: Type 'Long' is not compatible with type 'Int' at index 1"
+      expected_out: "Semantic error ESE0046: Array length has type 'Long'. Expected 'Int'."
 
     - logic: let a = new number[30.0](0.0)
-      expected_out: "Semantic error ESE0046: Type 'Double' is not compatible with type 'Int' at index 1"
+      expected_out: "Semantic error ESE0046: Array length has type 'Double'. Expected 'Int'."
 
     - logic: "let a = new string[1][1](('str')"
       expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
@@ -40,4 +40,4 @@ cases:
         enum Color: float { Red = 1f, Green= 2f, Blue=3f }
       logic: |-
         let v: Color[] = new Color[Color.Green](Color.Blue)
-      expected_out: "Semantic error ESE0046: Type 'Color' is not compatible with type 'Int' at index 1"
+      expected_out: "Semantic error ESE0046: Array length has type 'Color'. Expected 'Int'."

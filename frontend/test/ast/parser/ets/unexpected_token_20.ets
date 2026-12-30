@@ -16,4 +16,4 @@
 try {} catch /* @@ label */e) {} finally {}
 
 
-/* @@@ label Error Syntax error ESY0230: Expected '(', got 'identification literal'. */
+/* @@@ label Error Syntax error ESY0230: Expected '(', got 'identifier'. */

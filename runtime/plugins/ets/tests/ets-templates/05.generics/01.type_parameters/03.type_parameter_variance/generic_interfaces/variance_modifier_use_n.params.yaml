@@ -15,25 +15,25 @@
 cases:
   - case: { param: "",        expression: "f(p: in int): int"     }
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   - case: { param: "",        expression: "f(p: int): out int"    }
     stdout: |-
       "Semantic error ESE0371: Cannot find type 'out'."
   - case: { param: "",        expression: "f(p: in int): out int" }
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   - case: { param: "<T>",     expression: "f(p: in T): T"         }
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   - case: { param: "<T>",     expression: "f(p: T): out T"        }
     stdout: |-
       "Semantic error ESE0371: Cannot find type 'out'."
   - case: { param: "<T>",     expression: "f(p: in T): out T"     }
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   - case: { param: "<in T>",  expression: "f(p: in T): void"      }
     stdout: |-
-      "Syntax error ESY0138: Invalid Type."
+      "Syntax error ESY0138: Expected a type."
   - case: { param: "<out T>", expression: "f(): out T"            }
     stdout: |-
       "Semantic error ESE0371: Cannot find type 'out'."

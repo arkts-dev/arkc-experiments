@@ -25,6 +25,6 @@ new A().field += 1;
 ++new A().field;
 
 
-/* @@? 23:9 Error Semantic error ESE0211: Cannot read from this property because it is writeonly. */
-/* @@? 24:9 Error Semantic error ESE0211: Cannot read from this property because it is writeonly. */
-/* @@? 25:11 Error Semantic error ESE0211: Cannot read from this property because it is writeonly. */
+/* @@? 23:9 Error Semantic error ESE0211: This property has no getter. */
+/* @@? 24:9 Error Semantic error ESE0211: This property has no getter. */
+/* @@? 25:11 Error Semantic error ESE0211: This property has no getter. */

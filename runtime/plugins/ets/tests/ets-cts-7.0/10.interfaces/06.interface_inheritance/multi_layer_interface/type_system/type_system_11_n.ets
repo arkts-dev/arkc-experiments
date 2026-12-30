@@ -17,7 +17,7 @@
 desc: Use generic interfaces and class implementations to verify the correctness of the type system.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0319: Type 'Int' is not compatible with type 'String' at property 'value'
+    Semantic error ESE0319: Type 'Int' is not assignable to type 'String' for property 'value'.
 ---*/
 
 interface BBox<T> {

@@ -24,7 +24,7 @@ desc: >-
         • Override a private method of a superclass;
 
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0141: 'Derived.public_foo' returns 'String', incompatible with the base method 'Base.public_foo' returning 'undefined'."
+expected_out: "Semantic error ESE0141: 'Derived.public_foo' returns 'String'. Base method 'Base.public_foo' requires a return type compatible with 'undefined'."
 ---*/
 
 let res: number = 0;

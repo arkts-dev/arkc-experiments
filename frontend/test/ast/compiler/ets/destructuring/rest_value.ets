@@ -29,5 +29,5 @@ function main() {
   test_tuple_rest();
 }
 
-/* @@? 18:9 Error Syntax error ESY165518: Rest is not supported in destructuring. */
-/* @@? 24:10 Error Syntax error ESY165518: Rest is not supported in destructuring. */
+/* @@? 18:9 Error Syntax error ESY165518: ArkTS does not support rest elements in destructuring. */
+/* @@? 24:10 Error Syntax error ESY165518: ArkTS does not support rest elements in destructuring. */

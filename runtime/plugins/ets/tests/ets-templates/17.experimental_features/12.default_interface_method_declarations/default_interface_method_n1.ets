@@ -16,7 +16,7 @@
 /*---
 desc: A default method in an interface body may explicitly be declared private.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0139: Signature getHorsePower(rpm: Int, torque: Int): Int is not visible here."
+expected_out: "Semantic error ESE0139: Signature 'getHorsePower(rpm: Int, torque: Int): Int' is not accessible here."
 ---*/
 
 interface Vehicle {

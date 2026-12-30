@@ -19,7 +19,7 @@ desc: >-
     of the getter must be the same. Otherwise, a compile-time error occurs
     as described in Implementing Required Interface Properties.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0319: Type 'Int' is not compatible with type 'String' at property 't'"
+expected_out: "Semantic error ESE0319: Type 'Int' is not assignable to type 'String' for property 't'."
 ---*/
 
 interface I {

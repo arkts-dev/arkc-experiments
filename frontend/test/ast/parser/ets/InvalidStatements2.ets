@@ -51,13 +51,13 @@ function g(x: int): int {
 
 
 
-/* @@? 16:1 Error Semantic error ESE0364: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 20:1 Error Semantic error ESE0364: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 20:27 Error Semantic error ESE0177: struct B is not extensible. */
-/* @@? 30:17 Error Syntax error ESY0214: Label already declared. */
-/* @@? 40:1 Error Syntax error ESY0163: return keyword should be used in function body. */
-/* @@? 43:12 Error Syntax error ESY0230: Expected '(', got 'identification literal'. */
+/* @@? 16:1 Error Semantic error ESE0364: A 'struct' declaration requires a UI compiler plugin. */
+/* @@? 20:1 Error Semantic error ESE0364: A 'struct' declaration requires a UI compiler plugin. */
+/* @@? 20:27 Error Semantic error ESE0177: Cannot extend struct 'B'. */
+/* @@? 30:17 Error Syntax error ESY0214: This label is already declared. */
+/* @@? 40:1 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
+/* @@? 43:12 Error Syntax error ESY0230: Expected '(', got 'identifier'. */
 /* @@? 44:9 Error Syntax error ESY0230: Expected '{', got 'case'. */
 /* @@? 46:15 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 46:17 Error Syntax error ESY0227: Unexpected token 'return'. */
-/* @@? 48:9 Error Syntax error ESY0171: Multiple default clauses. */
+/* @@? 48:9 Error Syntax error ESY0171: A switch cannot have more than one default clause. */

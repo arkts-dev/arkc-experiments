@@ -33,8 +33,8 @@ class ColorClass extends Color { }
 
 class MyArray2 extends FixedArray<number> { }
 
-/* @@? 17:23 Error Semantic error ESE0176: The super type of 'MyClass' class is not extensible. */
-/* @@? 20:23 Error Semantic error ESE0176: The super type of 'Handler' class is not extensible. */
-/* @@? 26:19 Error Semantic error ESE0176: The super type of 'Dog' class is not extensible. */
-/* @@? 32:26 Error Semantic error ESE0176: The super type of 'ColorClass' class is not extensible. */
-/* @@? 34:24 Error Semantic error ESE0176: The super type of 'MyArray2' class is not extensible. */
+/* @@? 17:23 Error Semantic error ESE0176: The base type of 'MyClass' cannot be extended. */
+/* @@? 20:23 Error Semantic error ESE0176: The base type of 'Handler' cannot be extended. */
+/* @@? 26:19 Error Semantic error ESE0176: The base type of 'Dog' cannot be extended. */
+/* @@? 32:26 Error Semantic error ESE0176: The base type of 'ColorClass' cannot be extended. */
+/* @@? 34:24 Error Semantic error ESE0176: The base type of 'MyArray2' cannot be extended. */

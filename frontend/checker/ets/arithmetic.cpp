@@ -57,7 +57,7 @@ enum class NumericOperatorKind { MULTIPLICATIVE, EXPONENTIATION, ADDITIVE, SHIFT
 
 static Type *InvalidOperands(Checker *checker, BinaryOperatorContext const &op)
 {
-    checker->LogError(diagnostic::BINOP_INVALID_TYPE, {TokenToString(op.operationType), op.leftType, op.rightType},
+    checker->LogError(diagnostic::INVALID_BINARY_OPERANDS, {TokenToString(op.operationType), op.leftType, op.rightType},
                       op.pos);
     return checker->GlobalTypeError();
 }
@@ -148,7 +148,7 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
         promotedType = numeric ? EffectiveTypeOfNumericOp(checker, left, right) : nullptr;
     }
     if (!numeric) {
-        checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
+        checker->LogError(diagnostic::NON_NUMERIC_OPERANDS, {}, op.pos);
         return checker->GlobalTypeError();
     }
     return checker->GetBitwiseOperandType(promotedType);
@@ -169,7 +169,7 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext const 
     if (kind == NumericOperatorKind::ADDITIVE && (op.leftType->IsStringType() || op.rightType->IsStringType())) {
         if (op.operationType == lexer::TokenType::PUNCTUATOR_MINUS ||
             op.operationType == lexer::TokenType::PUNCTUATOR_MINUS_EQUAL) {
-            checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
+            checker->LogError(diagnostic::NON_NUMERIC_OPERANDS, {}, op.pos);
             return checker->GlobalTypeError();
         }
         return checker->GlobalBuiltinStringType();
@@ -194,13 +194,13 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext const 
                 op.rightType->IsStringEnumType()) {
                 return checker->GlobalBuiltinStringType();
             }
-            checker->LogError(diagnostic::BINOP_NONARITHMETIC_TYPE, {}, op.pos);
+            checker->LogError(diagnostic::INVALID_ADDITIVE_OPERANDS, {}, op.pos);
             break;
         case NumericOperatorKind::MULTIPLICATIVE:
-            checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
+            checker->LogError(diagnostic::NON_NUMERIC_OPERANDS, {}, op.pos);
             break;
         case NumericOperatorKind::EXPONENTIATION:
-            checker->LogError(diagnostic::EXPONENTIATION_TYPE_LIMITATION, {}, op.pos);
+            checker->LogError(diagnostic::INVALID_EXPONENTIATION_OPERANDS, {}, op.pos);
             break;
         default:
             ES2PANDA_UNREACHABLE();
@@ -326,7 +326,7 @@ static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, Type *leftTy
     ERROR_TYPE_CHECK(checker, leftType, return checker->GlobalTypeError());
 
     if (leftType->IsPrimitiveType()) {
-        checker->LogError(diagnostic::COALESCE_NOT_REF, {}, pos);
+        checker->LogError(diagnostic::NON_REFERENCE_COALESCING_OPERAND, {}, pos);
     }
 
     if (alwaysLeft) {
@@ -412,7 +412,7 @@ static std::tuple<Type *, Type *> CheckEagerOperator(Checker *checker, Operator 
     ES2PANDA_ASSERT(op != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     if ((op == lexer::TokenType::PUNCTUATOR_EXPONENTIATION ||
          op == lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL) && IsNegativeBigIntLiteralExpression(right)) {
-        checker->LogError(diagnostic::EXPONENTIATION_BIGINT_NEGATIVE_EXPONENT, {}, right->Start());
+        checker->LogError(diagnostic::NEGATIVE_BIGINT_EXPONENT, {}, right->Start());
         return {checker->GlobalTypeError(), checker->GlobalTypeError()};
     }
     return CheckArithmeticOperations(checker,

@@ -20,5 +20,5 @@ flags: []
     type Point = { x: number; y: number };
     type AxeX = Point['x'];
 
-/* @@? 20:18 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@? 21:22 Error Syntax error ESY49888: Indexed access types are not supported. */
+/* @@? 20:18 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@? 21:22 Error Syntax error ESY49888: ArkTS does not support indexed access types. */

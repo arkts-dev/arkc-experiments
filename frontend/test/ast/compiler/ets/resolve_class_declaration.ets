@@ -18,7 +18,7 @@ interface I {
     return;
 }
 
-/* @@? 17:20 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 17:30 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 18:5 Error Syntax error ESY0224: Identifier expected, got 'return'. */
-/* @@? 18:11 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 17:20 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 17:30 Error Syntax error ESY0228: Expected ','. */
+/* @@? 18:5 Error Syntax error ESY0224: Expected an identifier, got 'return'. */
+/* @@? 18:11 Error Syntax error ESY0122: Expected a member name. */

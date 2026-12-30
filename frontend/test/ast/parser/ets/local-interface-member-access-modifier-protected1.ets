@@ -22,5 +22,5 @@ function foo()
 }
 
 
-/* @@@ label1 Error Syntax error ESY0040: Illegal start of INTERFACE expression. */
-/* @@@ label2 Error Syntax error ESY0224: Identifier expected, got 'protected'. */
+/* @@@ label1 Error Syntax error ESY0040: Interface declarations are not allowed here. */
+/* @@@ label2 Error Syntax error ESY0224: Expected an identifier, got 'protected'. */

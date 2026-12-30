@@ -18,7 +18,7 @@ desc: >-
     Simple names that refer to top-level constants are not constant expressions in array
     annotation arguments.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0012: Invalid value for annotation field, expected a constant literal."
+expected_out: "Semantic error ESE0012: An annotation value must be a compile-time constant."
 ---*/
 
 const text: string = 'a'

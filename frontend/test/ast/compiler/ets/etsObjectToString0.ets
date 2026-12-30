@@ -21,4 +21,4 @@ function test(): int{
 }
 
 
-/* @@@ label Error Semantic error ESE0091: Type 'A<Int>|null' is not compatible with the enclosing method's return type 'Int' */
+/* @@@ label Error Semantic error ESE0091: Cannot return a value of type 'A<Int>|null' where 'Int' is required. */

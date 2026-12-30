@@ -15,4 +15,4 @@
 
 type U = int[] | double[] | string[] | [int, string] | (int | string)[]
 let z: U = /* @@ label */[33, 'aa'];
-/* @@@ label Error Semantic error ESE146473: Cannot infer a specific type of the Array Expression, ambiguous between type `[Int, String]` and type `Array<Int|String>`. */
+/* @@@ label Error Semantic error ESE146473: The array literal could have type '[Int, String]' or 'Array<Int|String>'. Specify the type. */

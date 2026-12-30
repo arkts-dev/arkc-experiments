@@ -18,7 +18,7 @@
 desc: A compile-time error occurs if a non-zero floating-point literal is too large for its type.
 tags: [negative, compile-only]
 params: {{case.lit}}
-expected_out: "Syntax error ESY0249: Invalid number."
+expected_out: "Syntax error ESY0249: Cannot represent this numeric literal."
 ---*/
 
 let x {{case.type}} = {{case.lit}};

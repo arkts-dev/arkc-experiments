@@ -18,4 +18,4 @@ interface B {}
 interface C extends A, B [}
 
 
-/* @@? 18:26 Error Syntax error ESY0228: Unexpected token, expected '{'. */
+/* @@? 18:26 Error Syntax error ESY0228: Expected '{'. */

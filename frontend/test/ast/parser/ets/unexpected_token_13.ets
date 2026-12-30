@@ -15,4 +15,4 @@
 
 import X1/* @@ label */~ from
 
-/* @@@ label Error Syntax error ESY0228: Unexpected token, expected 'from'. */
+/* @@@ label Error Syntax error ESY0228: Expected 'from'. */

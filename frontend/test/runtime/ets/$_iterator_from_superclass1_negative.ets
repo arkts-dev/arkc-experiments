@@ -14,7 +14,7 @@
  */
 /*---
     tags: [compile-only, negative]
-    expected_out: "Semantic error ESE0235: Using this is not allowed in constructor"
+    expected_out: "Semantic error ESE0235: Cannot use 'this' in an argument to 'super()' or 'this()'."
 ---*/
 
 interface RoArray<T> {

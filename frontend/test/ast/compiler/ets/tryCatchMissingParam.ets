@@ -22,4 +22,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@@ label Error Syntax error ESY0112: Expected an identifier. */

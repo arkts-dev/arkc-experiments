@@ -12,4 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-Semantic error ESE0207: 'met' is a static property of 'A'
+Semantic error ESE0207: 'met' is a static member of 'A'.

@@ -22,5 +22,5 @@
 }
 
 
-/* @@? 18:5 Error Syntax error ESY0040: Illegal start of INTERFACE expression. */
-/* @@? 20:5 Error Syntax error ESY0134: Namespace is allowed only at the top level or inside a namespace. */
+/* @@? 18:5 Error Syntax error ESY0040: Interface declarations are not allowed here. */
+/* @@? 20:5 Error Syntax error ESY0134: A namespace must be declared at the top level or inside another namespace. */

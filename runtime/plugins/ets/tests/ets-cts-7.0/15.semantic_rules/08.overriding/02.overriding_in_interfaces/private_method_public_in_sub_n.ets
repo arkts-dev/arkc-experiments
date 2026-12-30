@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if a method is private in superinterface
     but public in subinterface.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0224: Identifier expected, got 'public'."
+expected_out: "Syntax error ESY0224: Expected an identifier, got 'public'."
 ---*/
 
 interface Base {

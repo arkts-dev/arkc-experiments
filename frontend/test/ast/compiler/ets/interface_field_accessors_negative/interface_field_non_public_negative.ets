@@ -21,4 +21,4 @@ class CounterImpl implements ICounter {
     private count: int = 0
 }
 
-/* @@? 21:13 Error Semantic error ESE0217: Interface property implementation cannot be generated as non-public */
+/* @@? 21:13 Error Semantic error ESE0217: An interface property must have a public implementation. */

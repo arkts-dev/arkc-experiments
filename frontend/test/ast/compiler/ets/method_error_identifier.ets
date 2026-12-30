@@ -23,8 +23,8 @@ class BindFuncExpr {
 
 /* @@? 16:1 Error Syntax error ESY0227: Unexpected token 'void'. */
 /* @@? 16:6 Error Syntax error ESY0227: Unexpected token 'function'. */
-/* @@? 16:15 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 16:15 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 19:5 Error Syntax error ESY0227: Unexpected token 'let'. */
-/* @@? 19:21 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
-/* @@? 20:5 Error Semantic error ESE0351: Variable 'callback1' has already been declared. */
-/* @@? 20:30 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
+/* @@? 19:21 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
+/* @@? 20:5 Error Semantic error ESE0351: The name 'callback1' is already declared in this scope. */
+/* @@? 20:30 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */

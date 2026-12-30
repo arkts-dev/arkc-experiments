@@ -43,14 +43,14 @@ cases:
         enum Enum: [check_type] { A = 5, B, C, D = foo(), E = 11, F, G }
     stdout:
       - |-
-        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
+        "Semantic error ESE545720: An enum member after a non-constant initializer requires an explicit initializer."
       - |-
-        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
+        "Semantic error ESE545720: An enum member after a non-constant initializer requires an explicit initializer."
       - |-
-        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
+        "Semantic error ESE545720: An enum member after a non-constant initializer requires an explicit initializer."
       - |-
-        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
+        "Semantic error ESE545720: An enum member after a non-constant initializer requires an explicit initializer."
       - |-
-        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
+        "Semantic error ESE545720: An enum member after a non-constant initializer requires an explicit initializer."
     test_suffix: "asmmbei"
 

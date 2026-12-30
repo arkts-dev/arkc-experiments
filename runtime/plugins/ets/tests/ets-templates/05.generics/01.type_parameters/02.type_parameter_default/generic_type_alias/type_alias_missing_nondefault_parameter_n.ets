@@ -17,7 +17,7 @@ limitations under the License.
 desc: |-
     Default type value should not affect those type without default value set
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0155: Type alias declaration is generic, but too few type arguments were provided"
+expected_out: "Semantic error ESE0155: Too few type arguments for this type alias."
 ---*/
 
 class CType<T, U = string> {}

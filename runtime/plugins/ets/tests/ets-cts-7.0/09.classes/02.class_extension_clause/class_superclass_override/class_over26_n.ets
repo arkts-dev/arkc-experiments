@@ -16,7 +16,7 @@
 /*---
 desc: Subclasses not override superclass methods with union type arguments.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0136: Method foo(a: Base1|Child|TestBase): Int in Test not overriding any method"
+expected_out: "Semantic error ESE0136: Method 'foo(a: Base1|Child|TestBase): Int' in 'Test' does not override any method."
 ---*/
 
 class Base1 {}

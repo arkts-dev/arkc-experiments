@@ -20,7 +20,7 @@ cases:
           }
       main: |-
           let v = A.foo(x)
-      expected_out: 'Semantic error ESE0143: Unresolved reference x'
+      expected_out: 'Semantic error ESE0143: Cannot resolve name ''x''.'
 
     - decl: |-
           class A {
@@ -29,4 +29,4 @@ cases:
           }
       main: |-
           let v = A.foo(x.fld)
-      expected_out: 'Semantic error ESE0143: Unresolved reference x'
+      expected_out: 'Semantic error ESE0143: Cannot resolve name ''x''.'

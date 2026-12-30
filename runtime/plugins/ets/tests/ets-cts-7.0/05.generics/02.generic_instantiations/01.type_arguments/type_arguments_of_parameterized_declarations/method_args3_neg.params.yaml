@@ -16,33 +16,33 @@ cases:
   #0
   - use: let v = a.meth1 <out> ()
     stdout: |-
-      "Semantic error ESE0091: Type 'X' is not compatible with the enclosing method's return type 'V'"
+      "Semantic error ESE0091: Cannot return a value of type 'X' where 'V' is required."
   #1    
   - use: let v = a.meth1 <out X> ()
     stdout: |-
-      "Semantic error ESE0091: Type 'X' is not compatible with the enclosing method's return type 'V'"
+      "Semantic error ESE0091: Cannot return a value of type 'X' where 'V' is required."
   #2
   - use: let v = a.meth1 <in> ()
     stdout: |-
-      "Semantic error ESE0091: Type 'X' is not compatible with the enclosing method's return type 'V'"
+      "Semantic error ESE0091: Cannot return a value of type 'X' where 'V' is required."
   #3
   - use: let v = a.meth1 <in X> ()
     stdout: |-
-      "Semantic error ESE0091: Type 'X' is not compatible with the enclosing method's return type 'V'"
+      "Semantic error ESE0091: Cannot return a value of type 'X' where 'V' is required."
 
   #4
   - use: a.meth2 <out> (new X())
     stdout: |-
-      "Semantic error ESE0091: Type 'X' is not compatible with the enclosing method's return type 'V'"
+      "Semantic error ESE0091: Cannot return a value of type 'X' where 'V' is required."
   #5
   - use: a.meth2 <out X> (new X())
     stdout: |-
-      "Semantic error ESE0091: Type 'X' is not compatible with the enclosing method's return type 'V'"
+      "Semantic error ESE0091: Cannot return a value of type 'X' where 'V' is required."
   #6
   - use: a.meth2 <in> (new X())
     stdout: |-
-      "Semantic error ESE0091: Type 'X' is not compatible with the enclosing method's return type 'V'"
+      "Semantic error ESE0091: Cannot return a value of type 'X' where 'V' is required."
   #7
   - use: a.meth2 <in X> (new X())
     stdout: |-
-      "Semantic error ESE0091: Type 'X' is not compatible with the enclosing method's return type 'V'"
+      "Semantic error ESE0091: Cannot return a value of type 'X' where 'V' is required."

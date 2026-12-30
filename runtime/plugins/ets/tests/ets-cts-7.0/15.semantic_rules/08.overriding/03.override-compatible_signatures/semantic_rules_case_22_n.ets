@@ -16,7 +16,7 @@
 /*---
 desc: Ensuring that method override in subclasses keeps conditional types unchanged.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY234660: Conditional types are not supported."
+expected_out: "Syntax error ESY234660: ArkTS does not support conditional types."
 ---*/
 
 type ConditionalType<T> = T extends string ? number : boolean;

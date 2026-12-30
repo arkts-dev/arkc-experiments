@@ -22,8 +22,8 @@ switch(a) {
     }
 
 
-/* @@? 18:5 Error Syntax error ESY0231: Unexpected token 'identification literal', expected 'case' or 'default'. */
-/* @@? 18:5 Error Syntax error ESY0230: Expected ':', got 'identification literal'. */
-/* @@? 18:6 Error Syntax error ESY0265: Newline is not allowed in strings */
+/* @@? 18:5 Error Syntax error ESY0231: Unexpected token 'identifier'. Expected 'case' or 'default'. */
+/* @@? 18:5 Error Syntax error ESY0230: Expected ':', got 'identifier'. */
+/* @@? 18:6 Error Syntax error ESY0265: A string literal cannot contain an unescaped line break. */
 /* @@? 18:6 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 19:9 Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */

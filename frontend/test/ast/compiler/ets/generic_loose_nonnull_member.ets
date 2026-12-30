@@ -20,4 +20,4 @@ function describeLoose<T>(value: T): string {
     return "nil";
 }
 
-/* @@? 18:16 Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>' */
+/* @@? 18:16 Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>'. */

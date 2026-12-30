@@ -24,4 +24,4 @@ class Narrow extends Storage<Derived> implements View<Base> {
     constructor() { super(new Derived()) }
 }
 
-/* @@? 20:14 Error Semantic error ESE0319: Type 'Derived' is not compatible with type 'Base' at property 'item' */
+/* @@? 20:14 Error Semantic error ESE0319: Type 'Derived' is not assignable to type 'Base' for property 'item'. */

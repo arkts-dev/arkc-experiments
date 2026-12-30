@@ -18,5 +18,5 @@
  }
 
  
-/* @@? 17:3 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'undefined' */
-/* @@? 17:3 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
+/* @@? 17:3 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'undefined'. */
+/* @@? 17:3 Warning Warning W0014: The operand of '!' is always 'null' or 'undefined'. */

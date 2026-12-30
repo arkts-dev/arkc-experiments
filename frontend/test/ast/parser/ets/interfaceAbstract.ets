@@ -18,4 +18,4 @@ interface Vehicle {
 }
 
 
-/* @@@ label Error Syntax error ESY0032: Private interface methods must have body. */
+/* @@@ label Error Syntax error ESY0032: A private interface method requires a body. */

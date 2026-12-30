@@ -25,7 +25,7 @@ cases:
     - type: string
     - type: String
     - type: "'2'"
-      expected: "Syntax error ESY0138: Invalid Type."
+      expected: "Syntax error ESY0138: Expected a type."
     - type: Object
     - type: number[]
     - type: Function

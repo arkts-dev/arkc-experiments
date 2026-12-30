@@ -18,4 +18,4 @@ enum duplicateKeysStringCase {
     /* @@ label */Gray = "#ff808080"
 }
 
-/* @@@ label Error Semantic error ESE0351: Variable 'Gray' has already been declared. */
+/* @@@ label Error Semantic error ESE0351: The name 'Gray' is already declared in this scope. */

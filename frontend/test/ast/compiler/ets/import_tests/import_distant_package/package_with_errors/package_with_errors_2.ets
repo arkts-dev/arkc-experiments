@@ -20,5 +20,5 @@ let newValue = foo(notInit)
 
 export notInit
 
-/* @@? package_with_errors_2.ets:19:16 Error Semantic error ESE0143: Unresolved reference foo */
-/* @@? package_with_errors_2.ets:21:8 Error Semantic error ESE293854: Cannot find name 'notInit' to export. */
+/* @@? package_with_errors_2.ets:19:16 Error Semantic error ESE0143: Cannot resolve name 'foo'. */
+/* @@? package_with_errors_2.ets:21:8 Error Semantic error ESE293854: Cannot export an unknown name 'notInit'. */

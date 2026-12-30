@@ -19,7 +19,7 @@ desc: >-
     Otherwise, a compile-time error occurs.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0084: Native constructor declaration cannot have a body.
+    Semantic error ESE0084: A native constructor cannot have a body.
 ---*/
 
 class A {

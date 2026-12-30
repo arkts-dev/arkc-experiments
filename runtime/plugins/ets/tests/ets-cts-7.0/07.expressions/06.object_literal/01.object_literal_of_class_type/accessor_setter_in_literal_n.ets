@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if a class has only a getter accessor and
     no setter, and it is used in an object literal.
 tags: [compile-only, negative]
-expected_out: 'Semantic error ESE4002: Cannot assign to a readonly field attr'
+expected_out: 'Semantic error ESE4002: Cannot assign to readonly field ''attr''.'
 ---*/
 
 class GetterOnly {

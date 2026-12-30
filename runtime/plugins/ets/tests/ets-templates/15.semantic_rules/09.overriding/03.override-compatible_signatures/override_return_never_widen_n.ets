@@ -19,7 +19,7 @@ desc: >-
     a non-'never' return type ('never' is the bottom type and cannot be widened back).
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0141: 'B.foo' returns 'String', incompatible with the base method 'A.foo' returning 'never'.
+    Semantic error ESE0141: 'B.foo' returns 'String'. Base method 'A.foo' requires a return type compatible with 'never'.
 ---*/
 
 class A {

@@ -16,8 +16,6 @@ import re
 
 # These are ordinary compiler vocabulary or external sanitizer macros, not languages.
 VOCABULARY = ("ASYNC", "ASSERT", "ASSIGN", "ASCII", "ASAN", "ASM", "ASSEMBL", "ASHR", "JSON")
-# This diagnostic describes the ArkTS 'as const' expression, not AssemblyScript.
-CORE_NAMES = {"AS_CONST_USAGE"}
 # Host shared-library filename macros are required by native compiler plugins.
 NATIVE_LIBRARY_NAMES = {"DYNAMIC_LIBRARY_PREFIX", "DYNAMIC_LIBRARY_SUFFIX"}
 PROTOCOL = re.compile(r"std[./]interop[./]js[./]JSValue|\$jscall|\$jsnew|\$dynmodule")
@@ -96,7 +94,7 @@ def main():
         for match in IDENTIFIER.finditer(source):
             name = match.group()
             ast_name = name.startswith("AST") and (len(name) == 3 or name[3].isupper() or name[3] == "_")
-            if ast_name or name.startswith(VOCABULARY) or name in CORE_NAMES:
+            if ast_name or name.startswith(VOCABULARY):
                 continue
             line = source.count("\n", 0, match.start()) + 1
             failures.append(f"{path}:{line}: retired language prefix: {name}")

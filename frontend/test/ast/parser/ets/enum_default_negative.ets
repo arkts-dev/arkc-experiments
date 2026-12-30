@@ -27,11 +27,11 @@ enum D {
 
 /* @@? 17:9 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */
 /* @@? 17:10 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 18:1 Error Syntax error ESY0228: Unexpected token, expected ')'. */
-/* @@? 20:1 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@? 18:1 Error Syntax error ESY0228: Expected ')'. */
+/* @@? 20:1 Error Syntax error ESY0229: Expected ',' or '}'. */
 /* @@? 21:9 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 21:9 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */
 /* @@? 25:9 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */
-/* @@? 26:1 Error Syntax error ESY0228: Unexpected token, expected ':'. */
-/* @@? 38:1 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
-/* @@? 38:1 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@? 26:1 Error Syntax error ESY0228: Expected ':'. */
+/* @@? 38:1 Error Syntax error ESY0227: Unexpected token 'end of file'. */
+/* @@? 38:1 Error Syntax error ESY0229: Expected ',' or '}'. */

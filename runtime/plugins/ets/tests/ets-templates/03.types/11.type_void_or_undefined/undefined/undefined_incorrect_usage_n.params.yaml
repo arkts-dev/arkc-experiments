@@ -20,11 +20,11 @@ incorrect_cases:
   - declaration: 'class undefined {}'
     usage: 'let a = new undefined()'
     exp_out: |-
-      "Syntax error ESY0316: Hard keyword 'undefined' cannot be used as identifier"
+      "Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier."
   - declaration: 'class MCU implements undefined {}'
     usage: 'let a = new MCU'
     exp_out: |-
-      "Syntax error ESY0122: Identifier expected."
+      "Syntax error ESY0122: Expected a type name."
   - declaration: 'class MCU extends undefined {}'
     usage: 'let a = new MCU'
     exp_out: |-
@@ -32,7 +32,7 @@ incorrect_cases:
   - declaration: 'interface undefined {}'
     usage: 'let a: undefined'
     exp_out: |-
-      "Syntax error ESY0316: Hard keyword 'undefined' cannot be used as identifier"
+      "Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier."
   - declaration: 'undefined interface I {}'
     usage: 'let a = 1'
     exp_out: |-
@@ -72,11 +72,11 @@ incorrect_cases:
   - declaration: 'class A { undefined() { return 1} }'
     usage: 'arktest.assertTrue(new A().undefined() == 1)'
     exp_out: |-
-      "Syntax error ESY0316: Hard keyword 'undefined' cannot be used as identifier"
+      "Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier."
   - declaration: 'class A implements undefined { }'
     usage: 'arktest.assertTrue(new A() instanceof A)'
     exp_out: |-
-      "Syntax error ESY0122: Identifier expected."
+      "Syntax error ESY0122: Expected a type name."
   - declaration: 'class A undefined String { }'
     usage: 'arktest.assertTrue(new A() instanceof A)'
     exp_out: |-

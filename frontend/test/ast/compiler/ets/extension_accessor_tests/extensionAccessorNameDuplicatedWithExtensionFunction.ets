@@ -29,4 +29,4 @@ get name(this: B): string {
 }
 
 
-/* @@@ label Error Semantic error ESE0131: Function name with this assembly signature already declared. */
+/* @@@ label Error Semantic error ESE0131: Another overload of 'name' has the same runtime parameter types. */

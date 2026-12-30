@@ -56,12 +56,12 @@ let a = new Array<MySpace.C>() // CTE
 
 MySpace.C.a // CTE
 
-/* @@? 42:28 Error Semantic error ESE0206: 'myInterface' is not exported in 'MySpace' */
-/* @@? 44:13 Error Semantic error ESE0206: 'innerClass' is not exported in 'MySpace' */
-/* @@? 46:10 Error Semantic error ESE0206: 'Anno' is not exported in 'MySpace' */
-/* @@? 46:23 Error Semantic error ESE0206: 'Color' is not exported in 'MySpace' */
-/* @@? 49:9 Error Semantic error ESE0206: 'privateVariable' is not exported in 'MySpace' */
-/* @@? 51:9 Error Semantic error ESE0206: 'foo' is not exported in 'MySpace' */
-/* @@? 53:13 Error Semantic error ESE0206: 'C' is not exported in 'MySpace' */
-/* @@? 55:27 Error Semantic error ESE0206: 'C' is not exported in 'MySpace' */
-/* @@? 57:9 Error Semantic error ESE0206: 'C' is not exported in 'MySpace' */
+/* @@? 42:28 Error Semantic error ESE0206: 'myInterface' is not exported by 'MySpace'. */
+/* @@? 44:13 Error Semantic error ESE0206: 'innerClass' is not exported by 'MySpace'. */
+/* @@? 46:10 Error Semantic error ESE0206: 'Anno' is not exported by 'MySpace'. */
+/* @@? 46:23 Error Semantic error ESE0206: 'Color' is not exported by 'MySpace'. */
+/* @@? 49:9 Error Semantic error ESE0206: 'privateVariable' is not exported by 'MySpace'. */
+/* @@? 51:9 Error Semantic error ESE0206: 'foo' is not exported by 'MySpace'. */
+/* @@? 53:13 Error Semantic error ESE0206: 'C' is not exported by 'MySpace'. */
+/* @@? 55:27 Error Semantic error ESE0206: 'C' is not exported by 'MySpace'. */
+/* @@? 57:9 Error Semantic error ESE0206: 'C' is not exported by 'MySpace'. */

@@ -34,7 +34,7 @@ cases:
           arktest.assertEQ(res, 2)
       params: override-compatible with same type parameter
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: ((p1: Derived) => Base)): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: ((p1: Derived) => Base)): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: (j: Base) => Base): void {
               res = 1
@@ -59,7 +59,7 @@ cases:
           arktest.assertEQ(res, 2)
       params: different parameter types
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: ((p1: Base) => Base)): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: ((p1: Base) => Base)): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: (j: Base) => Derived): void {
               res = 1
@@ -94,7 +94,7 @@ cases:
           arktest.assertEQ(res, 2)
       params: override-compatible parameter
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: ((p1: Derived) => Base)): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: ((p1: Derived) => Base)): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: (j: Base) => Derived): void {
               res = 1
@@ -117,7 +117,7 @@ cases:
           arktest.assertEQ(res, 2)
       params: different parameter types
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: ((p1: Derived) => Derived)): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: ((p1: Derived) => Derived)): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: (j: Base) => Derived): void {
               res = 1
@@ -164,7 +164,7 @@ cases:
           arktest.assertEQ(res, 2)
       params: override-compatible parameter
 
-    - expected_out: "Semantic error ESE0136: Method foo(i: ((p1: Derived) => Base)): undefined in Derived not overriding any method"
+    - expected_out: "Semantic error ESE0136: Method 'foo(i: ((p1: Derived) => Base)): undefined' in 'Derived' does not override any method."
       base: |-
           foo(i: (j: Derived) => Derived): void {
               res = 1

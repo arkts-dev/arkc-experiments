@@ -20,5 +20,5 @@ function animatableWidth(this: TextAttribute, this { this.width(width); return t
 
 /* @@? 16:2 Error Semantic error ESE0371: Cannot find type 'AnimatableExtend'. */
 /* @@? 17:32 Error Semantic error ESE0371: Cannot find type 'TextAttribute'. */
-/* @@? 17:52 Error Syntax error ESY0099: The function parameter 'this' must explicitly specify the typeAnnotation. */
-/* @@? 17:52 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 17:52 Error Syntax error ESY0099: The 'this' parameter requires an explicit type. */
+/* @@? 17:52 Error Syntax error ESY0229: Expected ',' or ')'. */

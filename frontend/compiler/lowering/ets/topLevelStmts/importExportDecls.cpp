@@ -59,7 +59,7 @@ static void MergeNamespaces(ir::Module *module, public_lib::Context *ctx)
         }
         auto *first = it->second;
         if (first->Modifiers() != ns->Modifiers()) {
-            ctx->parser->LogError(diagnostic::NAMESPACE_MERGE_ERROR, {name.Mutf8()}, ns->Start());
+            ctx->parser->LogError(diagnostic::NAMESPACE_MODIFIER_MISMATCH, {name.Mutf8()}, ns->Start());
         }
         if (first->HasAnnotations() && ns->HasAnnotations()) {
             ctx->parser->LogError(diagnostic::NAMESPACE_ANNOTATION_CONFLICT, {name.Mutf8()}, ns->Start());

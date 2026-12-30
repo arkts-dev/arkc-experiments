@@ -22,7 +22,7 @@ cases:
               "6": 6
           } // CTE, extra key "6"
       expected: |-
-          Semantic error ESE0046: Type '"6"' is not compatible with type '"1"|"2"|"3"|"4"|"5"' at index 1
+          Semantic error ESE0046: Argument 1 has type '"6"'. Expected '"1"|"2"|"3"|"4"|"5"'.
 
     - use: |-
           let a: Record< "1"|"2"|"3"|"4"|"5", number> = {
@@ -41,7 +41,7 @@ cases:
               null: 3,
           } // CTE, wrong key
       expected: |-
-          Semantic error ESE0046: Type '*ERROR_TYPE*' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type '*ERROR_TYPE*'. Expected 'String'.
 
     - use: |-
           let a: Record<string, number> = {
@@ -50,7 +50,7 @@ cases:
               undefined: 3,
           } // CTE, wrong key
       expected: |-
-          Semantic error ESE0046: Type '*ERROR_TYPE*' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type '*ERROR_TYPE*'. Expected 'String'.
 
     - use: |-
           let a: Record<string, number> = {
@@ -58,7 +58,7 @@ cases:
               "a": 2,
           } // CTE, wrong key type
       expected: |-
-          Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'String'.
 
     - use: |-
           let a: Record<number, number> = {
@@ -66,7 +66,7 @@ cases:
               "a": 2,
           } // CTE, wrong key type
       expected: |-
-          Semantic error ESE0046: Type '"a"' is not compatible with type 'Double' at index 1
+          Semantic error ESE0046: Argument 1 has type '"a"'. Expected 'Double'.
 
     - use: |-
           let a: Record<number | boolean, number> = {
@@ -74,7 +74,7 @@ cases:
               true: 2,
           } // CTE, wrong key type, boolean is not allowed
       expected: |-
-          Semantic error ESE0046: Type '*ERROR_TYPE*' is not compatible with type 'Double|Boolean' at index 1
+          Semantic error ESE0046: Argument 1 has type '*ERROR_TYPE*'. Expected 'Double|Boolean'.
 
     - use: |-
           let a: Record<Error, string> = {} // CTE, wrong key type, Error is not allowed
@@ -88,7 +88,7 @@ cases:
               2: "x",
           } // CTE, wrong value type
       expected: |-
-          Semantic error ESE0046: Type '"x"' is not compatible with type 'Double' at index 2
+          Semantic error ESE0046: Argument 2 has type '"x"'. Expected 'Double'.
 
     - use: |-
           let a: Record<number, string> = {
@@ -97,7 +97,7 @@ cases:
               3: null,
           } // CTE, wrong value type
       expected: |-
-          Semantic error ESE0046: Type 'null' is not compatible with type 'String' at index 2
+          Semantic error ESE0046: Argument 2 has type 'null'. Expected 'String'.
 
     - use: |-
           let a: Record<number, string> = {
@@ -106,7 +106,7 @@ cases:
               3: undefined,
           } // CTE, wrong value type
       expected: |-
-          Semantic error ESE0046: Type 'undefined' is not compatible with type 'String' at index 2
+          Semantic error ESE0046: Argument 2 has type 'undefined'. Expected 'String'.
 
     - use: |-
           let a: Record<string, number> = {
@@ -133,7 +133,7 @@ cases:
           }
           let b = a["1"]  // CTE, wrong key type
       expected: |-
-          Semantic error ESE0046: Type '"1"' is not compatible with type 'Double' at index 1
+          Semantic error ESE0046: Argument 1 has type '"1"'. Expected 'Double'.
 
     - use: |-
           let a: Record<string, number> = {
@@ -142,7 +142,7 @@ cases:
           }
           let b = a[1]  // CTE, wrong key type
       expected: |-
-          Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'String'.
 
     - use: |-
           let a: Record<number | "10" | "2", string> = {
@@ -161,7 +161,7 @@ cases:
           }
           let b = a["2"]  // CTE, wrong key
       expected: |-
-          Semantic error ESE0046: Type '"2"' is not compatible with type '"10"|"1"' at index 1
+          Semantic error ESE0046: Argument 1 has type '"2"'. Expected '"10"|"1"'.
 
     - use: |-
           let a: Record<"10" | "1", string> = {
@@ -170,7 +170,7 @@ cases:
           }
           let b = a[2]  // CTE, wrong key
       expected: |-
-          Semantic error ESE0046: Type 'Int' is not compatible with type '"10"|"1"' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Int'. Expected '"10"|"1"'.
 
     - use: |-
           let a: Record<number, string> = {

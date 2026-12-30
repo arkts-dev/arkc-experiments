@@ -26,8 +26,8 @@ function foo1(@MyAnno({testProperty1: ""}) x: int, @MyAnno({testProperty2: ""}) 
 }
 
 
-/* @@? 22:16 Error Semantic error ESE0044: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */
-/* @@? 22:16 Error Semantic error ESE0044: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
-/* @@? 22:32 Error Semantic error ESE0044: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
-/* @@? 25:16 Error Semantic error ESE0044: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */
-/* @@? 25:53 Error Semantic error ESE0044: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
+/* @@? 22:16 Error Semantic error ESE0044: Missing required annotation field 'testProperty2'. */
+/* @@? 22:16 Error Semantic error ESE0044: Missing required annotation field 'testProperty1'. */
+/* @@? 22:32 Error Semantic error ESE0044: Missing required annotation field 'testProperty1'. */
+/* @@? 25:16 Error Semantic error ESE0044: Missing required annotation field 'testProperty2'. */
+/* @@? 25:53 Error Semantic error ESE0044: Missing required annotation field 'testProperty1'. */

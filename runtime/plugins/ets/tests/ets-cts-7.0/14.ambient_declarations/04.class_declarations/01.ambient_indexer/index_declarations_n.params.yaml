@@ -19,14 +19,14 @@ declarations:
         [index: string]: string
       }
     stdout: |-
-      "Syntax error ESY97169: Index signatures are not supported."
+      "Syntax error ESY97169: Index signatures are not supported here."
   # Ambient indexer declaration is supported in ambient contexts only.
   - decl: |-
       class MyIndexable {
         [index: int]: MyIndexable
       }
     stdout: |-
-      "Syntax error ESY97169: Index signatures are not supported."
+      "Syntax error ESY97169: Index signatures are not supported here."
 
 
 

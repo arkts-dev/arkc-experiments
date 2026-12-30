@@ -75,6 +75,15 @@ static std::string GetVersion()
     return ss.str();
 }
 
+static void ReportArgumentError(util::DiagnosticEngine &engine, const ark::PandArgParser &parser)
+{
+    auto message = parser.GetErrorString();
+    if (!message.empty() && message.back() == '\n') {
+        message.pop_back();
+    }
+    engine.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS, {message});
+}
+
 template <typename T>
 bool Options::CallPandArgParser(const std::vector<std::string> &args, T &options,
                                 util::DiagnosticEngine &diagnosticEngine)
@@ -83,7 +92,7 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args, T &options
     options.AddOptions(&parser);
 
     if (!parser.Parse(args)) {
-        diagnosticEngine.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS, {parser.GetErrorString()});
+        ReportArgumentError(diagnosticEngine, parser);
         std::cerr << parser.GetHelpString();
         return false;
     }
@@ -104,7 +113,7 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
     parser.EnableTail();
     parser.EnableRemainder();
     if (!parser.Parse(args)) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS, {parser.GetErrorString()});
+        ReportArgumentError(diagnosticEngine_, parser);
         return false;
     }
     if (IsHelp()) {
@@ -115,7 +124,8 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
     simultaneousSources_ = parser.GetRemainder();
     if (!simultaneousSources_.empty() && (!IsSimultaneous() || inputFile_.WasSet() || IsGenStdlib())) {
         diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS,
-                                        {"An explicit file list requires --simultaneous without a positional input"});
+                                        {"A file list after '--' requires '--simultaneous'. "
+                                         "Omit the positional input and '--gen-stdlib'."});
         return false;
     }
 
@@ -143,7 +153,7 @@ bool Options::ParseInputOutput()
             return false;
         }
         if (compilationMode_ == CompilationMode::PROJECT) {
-            diagnosticEngine_.LogDiagnostic(diagnostic::PROJ_COMP_WITH_OUTPUT, DiagnosticMessageParams {});
+            diagnosticEngine_.LogDiagnostic(diagnostic::OUTPUT_IN_PROJECT_BUILD, DiagnosticMessageParams {});
             return false;
         }
     } else if (!SourceFileName().empty()) {
@@ -186,7 +196,7 @@ bool Options::Parse(Span<const char *const> args)
         return false;
     }
     if (IsModule()) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::MODULE_INVALID_EXT, DiagnosticMessageParams {});
+        diagnosticEngine_.LogDiagnostic(diagnostic::UNSUPPORTED_MODULE_OPTION, DiagnosticMessageParams {});
         return false;
     }
 
@@ -290,16 +300,17 @@ bool Options::DetermineExtension()
     const auto suffix = SourceFileName().substr(SourceFileName().find_last_of('.') + 1);
     if (WasSetExtension()) {
         if (!SourceFileName().empty() && suffix != gen::Options::GetExtension()) {
-            diagnosticEngine_.LogDiagnostic(diagnostic::EXTENSION_MISMATCH, {suffix, gen::Options::GetExtension()});
+            diagnosticEngine_.LogDiagnostic(diagnostic::SOURCE_EXTENSION_MISMATCH,
+                                            {suffix, gen::Options::GetExtension()});
         }
     } else if (suffix != "ets") {
-        diagnosticEngine_.LogDiagnostic(diagnostic::UNKNOWN_EXT, {SourceFileName()});
+        diagnosticEngine_.LogDiagnostic(diagnostic::UNKNOWN_SOURCE_EXTENSION, {SourceFileName()});
         return false;
     }
 
     std::ifstream inputStream(GetArktsconfig());
     if (inputStream.fail()) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::OPEN_FAILED_ARKTSCONF,
+        diagnosticEngine_.LogDiagnostic(diagnostic::CONFIG_OPEN_FAILED,
                                         util::DiagnosticMessageParams {GetArktsconfig()});
         return false;
     }

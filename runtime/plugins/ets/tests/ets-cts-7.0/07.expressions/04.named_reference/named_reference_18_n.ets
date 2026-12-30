@@ -19,8 +19,8 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0127: No matching call signature for strictType("10")
-    Semantic error ESE0046: Type '"10"' is not compatible with type 'Double' at index 1
+    Semantic error ESE0127: No matching call signature for strictType("10").
+    Semantic error ESE0046: Argument 1 has type '"10"'. Expected 'Double'.
 ---*/
 
 function strictType(param: number): number {

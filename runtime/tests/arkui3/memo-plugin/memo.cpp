@@ -269,7 +269,7 @@ struct ModuleLowering {
     bool Entry(Function fn)
     {
         if (fn.Kind() != nullptr) {
-            plan.Error(fn, "A memo entry cannot also take implicit arguments");
+            plan.Error(fn, "A memo entry cannot also take implicit arguments.");
             return false;
         }
         Local context;
@@ -283,11 +283,13 @@ struct ModuleLowering {
             }
         }
         if (!plan.types.IsSubtype(context.GetType(), state)) {
-            plan.Error(fn, "A memo entry requires __memo_context of type __memo_context_type");
+            plan.Error(fn,
+                       "A memo entry requires a parameter '__memo_context' of type '__memo_context_type' "
+                       "or a subtype.");
             return false;
         }
         if (!plan.types.IsInt(id.GetType())) {
-            plan.Error(fn, "A memo entry requires __memo_id of type int");
+            plan.Error(fn, "A memo entry requires a parameter '__memo_id' of type 'int'.");
             return false;
         }
         return plan.TransformBody(fn, EmitEntry, {context, id});
@@ -300,7 +302,9 @@ struct ModuleLowering {
             return true;
         }
         if (!state) {
-            plan.Error(fn, "Missing memo context or ID type");
+            plan.Error(fn,
+                       "Memo functions require a reference type '__memo_context_type' "
+                       "and an alias '__memo_id_type' for 'int'.");
             return false;
         }
         auto frame = std::make_shared<MemoFrame>();
@@ -330,7 +334,7 @@ struct ModuleLowering {
         if (auto it = frames.find(plan.CaptureInputs(call)); it != frames.end()) {
             return it->second;
         }
-        plan.Error(call, "A memo call requires an enclosing memo function or entry");
+        plan.Error(call, "A memo call must be inside a memo function or memo entry.");
         return {};
     }
 
@@ -497,14 +501,14 @@ extern "C" void memo_AfterParse(ark::es2panda::plugin::Context *context)
 {
     auto *module = std::getenv("ARKUI3_MEMO_CONTEXT");
     if (!memo::Parse(context, module == nullptr ? memo::STATE_MODULE : std::string_view(module))) {
-        ark::es2panda::plugin::Fail(context, "Failed to register memo callables");
+        ark::es2panda::plugin::Fail(context, "Cannot register the memo callable kind or import the memo types.");
     }
 }
 
 extern "C" void memo_AfterCheck(ark::es2panda::plugin::Context *context)
 {
     if (!memo::Lower(context, memo::Enabled("ARKUI3_MEMO_TRACK_CONTENT"))) {
-        ark::es2panda::plugin::Fail(context, "Failed to lower memo callables");
+        ark::es2panda::plugin::Fail(context, "Cannot lower memo functions and calls.");
     } else if (memo::Enabled("ARKUI3_MEMO_VERBOSE")) {
         std::cout << "Completed native memo lowering\n";
     }

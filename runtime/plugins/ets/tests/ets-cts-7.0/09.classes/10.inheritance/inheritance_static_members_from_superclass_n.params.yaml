@@ -20,19 +20,19 @@ cases:
     use: |-
       B.foo()
     expected: |-
-      "Semantic error ESE854298: Class static member foo must be accessed with the class name A qualification only."
+      "Semantic error ESE854298: Access static member 'foo' through its declaring class 'A'."
   - decl: |-
       static f: number = 1
     use: |-
       B.f
     expected: |-
-      "Semantic error ESE854298: Class static member f must be accessed with the class name A qualification only."
+      "Semantic error ESE854298: Access static member 'f' through its declaring class 'A'."
   - decl: |-
       static readonly f: number = 1
     use: |-
       B.f
     expected: |-
-      "Semantic error ESE854298: Class static member f must be accessed with the class name A qualification only."
+      "Semantic error ESE854298: Access static member 'f' through its declaring class 'A'."
   - decl: |-
       static get prop(): int {
         return 1;
@@ -40,4 +40,4 @@ cases:
     use: |-
       B.prop
     expected: |-
-      "Semantic error ESE854298: Class static member prop must be accessed with the class name A qualification only."
+      "Semantic error ESE854298: Access static member 'prop' through its declaring class 'A'."

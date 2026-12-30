@@ -24,4 +24,4 @@ function apply(): int {
 }
 function main(): void { apply(); }
 
-/* @@@ replaced Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ replaced Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */

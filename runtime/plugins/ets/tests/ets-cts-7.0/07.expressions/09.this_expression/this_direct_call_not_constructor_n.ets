@@ -17,7 +17,7 @@
 desc: Direct call this() can only be used in explicit constructor call.
 assert: The keyword this in a direct call expression this(arguments) can only be used in an explicit constructor call statement.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0201: Call to 'this' must be first statement in constructor"
+expected_out: "Semantic error ESE0201: The call to 'this' must be the first statement in the constructor."
 ---*/
 
 class A {

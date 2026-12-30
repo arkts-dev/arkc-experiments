@@ -20,5 +20,5 @@ function main(): void {
 }
 
 
-/* @@@ label1 Error Syntax error ESY0230: Expected ';', got 'identification literal'. */
-/* @@@ label Error Semantic error ESE4001: Cannot assign to a constant variable i */
+/* @@@ label1 Error Syntax error ESY0230: Expected ';', got 'identifier'. */
+/* @@@ label Error Semantic error ESE4001: Cannot assign to constant 'i'. */

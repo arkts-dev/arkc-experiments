@@ -18,4 +18,4 @@ class Fruit {}
 function price(this/* @@label */) {}
 
 
-/* @@@ label Error Syntax error ESY0099: The function parameter 'this' must explicitly specify the typeAnnotation. */
+/* @@@ label Error Syntax error ESY0099: The 'this' parameter requires an explicit type. */

@@ -23,4 +23,4 @@ interface itf {
 }
 
 
-/* @@? 21:2 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'MyAnno' has already been applied to this element. */
+/* @@? 21:2 Error Semantic error ESE0041: Annotation 'MyAnno' is already present here. */

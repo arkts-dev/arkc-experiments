@@ -25,14 +25,14 @@ console.log(`resultcom:end` + tag);
 console.log('resultcom:end' + tag);
 console.log("resultcom:end" + tag);
 
-/* @@? 16:16 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 17:17 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 18:18 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 19:17 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 20:18 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 21:30 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 22:13 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 23:13 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 24:31 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 25:31 Error Semantic error ESE0143: Unresolved reference tag */
-/* @@? 26:31 Error Semantic error ESE0143: Unresolved reference tag */
+/* @@? 16:16 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 17:17 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 18:18 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 19:17 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 20:18 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 21:30 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 22:13 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 23:13 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 24:31 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 25:31 Error Semantic error ESE0143: Cannot resolve name 'tag'. */
+/* @@? 26:31 Error Semantic error ESE0143: Cannot resolve name 'tag'. */

@@ -15,7 +15,7 @@
 cases:
   # type inference
   - expected_out: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'Int'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'Int'.
     decl: |-
       let v: int|null = 5
       let w = v!
@@ -23,7 +23,7 @@ cases:
       w = null
 
   - expected_out: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Int'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'Int'.
     decl: |-
       let v: int|undefined = 5
       let w = v!
@@ -31,7 +31,7 @@ cases:
       w = undefined
 
   - expected_out: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Int'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'Int'.
     decl: |-
       let v: int|null|undefined = 5
       let w = v!
@@ -40,7 +40,7 @@ cases:
 
   # assignment with ensure-not-nullish expression with unions
   - expected_out: |-
-      Semantic error ESE0318: Type 'String|Boolean|Double|null|undefined' cannot be assigned to type 'String|Boolean|Double'
+      Semantic error ESE0318: Type 'String|Boolean|Double|null|undefined' is not assignable to type 'String|Boolean|Double'.
     decl: |-
       let v: string|boolean|number|null|undefined = 'a'
       let w: string|boolean|number = 1.0
@@ -49,7 +49,7 @@ cases:
 
   # non-nullish return type inference
   - expected_out: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Boolean|String|Int'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'Boolean|String|Int'.
     decl: |-
       function foo(p: boolean|string|null|int|undefined) {
           return p!

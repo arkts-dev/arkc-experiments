@@ -16,5 +16,5 @@
 interface A {
     f!: string = "abc"
 }
-/* @@? 17:6 Error Syntax error ESY162966: Definite assignment assertions '!' are not allowed in interface properties. */
-/* @@? 17:16 Error Syntax error ESY0180: Interface member initialization is prohibited. */
+/* @@? 17:6 Error Syntax error ESY162966: An interface property cannot use the definite assignment assertion '!'. */
+/* @@? 17:16 Error Syntax error ESY0180: An interface member cannot have an initializer. */

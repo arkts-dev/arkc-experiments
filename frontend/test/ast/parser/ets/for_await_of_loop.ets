@@ -19,4 +19,4 @@ function consume(items: int[]): void {
     }
 }
 
-/* @@? 17:9 Error Syntax error ESY413048: 'for await' is not supported. */
+/* @@? 17:9 Error Syntax error ESY413048: ArkTS does not support 'for await' loops. */

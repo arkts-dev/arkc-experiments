@@ -26,4 +26,4 @@ function test(x: AType | BType) {
     (x as AType | BType).f;
 }
 
-/* @@? 26:5 Error Semantic error ESE186623: Union member method reference is not supported now */
+/* @@? 26:5 Error Semantic error ESE186623: Cannot use a method of a union type as a value. */

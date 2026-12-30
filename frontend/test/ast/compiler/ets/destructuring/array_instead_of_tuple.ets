@@ -21,5 +21,5 @@ function main() {
   [a,b] = x; // CTE
 }
 
-/* @@? 21:4 Error Semantic error ESE0318: Type 'Int|String' cannot be assigned to type 'Double' */
-/* @@? 21:6 Error Semantic error ESE0318: Type 'Int|String' cannot be assigned to type 'String' */
+/* @@? 21:4 Error Semantic error ESE0318: Type 'Int|String' is not assignable to type 'Double'. */
+/* @@? 21:6 Error Semantic error ESE0318: Type 'Int|String' is not assignable to type 'String'. */

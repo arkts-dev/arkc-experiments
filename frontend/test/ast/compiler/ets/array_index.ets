@@ -16,4 +16,4 @@
 const a: Char[] = new Char[n = 10] ((0).toChar());
 
 
-/* @@? 16:28 Error Semantic error ESE0143: Unresolved reference n */
+/* @@? 16:28 Error Semantic error ESE0143: Cannot resolve name 'n'. */

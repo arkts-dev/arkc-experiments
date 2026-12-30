@@ -19,7 +19,7 @@ desc: >-
   single type parameter I<T>, and each expression is not assignable to T,
   then a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0227: Array element at index 0 with type 'Int' is not compatible with the target array element type 'String'"
+expected_out: "Semantic error ESE0227: Array element at index 0 has type 'Int'. Expected 'String'."
 ---*/
 
 function main() {

@@ -28,7 +28,7 @@ const tuple = /* @@ tuple */makeTuple([1, 2]);
 const lambda = /* @@ lambda */makeLambda(x => x.length);
 
 /* @@@ numeric Error Semantic error ESE0228: Type argument 'Int' does not satisfy constraint 'Float'. */
-/* @@@ composite Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@@ composite Error Semantic error ESE0062: An object literal requires a target type. */
 /* @@@ array Error Semantic error ESE0228: Type argument 'Array<Int>' does not satisfy constraint 'Array<Float>'. */
 /* @@@ tuple Error Semantic error ESE0228: Type argument 'Array<Int>' does not satisfy constraint '[Float, Float]'. */
-/* @@@ lambda Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'makeLambda'. Specify the type argument explicitly. */
+/* @@@ lambda Error Semantic error ESE8745: Cannot infer the type argument for 'T' in the call to 'makeLambda'. Specify it explicitly. */

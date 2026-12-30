@@ -31,4 +31,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0099: Cannot obtain iterator type in 'for-of' statement. */
+/* @@@ label Error Semantic error ESE0099: Cannot determine the iterator type for this 'for...of' loop. */

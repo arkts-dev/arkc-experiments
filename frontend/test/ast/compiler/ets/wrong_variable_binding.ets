@@ -26,5 +26,5 @@ class C {
   
   class D extends C{}
 
-/* @@? 19:13 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 21:12 Error Semantic error ESE0351: Variable 'C' has already been declared. */
+/* @@? 19:13 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 21:12 Error Semantic error ESE0351: The name 'C' is already declared in this scope. */

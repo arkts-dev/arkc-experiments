@@ -27,5 +27,5 @@ function main(): void {
 }
 
 
-/* @@? 25:23 Error Semantic error ESE0087: Property 'val' does not exist on type 'A' */
-/* @@? 26:7 Error Semantic error ESE0087: Property 'val' does not exist on type 'A' */
+/* @@? 25:23 Error Semantic error ESE0087: Property 'val' does not exist on type 'A'. */
+/* @@? 26:7 Error Semantic error ESE0087: Property 'val' does not exist on type 'A'. */

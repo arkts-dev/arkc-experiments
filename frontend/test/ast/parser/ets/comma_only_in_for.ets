@@ -17,4 +17,4 @@ let x = 0
 x = (++x/* @@ label */, x++)
 
 
-/* @@@ label Error Syntax error ESY133681: The comma operator is only allowed in 'for' loops. */
+/* @@@ label Error Syntax error ESY133681: The comma operator is allowed only in 'for' loops. */

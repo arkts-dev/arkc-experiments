@@ -18,7 +18,7 @@ desc: >-
     Other use causes a compile-time error, because the compiler does not have 
     enough information about the defined alias
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0311: Circular type alias reference"
+expected_out: "Semantic error ESE0311: A type alias cannot depend on itself."
 ---*/
 
 type E = E

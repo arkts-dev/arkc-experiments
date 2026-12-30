@@ -15,4 +15,4 @@
 
 import {nn3, /* @@ sibling */nn4} from "./P1/P1_0"
 
-/* @@@ sibling Error Semantic error ESE0356: Cannot find imported element 'nn4' */
+/* @@@ sibling Error Semantic error ESE0356: Cannot find imported name 'nn4'. */

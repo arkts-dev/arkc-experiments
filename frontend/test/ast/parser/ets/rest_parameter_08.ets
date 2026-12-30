@@ -26,6 +26,6 @@ function sum(a: int, ...numbers: [number, number, number]): number {
 
 
 /* @@@ label1 Error Semantic error ESE0124: Expected at least 1 argument, got 0. */
-/* @@@ label2 Error Semantic error ESE0127: No matching call signature for sum(Int) */
-/* @@@ label3 Error Semantic error ESE0127: No matching call signature for sum(Int, Int, Int) */
-/* @@@ label4 Error Semantic error ESE0127: No matching call signature for sum(Int, Int, Int, Int, Int) */
+/* @@@ label2 Error Semantic error ESE0127: No matching call signature for sum(Int). */
+/* @@@ label3 Error Semantic error ESE0127: No matching call signature for sum(Int, Int, Int). */
+/* @@@ label4 Error Semantic error ESE0127: No matching call signature for sum(Int, Int, Int, Int, Int). */

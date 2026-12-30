@@ -28,4 +28,4 @@ function main() {
     console.println(banana.name());
 }
 
-/* @@? 23:30 Error Semantic error ESE0139: Signature price(): Int is not visible here. */
+/* @@? 23:30 Error Semantic error ESE0139: Signature 'price(): Int' is not accessible here. */

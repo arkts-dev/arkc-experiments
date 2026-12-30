@@ -18,7 +18,7 @@ desc: >-
     A method reference refers to a static or instance method of a class or an interface.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0208: 'fooE' is an instance property of 'Aliases'
+    Semantic error ESE0208: 'fooE' is an instance member of 'Aliases'.
 ---*/
 
 class Aliases {

@@ -16,4 +16,4 @@
 type C<T> = T 
 type A = C<A>
 
-/* @@? 17:1 Error Semantic error ESE0311: Circular type alias reference */
+/* @@? 17:1 Error Semantic error ESE0311: A type alias cannot depend on itself. */

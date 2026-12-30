@@ -25,11 +25,11 @@ class B<T extends string | number> {
     f3!: T | null // cte
 }
 
-/* @@? 17:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 18:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 19:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 24:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 25:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 17:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
+/* @@? 18:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
+/* @@? 19:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
+/* @@? 24:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
+/* @@? 25:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
 /* @@? 17:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
 /* @@? 18:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
 /* @@? 19:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */

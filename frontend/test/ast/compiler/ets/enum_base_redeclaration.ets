@@ -14,4 +14,4 @@
  */
 
 class Enum {}
-/* @@? 16:12 Error Semantic error ESE0349: Class 'Enum' is already defined. */
+/* @@? 16:12 Error Semantic error ESE0349: Class 'Enum' is already declared. */

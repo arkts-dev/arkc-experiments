@@ -22,6 +22,6 @@ class Src implements Dep {
 }
 
 
-/* @@? 17:14 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 18:1 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 21:14 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:14 Error Syntax error ESY0119: An interface field requires a type annotation. */
+/* @@? 18:1 Error Syntax error ESY0138: Expected a type. */
+/* @@? 21:14 Error Syntax error ESY0121: Expected a field type annotation. */

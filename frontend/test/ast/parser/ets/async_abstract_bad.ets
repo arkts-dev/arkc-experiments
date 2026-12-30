@@ -18,4 +18,4 @@ abstract class Foo {
 }
 
 
-/* @@@ label Error Syntax error ESY0118: Abstract method cannot be async. */
+/* @@@ label Error Syntax error ESY0118: An abstract method cannot be 'async'. */

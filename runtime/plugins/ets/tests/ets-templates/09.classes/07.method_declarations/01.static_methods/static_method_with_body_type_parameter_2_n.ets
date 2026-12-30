@@ -18,7 +18,7 @@ desc: >-
     Static method declaration with parameter of type declared in body of the surrounding declaration.
     The header or body of a class method includes the name of a type parameter of the surrounding declaration.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE170021: Static members cannot reference class type parameters 'CTE'"
+expected_out: "Semantic error ESE170021: A static member cannot use the enclosing type parameter 'CTE'."
 ---*/
 
 class A<CTE> {

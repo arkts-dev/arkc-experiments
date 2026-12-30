@@ -27,5 +27,5 @@ set name(this: B, n: string) /* @@ label2 */{
 }
 
 
-/* @@@ label1 Error Semantic error ESE0079: The extension accessor or extension function 'name' has the same name with field of class A */
-/* @@@ label2 Error Semantic error ESE0079: The extension accessor or extension function 'name' has the same name with field of class A */
+/* @@@ label1 Error Semantic error ESE0079: Extension 'name' conflicts with a field of 'A'. */
+/* @@@ label2 Error Semantic error ESE0079: Extension 'name' conflicts with a field of 'A'. */

@@ -16,4 +16,4 @@
 do {} while /* @@ label */[true)
 
 
-/* @@@ label Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@@ label Error Syntax error ESY0228: Expected '('. */

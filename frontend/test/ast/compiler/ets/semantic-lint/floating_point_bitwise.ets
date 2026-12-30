@@ -33,11 +33,11 @@ function suppressed(x: float): int {
     return x & 1;
 }
 
-/* @@@ shift Warning Warning W480355: Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
-/* @@@ mask Warning Warning W480355: Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
-/* @@@ invert Warning Warning W480355: Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
-/* @@@ enumMask Warning Warning W480355: Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
-/* @@@ enumInvert Warning Warning W480355: Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
-/* @@@ compound Warning Warning W480355: Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
-/* @@@ folded Warning Warning W480355: Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
-/* @@@ foldedShift Warning Warning W480355: Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
+/* @@@ shift Warning Warning W480355: This bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
+/* @@@ mask Warning Warning W480355: This bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
+/* @@@ invert Warning Warning W480355: This bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
+/* @@@ enumMask Warning Warning W480355: This bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
+/* @@@ enumInvert Warning Warning W480355: This bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
+/* @@@ compound Warning Warning W480355: This bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
+/* @@@ folded Warning Warning W480355: This bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */
+/* @@@ foldedShift Warning Warning W480355: This bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly. */

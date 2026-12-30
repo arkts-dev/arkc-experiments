@@ -1,3 +1,3 @@
-[diagnostic_format_default_1.ets:21:21] Semantic error ESE0318: Type 'String' cannot be assigned to type 'Double'
-[diagnostic_format_default_1.ets:25:12] Semantic error ESE0344: Invalid destination type for floating-point constant value
-[diagnostic_format_default_1.ets:25:18] Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Int'
+[diagnostic_format_default_1.ets:21:21] Semantic error ESE0318: Type 'String' is not assignable to type 'Double'.
+[diagnostic_format_default_1.ets:25:12] Semantic error ESE0344: Cannot convert this floating-point constant to the target type.
+[diagnostic_format_default_1.ets:25:18] Semantic error ESE0318: Type 'Double' is not assignable to type 'Int'.

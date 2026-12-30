@@ -19,6 +19,6 @@ function main() {
     let fooInt1 = foo<Int><Double>
 }
 
-/* @@? 19:28 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 19:28 Error Semantic error ESE395839: A class cannot be used as a value. */
 /* @@? 20:1 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@? 25:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 25:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

@@ -42,8 +42,8 @@ function bySwitch(x: string | int): string {
     }
 }
 
-/* @@@ name Error Semantic error ESE0091: Type 'String|Int' is not compatible with the enclosing method's return type 'String' */
-/* @@@ folded Error Semantic error ESE0091: Type 'String|Int' is not compatible with the enclosing method's return type 'String' */
-/* @@@ tag Error Semantic error ESE0091: Type 'String|Int' is not compatible with the enclosing method's return type 'String' */
-/* @@@ inequality Error Semantic error ESE0091: Type 'String|Int' is not compatible with the enclosing method's return type 'String' */
-/* @@@ branch Error Semantic error ESE0091: Type 'String|Int' is not compatible with the enclosing method's return type 'String' */
+/* @@@ name Error Semantic error ESE0091: Cannot return a value of type 'String|Int' where 'String' is required. */
+/* @@@ folded Error Semantic error ESE0091: Cannot return a value of type 'String|Int' where 'String' is required. */
+/* @@@ tag Error Semantic error ESE0091: Cannot return a value of type 'String|Int' where 'String' is required. */
+/* @@@ inequality Error Semantic error ESE0091: Cannot return a value of type 'String|Int' where 'String' is required. */
+/* @@@ branch Error Semantic error ESE0091: Cannot return a value of type 'String|Int' where 'String' is required. */

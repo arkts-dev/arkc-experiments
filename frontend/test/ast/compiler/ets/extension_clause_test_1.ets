@@ -23,5 +23,5 @@ class H extends MyReturnType { }
 
 class G1 extends ReturnType<Function> { }
 
-/* @@? 22:17 Error Semantic error ESE0176: The super type of 'H' class is not extensible. */
-/* @@? 24:18 Error Semantic error ESE0176: The super type of 'G1' class is not extensible. */
+/* @@? 22:17 Error Semantic error ESE0176: The base type of 'H' cannot be extended. */
+/* @@? 24:18 Error Semantic error ESE0176: The base type of 'G1' cannot be extended. */

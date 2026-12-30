@@ -46,17 +46,17 @@ function main() {
   t5 = t1;
 }
 
-/* @@? 29:8 Error Semantic error ESE0318: Type '[]' cannot be assigned to type '[String, Double, Int]' */
-/* @@? 30:8 Error Semantic error ESE0318: Type '[]' cannot be assigned to type '[String, Int]' */
-/* @@? 31:8 Error Semantic error ESE0318: Type '[]' cannot be assigned to type '[String]' */
-/* @@? 33:8 Error Semantic error ESE0318: Type '[String]' cannot be assigned to type '[String, Int]' */
-/* @@? 34:8 Error Semantic error ESE0318: Type '[String]' cannot be assigned to type '[String, Double, Int]' */
-/* @@? 35:8 Error Semantic error ESE0318: Type '[String]' cannot be assigned to type '[String, Int, Double, Double]' */
-/* @@? 37:8 Error Semantic error ESE0318: Type '[String, Double, Int]' cannot be assigned to type '[String, Int]' */
-/* @@? 38:8 Error Semantic error ESE0318: Type '[String, Int]' cannot be assigned to type '[String, Double, Int]' */
-/* @@? 39:8 Error Semantic error ESE0318: Type '[String, Int]' cannot be assigned to type '[String, Int, Double, Double, String]' */
-/* @@? 41:8 Error Semantic error ESE0318: Type '[String, Int, Double, Double]' cannot be assigned to type '[String, Double, Int]' */
-/* @@? 42:8 Error Semantic error ESE0318: Type '[String, Double, Int]' cannot be assigned to type '[String, Int, Double, Double, String]' */
-/* @@? 44:8 Error Semantic error ESE0318: Type '[String, Int]' cannot be assigned to type '[String, Int, Double, Double]' */
-/* @@? 45:8 Error Semantic error ESE0318: Type '[String, Int, Double, Double]' cannot be assigned to type '[String, Int, Double, Double, String]' */
-/* @@? 46:8 Error Semantic error ESE0318: Type '[String]' cannot be assigned to type '[String, Int, Double, Double, String]' */
+/* @@? 29:8 Error Semantic error ESE0318: Type '[]' is not assignable to type '[String, Double, Int]'. */
+/* @@? 30:8 Error Semantic error ESE0318: Type '[]' is not assignable to type '[String, Int]'. */
+/* @@? 31:8 Error Semantic error ESE0318: Type '[]' is not assignable to type '[String]'. */
+/* @@? 33:8 Error Semantic error ESE0318: Type '[String]' is not assignable to type '[String, Int]'. */
+/* @@? 34:8 Error Semantic error ESE0318: Type '[String]' is not assignable to type '[String, Double, Int]'. */
+/* @@? 35:8 Error Semantic error ESE0318: Type '[String]' is not assignable to type '[String, Int, Double, Double]'. */
+/* @@? 37:8 Error Semantic error ESE0318: Type '[String, Double, Int]' is not assignable to type '[String, Int]'. */
+/* @@? 38:8 Error Semantic error ESE0318: Type '[String, Int]' is not assignable to type '[String, Double, Int]'. */
+/* @@? 39:8 Error Semantic error ESE0318: Type '[String, Int]' is not assignable to type '[String, Int, Double, Double, String]'. */
+/* @@? 41:8 Error Semantic error ESE0318: Type '[String, Int, Double, Double]' is not assignable to type '[String, Double, Int]'. */
+/* @@? 42:8 Error Semantic error ESE0318: Type '[String, Double, Int]' is not assignable to type '[String, Int, Double, Double, String]'. */
+/* @@? 44:8 Error Semantic error ESE0318: Type '[String, Int]' is not assignable to type '[String, Int, Double, Double]'. */
+/* @@? 45:8 Error Semantic error ESE0318: Type '[String, Int, Double, Double]' is not assignable to type '[String, Int, Double, Double, String]'. */
+/* @@? 46:8 Error Semantic error ESE0318: Type '[String]' is not assignable to type '[String, Int, Double, Double, String]'. */

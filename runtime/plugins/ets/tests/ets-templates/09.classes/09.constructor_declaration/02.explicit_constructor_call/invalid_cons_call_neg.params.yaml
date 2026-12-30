@@ -14,7 +14,7 @@
 ---
 cases:
     - expected_out: |-
-          Semantic error ESE0139: Signature constructor(v: Int): undefined is not visible here.
+          Semantic error ESE0139: Signature 'constructor(v: Int): undefined' is not accessible here.
       decl: |-
           class A {
               constructor() {}
@@ -43,7 +43,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE2077: 'this' call must be a root-level statement in constructor
+          Semantic error ESE2077: A 'this' call must be a top-level statement in the constructor body.
       decl: |-
           class A {
               ref: A|undefined
@@ -58,7 +58,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE2077: 'super' call must be a root-level statement in constructor
+          Semantic error ESE2077: A 'super' call must be a top-level statement in the constructor body.
       decl: |-
           class A {
               p: int
@@ -75,7 +75,7 @@ cases:
           }
 
     - expected_out: |-
-          Semantic error ESE2077: 'this' call must be a root-level statement in constructor
+          Semantic error ESE2077: A 'this' call must be a top-level statement in the constructor body.
       decl: |-
           let ref: A|undefined
 

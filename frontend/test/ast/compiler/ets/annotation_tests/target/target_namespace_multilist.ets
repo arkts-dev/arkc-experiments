@@ -33,5 +33,5 @@ interface TestInterface {
     @anno
     interfaceProperty: number;
 }
-/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on VARIABLE. It is only allowed on: NAMESPACE, INTERFACE. */
-/* @@? 33:6 Error Semantic error ESE495032: Annotation 'anno' cannot be used on INTERFACE_PROPERTY. It is only allowed on: NAMESPACE, INTERFACE. */
+/* @@? 27:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'VARIABLE'. Allowed targets are NAMESPACE, INTERFACE. */
+/* @@? 33:6 Error Semantic error ESE495032: Annotation 'anno' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are NAMESPACE, INTERFACE. */

@@ -30,7 +30,7 @@ cases:
               return items.length
           }
       }
-    expected_out: "Semantic error ESE0319: Type '(p1: Array<Base>) => Int' is not compatible with type '(items: Array<Derived>) => Int' at property 'collect'"
+    expected_out: "Semantic error ESE0319: Type '(p1: Array<Base>) => Int' is not assignable to type '(items: Array<Derived>) => Int' for property 'collect'."
 
   - desc: |-
       Gap 4l. Negative. Contravariant tuple parameter.
@@ -45,7 +45,7 @@ cases:
       let h: PairHandler<Derived> = {
           handlePair(pair: [Base, Base]): void {}
       }
-    expected_out: "Semantic error ESE0319: Type '(p1: [Base, Base]) => undefined' is not compatible with type '(pair: [Derived, Derived]) => undefined' at property 'handlePair'"
+    expected_out: "Semantic error ESE0319: Type '(p1: [Base, Base]) => undefined' is not assignable to type '(pair: [Derived, Derived]) => undefined' for property 'handlePair'."
 
   - desc: |-
       Gap 4n. Negative. Covariant parameter.
@@ -60,7 +60,7 @@ cases:
       let s: Sink<Base> = {
           consume(value: Derived): void {}
       }
-    expected_out: "Semantic error ESE0319: Type '(p1: Derived) => undefined' is not compatible with type '(value: Base) => undefined' at property 'consume'"
+    expected_out: "Semantic error ESE0319: Type '(p1: Derived) => undefined' is not assignable to type '(value: Base) => undefined' for property 'consume'."
 
   - desc: |-
       Gap 4o. Negative. Contravariant return.
@@ -75,7 +75,7 @@ cases:
       let s: Source<Derived> = {
           produce(): Base { return new Base() }
       }
-    expected_out: "Semantic error ESE0319: Type '() => Base' is not compatible with type '() => Derived' at property 'produce'"
+    expected_out: "Semantic error ESE0319: Type '() => Base' is not assignable to type '() => Derived' for property 'produce'."
 
   - desc: |-
       Gap 4p. Negative. Wrong number of type parameters.
@@ -87,4 +87,4 @@ cases:
       let i: Identity = {
           id<T, U>(value: T): T { return value }
       }
-    expected_out: "Semantic error ESE0319: Type '<T, U>(p1: T) => T' is not compatible with type '<T>(value: T) => T' at property 'id'"
+    expected_out: "Semantic error ESE0319: Type '<T, U>(p1: T) => T' is not assignable to type '<T>(value: T) => T' for property 'id'."

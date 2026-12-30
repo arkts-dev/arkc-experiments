@@ -18,8 +18,8 @@ declaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaare struct MainProg2 {
 }
 
 
-/* @@? 16:1 Error Semantic error ESE0143: Unresolved reference declaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaare */
+/* @@? 16:1 Error Semantic error ESE0143: Cannot resolve name 'declaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaare'. */
 /* @@? 16:39 Error Syntax error ESY0227: Unexpected token 'struct'. */
-/* @@? 16:39 Error Semantic error ESE0364: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
+/* @@? 16:39 Error Semantic error ESE0364: A 'struct' declaration requires a UI compiler plugin. */
 /* @@? 17:5 Error Syntax error ESY0227: Unexpected token '@@'. */
-/* @@? 17:12 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:12 Error Syntax error ESY0121: Expected a field type annotation. */

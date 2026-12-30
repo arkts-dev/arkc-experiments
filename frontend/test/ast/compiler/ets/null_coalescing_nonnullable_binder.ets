@@ -19,4 +19,4 @@ function fos<T extends Integral>(a0: T): T {
 }
 
 
-/* @@@ label Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */
+/* @@@ label Warning Warning W971874: The '??' expression always evaluates to its left operand. */

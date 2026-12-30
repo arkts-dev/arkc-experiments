@@ -223,7 +223,7 @@ public:
     void PushTemplateContext(TemplateLiteralParserContext *ctx);
     void LogUnexpectedStrictModeReservedKeyword() const
     {
-        LogError(diagnostic::UNEXPECTED_STRICT_MODE_RESERVED_KEYWORD);
+        LogError(diagnostic::RESERVED_KEYWORD_IN_STRICT_MODE);
     }
 
     enum class ConversionResult : uint8_t {
@@ -482,7 +482,7 @@ void Lexer::ScanString()
             case LEX_CHAR_CR:
             case LEX_CHAR_LF: {
                 if constexpr (END != LEX_CHAR_BACK_TICK) {
-                    LogError(diagnostic::NEWLINE_NOT_ALLOWED_IN_STRING);
+                    LogError(diagnostic::NEWLINE_IN_STRING);
                     break;
                 }
                 HandleNewlineHelper(&str, &escapeEnd);

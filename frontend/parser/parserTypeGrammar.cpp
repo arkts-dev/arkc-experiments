@@ -91,7 +91,7 @@ ir::Statement *Parser::ParsePotentialExpressionStatement(StatementParsingFlags f
             Lexer()->NextToken();  // eat abstract keyword
 
             if (Lexer()->GetToken().Type() != lexer::TokenType::KEYW_CLASS) {
-                LogError(diagnostic::ABSTRACT_METHODS_ONLY_IN_ABSTRACT_CLASS);
+                LogError(diagnostic::ABSTRACT_WITHOUT_CLASS);
                 if (Lexer()->GetToken().IsKeyword()) {
                     return ParseExpressionStatement(flags);
                 }
@@ -200,7 +200,7 @@ ir::TSModuleDeclaration *Parser::ParseAmbientExternalModuleDeclaration(const lex
         ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING);
 
         if (!InAmbientContext()) {
-            LogError(diagnostic::ONLY_AMBIENT_MODULES_QUOTED_NAMES);
+            LogError(diagnostic::QUOTED_MODULE_NAME);
         }
 
         name = AllocNode<ir::StringLiteral>(Lexer()->GetToken().String());
@@ -261,7 +261,7 @@ bool Parser::ParseHeritageSeparator(lexer::SourcePosition const &elementStart)
     // opening brace to the body parser, even after a malformed element.
     bool const consumed = token.Start().index != elementStart.index;
     if (consumed && token.Type() == lexer::TokenType::LITERAL_IDENT && !token.NewLine()) {
-        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {","});
+        LogError(diagnostic::EXPECTED_TOKEN, {","});
         return true;
     }
     if (Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_BRACE) {
@@ -281,7 +281,7 @@ ArenaVector<ir::TSInterfaceHeritage *> Parser::ParseInterfaceExtendsClause()
 
     while (true) {
         auto const start = Lexer()->GetToken().Start();
-        auto *typeReference = ParseInterfaceExtendsElement();
+        auto *typeReference = ParseHeritageType();
         ES2PANDA_ASSERT(typeReference != nullptr);
         auto *heritage = AllocNode<ir::TSInterfaceHeritage>(typeReference);
         ES2PANDA_ASSERT(heritage != nullptr);
@@ -346,9 +346,9 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterfaceBody()
             }
         } else if (!broken && !separator() && !token.NewLine()) {
             if (token.Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-                LogError(diagnostic::INTERFACE_MEMBER_INIT_NOT_ALLOWED);
+                LogError(diagnostic::INTERFACE_MEMBER_INITIALIZER);
             } else {
-                LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {","});
+                LogError(diagnostic::EXPECTED_TOKEN, {","});
                 if (token.Type() == lexer::TokenType::LITERAL_IDENT) {
                     continue;
                 }
@@ -370,14 +370,14 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterfaceBody()
 ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterface()
 {
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_IMPLEMENTS) {
-        LogError(diagnostic::INTERFACE_DEC_IMPLEMENTS);
+        LogError(diagnostic::INTERFACE_IMPLEMENTS_CLAUSE);
         Lexer()->NextToken();         // eat 'implements'
         ParseClassImplementClause();  // Try to parse implements, but drop the result;
     }
 
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
         if (Lexer()->GetToken().Type() == lexer::TokenType::EOS) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {"{"});
+            LogError(diagnostic::EXPECTED_TOKEN, {"{"});
             return ArenaVector<ir::AstNode *>(Allocator()->Adapter());
         }
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
@@ -420,7 +420,7 @@ ir::TSTypeParameterDeclaration *Parser::ParseTypeParameterDeclarationImpl(TypeAn
         if (currentParam->DefaultType() != nullptr) {
             seenDefault = true;
         } else if (seenDefault) {
-            LogError(diagnostic::REQUIRED_TYPE_PARAM_AFTER_OPTIONAL);
+            LogError(diagnostic::REQUIRED_TYPE_PARAMETER_AFTER_OPTIONAL);
         } else {
             requiredParams++;
         }
@@ -435,7 +435,7 @@ ir::TSTypeParameterDeclaration *Parser::ParseTypeParameterDeclarationImpl(TypeAn
     }
 
     if (params.empty()) {
-        LogError(diagnostic::TYPE_PARAM_LIST_EMPTY);
+        LogError(diagnostic::EMPTY_TYPE_PARAMETER_LIST);
     }
 
     return AllocNode<ir::TSTypeParameterDeclaration>(std::move(params), requiredParams);
@@ -490,8 +490,7 @@ ArenaVector<ir::TSClassImplements *> Parser::ParseClassImplementClause()
     while (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE &&
            Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
         lexer::SourcePosition implStart = Lexer()->GetToken().Start();
-        auto [expr, implTypeParams] = ParseClassImplementsElement();
-        auto *impl = AllocNode<ir::TSClassImplements>(expr, implTypeParams);
+        auto *impl = AllocNode<ir::TSClassImplements>(ParseHeritageType());
         ES2PANDA_ASSERT(impl != nullptr);
         impl->SetRange({implStart, Lexer()->GetToken().End()});
         implements.push_back(impl);
@@ -501,7 +500,7 @@ ArenaVector<ir::TSClassImplements *> Parser::ParseClassImplementClause()
     }
 
     if (implements.empty()) {
-        LogError(diagnostic::IMPLEMENTS_CLAUSE_EMPTY);
+        LogError(diagnostic::EMPTY_IMPLEMENTS_CLAUSE);
     }
 
     return implements;
@@ -528,7 +527,7 @@ ir::Expression *Parser::ParseQualifiedName(ExpressionParseFlags flags)
             Lexer()->NextToken();
             break;
         default:
-            LogError(diagnostic::ID_EXPECTED);
+            LogError(diagnostic::EXPECTED_NAME, {"type"});
             return AllocBrokenExpression(Lexer()->GetToken().Loc());
     }
 
@@ -553,7 +552,7 @@ ir::Expression *Parser::ParseQualifiedReference(ir::Expression *typeName, Expres
             Lexer()->NextToken();  // eat '*'
             propName = AllocNode<ir::Identifier>(varbinder::Binder::STAR_IMPORT, Allocator());
         } else if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            LogError(diagnostic::ID_EXPECTED);
+            LogError(diagnostic::EXPECTED_NAME, {"qualified"});
             propName = AllocBrokenExpression(Lexer()->GetToken().Loc());
         } else {
             propName = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
@@ -596,7 +595,7 @@ ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiationImpl(Ty
                                lexer::KeywordsUtil::IsIdentifierStart(Lexer()->Lookahead()));
         if (variance && (tmpOptions & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
             auto start = token.Start();
-            LogError(diagnostic::VARIANCE_NOD_ALLOWED);
+            LogError(diagnostic::VARIANCE_NOT_ALLOWED);
             SkipInvalidTypeTail();
             params.push_back(AllocBrokenType({start, Lexer()->GetToken().Start()}));
         } else {
@@ -661,7 +660,7 @@ ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiation(TypeAn
             return nullptr;
         }
         auto const &token = Lexer()->GetToken();
-        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {">", token.ToString()});
+        LogError(diagnostic::TOKEN_MISMATCH, {">", token.ToString()});
         if (!token.NewLine() && (token.IsLiteral() || IsPrimitiveType(token.KeywordType()))) {
             SkipInvalidTypeTail();
             ParsePunctuatorGreaterThan(false);
@@ -686,11 +685,11 @@ void Parser::ConvertThisKeywordToIdentIfNecessary()
 ParserStatus Parser::ValidateArrowParameterAssignment(ir::AssignmentExpression *assignmentExpr)
 {
     if (assignmentExpr->Right()->IsYieldExpression()) {
-        LogError(diagnostic::YIELD_IN_ARROW_FUN_PARAM);
+        LogError(diagnostic::YIELD_IN_ARROW_PARAMETER);
     }
 
     if (assignmentExpr->Right()->IsAwaitExpression()) {
-        LogError(diagnostic::AWAIT_IN_ARROW_FUN_PARAM);
+        LogError(diagnostic::AWAIT_IN_ARROW_PARAMETER);
     }
 
     if (!assignmentExpr->ConvertibleToAssignmentPattern()) {
@@ -698,7 +697,7 @@ ParserStatus Parser::ValidateArrowParameterAssignment(ir::AssignmentExpression *
     }
 
     if (assignmentExpr->Left()->IsIdentifier() && assignmentExpr->Left()->AsIdentifier()->IsOptional()) {
-        LogError(diagnostic::PARAM_CANNOT_HAVE_QUESTION_MARK, {}, assignmentExpr->Start());
+        LogError(diagnostic::OPTIONAL_PARAMETER_WITH_INITIALIZER, {}, assignmentExpr->Start());
     }
 
     ValidateArrowParameterBindings(assignmentExpr);
@@ -712,7 +711,7 @@ ParserStatus Parser::ValidateArrowParameterArray(ir::ArrayExpression *arrayPatte
     }
 
     if (!InAmbientContext() && ((GetContext().Status() & ParserStatus::FUNCTION) != 0) && arrayPattern->IsOptional()) {
-        LogError(diagnostic::BINDING_PATTERN_PARAM_CANNOT_BE_OPTIONAL, {}, arrayPattern->Start());
+        LogError(diagnostic::OPTIONAL_BINDING_PATTERN_PARAMETER, {}, arrayPattern->Start());
     }
 
     ValidateArrowParameterBindings(arrayPattern);
@@ -726,7 +725,7 @@ ParserStatus Parser::ValidateArrowParameterObject(ir::ObjectExpression *objectPa
     }
 
     if (!InAmbientContext() && ((GetContext().Status() & ParserStatus::FUNCTION) != 0) && objectPattern->IsOptional()) {
-        LogError(diagnostic::BINDING_PATTERN_PARAM_CANNOT_BE_OPTIONAL, {}, objectPattern->Start());
+        LogError(diagnostic::OPTIONAL_BINDING_PATTERN_PARAMETER, {}, objectPattern->Start());
     }
 
     ValidateArrowParameterBindings(objectPattern);
@@ -747,15 +746,15 @@ ParserStatus Parser::ValidateArrowParameter(ir::Expression *expr, bool *seenOpti
             const util::StringView &identifier = expr->AsIdentifier()->Name();
             bool isOptional = expr->AsIdentifier()->IsOptional();
             if ((*seenOptional) && !isOptional) {
-                LogError(diagnostic::REQUIRED_PARAM_AFTER_OPTIONAL, {}, expr->Start());
+                LogError(diagnostic::REQUIRED_PARAMETER_AFTER_OPTIONAL, {}, expr->Start());
             }
 
             (*seenOptional) |= isOptional;
 
             if (identifier.Is("arguments")) {
-                LogError(diagnostic::BINDING_ARGS_INVALID);
+                LogError(diagnostic::BIND_ARGUMENTS_IN_STRICT_MODE);
             } else if (identifier.Is("eval")) {
-                LogError(diagnostic::BINDING_EVAL_INVALID);
+                LogError(diagnostic::BIND_EVAL_IN_STRICT_MODE);
             }
 
             ValidateArrowParameterBindings(expr);
@@ -770,7 +769,7 @@ ParserStatus Parser::ValidateArrowParameter(ir::Expression *expr, bool *seenOpti
         default:
             break;
     }
-    LogError(diagnostic::INSUFFICIENT_PARAM_IN_ARROW_FUN);
+    LogError(diagnostic::INVALID_ARROW_PARAMETER);
     return ParserStatus::NO_OPTS;
 }
 

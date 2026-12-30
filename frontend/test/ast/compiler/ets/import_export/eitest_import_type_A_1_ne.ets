@@ -20,4 +20,4 @@ function main(){
 }
 
 
-/* @@? 16:1 Error Semantic error ESE0353: Use the default import syntax to import a default exported element */
+/* @@? 16:1 Error Semantic error ESE0353: Use a default import for the module's default export. */

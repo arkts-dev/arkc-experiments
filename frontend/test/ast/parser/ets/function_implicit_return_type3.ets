@@ -17,4 +17,4 @@
 function void1(i: int) {}
 let fn: (i: int) => int = /* @@ label */void1;
 
-/* @@@ label Error Semantic error ESE0318: Type '((p1: Int) => undefined)' cannot be assigned to type '((p1: Int) => Int)' */
+/* @@@ label Error Semantic error ESE0318: Type '((p1: Int) => undefined)' is not assignable to type '((p1: Int) => Int)'. */

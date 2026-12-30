@@ -17,7 +17,7 @@
 
 
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token '@@'. */
-/* @@? 23:102 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 23:102 Error Syntax error ESY0329: Invalid annotation name. */
-/* @@? 23:102 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
-/* @@? 23:102 Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */
+/* @@? 23:86 Error Syntax error ESY0224: Expected an identifier, got 'end of file'. */
+/* @@? 23:86 Error Syntax error ESY0329: Invalid annotation name. */
+/* @@? 23:86 Error Syntax error ESY0227: Unexpected token 'end of file'. */
+/* @@? 23:86 Error Syntax error ESY0028: This declaration cannot have annotations. */

@@ -15,17 +15,17 @@
 cases:
 # 0-2 Incompatible types
   - type: "let x: string = 123;"
-    exp_out: "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String'"
+    exp_out: "Semantic error ESE0318: Type 'Int' is not assignable to type 'String'."
   - type: "let y: number = 'hello';"
-    exp_out: "Semantic error ESE0318: Type '\\\"hello\\\"' cannot be assigned to type 'Double'"
+    exp_out: "Semantic error ESE0318: Type '\\\"hello\\\"' is not assignable to type 'Double'."
   - type: "const z: boolean = 1;"
-    exp_out: "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'Boolean'"
+    exp_out: "Semantic error ESE0318: Type 'Int' is not assignable to type 'Boolean'."
   
 # 3-4 Incorrect use of types
   - type: "let a: class = Point;"
-    exp_out: "Syntax error ESY0138: Invalid Type."
+    exp_out: "Syntax error ESY0138: Expected a type."
   - type: "type B = interface;"
-    exp_out: "Syntax error ESY0138: Invalid Type."
+    exp_out: "Syntax error ESY0138: Expected a type."
   
 # 5-6 Duplicate
   - type: "class Point {} class Point {}"
@@ -39,51 +39,51 @@ cases:
   
 # 8-9 Errors in union types
   - type: "type InvalidUnion = string | | number;"
-    exp_out: "Syntax error ESY0138: Invalid Type."
+    exp_out: "Syntax error ESY0138: Expected a type."
   - type: "type EmptyUnion = |;"
-    exp_out: "Syntax error ESY0138: Invalid Type."
+    exp_out: "Syntax error ESY0138: Expected a type."
   
 # 10 Incorrect conditional types
   - type: "type InvalidConditional = T extends ? string : number;"
-    exp_out: "Syntax error ESY234660: Conditional types are not supported."
+    exp_out: "Syntax error ESY234660: ArkTS does not support conditional types."
   
 # 11-12 Errors in async functions
   - type: "async function badAsync(): string { return 'data'; }"
-    exp_out: "Semantic error ESE0001: Return type of async function must be 'Promise'."
+    exp_out: "Semantic error ESE0001: An async function must return a 'Promise'."
   - type: "async function missingAwait(): Promise<string> { return Promise; }"
-    exp_out: "Semantic error ESE395839: Class cannot be used as an object."
+    exp_out: "Semantic error ESE395839: A class cannot be used as a value."
   
 # 13 Readonly violation
   - type: "interface Point { readonly x: number; } let p: Point = { x: 1 }; p.x = 2;"
-    exp_out: "Semantic error ESE0209: Cannot assign to this property because it is readonly."
+    exp_out: "Semantic error ESE0209: Cannot assign to a readonly property."
   
 # 14-15 Incorrect function parameters
   - type: "function badParams(x: number, x: string): void {}"
-    exp_out: "Semantic error ESE0351: Variable 'x' has already been declared."
+    exp_out: "Semantic error ESE0351: The name 'x' is already declared in this scope."
   - type: "function missingType(x): void {}"
     exp_out: "Syntax error ESY0194: This parameter requires an explicit type."
   
 # 16 Errors in rest parameters
   - type: "function badRest(...x: number, y: string): void {}"
-    exp_out: "Syntax error ESY0067: Rest parameter must be the last formal parameter."
+    exp_out: "Syntax error ESY0067: A rest element must come last."
   
 # 17 Incorrect const enum
   - type: "const enum BadEnum { A = 'hello', B = 2 }"
-    exp_out: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+    exp_out: "Semantic error ESE0342: The enum member must have the enum's base type."
   
 # 18-19 Errors in ambient declarations
   - type: "declare const x;"
     exp_out: "Syntax error ESY1111: Missing type annotation for 'x'."
   - type: "declare function f();"
-    exp_out: "Semantic error ESE0018: Native and ambient methods require an explicit return type."
+    exp_out: "Semantic error ESE0018: This declaration requires an explicit return type."
   
 # 20 Incompatible overrides
   - type: "class Base { method(): number { return 1; } } class Derived extends Base { method(): string { return 'hello'; } }"
-    exp_out: "Semantic error ESE0136: Method method(): String in Derived not overriding any method"
+    exp_out: "Semantic error ESE0136: Method 'method(): String' in 'Derived' does not override any method."
   
 # 21-22 Using undeclared types
   - type: "let x: UndefinedType = 1;"
-    exp_out: "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'UndefinedType'"
+    exp_out: "Semantic error ESE0318: Type 'Int' is not assignable to type 'UndefinedType'."
   - type: "function f(): NonExistentType { return 1; }"
     exp_out: "Semantic error ESE0371: Cannot find type 'NonExistentType'."
   
@@ -95,31 +95,31 @@ cases:
   
 # 25 Incorrect interface implementations
   - type: "interface I { prop: number; } class C implements I { prop: string; }"
-    exp_out: "Semantic error ESE0136: Method prop(): String in C not overriding any method"
+    exp_out: "Semantic error ESE0136: Method 'prop(): String' in 'C' does not override any method."
   
 # 26 Violation of contracts of types
   - type: "type StringContainer = { value: string }; let container: StringContainer = { value: 123 };"
-    exp_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
+    exp_out: "Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface."
   
 # 27 Circular dependencies
   - type: "type A = B; type B = A;"
-    exp_out: "Semantic error ESE0311: Circular type alias reference"
+    exp_out: "Semantic error ESE0311: A type alias cannot depend on itself."
   
 # 28-29 Mixing value and type spaces
   - type: "let x: class Point = Point;"
-    exp_out: "Syntax error ESY0138: Invalid Type."
+    exp_out: "Syntax error ESY0138: Expected a type."
   - type: "type Y = let origin;"
-    exp_out: "Syntax error ESY0138: Invalid Type."
+    exp_out: "Syntax error ESY0138: Expected a type."
   
 # 30-31 Invalid array types
   - type: "let arr: number[] = [1, '2', 3];"
-    exp_out: "Semantic error ESE0227: Array element at index 1 with type '\\\"2\\\"' is not compatible with the target array element type 'Double'"
+    exp_out: "Semantic error ESE0227: Array element at index 1 has type '\\\"2\\\"'. Expected 'Double'."
   - type: "let matrix: number[][] = [[1, 2], ['3', 4]];"
-    exp_out: "Semantic error ESE0227: Array element at index 0 with type '\\\"3\\\"' is not compatible with the target array element type 'Double'"
+    exp_out: "Semantic error ESE0227: Array element at index 0 has type '\\\"3\\\"'. Expected 'Double'."
   
 # 32 Promise errors
   - type: "async function badPromise(): Promise<number> { return 'string'; }"
-    exp_out: "Semantic error ESE0091: Type '\\\"string\\\"' is not compatible with the enclosing method's return type 'Promise<Double>'"
+    exp_out: "Semantic error ESE0091: Cannot return a value of type '\\\"string\\\"' where 'Promise<Double>' is required."
   
 # 33-34 Invalid enum values
   - type: "enum BadEnum { A = computedValue }"

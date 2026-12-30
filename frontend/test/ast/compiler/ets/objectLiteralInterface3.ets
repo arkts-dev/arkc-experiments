@@ -21,4 +21,4 @@ interface I {
 let c: I = /* @@ label */{ name: "Alice" };
 
 
-/* @@@ label Error Semantic error ESE381904: Object literal must implement method foo(): undefined from I. */
+/* @@@ label Error Semantic error ESE381904: The object literal must implement method 'foo(): undefined' from 'I'. */

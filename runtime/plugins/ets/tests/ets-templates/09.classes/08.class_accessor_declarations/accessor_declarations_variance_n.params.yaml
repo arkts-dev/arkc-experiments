@@ -26,7 +26,7 @@ cases:
           override set field(a_field: Base) {}
       }
     exp_out: |-
-      Semantic error ESE0141: 'Derived.field' returns 'Base', incompatible with the base method 'Base.field' returning 'Derived'.
+      Semantic error ESE0141: 'Derived.field' returns 'Base'. Base method 'Base.field' requires a return type compatible with 'Derived'.
 
   # broken  contravariance for parameters
   - decl: |-
@@ -40,7 +40,7 @@ cases:
           override set field(a_field: Derived) {}
       }
     exp_out: |-
-      Semantic error ESE0136: Method field(a_field: Derived): undefined in Derived not overriding any method
+      Semantic error ESE0136: Method 'field(a_field: Derived): undefined' in 'Derived' does not override any method.
 
   # broken both covariance for the return type and contravariance for parameters
   - decl: |-
@@ -54,4 +54,4 @@ cases:
           override set field(a_field: Derived) {}
       }
     exp_out: |-
-      Semantic error ESE0141: 'Derived.field' returns 'Base', incompatible with the base method 'Base.field' returning 'Derived'.
+      Semantic error ESE0141: 'Derived.field' returns 'Base'. Base method 'Base.field' requires a return type compatible with 'Derived'.

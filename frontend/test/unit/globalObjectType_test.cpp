@@ -1821,14 +1821,14 @@ TEST_F(GlobalObjectTypeTest, RejectedOverloadRetainsCompilerFailures)
         engine->ClearDiagnostics();
         {
             checker::InferMatchContext trial(checker, range, false);
-            checker->LogError(diagnostic::INVALID_INTRINSIC, {}, range.start);
+            checker->LogError(diagnostic::UNKNOWN_INTRINSIC, {}, range.start);
             checker->LogError(diagnostic::INVALID_CAST_CONVERSION, {"int", "string"}, range.start);
             EXPECT_TRUE(trial.HasErrors());
         }
         EXPECT_TRUE(engine->GetDiagnosticStorage(util::DiagnosticType::SEMANTIC).empty());
         auto const &failures = engine->GetDiagnosticStorage(util::DiagnosticType::FATAL);
         ASSERT_EQ(failures.size(), 1U);
-        EXPECT_EQ(failures.front()->GetId(), diagnostic::INVALID_INTRINSIC.Id());
+        EXPECT_EQ(failures.front()->GetId(), diagnostic::UNKNOWN_INTRINSIC.Id());
         EXPECT_TRUE(engine->CompilationFailed());
         engine->ClearDiagnostics();
         checked = true;

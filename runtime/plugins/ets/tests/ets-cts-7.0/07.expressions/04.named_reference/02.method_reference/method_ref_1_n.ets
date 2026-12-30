@@ -19,8 +19,8 @@ desc: >-
     A compile-time error occurs if a method overload alias is used in a named reference
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0208: 'foo' is an instance property of 'Aliases'
-    Semantic error ESE0307: Overloaded method is used as value
+    Semantic error ESE0208: 'foo' is an instance member of 'Aliases'.
+    Semantic error ESE0307: An overloaded function or method cannot be used as a value.
 ---*/
 
 class Aliases {

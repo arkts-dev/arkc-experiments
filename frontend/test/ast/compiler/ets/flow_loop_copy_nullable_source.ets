@@ -23,8 +23,8 @@ function copyNullable(input: Item | undefined, limit: int): int {
     return value.value;
 }
 
-/* @@? 20:9 Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@? 23:12 Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@? 20:9 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@? 23:12 Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function unboundedMember<T>(input: T, limit: int): string {
     let value: T | undefined = input;
@@ -35,4 +35,4 @@ function unboundedMember<T>(input: T, limit: int): string {
     return "nil";
 }
 
-/* @@? 33:16 Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>' */
+/* @@? 33:16 Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>'. */

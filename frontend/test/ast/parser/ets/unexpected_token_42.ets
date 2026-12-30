@@ -15,4 +15,4 @@
 // Int[1,2,3,4,5]
 let a: number = new Int[1
 
-/* @@? 18:79 Error Syntax error ESY0230: Expected ']', got 'end of stream'. */
+/* @@? 18:77 Error Syntax error ESY0230: Expected ']', got 'end of file'. */

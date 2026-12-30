@@ -17,25 +17,25 @@ cases:
         this.childField1 = 1
         super()
       expected_out: |-
-        Semantic error ESE0679: 'this' cannot be referenced before super() call or this() call.
+        Semantic error ESE0679: Cannot reference 'this' before 'super()' or 'this()'.
 
     - stmt: |-
         let v = this.childMethod1()
         super()
       expected_out: |-
-        Semantic error ESE0679: 'this' cannot be referenced before super() call or this() call.
+        Semantic error ESE0679: Cannot reference 'this' before 'super()' or 'this()'.
 
     - stmt: |-
         super.parentField = 1
         super()
       expected_out: |-
-        Semantic error ESE0377: Class field 'parentField' defined by the parent class is not accessible in the child class via super.
+        Semantic error ESE0377: Cannot access inherited field 'parentField' through 'super'.
 
     - stmt: |-
         let v = super.parentMethod()
         super()
       expected_out: |-
-        Semantic error ESE0679: 'super' cannot be referenced before super() call or this() call.
+        Semantic error ESE0679: Cannot reference 'super' before 'super()' or 'this()'.
 
     - stmt: |-
         if (new B() instanceof A)
@@ -43,35 +43,35 @@ cases:
         else
             throw new Error()
       expected_out: |-
-        Semantic error ESE2077: 'super' call must be a root-level statement in constructor
+        Semantic error ESE2077: A 'super' call must be a top-level statement in the constructor body.
 
     - stmt: |-
         super(this.childField2)
       expected_out: |-
-        Semantic error ESE0235: Using this is not allowed in constructor
+        Semantic error ESE0235: Cannot use 'this' in an argument to 'super()' or 'this()'.
 
     - stmt: |-
         super(this.childMethod2())
       expected_out: |-
-        Semantic error ESE0235: Using this is not allowed in constructor
+        Semantic error ESE0235: Cannot use 'this' in an argument to 'super()' or 'this()'.
 
     - stmt: |-
         this.childField1 = 1
         this('')
       expected_out: |-
-        Semantic error ESE0679: 'this' cannot be referenced before super() call or this() call.
+        Semantic error ESE0679: Cannot reference 'this' before 'super()' or 'this()'.
 
     - stmt: |-
         this.childMethod1()
         this('')
       expected_out: |-
-        Semantic error ESE0679: 'this' cannot be referenced before super() call or this() call.
+        Semantic error ESE0679: Cannot reference 'this' before 'super()' or 'this()'.
 
     - stmt: |-
         let v = super.parentMethod()
         this('')
       expected_out: |-
-        Semantic error ESE0679: 'super' cannot be referenced before super() call or this() call.
+        Semantic error ESE0679: Cannot reference 'super' before 'super()' or 'this()'.
 
     - stmt: |-
         if (new B() instanceof A)
@@ -79,24 +79,24 @@ cases:
         else
             this('')
       expected_out: |-
-        Semantic error ESE2077: 'this' call must be a root-level statement in constructor
+        Semantic error ESE2077: A 'this' call must be a top-level statement in the constructor body.
 
     - stmt: |-
         this(super.parentField)
       expected_out: |-
-        Semantic error ESE0235: Using super is not allowed in constructor
+        Semantic error ESE0235: Cannot use 'super' in an argument to 'super()' or 'this()'.
 
     - stmt: |-
         this(super.parentMethod())
       expected_out: |-
-        Semantic error ESE0235: Using super is not allowed in constructor
+        Semantic error ESE0235: Cannot use 'super' in an argument to 'super()' or 'this()'.
 
     - stmt: |-
         this.super(this.childField2)
       expected_out: |-
-        Syntax error ESY0316: Hard keyword 'super' cannot be used as identifier
+        Syntax error ESY0316: The keyword 'super' cannot be used as an identifier.
 
     - stmt: |-
         this.super(this.childMethod2())
       expected_out: |-
-        Syntax error ESY0316: Hard keyword 'super' cannot be used as identifier
+        Syntax error ESY0316: The keyword 'super' cannot be used as an identifier.

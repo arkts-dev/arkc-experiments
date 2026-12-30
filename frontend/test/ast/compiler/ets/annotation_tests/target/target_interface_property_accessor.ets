@@ -97,15 +97,15 @@ interface InterfaceMix {
     @setter
     interfaceProperty1: number;
 }
-/* @@? 36:6 Error Semantic error ESE495032: Annotation 'property' cannot be used on INTERFACE_GETTER. It is only allowed on: INTERFACE_PROPERTY. */
-/* @@? 39:6 Error Semantic error ESE495032: Annotation 'property' cannot be used on INTERFACE_SETTER. It is only allowed on: INTERFACE_PROPERTY. */
-/* @@? 42:6 Error Semantic error ESE495032: Annotation 'property' cannot be used on INTERFACE_GETTER. It is only allowed on: INTERFACE_PROPERTY. */
-/* @@? 45:6 Error Semantic error ESE495032: Annotation 'property' cannot be used on INTERFACE_SETTER. It is only allowed on: INTERFACE_PROPERTY. */
-/* @@? 51:6 Error Semantic error ESE495032: Annotation 'getter' cannot be used on INTERFACE_PROPERTY. It is only allowed on: INTERFACE_GETTER. */
-/* @@? 59:6 Error Semantic error ESE495032: Annotation 'getter' cannot be used on INTERFACE_SETTER. It is only allowed on: INTERFACE_GETTER. */
-/* @@? 65:6 Error Semantic error ESE495032: Annotation 'setter' cannot be used on INTERFACE_PROPERTY. It is only allowed on: INTERFACE_SETTER. */
-/* @@? 69:6 Error Semantic error ESE495032: Annotation 'setter' cannot be used on INTERFACE_GETTER. It is only allowed on: INTERFACE_SETTER. */
-/* @@? 79:6 Error Semantic error ESE495032: Annotation 'gettersetter' cannot be used on INTERFACE_PROPERTY. It is only allowed on: INTERFACE_SETTER, INTERFACE_GETTER. */
-/* @@? 93:6 Error Semantic error ESE495032: Annotation 'gettersetter' cannot be used on INTERFACE_PROPERTY. It is only allowed on: INTERFACE_SETTER, INTERFACE_GETTER. */
-/* @@? 96:6 Error Semantic error ESE495032: Annotation 'getter' cannot be used on INTERFACE_PROPERTY. It is only allowed on: INTERFACE_GETTER. */
-/* @@? 97:6 Error Semantic error ESE495032: Annotation 'setter' cannot be used on INTERFACE_PROPERTY. It is only allowed on: INTERFACE_SETTER. */
+/* @@? 36:6 Error Semantic error ESE495032: Annotation 'property' cannot be applied to 'INTERFACE_GETTER'. Allowed targets are INTERFACE_PROPERTY. */
+/* @@? 39:6 Error Semantic error ESE495032: Annotation 'property' cannot be applied to 'INTERFACE_SETTER'. Allowed targets are INTERFACE_PROPERTY. */
+/* @@? 42:6 Error Semantic error ESE495032: Annotation 'property' cannot be applied to 'INTERFACE_GETTER'. Allowed targets are INTERFACE_PROPERTY. */
+/* @@? 45:6 Error Semantic error ESE495032: Annotation 'property' cannot be applied to 'INTERFACE_SETTER'. Allowed targets are INTERFACE_PROPERTY. */
+/* @@? 51:6 Error Semantic error ESE495032: Annotation 'getter' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are INTERFACE_GETTER. */
+/* @@? 59:6 Error Semantic error ESE495032: Annotation 'getter' cannot be applied to 'INTERFACE_SETTER'. Allowed targets are INTERFACE_GETTER. */
+/* @@? 65:6 Error Semantic error ESE495032: Annotation 'setter' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are INTERFACE_SETTER. */
+/* @@? 69:6 Error Semantic error ESE495032: Annotation 'setter' cannot be applied to 'INTERFACE_GETTER'. Allowed targets are INTERFACE_SETTER. */
+/* @@? 79:6 Error Semantic error ESE495032: Annotation 'gettersetter' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are INTERFACE_SETTER, INTERFACE_GETTER. */
+/* @@? 93:6 Error Semantic error ESE495032: Annotation 'gettersetter' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are INTERFACE_SETTER, INTERFACE_GETTER. */
+/* @@? 96:6 Error Semantic error ESE495032: Annotation 'getter' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are INTERFACE_GETTER. */
+/* @@? 97:6 Error Semantic error ESE495032: Annotation 'setter' cannot be applied to 'INTERFACE_PROPERTY'. Allowed targets are INTERFACE_SETTER. */

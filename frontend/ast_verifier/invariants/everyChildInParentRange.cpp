@@ -47,7 +47,7 @@ CheckResult EveryChildInParentRange::operator()(const ir::AstNode *ast)
     }
     ast->Iterate([&](const ir::AstNode *node) {
         if (!IsInParentsRange(ast, node)) {
-            AddCheckMessage("INCORRECT_CHILD_RANGE", *node);
+            AddCheckMessage("The child's source range extends outside the parent's range.", *node);
             result = {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
     });

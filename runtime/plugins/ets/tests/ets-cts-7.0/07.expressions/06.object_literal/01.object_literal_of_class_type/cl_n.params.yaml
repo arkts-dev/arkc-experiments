@@ -20,7 +20,7 @@ cases:
       use: |-
           let a: A = {} // CTE, no parameterless constructor
       expected_out: |-
-          Semantic error ESE0291: Type A has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless constructor. Declare the parameterless constructor explicitly or remove parametered constructors!
+          Semantic error ESE0291: An object literal of type 'A' requires an accessible constructor that accepts zero arguments.
 
     - decl: |-
           class A {
@@ -32,7 +32,7 @@ cases:
       use: |-
           let a: A = { fld: new Object() } // CTE, no parameterless constructor
       expected_out: |-
-          Semantic error ESE0291: Type A has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless constructor. Declare the parameterless constructor explicitly or remove parametered constructors!
+          Semantic error ESE0291: An object literal of type 'A' requires an accessible constructor that accepts zero arguments.
 
     - decl: |-
           class A {
@@ -42,7 +42,7 @@ cases:
       use: |-
           let a: A = {} // CTE, parameterless constructor is not accessible
       expected_out: |-
-          Semantic error ESE0291: Type A has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless constructor. Declare the parameterless constructor explicitly or remove parametered constructors!
+          Semantic error ESE0291: An object literal of type 'A' requires an accessible constructor that accepts zero arguments.
 
     - decl: |-
           class A {
@@ -51,7 +51,7 @@ cases:
       use: |-
           let a: A = { age: 42 } // CTE, no such field
       expected_out: |-
-          Semantic error ESE0065: type A has no property named age
+          Semantic error ESE0065: Type 'A' has no property named 'age'.
 
     - decl: |-
           class A {
@@ -60,7 +60,7 @@ cases:
       use: |-
           let a: A = { name: "John" } // CTE, field is not accessible
       expected_out: |-
-          Semantic error ESE0065: type A has no property named name
+          Semantic error ESE0065: Type 'A' has no property named 'name'.
 
     - decl: |-
           class B {
@@ -69,7 +69,7 @@ cases:
       use: |-
           let b: B = { name: 0 }  // CTE, type is wrong
       expected_out: |-
-          Semantic error ESE0319: Type 'Int' is not compatible with type 'String|null' at property 'name'
+          Semantic error ESE0319: Type 'Int' is not assignable to type 'String|null' for property 'name'.
 
     - decl: |-
           class B {
@@ -78,7 +78,7 @@ cases:
       use: |-
           let b: B = { name: "John" }  // CTE, not a member field
       expected_out: |-
-          Semantic error ESE0065: type B has no property named name
+          Semantic error ESE0065: Type 'B' has no property named 'name'.
 
     - decl: |-
           class A {
@@ -98,7 +98,7 @@ cases:
       use: |-
           let a = { name: "John", age: 42 } // CTE, type cannot be inferred
       expected_out: |-
-          Semantic error ESE0174: Cannot infer type for a because class composite needs an explicit target type
+          Semantic error ESE0174: Specify a type for 'a'. The object literal needs a target type.
 
     - decl: |-
           interface IName {
@@ -119,5 +119,5 @@ cases:
       use: |-
           let f1: Person = { _name: 'Alice', _age: 17 }
       expected_out: |-
-          Semantic error ESE0065: type Person has no property named _name
-          Semantic error ESE0065: type Person has no property named _age
+          Semantic error ESE0065: Type 'Person' has no property named '_name'.
+          Semantic error ESE0065: Type 'Person' has no property named '_age'.

@@ -22,7 +22,7 @@ cases:
     use: |-
       new B().a.foo_get()
     exp_out: |-
-      Semantic error ESE0207: 'foo_get' is a static property of 'A'
+      Semantic error ESE0207: 'foo_get' is a static member of 'A'.
 
   # no method for set
   - decl: |-
@@ -33,4 +33,4 @@ cases:
     use: |-
       new B().a = "invalid set"
     exp_out: |-
-      Semantic error ESE0207: 'foo_set' is a static property of 'A'
+      Semantic error ESE0207: 'foo_set' is a static member of 'A'.

@@ -25,7 +25,7 @@ cases:
       doc: Class/Interface type
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: IDerived): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: IDerived): undefined' in 'Derived' does not override any method."
 
     # INTERFACE, METHOD RETURN TYPE
     - base: |-
@@ -41,4 +41,4 @@ cases:
       doc: Class/Interface type
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'IBase', incompatible with the base method 'Base.foo' returning 'IDerived'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'IBase'. Base method 'Base.foo' requires a return type compatible with 'IDerived'."

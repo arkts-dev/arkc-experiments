@@ -25,6 +25,6 @@ function main(): void {
     foo<string | /* @@ label3 */() => string | number>();
 }
 
-/* @@@ label1 Error Syntax error ESY113981: Using '() => string | number' function type notation in a union causes ambiguity. Parenthesize the function type or its return type to make the meaning explicit. */
-/* @@@ label2 Error Syntax error ESY113981: Using '() => string | number' function type notation in a union causes ambiguity. Parenthesize the function type or its return type to make the meaning explicit. */
-/* @@@ label3 Error Syntax error ESY113981: Using '() => string | number' function type notation in a union causes ambiguity. Parenthesize the function type or its return type to make the meaning explicit. */
+/* @@@ label1 Error Syntax error ESY113981: The function type '() => string | number' is ambiguous in this union. Parenthesize the function type or its return type. */
+/* @@@ label2 Error Syntax error ESY113981: The function type '() => string | number' is ambiguous in this union. Parenthesize the function type or its return type. */
+/* @@@ label3 Error Syntax error ESY113981: The function type '() => string | number' is ambiguous in this union. Parenthesize the function type or its return type. */

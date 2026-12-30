@@ -26,4 +26,4 @@ class B {
 
 export default /* @@ label */{A, B}
 
-/* @@? 27:1 Error Syntax error ESY0005: export default is not allowed to export multiple specifiers. */
+/* @@? 27:1 Error Syntax error ESY0005: A default export must name a single binding. */

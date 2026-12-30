@@ -15,21 +15,21 @@
 cases:
   - doc: Setter should have no implementation body
     error: |-
-      "Syntax error ESY0031: Interface accessors must be abstract."
+      "Syntax error ESY0031: An interface accessor must be abstract."
     decl: |-
       interface I {
         set text(s: string) { }
       }
   - doc: Getter should have no implementation body
     error: |-
-      "Syntax error ESY0031: Interface accessors must be abstract."
+      "Syntax error ESY0031: An interface accessor must be abstract."
     decl: |-
       interface I {
         get text(): string { }
       }
   - doc: Access setter when only getter is configured
     error: |-
-      "Semantic error ESE0211: Cannot read from this property because it is writeonly."
+      "Semantic error ESE0211: This property has no getter."
     decl: |-
       interface I {
         set text(s: string)
@@ -40,7 +40,7 @@ cases:
       }
   - doc: Access setter when only getter is configured
     error: |-
-      "Semantic error ESE0209: Cannot assign to this property because it is readonly."
+      "Semantic error ESE0209: Cannot assign to a readonly property."
     decl: |-
       interface I {
         get text(): string
@@ -51,7 +51,7 @@ cases:
       }
   - doc: Non-initialized mandatory field
     error: |-
-      "Semantic error ESE0400: Non-optional property 'text' in type 'I' is missing in object literal."
+      "Semantic error ESE0400: The object literal is missing required property 'text' of 'I'."
     decl: |-
       interface I {
         text: string
@@ -61,7 +61,7 @@ cases:
       }
   - doc: Mandatory field should be initialized
     error: |-
-      "Semantic error ESE0188: C is not abstract and does not implement getter for text property in I"
+      "Semantic error ESE0188: 'C' must implement the getter for property 'text' from 'I'."
     decl: |-
       interface I {
         text: string
@@ -69,7 +69,7 @@ cases:
       class C implements I {}
   - doc: Getter and setter expected to be of the same type
     error: |-
-      "Semantic error ESE0319: Type 'Int' is not compatible with type 'String' at property 'text'"
+      "Semantic error ESE0319: Type 'Int' is not assignable to type 'String' for property 'text'."
     decl: |-
       interface I {
         set text(i: string)

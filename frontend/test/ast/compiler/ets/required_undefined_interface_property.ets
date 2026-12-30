@@ -57,15 +57,15 @@ function supplied(): void {
     const union: Derived | Other = { value: undefined };
 }
 
-/* @@@ classDirect Error Semantic error ESE0188: Missing is not abstract and does not implement getter for value property in Explicit */
-/* @@@ classAlias Error Semantic error ESE0188: MissingAlias is not abstract and does not implement getter for value property in Aliased */
-/* @@@ classGeneric Error Semantic error ESE0188: MissingGeneric is not abstract and does not implement getter for value property in Generic */
-/* @@@ direct Error Semantic error ESE0400: Non-optional property 'value' in type 'Explicit' is missing in object literal. */
-/* @@@ alias Error Semantic error ESE0400: Non-optional property 'value' in type 'Aliased' is missing in object literal. */
-/* @@@ generic Error Semantic error ESE0400: Non-optional property 'value' in type 'Generic<String|undefined>' is missing in object literal. */
-/* @@@ derived Error Semantic error ESE0401: Non-optional property 'value' in super type 'Explicit' of type 'Derived' is missing in object literal. */
-/* @@@ union Error Semantic error ESE0063: Target type for class composite needs to be an object type, found 'Derived|Other' */
-/* @@@ object Error Semantic error ESE0400: Non-optional property 'field' in type 'Provided' is missing in object literal. */
-/* @@@ nullable Error Semantic error ESE0400: Non-optional property 'field' in type 'Nullable' is missing in object literal. */
-/* @@@ getterOnly Error Semantic error ESE0189: GetterOnly is not abstract and does not implement setter for value property in Explicit */
-/* @@@ setterOnly Error Semantic error ESE0188: SetterOnly is not abstract and does not implement getter for value property in Explicit */
+/* @@@ classDirect Error Semantic error ESE0188: 'Missing' must implement the getter for property 'value' from 'Explicit'. */
+/* @@@ classAlias Error Semantic error ESE0188: 'MissingAlias' must implement the getter for property 'value' from 'Aliased'. */
+/* @@@ classGeneric Error Semantic error ESE0188: 'MissingGeneric' must implement the getter for property 'value' from 'Generic'. */
+/* @@@ direct Error Semantic error ESE0400: The object literal is missing required property 'value' of 'Explicit'. */
+/* @@@ alias Error Semantic error ESE0400: The object literal is missing required property 'value' of 'Aliased'. */
+/* @@@ generic Error Semantic error ESE0400: The object literal is missing required property 'value' of 'Generic<String|undefined>'. */
+/* @@@ derived Error Semantic error ESE0401: The object literal is missing property 'value' inherited from 'Explicit' by 'Derived'. */
+/* @@@ union Error Semantic error ESE0063: Expected an object type for this object literal, got 'Derived|Other'. */
+/* @@@ object Error Semantic error ESE0400: The object literal is missing required property 'field' of 'Provided'. */
+/* @@@ nullable Error Semantic error ESE0400: The object literal is missing required property 'field' of 'Nullable'. */
+/* @@@ getterOnly Error Semantic error ESE0189: 'GetterOnly' must implement the setter for property 'value' from 'Explicit'. */
+/* @@@ setterOnly Error Semantic error ESE0188: 'SetterOnly' must implement the getter for property 'value' from 'Explicit'. */

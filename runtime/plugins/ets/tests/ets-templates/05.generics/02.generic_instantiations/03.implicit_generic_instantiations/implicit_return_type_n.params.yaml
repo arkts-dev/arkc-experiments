@@ -21,7 +21,7 @@ cases:
           let o = new Object()
           let arr = foo(1.0, o)
       expected_out: |-
-          Semantic error ESE0127: No matching call signature for foo(Double, Object)
+          Semantic error ESE0127: No matching call signature for foo(Double, Object).
     - decl: |-
           function foo<T>(a: T, b: T): FixedArray<T> {
             return [a, b]
@@ -29,7 +29,7 @@ cases:
       use: |-
           let arr = foo("str", "abc")
       expected_out: |-
-          Semantic error ESE0127: No matching call signature for foo("str", "abc")
+          Semantic error ESE0127: No matching call signature for foo("str", "abc").
     - decl: |-
           function foo<T>(a: T, b: T): FixedArray<T> {
             return [a, b]
@@ -37,7 +37,7 @@ cases:
       use: |-
           let arr = foo(null, undefined)
       expected_out: |-
-          Semantic error ESE0127: No matching call signature for foo(null, undefined)
+          Semantic error ESE0127: No matching call signature for foo(null, undefined).
     - decl: |-
           function foo<T>(a: T, b: T): FixedArray<FixedArray<T>> {
             return [[a, b], [a, b], [a, b]]
@@ -46,7 +46,7 @@ cases:
           let o = new Object()
           let arr = foo(1.0, o)
       expected_out: |-
-          Semantic error ESE0127: No matching call signature for foo(Double, Object)
+          Semantic error ESE0127: No matching call signature for foo(Double, Object).
     - decl: |-
           function foo<T>(a: T, b: T): FixedArray<FixedArray<T>> {
             return [[a, b], [a, b], [a, b]]
@@ -54,7 +54,7 @@ cases:
       use: |-          
           let arr = foo("str", "abc")
       expected_out: |-
-          Semantic error ESE0127: No matching call signature for foo("str", "abc")
+          Semantic error ESE0127: No matching call signature for foo("str", "abc").
     - decl: |-
           function foo<T>(a: T, b: T): FixedArray<FixedArray<T>> {
             return [[a, b], [a, b], [a, b]]
@@ -62,7 +62,7 @@ cases:
       use: |-          
           let arr = foo(null, undefined)
       expected_out: |-
-          Semantic error ESE0127: No matching call signature for foo(null, undefined)
+          Semantic error ESE0127: No matching call signature for foo(null, undefined).
     - decl: |-          
           function foo<E>(arg: Any): FixedArray<E> {
             return arg as FixedArray<E>
@@ -75,4 +75,4 @@ cases:
           const arr: FixedArray<number> = [1.2]
           bar(arr)
       expected_out: |-
-          Semantic error ESE8745: Type parameter 'E' can not be inferred for the call to 'foo'. Specify the type argument explicitly.
+          Semantic error ESE8745: Cannot infer the type argument for 'E' in the call to 'foo'. Specify it explicitly.

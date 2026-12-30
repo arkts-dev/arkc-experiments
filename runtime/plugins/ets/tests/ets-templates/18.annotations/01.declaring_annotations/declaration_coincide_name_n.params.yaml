@@ -24,7 +24,7 @@ cases:
       type
     name: |-
       TypeName
-    expected: "Semantic error ESE0351: Variable 'TypeName' has already been declared."
+    expected: "Semantic error ESE0351: The name 'TypeName' is already declared in this scope."
 #2
   - type: |-
       interface

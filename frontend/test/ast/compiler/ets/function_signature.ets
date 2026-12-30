@@ -18,11 +18,11 @@ final class TypeCreateCtx {
 }
 
 
-/* @@? 17:13 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:13 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 17:66 Error Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument. */
 /* @@? 17:76 Error Syntax error ESY0227: Unexpected token '<'. */
-/* @@? 17:87 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 17:93 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 17:97 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:87 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 17:93 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 17:97 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 17:120 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 17:138 Error Semantic error ESE0371: Cannot find type 'RuntimeTypeDescriptor'. */

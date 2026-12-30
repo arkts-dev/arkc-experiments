@@ -25,7 +25,7 @@ cases:
       use: |-
           arktest.assertEQ(u1.meth(0) * 2, 84.0)   // CTE: class B has no method
       stdout: |-
-          "Semantic error ESE0244: Member type must be the same for all union objects."  
+          "Semantic error ESE0244: The member must have the same type in every member of the union."
 
     - decl: |-
           // classes, methods of different types
@@ -43,7 +43,7 @@ cases:
       use: |-
           arktest.assertEQ(u1.meth(0) * 2, 84.0)  // CTE: different signatures
       stdout: |-
-          "Semantic error ESE0244: Member type must be the same for all union objects."  
+          "Semantic error ESE0244: The member must have the same type in every member of the union."
 
     - decl: |-
           // classes, methods of different types
@@ -79,4 +79,4 @@ cases:
       use: |-
           arktest.assertEQ(u1.meth(new Long(1)), 1)  // CTE: different signatures
       stdout: |-
-          "Semantic error ESE0244: Member type must be the same for all union objects."
+          "Semantic error ESE0244: The member must have the same type in every member of the union."

@@ -19,7 +19,7 @@ desc: >-
     A compile-time error occurs if a method marked with the modifier override
     does not override a method from a superclass
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0136: Method foo(): Int in B not overriding any method"
+expected_out: "Semantic error ESE0136: Method 'foo(): Int' in 'B' does not override any method."
 ---*/
 
 class A {

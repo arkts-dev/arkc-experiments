@@ -16,7 +16,7 @@
 /*---
 desc: Test using Partial<Readonly<A>> object literal with private field, expecting compile error
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0293: Property private_field is not visible here."
+expected_out: "Semantic error ESE0293: Property 'private_field' is not accessible here."
 ---*/
 
 function foo(): string {

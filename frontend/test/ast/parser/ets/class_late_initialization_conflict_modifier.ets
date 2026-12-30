@@ -19,7 +19,7 @@ class A {
 }
 
 
-/* @@? 17:7 Error Syntax error ESY0127: Conflicting modifiers '!' and '?' on field. */
-/* @@? 17:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 18:7 Error Syntax error ESY0127: Conflicting modifiers '!' and '?' on field. */
-/* @@? 18:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 17:7 Error Syntax error ESY0127: A field cannot have both '!' and '?'. */
+/* @@? 17:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
+/* @@? 18:7 Error Syntax error ESY0127: A field cannot have both '!' and '?'. */
+/* @@? 18:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */

@@ -18,5 +18,5 @@ class A{
 }
 
 
-/* @@@ label1 Error Syntax error ESY0328: A parameter initializer is only allowed in a function or constructor implementation. */
-/* @@@ label2 Error Syntax error ESY0328: A parameter initializer is only allowed in a function or constructor implementation. */
+/* @@@ label1 Error Syntax error ESY0328: Only a function or constructor implementation can specify default parameter values. */
+/* @@@ label2 Error Syntax error ESY0328: Only a function or constructor implementation can specify default parameter values. */

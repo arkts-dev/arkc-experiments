@@ -19,7 +19,7 @@ desc: >-
     is not assignable (see Assignability) to the field type
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0319: Type 'Int' is not compatible with type 'String' at property 'name'
+    Semantic error ESE0319: Type 'Int' is not assignable to type 'String' for property 'name'.
 ---*/
 
 class Friend {

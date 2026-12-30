@@ -20,4 +20,4 @@ function foo(x: A | C) {
     x[x+1]
 }
 
-/* @@? 20:5 Error Semantic error ESE0250: Object type doesn't have proper index access method. */
+/* @@? 20:5 Error Semantic error ESE0250: This type has no index accessor. */

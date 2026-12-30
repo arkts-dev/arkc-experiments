@@ -21,5 +21,5 @@ class Klass implements Inter {
     a ?: string
 }
 
-/* @@? 21:5 Error Semantic error ESE0319: Type 'String|undefined' is not compatible with type 'Double|undefined' at property 'a' */
+/* @@? 21:5 Error Semantic error ESE0319: Type 'String|undefined' is not assignable to type 'Double|undefined' for property 'a'. */
 /* @@? 17:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

@@ -23,4 +23,4 @@ function main() {
     c.foo();
 }
 
-/* @@@ label Warning Warning W90187: Method 'foo' is declared in I1 and I2 interfaces. */
+/* @@@ label Warning Warning W90187: Method 'foo' is declared by interfaces 'I1' and 'I2'. */

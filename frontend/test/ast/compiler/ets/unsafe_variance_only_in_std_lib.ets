@@ -25,8 +25,8 @@ class A<out T> {
 @types.SkipVarianceCheckDontUseItWillBeRemoved
 class B { }
 
-/* @@? 17:14 Error Semantic error ESE154779: The type annotation '@SkipVarianceCheckDontUseItWillBeRemoved' can be only used inside stdlib */
-/* @@? 18:15 Error Semantic error ESE154779: The type annotation '@SkipVarianceCheckDontUseItWillBeRemoved' can be only used inside stdlib */
-/* @@? 18:66 Error Semantic error ESE154779: The type annotation '@SkipVarianceCheckDontUseItWillBeRemoved' can be only used inside stdlib */
-/* @@? 22:15 Error Semantic error ESE154779: The type annotation '@SkipVarianceCheckDontUseItWillBeRemoved' can be only used inside stdlib */
-/* @@? 25:2 Error Semantic error ESE154779: The type annotation '@SkipVarianceCheckDontUseItWillBeRemoved' can be only used inside stdlib*/
+/* @@? 17:14 Error Semantic error ESE154779: Only the standard library can use '@SkipVarianceCheckDontUseItWillBeRemoved'. */
+/* @@? 18:15 Error Semantic error ESE154779: Only the standard library can use '@SkipVarianceCheckDontUseItWillBeRemoved'. */
+/* @@? 18:66 Error Semantic error ESE154779: Only the standard library can use '@SkipVarianceCheckDontUseItWillBeRemoved'. */
+/* @@? 22:15 Error Semantic error ESE154779: Only the standard library can use '@SkipVarianceCheckDontUseItWillBeRemoved'. */
+/* @@? 25:2 Error Semantic error ESE154779: Only the standard library can use '@SkipVarianceCheckDontUseItWillBeRemoved'.*/

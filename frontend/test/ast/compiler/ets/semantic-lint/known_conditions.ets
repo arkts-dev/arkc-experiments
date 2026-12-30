@@ -88,17 +88,17 @@ function suppressed(x: A): B {
     return x as B;
 }
 
-/* @@@ known Warning Warning W378312: This test is always true. */
-/* @@@ excluded Warning Warning W378312: This test is always false. */
-/* @@@ same Warning Warning W378312: This test is always true. */
-/* @@@ tag Warning Warning W378312: This test is always true. */
-/* @@@ disjoint Warning Warning W378312: This test is always false. */
-/* @@@ payload Warning Warning W378312: This test is always false. */
-/* @@@ self Warning Warning W378312: This test is always true. */
-/* @@@ strict Warning Warning W378312: This test is always false. */
-/* @@@ loose Warning Warning W378312: This test is always true. */
-/* @@@ folded Warning Warning W378312: This test is always true. */
-/* @@@ failed Warning Warning W682544: Cast from 'A' to 'B' always fails. */
+/* @@@ known Warning Warning W378312: This condition is always true. */
+/* @@@ excluded Warning Warning W378312: This condition is always false. */
+/* @@@ same Warning Warning W378312: This condition is always true. */
+/* @@@ tag Warning Warning W378312: This condition is always true. */
+/* @@@ disjoint Warning Warning W378312: This condition is always false. */
+/* @@@ payload Warning Warning W378312: This condition is always false. */
+/* @@@ self Warning Warning W378312: This condition is always true. */
+/* @@@ strict Warning Warning W378312: This condition is always false. */
+/* @@@ loose Warning Warning W378312: This condition is always true. */
+/* @@@ folded Warning Warning W378312: This condition is always true. */
+/* @@@ failed Warning Warning W682544: A cast from 'A' to 'B' always fails. */
 /* @@@ unchecked Warning Warning W369037: Unchecked cast from 'Object' to 'Array<Int>'. */
 /* @@? 78:12 Warning Warning W816719: This cast has no effect. */
 
@@ -112,7 +112,7 @@ function observations(fn: () => int, closed: Final, open: A): void {
     const either = typeof open === "object";
 }
 
-/* @@@ reflexive Warning Warning W378312: This test is always true. */
-/* @@@ distinct Warning Warning W378312: This test is always false. */
-/* @@@ callable Warning Warning W378312: This test is always false. */
-/* @@@ object Warning Warning W378312: This test is always true. */
+/* @@@ reflexive Warning Warning W378312: This condition is always true. */
+/* @@@ distinct Warning Warning W378312: This condition is always false. */
+/* @@@ callable Warning Warning W378312: This condition is always false. */
+/* @@@ object Warning Warning W378312: This condition is always true. */

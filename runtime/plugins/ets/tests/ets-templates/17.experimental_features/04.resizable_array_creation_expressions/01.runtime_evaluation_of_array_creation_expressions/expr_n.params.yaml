@@ -26,7 +26,7 @@ cases:
           let v: A[] = new A[100](new A())
           return 1
       expected_out:
-        - "Semantic error ESE0139: Signature constructor(): undefined is not visible here."
+        - "Semantic error ESE0139: Signature 'constructor(): undefined' is not accessible here."
 
     - defs: |-
           class A {
@@ -40,8 +40,8 @@ cases:
           return 1
       expected_out:
         - "Semantic error ESE0124: Expected 1 arguments, got 0."
-        - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
-        - "Semantic error ESE0127: No matching construct signature for expr_n_1.A()"
+        - "Semantic error ESE0127: No matching call signature for create(Int, ...)."
+        - "Semantic error ESE0127: No matching construct signature for expr_n_1.A()."
 
     - defs: |-
           class A {
@@ -57,4 +57,4 @@ cases:
           let v: A[] = new A[100](new A())
           return 1
       expected_out:
-        - "Semantic error ESE0139: Signature constructor(): undefined is not visible here."
+        - "Semantic error ESE0139: Signature 'constructor(): undefined' is not accessible here."

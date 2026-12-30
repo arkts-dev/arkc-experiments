@@ -27,4 +27,4 @@ function main() {
    let arr: FixedArray<Array<int>> = [[1], [2]]
 }
 
-/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Array<*>|undefined', got 'Array<Int>'. */
+/* @@@ allocation Error Semantic error ESE461884: Expected element type 'Array<*>|undefined' for a 'FixedArray' without an initializer, got 'Array<Int>'. */

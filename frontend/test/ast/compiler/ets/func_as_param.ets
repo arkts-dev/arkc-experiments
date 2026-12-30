@@ -20,5 +20,5 @@ function getFuncWithArgsZero(func: (() => void) | (() => Promise<void>)) {
     });
 }
 
-/* @@? 17:36 Error Semantic error ESE0046: Type '((p1: ((p1: PromiseLike<undefined>) => undefined)) => Promise<undefined>)' is not compatible with type '((p1: ((p1: PromiseLike<undefined>|undefined) => undefined)) => undefined)' at index 1 */
+/* @@? 17:36 Error Semantic error ESE0046: Argument 1 has type '((p1: ((p1: PromiseLike<undefined>) => undefined)) => Promise<undefined>)'. Expected '((p1: ((p1: PromiseLike<undefined>|undefined) => undefined)) => undefined)'. */
 /* @@? 18:16 Warning Warning W369037: Unchecked cast from '((() => undefined))|((() => Promise<undefined>))' to '(() => Promise<undefined>)'. */

@@ -32,5 +32,5 @@ function main(): void {
 }
 
 
-/* @@? 23:18 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Int)' at index 1 */
+/* @@? 23:18 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => Int)'. */
 /* @@@ label Error Syntax error ESY0230: Expected ':', got 'break'. */

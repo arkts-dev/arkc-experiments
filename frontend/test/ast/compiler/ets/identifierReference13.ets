@@ -26,4 +26,4 @@ class A {
 }
 
 
-/* @@? 24:13 Error Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String. */
+/* @@? 24:13 Error Semantic error ESE0108: These operands cannot be added. */

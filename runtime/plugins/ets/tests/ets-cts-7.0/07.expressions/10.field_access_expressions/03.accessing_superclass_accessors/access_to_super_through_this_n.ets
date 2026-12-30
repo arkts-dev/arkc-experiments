@@ -18,7 +18,7 @@ desc: Access to field by keyword super from field initializer.
 assert: The form super.identifier refers to the field named identifier of the current object. That current object is viewed as an
  instance of the superclass of the current class.
 tags: [negative, compile-only]
-expected_out: "Syntax error ESY0316: Hard keyword 'super' cannot be used as identifier"
+expected_out: "Syntax error ESY0316: The keyword 'super' cannot be used as an identifier."
 ---*/
 
 class A {

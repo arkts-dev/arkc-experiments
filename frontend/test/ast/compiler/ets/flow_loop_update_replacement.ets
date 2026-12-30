@@ -22,5 +22,5 @@ function replaced(limit: int, replace: boolean): int {
     return value;
 }
 
-/* @@? 19:11 Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
-/* @@? 22:12 Error Semantic error ESE0091: Type 'Int|undefined' is not compatible with the enclosing method's return type 'Int' */
+/* @@? 19:11 Error Semantic error ESE0066: This operator requires a numeric operand. */
+/* @@? 22:12 Error Semantic error ESE0091: Cannot return a value of type 'Int|undefined' where 'Int' is required. */

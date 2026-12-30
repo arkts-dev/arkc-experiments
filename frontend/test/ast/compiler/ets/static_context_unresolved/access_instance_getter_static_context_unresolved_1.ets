@@ -23,4 +23,4 @@ class A {
     }
 }
 
-/* @@? 22:16 Error Semantic error ESE0143: Unresolved reference value */
+/* @@? 22:16 Error Semantic error ESE0143: Cannot resolve name 'value'. */

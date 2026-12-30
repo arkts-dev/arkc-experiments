@@ -24,5 +24,5 @@ class Batch {
     constructor(values: Array<string>) {}
 }
 
-/* @@? 19:5 Error Semantic error ESE0131: Function read with this assembly signature already declared. */
-/* @@? 24:5 Error Semantic error ESE0131: Function constructor with this assembly signature already declared. */
+/* @@? 19:5 Error Semantic error ESE0131: Another overload of 'read' has the same runtime parameter types. */
+/* @@? 24:5 Error Semantic error ESE0131: Another overload of 'constructor' has the same runtime parameter types. */

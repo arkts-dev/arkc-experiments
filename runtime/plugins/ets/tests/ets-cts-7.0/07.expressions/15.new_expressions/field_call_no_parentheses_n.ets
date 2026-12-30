@@ -18,7 +18,7 @@ desc: >-
     If a class instance creation expression with no argument is used as object reference in a field call expression,
     then missing parentheses '( )' leads to CTE.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0070: 'foo' type does not exist."
+expected_out: "Semantic error ESE0070: Type 'foo' does not exist."
 ---*/
 
 class C {

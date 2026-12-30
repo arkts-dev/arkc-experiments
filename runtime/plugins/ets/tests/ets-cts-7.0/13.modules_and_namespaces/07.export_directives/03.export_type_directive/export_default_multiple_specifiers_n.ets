@@ -17,7 +17,7 @@ limitations under the License.
 /*---
 desc: Export default is not allowed to export multiple specifiers.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0005: export default is not allowed to export multiple specifiers."
+expected_out: "Syntax error ESY0005: A default export must name a single binding."
 ---*/
 
 class C {}

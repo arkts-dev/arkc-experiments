@@ -27,7 +27,7 @@ void Lexer::NextToken(NextTokenFlags flags)
 
 void Lexer::ScanHashMark()
 {
-    LogError(diagnostic::ERROR_ARKTS_NO_PRIVATE_IDENTIFIERS);
+    LogError(diagnostic::UNSUPPORTED_PRIVATE_IDENTIFIER);
 }
 
 bool Lexer::ScanCharLiteral()
@@ -47,7 +47,7 @@ bool Lexer::ScanCharLiteral()
         case LEX_CHAR_CR:
         case LEX_CHAR_LF:
         case util::StringView::Iterator::INVALID_CP:
-            LogError(diagnostic::INVALID_CHAR);
+            LogError(diagnostic::INVALID_CHARACTER);
             if (cp == LEX_CHAR_SINGLE_QUOTE) {
                 Iterator().Forward(1);
             }
@@ -73,7 +73,7 @@ bool Lexer::ScanCharLiteral()
     if (Iterator().Peek() == LEX_CHAR_SINGLE_QUOTE) {
         Iterator().Forward(1);
     } else {
-        LogError(diagnostic::UNSUPPORTED_CHAR_LIT);
+        LogError(diagnostic::UNSUPPORTED_CHARACTER_LITERAL);
     }
     return true;
 }
@@ -86,7 +86,7 @@ void Lexer::CheckNumberLiteralEnd()
         Iterator().Forward(1);
         const auto nextCp = Iterator().PeekCp();
         if (KeywordsUtil::IsIdentifierStart(nextCp) || IsDecimalDigit(nextCp)) {
-            LogError(diagnostic::INVALID_NUMERIC_LIT);
+            LogError(diagnostic::INVALID_NUMERIC_LITERAL);
             Iterator().Forward(1);  // Error processing
         }
     } else {
@@ -98,7 +98,7 @@ bool Lexer::CheckUtf16Compatible(char32_t cp) const
 {
     if (cp >= util::StringView::Constants::CELESTIAL_OFFSET) {
         // lexer_invalid_characters.ets
-        LogError(diagnostic::UNSUPPORTED_CHAR_LIT);
+        LogError(diagnostic::UNSUPPORTED_CHARACTER_LITERAL);
         return false;
     }
     return true;
@@ -108,7 +108,7 @@ void Lexer::ConvertNumber(NumberFlags const flags)
 {
     GetToken().number_ = lexer::Number(GetToken().src_, flags);
     if (GetToken().number_.ConversionError()) {
-        LogError(diagnostic::INVALID_NUM);
+        LogError(diagnostic::NUMBER_CONVERSION_FAILED);
     }
 }
 

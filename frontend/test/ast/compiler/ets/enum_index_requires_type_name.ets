@@ -50,6 +50,6 @@ function staticConstantFromCall(): Color {
 /* @@@ call Error Semantic error ESE1473553: Enum indexing requires an enum type name. */
 /* @@@ local Error Semantic error ESE1473553: Enum indexing requires an enum type name. */
 /* @@@ union Error Semantic error ESE1473553: Enum indexing requires an enum type name. */
-/* @@? 39:17 Error Semantic error ESE0207: 'values' is a static property of 'Color' */
-/* @@? 43:11 Error Semantic error ESE0207: 'values' is a static property of 'Color' */
-/* @@? 47:24 Error Semantic error ESE0207: 'Blue' is a static property of 'Color' */
+/* @@? 39:17 Error Semantic error ESE0207: 'values' is a static member of 'Color'. */
+/* @@? 43:11 Error Semantic error ESE0207: 'values' is a static member of 'Color'. */
+/* @@? 47:24 Error Semantic error ESE0207: 'Blue' is a static member of 'Color'. */

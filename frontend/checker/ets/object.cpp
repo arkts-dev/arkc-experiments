@@ -260,7 +260,7 @@ static void ReportConstraintCycle(TypeParameterCycleDetectionContext &context, v
     }
 
     auto *const typeParam = context.paramByVar.at(typeParamVariable);
-    context.checker->LogError(diagnostic::TYPE_PARAM_CIRCULAR_CONSTRAINT, {typeParam->Name()->Name().Utf8()},
+    context.checker->LogError(diagnostic::CYCLIC_TYPE_PARAMETER_CONSTRAINT, {typeParam->Name()->Name().Utf8()},
                               typeParam->Constraint()->Start());
     context.isValid = false;
 }
@@ -340,7 +340,7 @@ static void CheckGetterSetterOverride(varbinder::LocalVariable const *child, var
     auto pos = child->Declaration()->Node()->Start();
     if (checker->IsVariableGetterSetter(child) && !checker->IsVariableGetterSetterClassProperty(parent) &&
         childDeclNode->OriginalNode() == nullptr) {
-        checker->LogError(diagnostic::ACCESSOR_OVERRIDE_PROP,
+        checker->LogError(diagnostic::ACCESSOR_OVERRIDES_FIELD,
                           {child->Name(), superClass->Ident()->Name(), subClass->Ident()->Name()}, pos);
         return;
     }
@@ -351,7 +351,7 @@ static void CheckGetterSetterOverride(varbinder::LocalVariable const *child, var
         if (childDeclNode->OriginalNode() != nullptr) {
             return;
         }
-        checker->LogError(diagnostic::PROP_OVERRIDE_ACCESSOR,
+        checker->LogError(diagnostic::FIELD_OVERRIDES_ACCESSOR,
                           {child->Name(), superClass->Ident()->Name(), subClass->Ident()->Name()}, pos);
     }
 }
@@ -421,7 +421,7 @@ bool Checker::ReportInterfaceAccessorTypeMismatchIfNeeded(MethodType *propType, 
             auto *getterType = getter->ReturnType();
             auto *setterType = setter->Params()[0]->TsType();
             if (!Relation()->IsIdenticalTo(getterType, setterType)) {
-                LogError(diagnostic::PROP_INCOMPAT, {getterType, setterType, propName}, errorPos);
+                LogError(diagnostic::PROPERTY_TYPE_MISMATCH, {getterType, setterType, propName}, errorPos);
                 return true;
             }
         }
@@ -532,7 +532,7 @@ static bool CheckUtilityTypeInheritance(ir::ClassDefinition *classDef, Checker *
     if (typeAnnotation->IsTypeReference()) {
         const std::string_view &utilityType = typeAnnotation->AsTypeReference()->Part()->GetIdent()->Name().Utf8();
         if (utilityType == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
-            checker->LogError(diagnostic::EXTENDING_UTILITY_TYPE, {classDef->Ident()->Name()},
+            checker->LogError(diagnostic::NONEXTENSIBLE_BASE_TYPE, {classDef->Ident()->Name()},
                               classDef->Super()->Start());
             return false;
         }
@@ -564,7 +564,7 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
     if (!superType->IsObjectType() || !superType->AsObjectType()->HasObjectFlag(ObjectFlags::CLASS) ||
         superType->AsObjectType()->HasTypeFlag(TypeFlag::ENUM)) {
         if (!superType->IsTypeError()) {
-            checker->LogError(diagnostic::EXTENDING_UTILITY_TYPE, {classDef->Ident()->Name()},
+            checker->LogError(diagnostic::NONEXTENSIBLE_BASE_TYPE, {classDef->Ident()->Name()},
                               classDef->Super()->Start());
         }
         type->SetSuperType(checker->GlobalObjectType());
@@ -575,11 +575,11 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
 
     // struct node has class definition, too
     if (superObj->GetDeclNode()->Parent()->IsStructDeclaration()) {
-        checker->LogError(diagnostic::EXTENDING_STRUCT, {classDef->Ident()->Name()}, classDef->Super()->Start());
+        checker->LogError(diagnostic::EXTENDS_STRUCT, {classDef->Ident()->Name()}, classDef->Super()->Start());
     }
 
     if (superObj->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL)) {
-        checker->LogError(diagnostic::EXTENDING_FINAL, {}, classDef->Super()->Start());
+        checker->LogError(diagnostic::EXTENDS_FINAL_CLASS, {}, classDef->Super()->Start());
         /* It still makes sense to treat superObj as the supertype in future checking */
     }
     if (checker->GetSuperType(superObj->GetOriginalBaseType()) == nullptr) {
@@ -611,12 +611,12 @@ static void ValidateImplementedInterface(Checker *checker, ObjectType *type, Typ
         return;
     }
     if (interface->IsObjectType() && interface->AsObjectType()->HasObjectFlag(ObjectFlags::CLASS)) {
-        checker->LogError(isImplementsClause ? diagnostic::NOT_INTERFACE : diagnostic::INTERFACE_EXTENDS_CLASS, {},
+        checker->LogError(isImplementsClause ? diagnostic::EXPECTED_INTERFACE : diagnostic::INTERFACE_EXTENDS_CLASS, {},
                           pos);
         return;
     }
     if (!interface->IsObjectType() || !interface->AsObjectType()->HasObjectFlag(ObjectFlags::INTERFACE)) {
-        checker->LogError(diagnostic::NOT_INTERFACE, {}, pos);
+        checker->LogError(diagnostic::EXPECTED_INTERFACE, {}, pos);
         return;
     }
     auto *applied = interface->AsObjectType();
@@ -775,7 +775,7 @@ static bool CheckDefaultTypeParameter(Checker *checker, const ir::TSTypeParamete
     bool ok = true;
     const auto typeParamVar = param->Name()->Variable();
     if (typeParameterDecls.count(typeParamVar) != 0U) {
-        checker->LogError(diagnostic::DUPLICATE_TYPE_PARAM, {param->Name()->Name().Utf8()}, param->Start());
+        checker->LogError(diagnostic::DUPLICATE_TYPE_PARAMETER, {param->Name()->Name().Utf8()}, param->Start());
         return false;
     }
 
@@ -794,7 +794,7 @@ static bool CheckDefaultTypeParameter(Checker *checker, const ir::TSTypeParamete
             if (defaultType == nullptr && variable != nullptr &&
                 (variable->Flags() & varbinder::VariableFlags::TYPE_PARAMETER) != 0U &&
                 typeParameterDecls.count(variable) == 0U) {
-                checker->LogError(diagnostic::TYPE_PARAM_USE_BEFORE_DEFINE,
+                checker->LogError(diagnostic::TYPE_PARAMETER_USED_BEFORE_DECLARATION,
                                   {defaultTypePart->Name()->AsIdentifier()->Name().Utf8()}, node->Start());
                 variable->SetTsType(checker->GlobalTypeError());
                 ok = false;
@@ -806,7 +806,7 @@ static bool CheckDefaultTypeParameter(Checker *checker, const ir::TSTypeParamete
     };
 
     if (param->DefaultType() != nullptr) {
-        TypeStackElement tse(checker, param->DefaultType(), {{diagnostic::TYPE_PARAM_CIRCULAR_DEFAULT_TYPE}},
+        TypeStackElement tse(checker, param->DefaultType(), {{diagnostic::CYCLIC_TYPE_PARAMETER_DEFAULT}},
                              param->DefaultType()->Start());
         if (tse.HasTypeError()) {
             return false;
@@ -872,7 +872,7 @@ static void SetUpTypeParameterConstraint(Checker *checker, ir::TSTypeParameter *
             return;
         }
         if (constraintType == paramType) {
-            checker->LogError(diagnostic::TYPE_PARAM_CIRCULAR_CONSTRAINT, {param->Name()->Name().Utf8()},
+            checker->LogError(diagnostic::CYCLIC_TYPE_PARAMETER_CONSTRAINT, {param->Name()->Name().Utf8()},
                               param->Constraint()->Start());
             constraintType = checker->GlobalTypeError();
         }
@@ -979,7 +979,7 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
 Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
 {
     if (classDef->HasAnyModifier(ir::ModifierFlags::FINAL) && classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
-        LogError(diagnostic::ABSTRACT_IS_FINAL, {}, classDef->Start());
+        LogError(diagnostic::CONFLICTING_ABSTRACT_AND_FINAL, {}, classDef->Start());
     }
 
     auto *var = classDef->Ident()->Variable();
@@ -1190,7 +1190,7 @@ static void CheckFunctionRedeclarationInInterface(Checker *checker, ObjectType *
                 if (prop->Function()->IsInterfaceProperty() && prop->Owner() == method->Owner()) {
                     continue;  // Already diagnosed as a local redeclaration by the binder.
                 }
-                checker->LogError(diagnostic::METHOD_OVERLOAD_PROPERTY,
+                checker->LogError(diagnostic::METHOD_PROPERTY_CONFLICT,
                                   {method->Function()->Id()->Name(), method->Owner()->Name(),
                                    prop->Function()->Id()->Name(), prop->Owner()->Name()},
                                   classType->GetDeclNode()->Start());
@@ -1271,11 +1271,12 @@ static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType)
 
     // Retain every implementation, but report the participating interfaces once per name.
     for (auto const &[name, owners] : members.collisions) {
-        auto names = owners.front()->Name().Mutf8();
-        for (size_t i = 1; i + 1U < owners.size(); ++i) {
-            names += ", " + owners[i]->Name().Mutf8();
+        auto names = "'" + owners.front()->Name().Mutf8() + "'";
+        for (size_t i = 1; i < owners.size(); ++i) {
+            names += i + 1U == owners.size() ? " and '" : ", '";
+            names += owners[i]->Name().Mutf8() + "'";
         }
-        checker->LogDiagnostic(diagnostic::INTERFACE_METHOD_COLLISION, {name, names, owners.back()->Name()},
+        checker->LogDiagnostic(diagnostic::INTERFACE_METHOD_COLLISION, {name, names},
                                classType->GetDeclNode()->Start());
     }
 }
@@ -1350,7 +1351,7 @@ static void ValidateFieldContract(Checker *checker, varbinder::LocalVariable *fi
             continue;
         }
         if (!ContainsTypeError(expected) && !checker->Relation()->IsIdenticalTo(type, expected)) {
-            checker->LogError(diagnostic::PROP_INCOMPAT, {type, expected, field->Name()}, node->Start());
+            checker->LogError(diagnostic::PROPERTY_TYPE_MISMATCH, {type, expected, field->Name()}, node->Start());
             return;
         }
     }
@@ -1454,17 +1455,17 @@ static void MaybeReportErrorsForOverridingValidation(Checker *checker,
         }
         if (unimplementedSignature->HasSignatureFlag(SignatureFlags::GETTER)) {
             checker->LogError(
-                diagnostic::GETTER_MISSING_IMPL,
+                diagnostic::MISSING_GETTER_IMPLEMENTATION,
                 {classType->Name(), unimplementedSignature->Function()->Id()->Name(), containingObjectName}, pos);
             return;
         }
         if (unimplementedSignature->HasSignatureFlag(SignatureFlags::SETTER)) {
             checker->LogError(
-                diagnostic::SETTER_MISSING_IMPL,
+                diagnostic::MISSING_SETTER_IMPLEMENTATION,
                 {classType->Name(), unimplementedSignature->Function()->Id()->Name(), containingObjectName}, pos);
             return;
         }
-        checker->LogError(diagnostic::MISSING_OVERRIDE_OF_ABSTRACT_METH,
+        checker->LogError(diagnostic::MISSING_ABSTRACT_METHOD_IMPLEMENTATION,
                           {classType->Name(), unimplementedSignature->Function()->Id()->Name(), unimplementedSignature,
                            containingObjectName},
                           pos);
@@ -1503,7 +1504,7 @@ static void CheckLocalClass(Checker *checker, ir::ClassDefinition *classDef)
         return;
     }
     if (!classDef->Parent()->Parent()->IsBlockStatement()) {
-        checker->LogError(diagnostic::LOCAL_CLASS_INVALID_CTX, {}, classDef->Start());
+        checker->LogError(diagnostic::LOCAL_CLASS_OUTSIDE_BLOCK, {}, classDef->Start());
     }
     // NOTE(dkofanov): Related to spec 17.9.3 expecting CTE (native methods in local classes).
     // Actually, if I'm not mistaken, the only reason to forbid checker is problematic binding of native method to the
@@ -1560,7 +1561,7 @@ static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *ty
         auto [seen, inserted] = inherited.emplace(declaration, base);
         if (!inserted) {
             if (base->IsInterface() && !checker->Relation()->IsIdenticalTo(seen->second, base)) {
-                checker->LogError(diagnostic::CONFLICTING_GENERIC_INTERFACE_IMPLS, {declaration}, origin);
+                checker->LogError(diagnostic::CONFLICTING_INTERFACE_INSTANTIATIONS, {declaration}, origin);
                 return false;
             }
             return true;
@@ -1642,7 +1643,7 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
             continue;
         }
         if (!variable->HasFlag(varbinder::VariableFlags::PUBLIC)) {
-            LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, field->Start());
+            LogError(diagnostic::NONPUBLIC_INTERFACE_PROPERTY, {}, field->Start());
         }
         RequireFieldAccessors({classType, nullptr, variable, accessors.getter, accessors.setter});
     }
@@ -1742,7 +1743,7 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig
             continue;
         }
         if (delegated) {
-            LogError(diagnostic::DUPLICATE_SUPER_OR_THIS_CALL, {}, statement->Start());
+            LogError(diagnostic::DUPLICATE_CONSTRUCTOR_CALL, {}, statement->Start());
             break;
         }
         delegated = true;
@@ -1756,7 +1757,7 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig
     auto candidates = classType->SuperType()->LookupConstructors(this, function);
     if (std::none_of(candidates.begin(), candidates.end(),
                      [](Signature const *signature) { return signature->MinArgCount() == 0; })) {
-        LogError(diagnostic::CTOR_MISSING_SUPER_CALL, {}, function->Start());
+        LogError(diagnostic::MISSING_SUPER_CALL, {}, function->Start());
         return;
     }
 
@@ -1819,17 +1820,17 @@ static ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionIn
 
     if (IsInstanceThis(arg) || arg->IsSuperExpression()) {
         const auto what = (arg->IsSuperExpression() ? "super" : "this");
-        checker->LogError(diagnostic::THIS_OR_SUPER_IN_CTOR, {what}, arg->Start());
+        checker->LogError(diagnostic::RECEIVER_IN_CONSTRUCTOR_CALL_ARGUMENT, {what}, arg->Start());
     } else if (arg->IsArrowFunctionExpression()) {
         if (auto *const found = FindThisOrSuperInExplicitConstructorArg(arg); found != nullptr) {
             const auto what = (found->IsSuperExpression() ? "super" : "this");
-            checker->LogError(diagnostic::THIS_OR_SUPER_IN_CTOR, {what}, found->Start());
+            checker->LogError(diagnostic::RECEIVER_IN_CONSTRUCTOR_CALL_ARGUMENT, {what}, found->Start());
         }
     } else if (arg->IsMemberExpression()) {
         if ((arg->AsMemberExpression()->Object()->IsSuperExpression() ||
              IsInstanceThis(arg->AsMemberExpression()->Object()))) {
             const auto what = (arg->AsMemberExpression()->Object()->IsSuperExpression() ? "super" : "this");
-            checker->LogError(diagnostic::THIS_OR_SUPER_IN_CTOR, {what}, arg->Start());
+            checker->LogError(diagnostic::RECEIVER_IN_CONSTRUCTOR_CALL_ARGUMENT, {what}, arg->Start());
         }
 
         expressions.push_back(arg->AsMemberExpression()->Property());
@@ -1845,7 +1846,7 @@ static ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionIn
             const auto what =
                 (arg->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsSuperExpression() ? "super"
                                                                                                         : "this");
-            checker->LogError(diagnostic::THIS_OR_SUPER_IN_CTOR, {what}, arg->Start());
+            checker->LogError(diagnostic::RECEIVER_IN_CONSTRUCTOR_CALL_ARGUMENT, {what}, arg->Start());
         }
     } else if (arg->IsObjectExpression()) {
         for (auto *prop : arg->AsObjectExpression()->Properties()) {
@@ -1883,7 +1884,7 @@ bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr)
     Type *const intType = GlobalIntBuiltinType();
     const auto assignCtx = AssignmentContext(
         Relation(), expr, expressionType, intType, expr->Start(),
-        util::DiagnosticWithParams {diagnostic::TYPE_MISMATCH_AT_IDX, {expressionType, intType, 1UL}});
+        util::DiagnosticWithParams {diagnostic::POSITIONAL_TYPE_MISMATCH, {"Array length", expressionType, intType}});
     return assignCtx.IsAssignable();
 }
 
@@ -1908,9 +1909,9 @@ bool Checker::ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *e
         return true;
     }
     if (reportError) {
-        auto const &error = !number ? diagnostic::TUPLE_INDEX_NONCONST
-                            : !number->IsInteger() ? diagnostic::TUPLE_INDEX_NOT_INT
-                                                   : diagnostic::TUPLE_INDEX_OOB;
+        auto const &error = !number                ? diagnostic::NON_CONSTANT_TUPLE_INDEX
+                            : !number->IsInteger() ? diagnostic::NON_INTEGER_TUPLE_INDEX
+                                                   : diagnostic::TUPLE_INDEX_OUT_OF_BOUNDS;
         LogError(error, {}, property->Start());
     }
     return false;
@@ -1955,7 +1956,7 @@ static Type *TryResolveTypeFromAncestors(ir::Expression *node, std::string_view 
         return containingClass->AsClassDefinition()->TsType()->AsObjectType();
     }
 
-    checker->LogError(diagnostic::CTOR_REF_INVALID_CTX_GLOBAL, {msg}, node->Start());
+    checker->LogError(diagnostic::THIS_OR_SUPER_OUTSIDE_CLASS, {msg}, node->Start());
     return checker->GlobalTypeError();
 }
 
@@ -1988,12 +1989,12 @@ static bool CheckConstructorCallPosition(ir::Expression *node, std::string_view 
         auto const *function = util::Helpers::GetContainingFunction(node);
         if (function == nullptr || !function->IsConstructor() || function->Body() == nullptr ||
             !function->Body()->IsBlockStatement()) {
-            checker->LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
+            checker->LogError(diagnostic::CONSTRUCTOR_CALL_NOT_FIRST, {msg}, node->Start());
             return false;
         }
 
         if (!IsRootLevelConstructorCall(node->Parent()->AsCallExpression(), function->Body()->AsBlockStatement())) {
-            checker->LogError(diagnostic::CTOR_CALL_NOT_ROOT_LEVEL, {msg}, node->Start());
+            checker->LogError(diagnostic::NESTED_CONSTRUCTOR_CALL, {msg}, node->Start());
             return false;
         }
     }
@@ -2022,7 +2023,7 @@ static bool CheckReferenceBeforeCtorCall(const ir::Expression *node, std::string
     if (currentStmtIt >= firstCtorCallIt) {
         return true;
     }
-    checker->LogError(diagnostic::THIS_BEFORE_THIS_OR_SUPER, {msg}, node->Start());
+    checker->LogError(diagnostic::RECEIVER_BEFORE_CONSTRUCTOR_CALL, {msg}, node->Start());
     return false;
 }
 
@@ -2053,7 +2054,7 @@ Type *Checker::CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classTyp
             return expected->AsObjectType();
         }
 
-        LogError(diagnostic::CTOR_REF_IN_STATIC_CTX, {msg}, node->Start());
+        LogError(diagnostic::THIS_OR_SUPER_IN_STATIC_CONTEXT, {msg}, node->Start());
         return GlobalTypeError();
     }
 
@@ -2115,7 +2116,8 @@ static void CheckCyclicConstructorCall(Checker *checker, Signature const *signat
 
     auto *funcBody = signature->Function()->Body()->AsBlockStatement();
 
-    TypeStackElement tse(checker, signature, {{diagnostic::RECURSIVE_CTOR}}, signature->Function()->Start());
+    TypeStackElement tse(checker, signature, {{diagnostic::RECURSIVE_CONSTRUCTOR_CALL}},
+                         signature->Function()->Start());
     if (tse.HasTypeError()) {
         return;
     }
@@ -2247,7 +2249,7 @@ static void CheckProperties(Checker *checker, ObjectType *classType, ir::ClassDe
     auto pos = classDef->Super() == nullptr ? classDef->Ident()->Start() : classDef->Super()->Start();
     checker->LogError(it->HasFlag(varbinder::VariableFlags::READONLY) &&
                               !found->HasFlag(varbinder::VariableFlags::READONLY)
-                          ? diagnostic::INHERITED_CLASS_MODIFIERS_MISMATCH
+                          ? diagnostic::INHERITED_READONLY_MISMATCH
                           : diagnostic::INHERITED_CLASS_TYPE_MISMATCH,
                       {classType->Name(), classType->SuperType()->Name(), targetType, it->Name()}, pos);
 }
@@ -2350,7 +2352,7 @@ void Checker::CheckInvokeMethodsLegitimacy(ObjectType *const classType)
 
     auto *const instantiateMethod = classType->GetProperty(this, compiler::Signatures::STATIC_INSTANTIATE_METHOD, searchFlag);
     if (instantiateMethod != nullptr) {
-        LogError(diagnostic::STATIC_METH_IN_CLASS_AND_INTERFACE,
+        LogError(diagnostic::CONFLICTING_STATIC_INVOKE_AND_INSTANTIATE,
                  {compiler::Signatures::STATIC_INVOKE_METHOD, compiler::Signatures::STATIC_INSTANTIATE_METHOD,
                   classType->Name()},
                  classType->GetDeclNode()->Start());

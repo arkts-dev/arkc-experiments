@@ -15,4 +15,4 @@
 
 import {foo} from "./external_local_interface_decl"
 
-/* @@? external_local_interface_decl.ets:17:5 Error Syntax error ESY0040: Illegal start of INTERFACE expression. */
+/* @@? external_local_interface_decl.ets:17:5 Error Syntax error ESY0040: Interface declarations are not allowed here. */

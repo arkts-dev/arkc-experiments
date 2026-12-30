@@ -35,4 +35,4 @@ function main(): void {
     let copied: string[] = [...new Custom.FakeIterable()]
 }
 
-/* @@? 35:29 Error Semantic error ESE0049: The spread expression of type 'FakeIterable' must be of iterable or tuple type. */
+/* @@? 35:29 Error Semantic error ESE0049: Cannot spread a value of type 'FakeIterable'. Expected an iterable or tuple. */

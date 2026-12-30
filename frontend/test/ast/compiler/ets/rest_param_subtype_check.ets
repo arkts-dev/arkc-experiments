@@ -16,4 +16,4 @@
 let x: (a: string, c: number, ...rest2: int[]) => void = 
     (a: string, ...rest: int[]) => {}
 
-/* @@? 17:5 Error Semantic error ESE0318: Type '((p1: String, ...p2: Array<Int>) => undefined)' cannot be assigned to type '((p1: String, p2: Double, ...p3: Array<Int>) => undefined)' */
+/* @@? 17:5 Error Semantic error ESE0318: Type '((p1: String, ...p2: Array<Int>) => undefined)' is not assignable to type '((p1: String, p2: Double, ...p3: Array<Int>) => undefined)'. */

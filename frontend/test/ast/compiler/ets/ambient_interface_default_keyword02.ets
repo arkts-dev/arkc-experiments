@@ -19,5 +19,5 @@ interface YYY {
 }
 
 
-/* @@? 17:7 Error Syntax error ESY0224: Identifier expected, got 'default'. */
-/* @@? 18:7 Error Syntax error ESY0224: Identifier expected, got 'default'. */
+/* @@? 17:7 Error Syntax error ESY0224: Expected an identifier, got 'default'. */
+/* @@? 18:7 Error Syntax error ESY0224: Expected an identifier, got 'default'. */

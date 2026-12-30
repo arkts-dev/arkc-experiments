@@ -19,7 +19,7 @@ desc: >-
     This rule also applies to readonly fields.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE4002: Cannot assign to a readonly field b
+    Semantic error ESE4002: Cannot assign to readonly field 'b'.
 ---*/
 
 class X {

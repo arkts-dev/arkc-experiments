@@ -42,6 +42,6 @@ function main() {
     a.foo(true);
 }
 
-/* @@@ label1 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Boolean' at index 1 */
-/* @@? 40:26 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Boolean' at index 1 */
-/* @@? 41:26 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'Boolean' at index 1 */
+/* @@@ label1 Error Semantic error ESE0046: Argument 1 has type 'String'. Expected 'Boolean'. */
+/* @@? 40:26 Error Semantic error ESE0046: Argument 1 has type 'String'. Expected 'Boolean'. */
+/* @@? 41:26 Error Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'Boolean'. */

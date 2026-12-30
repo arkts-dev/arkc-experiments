@@ -24,4 +24,4 @@ function main(): void {
 }
 
 
-/* @@? 21:15 Error Semantic error ESE0087: Property 'test' does not exist on type 'B' */
+/* @@? 21:15 Error Semantic error ESE0087: Property 'test' does not exist on type 'B'. */

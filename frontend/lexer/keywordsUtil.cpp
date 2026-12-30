@@ -195,7 +195,7 @@ bool KeywordsUtil::IsIdentifierPart(char32_t cp)
 void KeywordsUtil::ScanIdentifierStart(const Keywords *kws, char32_t cp)
 {
     if (!KeywordsUtil::IsIdentifierStart(cp)) {
-        lexer_->LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+        lexer_->LogError(diagnostic::EXPECTED_IDENTIFIER);
     }
 
     cp_ = cp;
@@ -224,7 +224,7 @@ void KeywordsUtil::ScanIdContinue()
             ident.Append(lexer_->SourceView(escapeEnd, it.Index()));
             cp = ScanUnicodeEscapeSequence();
             if (!IsIdentifierPart(cp)) {
-                lexer_->LogError(diagnostic::INVALID_IDENTIFIER_PART);
+                lexer_->LogError(diagnostic::INVALID_IDENTIFIER_CHARACTER);
             }
             escapeEnd = it.Index();
             ident.Append(cp);

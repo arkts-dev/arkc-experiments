@@ -28,6 +28,6 @@ function main() : void {
 }
 
 
-/* @@? 22:2 Error Semantic error ESE0044: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */
-/* @@? 27:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 27:5 Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */
+/* @@? 22:2 Error Semantic error ESE0044: Missing required annotation field 'testProperty2'. */
+/* @@? 27:5 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
+/* @@? 27:5 Error Syntax error ESY0028: This declaration cannot have annotations. */

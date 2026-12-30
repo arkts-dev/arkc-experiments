@@ -24,4 +24,4 @@ class B extends A {
 }
 
 
-/* @@? 22:27 Error Semantic error ESE0377: Class field 'value' defined by the parent class is not accessible in the child class via super. */
+/* @@? 22:27 Error Semantic error ESE0377: Cannot access inherited field 'value' through 'super'. */

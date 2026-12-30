@@ -28,14 +28,14 @@ function main(): void {
     Object.assign(new Map<string, Any>(), obj);
 }
 
-/* @@? 18:12 Error Semantic error ESE0087: Property 'keys' does not exist on type 'Object' */
-/* @@? 19:12 Error Semantic error ESE0087: Property 'values' does not exist on type 'Object' */
-/* @@? 20:12 Error Semantic error ESE0087: Property 'entries' does not exist on type 'Object' */
-/* @@? 21:12 Error Semantic error ESE0087: Property 'ownPropertyNames' does not exist on type 'Object' */
-/* @@? 22:12 Error Semantic error ESE0087: Property 'getOwnPropertyNames' does not exist on type 'Object' */
-/* @@? 23:12 Error Semantic error ESE0087: Property 'hasOwn' does not exist on type 'Object' */
-/* @@? 24:12 Error Semantic error ESE0087: Property 'hasOwn' does not exist on type 'Object' */
-/* @@? 25:9 Error Semantic error ESE0087: Property 'hasOwnProperty' does not exist on type 'Object' */
-/* @@? 26:9 Error Semantic error ESE0087: Property 'hasOwnProperty' does not exist on type 'Object' */
-/* @@? 27:12 Error Semantic error ESE0087: Property 'fromEntries' does not exist on type 'Object' */
-/* @@? 28:12 Error Semantic error ESE0087: Property 'assign' does not exist on type 'Object' */
+/* @@? 18:12 Error Semantic error ESE0087: Property 'keys' does not exist on type 'Object'. */
+/* @@? 19:12 Error Semantic error ESE0087: Property 'values' does not exist on type 'Object'. */
+/* @@? 20:12 Error Semantic error ESE0087: Property 'entries' does not exist on type 'Object'. */
+/* @@? 21:12 Error Semantic error ESE0087: Property 'ownPropertyNames' does not exist on type 'Object'. */
+/* @@? 22:12 Error Semantic error ESE0087: Property 'getOwnPropertyNames' does not exist on type 'Object'. */
+/* @@? 23:12 Error Semantic error ESE0087: Property 'hasOwn' does not exist on type 'Object'. */
+/* @@? 24:12 Error Semantic error ESE0087: Property 'hasOwn' does not exist on type 'Object'. */
+/* @@? 25:9 Error Semantic error ESE0087: Property 'hasOwnProperty' does not exist on type 'Object'. */
+/* @@? 26:9 Error Semantic error ESE0087: Property 'hasOwnProperty' does not exist on type 'Object'. */
+/* @@? 27:12 Error Semantic error ESE0087: Property 'fromEntries' does not exist on type 'Object'. */
+/* @@? 28:12 Error Semantic error ESE0087: Property 'assign' does not exist on type 'Object'. */

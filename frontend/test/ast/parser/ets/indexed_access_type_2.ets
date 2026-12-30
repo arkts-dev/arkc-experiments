@@ -17,4 +17,4 @@ class Point {x: number = 0; y: number = 0}
 type N = Point/* @@ label */["x"]
 
 
-/* @@@ label Error Syntax error ESY49888: Indexed access types are not supported. */
+/* @@@ label Error Syntax error ESY49888: ArkTS does not support indexed access types. */

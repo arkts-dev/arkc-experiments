@@ -16,7 +16,7 @@
 /*---
 desc: Override removes optional parameter.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0136: Method process(v: Double, extra: String): Double in Child not overriding any method"
+expected_out: "Semantic error ESE0136: Method 'process(v: Double, extra: String): Double' in 'Child' does not override any method."
 ---*/
 
 class Base<T> {

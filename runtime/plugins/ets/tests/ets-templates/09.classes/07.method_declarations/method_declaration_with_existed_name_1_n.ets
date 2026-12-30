@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Same method signature
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0130: Function foo is already declared."
+expected_out: "Semantic error ESE0130: Another overload of 'foo' has the same parameter types."
 ---*/
 
 class C {

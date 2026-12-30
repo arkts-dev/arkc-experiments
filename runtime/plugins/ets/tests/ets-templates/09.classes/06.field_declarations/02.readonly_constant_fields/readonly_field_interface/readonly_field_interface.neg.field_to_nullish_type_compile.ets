@@ -18,7 +18,7 @@
 desc: >- 
    Checking interface field implementation with late initialization and nullish type.
 expected_out: >- 
-    Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types.
+    Semantic error ESE0376: A late-initialized field must have a non-nullish type.
 tags: [compile-only, negative]
 ---*/
 

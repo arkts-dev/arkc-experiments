@@ -32,5 +32,5 @@ abstract class C implements I
 }
 
 
-/* @@? 25:13 Error Semantic error ESE985118: 'C.field' returns 'Object|String|undefined', incompatible with the interface method 'I.field' returning 'String|Double|undefined'. */
+/* @@? 25:13 Error Semantic error ESE985118: 'C.field' returns 'Object|String|undefined'. Interface method 'I.field' requires a return type compatible with 'String|Double|undefined'. */
 /* @@? 18:4 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

@@ -20,4 +20,4 @@ class A<T> {
 }
 
 
-/* @@? 18:12 Error Semantic error ESE0091: Type 'T' is not compatible with the enclosing method's return type 'NonNullable<T>' */
+/* @@? 18:12 Error Semantic error ESE0091: Cannot return a value of type 'T' where 'NonNullable<T>' is required. */

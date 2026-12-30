@@ -20,8 +20,8 @@ export const shortInf: /* @@ dst_type3 */short = /* @@ value3 */1.0 / 0.0
 
 
 
-/* @@@ value1 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Float' */
-/* @@@ dst_type2 Error Semantic error ESE0344: Invalid destination type for floating-point constant value */
-/* @@@ value2 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Byte' */
-/* @@@ dst_type3 Error Semantic error ESE0344: Invalid destination type for floating-point constant value */
-/* @@@ value3 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Short' */
+/* @@@ value1 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'Float'. */
+/* @@@ dst_type2 Error Semantic error ESE0344: Cannot convert this floating-point constant to the target type. */
+/* @@@ value2 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'Byte'. */
+/* @@@ dst_type3 Error Semantic error ESE0344: Cannot convert this floating-point constant to the target type. */
+/* @@@ value3 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'Short'. */

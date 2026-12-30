@@ -50,7 +50,7 @@ function partialWithEqualValues(x: Entry) {
 }
 
 /* @@? 21:10 Error Semantic error ESE0104: Not all code paths return a value. */
-/* @@@ enum Warning Warning W192773: Switch over 'Side' may finish without matching a case. */
-/* @@@ bool Warning Warning W192773: Switch over 'Boolean' may finish without matching a case. */
-/* @@@ variable Warning Warning W192773: Switch over 'Side' may finish without matching a case. */
-/* @@@ equal Warning Warning W192773: Switch over 'Entry' may finish without matching a case. */
+/* @@@ enum Warning Warning W192773: The switch over 'Side' may finish without matching a case. */
+/* @@@ bool Warning Warning W192773: The switch over 'Boolean' may finish without matching a case. */
+/* @@@ variable Warning Warning W192773: The switch over 'Side' may finish without matching a case. */
+/* @@@ equal Warning Warning W192773: The switch over 'Entry' may finish without matching a case. */

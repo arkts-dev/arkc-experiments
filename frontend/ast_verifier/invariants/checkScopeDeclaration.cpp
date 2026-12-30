@@ -52,7 +52,7 @@ CheckResult CheckScopeDeclaration::CheckScope(varbinder::Scope const *const scop
     }
 
     if (!node->IsScopeBearer()) {
-        AddCheckMessage("NODE IS NOT SCOPE BEARER", *node);
+        AddCheckMessage("The scope refers to a node that cannot declare a scope.", *node);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 
@@ -84,7 +84,7 @@ CheckResult CheckScopeDeclaration::CheckScope(varbinder::Scope const *const scop
         }
     }
 
-    AddCheckMessage("SCOPE IS NOT CONSISTENT WITH ITS DECLARING NODE", *node);
+    AddCheckMessage("The scope does not match the scope of its declaring node.", *node);
     return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
 }
 

@@ -25,4 +25,4 @@ function main() {
     arktest.assertEQ((/* @@ label2 */v as NumFunc)(), 3.14);
 }
 
-/* @@? 24:32 Error Semantic error ESE0318: Type '(() => Double)' cannot be assigned to type 'String|Double' */
+/* @@? 24:32 Error Semantic error ESE0318: Type '(() => Double)' is not assignable to type 'String|Double'. */

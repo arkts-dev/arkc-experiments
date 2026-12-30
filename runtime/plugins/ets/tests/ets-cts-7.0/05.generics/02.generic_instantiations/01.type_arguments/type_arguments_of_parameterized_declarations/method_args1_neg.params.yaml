@@ -21,7 +21,7 @@ cases:
           return 1
       }
     stdout: |-
-      "Semantic error ESE0046: Type 'null' is not compatible with type 'X' at index 2"
+      "Semantic error ESE0046: Argument 2 has type 'null'. Expected 'X'."
   #1
   - use: |-
       let v = new X()
@@ -30,7 +30,7 @@ cases:
       }
     bound: ' extends X'
     stdout: |-
-      "Semantic error ESE0046: Type 'X' is not compatible with type 'Y<X>' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'X'. Expected 'Y<X>'."
   #2
   - use: |-
       if (a.meth<Y<X>|null>(null, new Y<X>()) !== null) { // null is not in Object bound
@@ -48,7 +48,7 @@ cases:
           return 1
       }
     stdout: |-
-      "Semantic error ESE0046: Type 'X' is not compatible with type 'J' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'X'. Expected 'J'."
   #4
   - use: |-
       if (a.meth<I|null>(null, null) !== null) {  // null out of bound
@@ -65,7 +65,7 @@ cases:
       }
     bound: ' extends Object|null'
     stdout: |-
-      "Semantic error ESE0046: Type 'Y<Long>' is not compatible with type 'J|null' at index 2"
+      "Semantic error ESE0046: Argument 2 has type 'Y<Long>'. Expected 'J|null'."
 
   # type argument is array of classes, interfaces, enums
   #6
@@ -75,7 +75,7 @@ cases:
           return 1
       }
     stdout:
-      - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
+      - "Semantic error ESE0275: Cannot instantiate interface 'I'."
 
   #7
   - use: |-
@@ -85,13 +85,13 @@ cases:
       }
     bound: ' extends Object[]|null'
     stdout: |-
-      "Semantic error ESE0318: Type 'FixedArray<Color>' cannot be assigned to type 'Array<Object>|null'"
+      "Semantic error ESE0318: Type 'FixedArray<Color>' is not assignable to type 'Array<Object>|null'."
   #8
   - use: |-
       let v = new X[0](new X())
       arktest.assertEQ(a.meth<X[]>(v, new Y<X>[0](new Y<X>())), v)
     stdout: |-
-      "Semantic error ESE0046: Type 'Array<Y<X>>' is not compatible with type 'Array<X>' at index 2"
+      "Semantic error ESE0046: Argument 2 has type 'Array<Y<X>>'. Expected 'Array<X>'."
 
   # type argument is alias
   #9
@@ -103,7 +103,7 @@ cases:
     decl: |-
       type B = Y<J>
     stdout: |-
-      "Semantic error ESE0046: Type 'X' is not compatible with type 'Y<J>' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'X'. Expected 'Y<J>'."
   #10
   - use: |-
       let v: I = new X()
@@ -113,7 +113,7 @@ cases:
     decl: |-
       type B = J
     stdout: |-
-      "Semantic error ESE0046: Type 'X' is not compatible with type 'J' at index 1"
+      "Semantic error ESE0046: Argument 1 has type 'X'. Expected 'J'."
   #11
   - use: |-
       let v = new X[0](new X())
@@ -142,7 +142,7 @@ cases:
           return 1;
       }
     stdout:
-      - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
+      - "Semantic error ESE0275: Cannot instantiate interface 'I'."
 
   #14
   - use: |-
@@ -151,5 +151,5 @@ cases:
           return 1
       }
     stdout:
-      - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
-      - "Semantic error ESE0046: Type 'Array<I>|null' is not compatible with type 'Array<I>' at index 1"
+      - "Semantic error ESE0275: Cannot instantiate interface 'I'."
+      - "Semantic error ESE0046: Argument 1 has type 'Array<I>|null'. Expected 'Array<I>'."

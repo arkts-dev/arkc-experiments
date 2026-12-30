@@ -16,7 +16,7 @@
 /*---
 desc: Ensuring that methodOne in subclasses does not allow covariant parameter types with interface.
 tags: [compile-only, negative]
-expected_out: 'Semantic error ESE0136: Method methodOne(p: Derived): IBase in Derived not overriding any method'
+expected_out: 'Semantic error ESE0136: Method ''methodOne(p: Derived): IBase'' in ''Derived'' does not override any method.'
 ---*/
 
 interface IBase {

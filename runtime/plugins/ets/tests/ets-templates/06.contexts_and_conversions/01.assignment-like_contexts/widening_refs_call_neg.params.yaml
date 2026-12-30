@@ -14,43 +14,43 @@
 ---
 cases:
 #0
-    - { totype: "B[]", fromtype: "C[]", fromval: "new C[1](new C())", expected: "Semantic error ESE0046: Type 'Array<C>' is not compatible with type 'Array<B>' at index 1" }
+    - { totype: "B[]", fromtype: "C[]", fromval: "new C[1](new C())", expected: "Semantic error ESE0046: Argument 1 has type 'Array<C>'. Expected 'Array<B>'." }
 #1
-    - { totype: "A[]", fromtype: "B[]", fromval: "new B[2](new B())", expected: "Semantic error ESE0046: Type 'Array<B>' is not compatible with type 'Array<A>' at index 1" }
+    - { totype: "A[]", fromtype: "B[]", fromval: "new B[2](new B())", expected: "Semantic error ESE0046: Argument 1 has type 'Array<B>'. Expected 'Array<A>'." }
 #2
-    - { totype: "A[][]", fromtype: "C[][]", fromval: "new C[3][3]", expected: "Semantic error ESE0046: Type 'Array<Array<C>>' is not compatible with type 'Array<Array<A>>' at index 1" }
+    - { totype: "A[][]", fromtype: "C[][]", fromval: "new C[3][3]", expected: "Semantic error ESE0046: Argument 1 has type 'Array<Array<C>>'. Expected 'Array<Array<A>>'." }
 #3
-    - { totype: "J[]", fromtype: "B[]", fromval: "new B[4](new B())", expected: "Semantic error ESE0046: Type 'Array<B>' is not compatible with type 'Array<J>' at index 1" }
+    - { totype: "J[]", fromtype: "B[]", fromval: "new B[4](new B())", expected: "Semantic error ESE0046: Argument 1 has type 'Array<B>'. Expected 'Array<J>'." }
 #4
-    - { totype: "J[][][][]", fromtype: "C[][][][]", fromval: "new C[5][5][5][5]", expected: "Semantic error ESE0046: Type 'Array<Array<Array<Array<C>>>>' is not compatible with type 'Array<Array<Array<Array<J>>>>' at index 1" }
+    - { totype: "J[][][][]", fromtype: "C[][][][]", fromval: "new C[5][5][5][5]", expected: "Semantic error ESE0046: Argument 1 has type 'Array<Array<Array<Array<C>>>>'. Expected 'Array<Array<Array<Array<J>>>>'." }
 #5
-    - { totype: "I[]", fromtype: "A[]", fromval: "new A[6](new A())", expected: "Semantic error ESE0046: Type 'Array<A>' is not compatible with type 'Array<I>' at index 1" }
+    - { totype: "I[]", fromtype: "A[]", fromval: "new A[6](new A())", expected: "Semantic error ESE0046: Argument 1 has type 'Array<A>'. Expected 'Array<I>'." }
 #6
-    - { totype: "I[]", fromtype: "B[]", fromval: "new B[7](new B())", expected: "Semantic error ESE0046: Type 'Array<B>' is not compatible with type 'Array<I>' at index 1" }
+    - { totype: "I[]", fromtype: "B[]", fromval: "new B[7](new B())", expected: "Semantic error ESE0046: Argument 1 has type 'Array<B>'. Expected 'Array<I>'." }
 #7
-    - { totype: "I[]", fromtype: "C[]", fromval: "new C[8](new C())", expected: "Semantic error ESE0046: Type 'Array<C>' is not compatible with type 'Array<I>' at index 1" }
+    - { totype: "I[]", fromtype: "C[]", fromval: "new C[8](new C())", expected: "Semantic error ESE0046: Argument 1 has type 'Array<C>'. Expected 'Array<I>'." }
 
 #8
-    - { totype: "Object[]", fromtype: "C[]", fromval: "new C[0](new C())", expected: "Semantic error ESE0046: Type 'Array<C>' is not compatible with type 'Array<Object>' at index 1" }
+    - { totype: "Object[]", fromtype: "C[]", fromval: "new C[0](new C())", expected: "Semantic error ESE0046: Argument 1 has type 'Array<C>'. Expected 'Array<Object>'." }
 #9
-    - { totype: "Object[]", fromtype: "B[]", fromval: "new B[0](new B())", expected: "Semantic error ESE0046: Type 'Array<B>' is not compatible with type 'Array<Object>' at index 1" }
+    - { totype: "Object[]", fromtype: "B[]", fromval: "new B[0](new B())", expected: "Semantic error ESE0046: Argument 1 has type 'Array<B>'. Expected 'Array<Object>'." }
 #10
-    - { totype: "Object[]", fromtype: "A[]", fromval: "new A[0](new A())", expected: "Semantic error ESE0046: Type 'Array<A>' is not compatible with type 'Array<Object>' at index 1" }
+    - { totype: "Object[]", fromtype: "A[]", fromval: "new A[0](new A())", expected: "Semantic error ESE0046: Argument 1 has type 'Array<A>'. Expected 'Array<Object>'." }
 #11
-    - { totype: "Object[]", fromtype: "J[]", fromval: "new B[0](new B())", expected: "Semantic error ESE0318: Type 'Array<B>' cannot be assigned to type 'Array<J>'" }
+    - { totype: "Object[]", fromtype: "J[]", fromval: "new B[0](new B())", expected: "Semantic error ESE0318: Type 'Array<B>' is not assignable to type 'Array<J>'." }
 #12
-    - { totype: "Object[]", fromtype: "I[]", fromval: "new C[0](new C())", expected: "Semantic error ESE0318: Type 'Array<C>' cannot be assigned to type 'Array<I>'" }
+    - { totype: "Object[]", fromtype: "I[]", fromval: "new C[0](new C())", expected: "Semantic error ESE0318: Type 'Array<C>' is not assignable to type 'Array<I>'." }
 
 #13
-    - { totype: "Object", fromtype: "I[]", fromval: "new B[0](new B())", expected: "Semantic error ESE0318: Type 'Array<B>' cannot be assigned to type 'Array<I>'" }
+    - { totype: "Object", fromtype: "I[]", fromval: "new B[0](new B())", expected: "Semantic error ESE0318: Type 'Array<B>' is not assignable to type 'Array<I>'." }
 #14
-    - { totype: "Object", fromtype: "J[]", fromval: "new C[0](new C())", expected: "Semantic error ESE0318: Type 'Array<C>' cannot be assigned to type 'Array<J>'" }
+    - { totype: "Object", fromtype: "J[]", fromval: "new C[0](new C())", expected: "Semantic error ESE0318: Type 'Array<C>' is not assignable to type 'Array<J>'." }
 
 #15
-    - { totype: "Object[]", fromtype: "B[][][]", fromval: "new B[1][2][3]", expected: "Semantic error ESE0046: Type 'Array<Array<Array<B>>>' is not compatible with type 'Array<Object>' at index 1" }
+    - { totype: "Object[]", fromtype: "B[][][]", fromval: "new B[1][2][3]", expected: "Semantic error ESE0046: Argument 1 has type 'Array<Array<Array<B>>>'. Expected 'Array<Object>'." }
 #16
-    - { totype: "Object[][]", fromtype: "A[][][]", fromval: "new A[1][2][3]", expected: "Semantic error ESE0046: Type 'Array<Array<Array<A>>>' is not compatible with type 'Array<Array<Object>>' at index 1" }
+    - { totype: "Object[][]", fromtype: "A[][][]", fromval: "new A[1][2][3]", expected: "Semantic error ESE0046: Argument 1 has type 'Array<Array<Array<A>>>'. Expected 'Array<Array<Object>>'." }
 #17
-    - { totype: "Object[][][]", fromtype: "C[][][]", fromval: "new C[1][2][3]", expected: "Semantic error ESE0046: Type 'Array<Array<Array<C>>>' is not compatible with type 'Array<Array<Array<Object>>>' at index 1" }
+    - { totype: "Object[][][]", fromtype: "C[][][]", fromval: "new C[1][2][3]", expected: "Semantic error ESE0046: Argument 1 has type 'Array<Array<Array<C>>>'. Expected 'Array<Array<Array<Object>>>'." }
 #18
-    - { totype: "Object[]", fromtype: "Object[][][]", fromval: "new Object[1][2][3]", expected: "Semantic error ESE0046: Type 'Array<Array<Array<Object>>>' is not compatible with type 'Array<Object>' at index 1" }
+    - { totype: "Object[]", fromtype: "Object[][][]", fromval: "new Object[1][2][3]", expected: "Semantic error ESE0046: Argument 1 has type 'Array<Array<Array<Object>>>'. Expected 'Array<Object>'." }

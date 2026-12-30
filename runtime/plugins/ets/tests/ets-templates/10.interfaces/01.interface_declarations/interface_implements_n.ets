@@ -17,7 +17,7 @@
 desc: Implements clause cannot be used in interface declaration
 tags: [compile-only,negative]
 expected_out: |-
-    Syntax error ESY0177: Interface declaration cannot have 'implements' clause.
+    Syntax error ESY0177: An interface cannot have an 'implements' clause.
 ---*/
 
 interface B {}

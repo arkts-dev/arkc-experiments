@@ -21,9 +21,9 @@ function main(): void {
 }
 
 
-/* @@? 16:1 Error Semantic error ESE0143: Unresolved reference dim */
+/* @@? 16:1 Error Semantic error ESE0143: Cannot resolve name 'dim'. */
 /* @@? 16:5 Error Syntax error ESY0227: Unexpected token 'a'. */
-/* @@? 16:5 Error Semantic error ESE0143: Unresolved reference a */
-/* @@? 20:6 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 16:5 Error Semantic error ESE0143: Cannot resolve name 'a'. */
+/* @@? 20:6 Error Syntax error ESY0038: A label must precede a loop. */
 /* @@? 20:6 Error Syntax error ESY0227: Unexpected token '='. */
 /* @@? 20:8 Error Syntax error ESY0227: Unexpected token 'b'. */

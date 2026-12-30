@@ -23,4 +23,4 @@ function write(target: Holder): void {
     [target.item] = [/* @@ value */undefined];
 }
 
-/* @@@ value Error Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Item' */
+/* @@@ value Error Semantic error ESE0318: Type 'undefined' is not assignable to type 'Item'. */

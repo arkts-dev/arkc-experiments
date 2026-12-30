@@ -17,7 +17,7 @@
 /*---
 desc:  Checking for initialization with different not covariant subtype values usage (initialization in constructor, '{{c}}').
 expected_out: >- 
-    Semantic error ESE0318: Type '{{c}}' cannot be assigned to type 'Dog'
+    Semantic error ESE0318: Type '{{c}}' is not assignable to type 'Dog'.
 tags: [compile-only, negative]
 ---*/
 class Animal {}

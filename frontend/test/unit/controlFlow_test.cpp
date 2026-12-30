@@ -288,7 +288,7 @@ TEST_F(ControlFlowTest, WarnOnUnreachableIfBodyAndConditionalOperand)
     engine.EnsureLocations();
     std::multiset<size_t> lines;
     for (const auto &warning : engine.GetDiagnosticStorage(util::DiagnosticType::WARNING)) {
-        if (warning->GetId() == diagnostic::UNREACHABLE_STMT.Id()) {
+        if (warning->GetId() == diagnostic::UNREACHABLE_STATEMENT.Id()) {
             lines.insert(warning->Line());
         }
     }

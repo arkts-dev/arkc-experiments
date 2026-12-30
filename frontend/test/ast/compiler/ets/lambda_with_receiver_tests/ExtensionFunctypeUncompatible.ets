@@ -35,6 +35,6 @@ bb = /* @@ label2 */dd;
 bd = /* @@ label3 */db;
 
 
-/* @@@ label1 Error Semantic error ESE0318: Type '((p1: Derived) => Base)' cannot be assigned to type '((p1: Base) => Base)' */
-/* @@@ label2 Error Semantic error ESE0318: Type '((p1: Derived) => Derived)' cannot be assigned to type '((p1: Base) => Base)' */
-/* @@@ label3 Error Semantic error ESE0318: Type '((p1: Derived) => Base)' cannot be assigned to type '((p1: Base) => Derived)' */
+/* @@@ label1 Error Semantic error ESE0318: Type '((p1: Derived) => Base)' is not assignable to type '((p1: Base) => Base)'. */
+/* @@@ label2 Error Semantic error ESE0318: Type '((p1: Derived) => Derived)' is not assignable to type '((p1: Base) => Base)'. */
+/* @@@ label3 Error Semantic error ESE0318: Type '((p1: Derived) => Base)' is not assignable to type '((p1: Base) => Derived)'. */

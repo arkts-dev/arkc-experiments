@@ -15,17 +15,17 @@
 cases:
   - self_dependency: T extends T
     expected_out: |- 
-      Semantic error ESE0184: Type parameter 'T' has circular constraint dependency.
+      Semantic error ESE0184: Type parameter 'T' has a cyclic constraint.
   - decl: interface U {}
     self_dependency: T extends T<U>
     expected_out: |- 
-      Semantic error ESE0184: Type parameter 'T' has circular constraint dependency.
+      Semantic error ESE0184: Type parameter 'T' has a cyclic constraint.
   - self_dependency: T extends R, R extends T
     expected_out: |- 
-      Semantic error ESE0184: Type parameter 'R' has circular constraint dependency.
+      Semantic error ESE0184: Type parameter 'R' has a cyclic constraint.
   - self_dependency: T extends R, R extends T | undefined
     expected_out: |- 
-      Semantic error ESE0184: Type parameter 'R' has circular constraint dependency.
+      Semantic error ESE0184: Type parameter 'R' has a cyclic constraint.
 
 # Top level class modifiers
 top_level_class_modifiers:

@@ -39,9 +39,9 @@ class OnlyErrors<T extends Error> {}
 function invalidBound(x: OnlyErrors/* @@ bound */<NullPointerError>): void {}
 
 /* @@@ invalid Error Semantic error ESE0205: Cannot throw a value of type 'Object'. Expected 'Throwable'. */
-/* @@@ caught Error Semantic error ESE0091: Type 'Throwable' is not compatible with the enclosing method's return type 'Error' */
-/* @@@ option Error Semantic error ESE0319: Type 'String' is not compatible with type 'Throwable|undefined' at property 'cause' */
-/* @@@ cause Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Throwable|undefined' */
-/* @@@ reject Error Semantic error ESE0046: Type '((p1: Error) => Int)' is not compatible with type '(((p1: Throwable) => PromiseLike<Int>|Int))|undefined' at index 1 */
-/* @@@ predicate Error Semantic error ESE0046: Type '((p1: Error) => Boolean)' is not compatible with type '(((p1: Throwable) => Boolean|String))|undefined' at index 2 */
+/* @@@ caught Error Semantic error ESE0091: Cannot return a value of type 'Throwable' where 'Error' is required. */
+/* @@@ option Error Semantic error ESE0319: Type 'String' is not assignable to type 'Throwable|undefined' for property 'cause'. */
+/* @@@ cause Error Semantic error ESE0318: Type 'String' is not assignable to type 'Throwable|undefined'. */
+/* @@@ reject Error Semantic error ESE0046: Argument 1 has type '((p1: Error) => Int)'. Expected '(((p1: Throwable) => PromiseLike<Int>|Int))|undefined'. */
+/* @@@ predicate Error Semantic error ESE0046: Argument 2 has type '((p1: Error) => Boolean)'. Expected '(((p1: Throwable) => Boolean|String))|undefined'. */
 /* @@@ bound Error Semantic error ESE0228: Type argument 'NullPointerError' does not satisfy constraint 'Error'. */

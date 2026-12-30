@@ -16,4 +16,4 @@
 export default @/* @@ label */interface MyAnno {}
 
 
-/* @@? 16:1 Error Syntax error ESY0042: Can not export annotation default. */
+/* @@? 16:1 Error Syntax error ESY0042: An annotation cannot be a default export. */

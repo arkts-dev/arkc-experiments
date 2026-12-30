@@ -104,12 +104,12 @@ bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options)
     for (size_t keyIdx = 0; keyIdx < paths->get()->GetSize(); ++keyIdx) {
         auto &key = paths->get()->GetKeyByIndex(keyIdx);
 
-        if (!Check(!key.empty(), diagnostic::INVALID_VALUE, {property, key})) {
+        if (!Check(!key.empty(), diagnostic::INVALID_CONFIG_ENTRY, {property, key})) {
             return false;
         }
         auto &substitutions = paths_[key];
         auto values = paths->get()->GetValue<JsonObject::ArrayT>(key);
-        if (!Check(values != nullptr, diagnostic::INVALID_VALUE, {"path", key})) {
+        if (!Check(values != nullptr, diagnostic::INVALID_CONFIG_ENTRY, {"path", key})) {
             return false;
         }
 
@@ -119,7 +119,7 @@ bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options)
 
         for (auto &v : *values) {
             auto p = v.Get<JsonObject::StringT>();
-            if (!Check(p != nullptr && !p->empty(), diagnostic::INVALID_VALUE, {property, key})) {
+            if (!Check(p != nullptr && !p->empty(), diagnostic::INVALID_CONFIG_ENTRY, {property, key})) {
                 return false;
             }
             substitutions.push_back(JoinPaths(baseUrl_, *p));
@@ -139,19 +139,19 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
                                   std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap)
 {
     auto &key = dependencies->get()->GetKeyByIndex(keyIdx);
-    if (!Check(!key.empty(), diagnostic::INVALID_VALUE, {DEPENDENCIES, key}) ||
-        !Check(!IsAbsolute(key), diagnostic::DEPENDENCIES_ABSOLUTE, {key})) {
+    if (!Check(!key.empty(), diagnostic::INVALID_CONFIG_ENTRY, {DEPENDENCIES, key}) ||
+        !Check(!IsAbsolute(key), diagnostic::ABSOLUTE_DEPENDENCY_KEY, {key})) {
         return false;
     }
 
     auto data = dependencies->get()->GetValue<JsonObject::JsonObjPointer>(key);
-    if (!Check(data != nullptr, diagnostic::INVALID_VALUE, {"dependency", key})) {
+    if (!Check(data != nullptr, diagnostic::INVALID_CONFIG_ENTRY, {"dependency", key})) {
         return false;
     }
 
     auto langValue = data->get()->GetValue<JsonObject::StringT>(LANGUAGE);
     if (!Check(!data->get()->HasKey(LANGUAGE) || (langValue != nullptr && *langValue == "ets"),
-               diagnostic::INVALID_LANGUAGE, {key})) {
+               diagnostic::INVALID_DEPENDENCY_LANGUAGE, {key})) {
         return false;
     }
 
@@ -159,11 +159,11 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
     std::string ohmUrlValue = (ohmUrl == nullptr) ? "" : *ohmUrl;
 
     auto pathValue = data->get()->GetValue<JsonObject::StringT>(PATH);
-    if (!Check(pathValue != nullptr && !pathValue->empty(), diagnostic::INVALID_VALUE, {PATH, key})) {
+    if (!Check(pathValue != nullptr && !pathValue->empty(), diagnostic::INVALID_CONFIG_ENTRY, {PATH, key})) {
         return false;
     }
     const auto normalizedPath = MakeAbsolute(*pathValue, baseUrl_);
-    if (!Check(ark::os::file::File::IsRegularFile(normalizedPath), diagnostic::INVALID_PATH,
+    if (!Check(ark::os::file::File::IsRegularFile(normalizedPath), diagnostic::DEPENDENCY_FILE_NOT_FOUND,
                {normalizedPath, key, baseUrl_})) {
         return false;
     }
@@ -175,11 +175,11 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
     if (data->get()->HasKey("declarations")) {
         auto value = data->get()->GetValue<JsonObject::StringT>("declarations");
         if (!Check(value != nullptr && !value->empty() && util::Helpers::EndsWith(normalizedPath, ".abc"),
-                   diagnostic::INVALID_VALUE, {"declarations", key})) {
+                   diagnostic::INVALID_CONFIG_ENTRY, {"declarations", key})) {
             return false;
         }
         declarations = MakeAbsolute(*value, baseUrl_);
-        if (!Check(ark::os::file::File::IsRegularFile(declarations), diagnostic::INVALID_PATH,
+        if (!Check(ark::os::file::File::IsRegularFile(declarations), diagnostic::DEPENDENCY_FILE_NOT_FOUND,
                    {declarations, key, baseUrl_})) {
             return false;
         }
@@ -187,7 +187,7 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
 
     auto res = dependenciesMap.try_emplace(key, normalizedPath, std::move(ohmUrlValue), std::move(mainFileValue),
                                            ParseStringArray(data, ALIAS), std::move(declarations));
-    return Check(res.second, diagnostic::DUPLICATED_DEPENDENCIES, {key});
+    return Check(res.second, diagnostic::DUPLICATE_DEPENDENCY_KEY, {key});
 }
 
 bool ArkTsConfig::ParseDependencies(const JsonObject::JsonObjPointer *options,
@@ -213,7 +213,7 @@ bool ArkTsConfig::ParseFileList(const JsonObject &config, const std::string &dir
     }
     const auto *list = config.GetValue<JsonObject::ArrayT>(key);
     if (!Check(list != nullptr, diagnostic::INVALID_JSON_TYPE, {key, "array"}) ||
-        !Check(!list->empty(), diagnostic::EMPTY_LIST, {key})) {
+        !Check(!list->empty(), diagnostic::EMPTY_CONFIG_LIST, {key})) {
         return false;
     }
 
@@ -232,7 +232,7 @@ bool ArkTsConfig::ParseFileList(const JsonObject &config, const std::string &dir
 std::optional<std::string> ArkTsConfig::ReadConfig(const std::string &path)
 {
     std::ifstream inputStream(path);
-    if (!Check(!inputStream.fail(), diagnostic::FAILED_TO_OPEN_FILE, {path})) {
+    if (!Check(!inputStream.fail(), diagnostic::CONFIG_FILE_OPEN_FAILED, {path})) {
         return {};
     }
 
@@ -306,7 +306,7 @@ bool ArkTsConfig::ParseCompilerOptions(const std::string &arktsConfigDir, const 
     outDir_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, OUT_DIR), arktsConfigDir);
     rootDir_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, ROOT_DIR), arktsConfigDir);
     if (!rootDir_.empty() &&
-        !Check(ark::os::file::File::IsDirectory(rootDir_), diagnostic::NOT_A_DIR, {"rootDir " + rootDir_})) {
+        !Check(ark::os::file::File::IsDirectory(rootDir_), diagnostic::NOT_A_DIRECTORY, {"rootDir " + rootDir_})) {
         return false;
     }
     if (compilerOptions->get()->HasKey(CACHE_DIR)) {
@@ -350,11 +350,11 @@ bool ArkTsConfig::Parse()
     std::unordered_set<std::string> visited;
     diagnosticPath_ = configPath_;
     auto path = ark::os::GetAbsolutePath(configPath_);
-    if (!Check(!path.empty(), diagnostic::FAILED_TO_OPEN_FILE, {configPath_})) {
+    if (!Check(!path.empty(), diagnostic::CONFIG_FILE_OPEN_FAILED, {configPath_})) {
         return false;
     }
     while (true) {
-        if (!Check(visited.insert(path).second, diagnostic::CYCLIC_IMPORT, {})) {
+        if (!Check(visited.insert(path).second, diagnostic::CONFIG_EXTENDS_CYCLE, {})) {
             return false;
         }
         auto text = ReadConfig(path);
@@ -375,7 +375,7 @@ bool ArkTsConfig::Parse()
             return false;
         }
         path = ark::os::GetAbsolutePath(ResolveConfigLocation(*base, configs.back().directory));
-        if (!Check(!path.empty(), diagnostic::UNRESOLVABLE_CONFIG_PATH, {*base})) {
+        if (!Check(!path.empty(), diagnostic::UNRESOLVED_CONFIG_PATH, {*base})) {
             return false;
         }
         diagnosticPath_ = path;
@@ -517,7 +517,7 @@ fs::path ArkTsConfig::ComputeDestination(const fs::path &src, const fs::path &ro
     sRootDir << rootDir;
     std::stringstream sSrc;
     sSrc << src;
-    if (!Check(!rel.empty(), diagnostic::NOT_ROOT_DIR, {sRootDir.str(), sSrc.str()})) {
+    if (!Check(!rel.empty(), diagnostic::NOT_ROOT_DIRECTORY, {sRootDir.str(), sSrc.str()})) {
         return {};
     }
 

@@ -16,35 +16,35 @@ cases:
     - type: char
       val: c'A'
       expected_out: |-
-          Semantic error ESE0046: Type 'Char' is not compatible with type 'Int' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Char'. Expected 'Int'.
       decl: |-
           enum Enum { Red, Green, Blue }
 
     - type: Char
       val: new Char(c'A')
       expected_out: |-
-          Semantic error ESE0046: Type 'Char' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Char'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: boolean
       val: 'true'
       expected_out: |-
-          Semantic error ESE0046: Type 'Boolean' is not compatible with type 'Int' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Boolean'. Expected 'Int'.
       decl: |-
           enum Enum { Red, Green, Blue }
 
     - type: Boolean
       val: new Boolean(false)
       expected_out: |-
-          Semantic error ESE0046: Type 'Boolean' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Boolean'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: string
       val: "'r'"
       expected_out: |-
-          Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 1
+          Semantic error ESE0046: Argument 1 has type 'String'. Expected 'Int'.
       decl: |-
           enum Enum { Red, Green, Blue }
 
@@ -60,84 +60,84 @@ cases:
     - type: byte
       val: 1 as byte
       expected_out: |-
-          Semantic error ESE0046: Type 'Byte' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Byte'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: Byte
       val: new Byte(1 as byte)
       expected_out: |-
-          Semantic error ESE0046: Type 'Byte' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Byte'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: short
       val: '1'
       expected_out: |-
-          Semantic error ESE0046: Type 'Short' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Short'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: Short
       val: new Short(1 as short)
       expected_out: |-
-          Semantic error ESE0046: Type 'Short' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Short'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: int
       val: '1'
       expected_out: |-
-          Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: Int
       val: new Int(1)
       expected_out: |-
-          Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Int'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: long
       val: '1 as long'
       expected_out: |-
-          Semantic error ESE0046: Type 'Long' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Long'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: Long
       val: new Long(1 as long)
       expected_out: |-
-          Semantic error ESE0046: Type 'Long' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Long'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: float
       val: 1f
       expected_out: |-
-          Semantic error ESE0046: Type 'Float' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Float'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: Float
       val: new Float(1f)
       expected_out: |-
-          Semantic error ESE0046: Type 'Float' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Float'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: double
       val: '1.0'
       expected_out: |-
-          Semantic error ESE0046: Type 'Double' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Double'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 
     - type: Double
       val: new Double(1.0)
       expected_out: |-
-          Semantic error ESE0046: Type 'Double' is not compatible with type 'String' at index 1
+          Semantic error ESE0046: Argument 1 has type 'Double'. Expected 'String'.
       decl: |-
           enum Enum { Red = 'r', Green = 'g', Blue = 'b' }
 

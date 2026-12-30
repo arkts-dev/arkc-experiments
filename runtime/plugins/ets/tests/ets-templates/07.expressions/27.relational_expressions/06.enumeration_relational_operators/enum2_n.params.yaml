@@ -65,4 +65,4 @@ cases:
       checks: |-
           arktest.assertTrue(NumT.Bgnt.valueOf() == 1n, "Bigint problem")
           arktest.assertTrue(NumT.Next.valueOf() <= 1n + 6, "Bigint.Next problem")
-      expected: 'Semantic error ESE0108: Bad operand type, the types of the operands must be numeric type, enum or String.'
+      expected: 'Semantic error ESE0108: These operands cannot be added.'

@@ -11,4 +11,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-Semantic error ESE0131: Function foo with this assembly signature already declared.
+Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types.

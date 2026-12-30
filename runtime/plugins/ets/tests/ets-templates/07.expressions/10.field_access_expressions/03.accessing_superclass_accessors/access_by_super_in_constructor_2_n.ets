@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: The forms using the keyword super are valid in instance methods, constructors of a class or in the initializer of an instance variable of a class. Compile-time error occurs otherwise.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0127: No matching call signature for access_by_super_in_constructor_2_n.A(Int)"
+expected_out: "Semantic error ESE0127: No matching call signature for access_by_super_in_constructor_2_n.A(Int)."
 ---*/
 
 class A {

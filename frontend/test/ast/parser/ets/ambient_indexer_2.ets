@@ -21,4 +21,4 @@ function main() {
     let a : A = new A();
 }
 
-/* @@? 17:5 Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@? 17:5 Error Syntax error ESY97169: Index signatures are not supported here. */

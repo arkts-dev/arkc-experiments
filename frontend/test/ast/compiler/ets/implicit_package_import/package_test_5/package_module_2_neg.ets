@@ -20,6 +20,6 @@ let wont_exist: number = 8;
 syntax error
 
 
-/* @@? 20:1 Error Semantic error ESE0143: Unresolved reference syntax */
+/* @@? 20:1 Error Semantic error ESE0143: Cannot resolve name 'syntax'. */
 /* @@? 20:8 Error Syntax error ESY0227: Unexpected token 'error'. */
-/* @@? 20:8 Error Semantic error ESE0143: Unresolved reference error */
+/* @@? 20:8 Error Semantic error ESE0143: Cannot resolve name 'error'. */

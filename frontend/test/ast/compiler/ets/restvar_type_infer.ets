@@ -19,6 +19,6 @@ function main() {
 }
 
 
-/* @@? 17:16 Error Semantic error ESE0132: The type of parameter 'args' cannot be inferred */
-/* @@? 18:26 Error Semantic error ESE0132: The type of parameter 'args' cannot be inferred */
+/* @@? 17:16 Error Semantic error ESE0132: Cannot infer the type of parameter 'args'. */
+/* @@? 18:26 Error Semantic error ESE0132: Cannot infer the type of parameter 'args'. */
 

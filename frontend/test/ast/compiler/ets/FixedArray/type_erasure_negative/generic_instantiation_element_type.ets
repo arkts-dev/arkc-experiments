@@ -29,4 +29,4 @@ function main() {
    let arr: FixedArray<G<number>> = [new G<number>()]
 }
 
-/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'G<*>|undefined', got 'G<Double>'. */
+/* @@@ allocation Error Semantic error ESE461884: Expected element type 'G<*>|undefined' for a 'FixedArray' without an initializer, got 'G<Double>'. */

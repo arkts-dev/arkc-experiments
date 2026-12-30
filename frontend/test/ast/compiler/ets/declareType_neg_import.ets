@@ -18,4 +18,4 @@ let a : typeA<int> = new Array<string>()
 
 
 
-/* @@? 16:22 Error Semantic error ESE0318: Type 'Array<String>' cannot be assigned to type 'Array<Int>' */
+/* @@? 16:22 Error Semantic error ESE0318: Type 'Array<String>' is not assignable to type 'Array<Int>'. */

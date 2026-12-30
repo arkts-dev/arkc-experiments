@@ -18,7 +18,7 @@ desc: Fixed array initializer with mixed types
 tags:
 - negative
 - compile-only
-expected_out: "Semantic error ESE0227: Array element at index 2 with type '\"3\"' is not compatible with the target array element type 'Double'"
+expected_out: "Semantic error ESE0227: Array element at index 2 has type '\"3\"'. Expected 'Double'."
 ---*/
 
 function main(): void {

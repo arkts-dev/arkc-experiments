@@ -23,5 +23,5 @@ enum Color {
 
 
 
-/* @@@ label Error Semantic error ESE0350: Class 'Date' is already defined with different type. */
+/* @@@ label Error Semantic error ESE0350: Class 'Date' conflicts with another kind of declaration. */
 /* @@@ label1 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */

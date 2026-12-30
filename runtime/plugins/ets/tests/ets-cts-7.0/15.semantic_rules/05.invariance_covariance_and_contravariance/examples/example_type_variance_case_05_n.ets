@@ -16,7 +16,7 @@
 /*---
 desc: Ensuring that methodOne in subclasses does not allow covariant parameter types with base class.
 tags: [compile-only, negative]
-expected_out: 'Semantic error ESE0136: Method methodOne(p: Derived): Base in Derived not overriding any method'
+expected_out: 'Semantic error ESE0136: Method ''methodOne(p: Derived): Base'' in ''Derived'' does not override any method.'
 ---*/
 
 class Base {

@@ -16,6 +16,6 @@
 while(true) function a (){};
 
 
-/* @@? 16:13 Error Syntax error ESY0135: Nested functions are not allowed. */
-/* @@? 16:13 Error Syntax error ESY0175: Lexical declaration is not allowed in single statement context. */
-/* @@? 16:28 Error Syntax error ESY0300: Missing body in while statement */
+/* @@? 16:13 Error Syntax error ESY0135: A function declaration cannot be nested here. */
+/* @@? 16:13 Error Syntax error ESY0175: A lexical declaration in this position requires a block. */
+/* @@? 16:28 Error Syntax error ESY0300: Expected a loop body for 'while'. */

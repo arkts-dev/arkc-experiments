@@ -25,4 +25,4 @@ function bar(arr:number[]){
 }
 
 
-/* @@? 17:14 Error Semantic error ESE0046: Type 'T' is not compatible with type 'Array<T>' at index 1 */
+/* @@? 17:14 Error Semantic error ESE0046: Argument 1 has type 'T'. Expected 'Array<T>'. */

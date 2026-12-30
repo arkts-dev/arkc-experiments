@@ -17,7 +17,7 @@
 desc: >-
     Smart type for default value of class member for type undefined.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0318: Type 'String|undefined' cannot be assigned to type 'undefined'"
+expected_out: "Semantic error ESE0318: Type 'String|undefined' is not assignable to type 'undefined'."
 ---*/
 
 class C {

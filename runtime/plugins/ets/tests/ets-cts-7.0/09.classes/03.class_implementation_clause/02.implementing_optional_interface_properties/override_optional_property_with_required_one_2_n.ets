@@ -19,8 +19,8 @@ desc: >-
     or use implicitly defined accessors from an interface.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0337: Cannot implement interface I: property 'n' must have a setter, but the implementation is readonly
-    Semantic error ESE0319: Type 'Double' is not compatible with type 'Double|undefined' at property 'n'
+    Semantic error ESE0337: Interface 'I' requires a setter for property 'n'. The implementation is readonly.
+    Semantic error ESE0319: Type 'Double' is not assignable to type 'Double|undefined' for property 'n'.
 ---*/
 
 interface I {

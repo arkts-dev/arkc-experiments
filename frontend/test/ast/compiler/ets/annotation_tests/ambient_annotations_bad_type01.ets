@@ -27,11 +27,11 @@ import {ClassAuthor, Color} from "./annotation_src"
     values: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
 }
 
-/* @@@ label Error Semantic error ESE0039: Initializer for field 'authorAge' does not match the expected definition in the ambient annotation 'ClassAuthor'. */
-/* @@@ label1 Error Semantic error ESE0038: Field 'authorAge' has a type mismatch with the ambient annotation 'ClassAuthor'. */
-/* @@@ label2 Error Semantic error ESE0036: The initial value does not match the expected value. */
-/* @@@ label3 Error Semantic error ESE0039: Initializer for field 'testBool' does not match the expected definition in the ambient annotation 'ClassAuthor'. */
-/* @@@ label4 Error Semantic error ESE0038: Field 'testBool' has a type mismatch with the ambient annotation 'ClassAuthor'. */
-/* @@@ label5 Error Semantic error ESE0039: Initializer for field 'favorColor' does not match the expected definition in the ambient annotation 'ClassAuthor'. */
-/* @@@ label6 Error Semantic error ESE0039: Initializer for field 'color' does not match the expected definition in the ambient annotation 'ClassAuthor'. */
-/* @@@ label7 Error Semantic error ESE0038: Field 'reviewersAge' has a type mismatch with the ambient annotation 'ClassAuthor'. */
+/* @@@ label Error Semantic error ESE0039: The initializer for field 'authorAge' differs from the one declared in annotation 'ClassAuthor'. */
+/* @@@ label1 Error Semantic error ESE0038: Field 'authorAge' has a different type in the declaration of annotation 'ClassAuthor'. */
+/* @@@ label2 Error Semantic error ESE0036: The annotation initializer differs from its declared value. */
+/* @@@ label3 Error Semantic error ESE0039: The initializer for field 'testBool' differs from the one declared in annotation 'ClassAuthor'. */
+/* @@@ label4 Error Semantic error ESE0038: Field 'testBool' has a different type in the declaration of annotation 'ClassAuthor'. */
+/* @@@ label5 Error Semantic error ESE0039: The initializer for field 'favorColor' differs from the one declared in annotation 'ClassAuthor'. */
+/* @@@ label6 Error Semantic error ESE0039: The initializer for field 'color' differs from the one declared in annotation 'ClassAuthor'. */
+/* @@@ label7 Error Semantic error ESE0038: Field 'reviewersAge' has a different type in the declaration of annotation 'ClassAuthor'. */

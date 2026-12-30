@@ -34,4 +34,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0059: Extension accessor can't be used as a method call or function call. */
+/* @@@ label Error Semantic error ESE0059: An extension accessor cannot be called as a function. */

@@ -38,20 +38,20 @@ function main(): void {
 }
 
 
-/* @@@ label1 Error Semantic error ESE0091: Type 'C' is not compatible with the enclosing method's return type 'Int|String|undefined' */
-/* @@@ label2 Error Semantic error ESE0091: Type 'C' is not compatible with the enclosing method's return type 'Int|String|undefined' */
-/* @@@ label3 Error Semantic error ESE0091: Type 'C' is not compatible with the enclosing method's return type 'Int|String' */
-/* @@@ label5 Error Semantic error ESE0091: Type 'C' is not compatible with the enclosing method's return type 'Int|String' */
-/* @@@ label6 Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'Int|String' */
+/* @@@ label1 Error Semantic error ESE0091: Cannot return a value of type 'C' where 'Int|String|undefined' is required. */
+/* @@@ label2 Error Semantic error ESE0091: Cannot return a value of type 'C' where 'Int|String|undefined' is required. */
+/* @@@ label3 Error Semantic error ESE0091: Cannot return a value of type 'C' where 'Int|String' is required. */
+/* @@@ label5 Error Semantic error ESE0091: Cannot return a value of type 'C' where 'Int|String' is required. */
+/* @@@ label6 Error Semantic error ESE0091: Cannot return a value of type 'undefined' where 'Int|String' is required. */
 
-/* @@? 29:8 Error Semantic error ESE0046: Type '(() => C)' is not compatible with type '(() => Int|String|undefined)' at index 1 */
+/* @@? 29:8 Error Semantic error ESE0046: Argument 1 has type '(() => C)'. Expected '(() => Int|String|undefined)'. */
 
-/* @@? 31:8 Error Semantic error ESE0046: Type '(() => C)' is not compatible with type '(() => Int|String|undefined)' at index 1 */
+/* @@? 31:8 Error Semantic error ESE0046: Argument 1 has type '(() => C)'. Expected '(() => Int|String|undefined)'. */
 
-/* @@? 34:8 Error Semantic error ESE0046: Type '(() => C)' is not compatible with type '(() => Int|String)' at index 1 */
+/* @@? 34:8 Error Semantic error ESE0046: Argument 1 has type '(() => C)'. Expected '(() => Int|String)'. */
 
-/* @@? 35:8 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Int|String)' at index 1 */
+/* @@? 35:8 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => Int|String)'. */
 
-/* @@? 36:8 Error Semantic error ESE0046: Type '(() => C)' is not compatible with type '(() => Int|String)' at index 1 */
+/* @@? 36:8 Error Semantic error ESE0046: Argument 1 has type '(() => C)'. Expected '(() => Int|String)'. */
 
-/* @@? 37:8 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Int|String)' at index 1 */
+/* @@? 37:8 Error Semantic error ESE0046: Argument 1 has type '(() => undefined)'. Expected '(() => Int|String)'. */

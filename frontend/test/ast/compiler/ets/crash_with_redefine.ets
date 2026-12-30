@@ -17,5 +17,5 @@ let b1 = true
 let b2 = false
 let /* @@ label */b2? /* @@ label1 */= b1 || b2
 
-/* @@? 18:19 Error Semantic error ESE0351: Variable 'b2' has already been declared. */
+/* @@? 18:19 Error Semantic error ESE0351: The name 'b2' is already declared in this scope. */
 /* @@? 18:38 Error Syntax error ESY0306: A variable declaration cannot use '?'. */

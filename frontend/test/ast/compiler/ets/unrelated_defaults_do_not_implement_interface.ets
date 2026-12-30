@@ -18,4 +18,4 @@ interface First { read(value: string): int { return 1; } }
 interface Second { read(value: Object): int { return 2; } }
 class Reader implements First, Second, Entry<string> /* @@ implementation */{}
 
-/* @@@ implementation Error Semantic error ESE0190: Reader is not abstract and does not override abstract method read(value: String): Int in Entry */
+/* @@@ implementation Error Semantic error ESE0190: 'Reader' must implement abstract method 'read(value: String): Int' from 'Entry'. */

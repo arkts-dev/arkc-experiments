@@ -33,5 +33,5 @@ function fromOtherEnum(): Choice {
     return /* @@ other */Other.A;
 }
 
-/* @@@ text Error Semantic error ESE0091: Type 'String' is not compatible with the enclosing method's return type 'Choice' */
-/* @@@ other Error Semantic error ESE0091: Type 'Other' is not compatible with the enclosing method's return type 'Choice' */
+/* @@@ text Error Semantic error ESE0091: Cannot return a value of type 'String' where 'Choice' is required. */
+/* @@@ other Error Semantic error ESE0091: Cannot return a value of type 'Other' where 'Choice' is required. */

@@ -19,4 +19,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0231: Initializer has 1 elements, but tuple requires 2 */
+/* @@@ label Error Semantic error ESE0231: The initializer has 1 elements. The tuple requires 2. */

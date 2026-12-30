@@ -13,129 +13,129 @@
 
 fatal:
 
-- name: ASSIGN_PROFILE_INFO_FAILED
-  id: 23
-  message: "AssignProfileInfo failed"
+- name: BINARY_EMISSION_FAILED
+  id: 22
+  message: "Cannot write the binary output. {}"
+
+- name: COLON_IN_MODULE_NAME
+  id: 44
+  message: "Module name '{}' cannot contain ':'."
 
 - name: COMPILE_FAILED
   id: 21
-  message: "Failed to compile from {} to {}"
+  message: "Cannot compile '{}' to '{}'."
+
+- name: CONFIG_OPEN_FAILED
+  id: 12
+  message: "Cannot open ArkTS configuration file '{}'."
 
 - name: DUPLICATE_OUTPUT
   id: 82958
   message: "Multiple outputs target '{}'."
 
-- name: EMIT_FAILED
-  id: 22
-  message: "Failed to emit binary data: {}"
+- name: DUPLICATE_RUNTIME_FILE_NAME
+  id: 18
+  message: "Files '{}' and '{}' have the same runtime name '{}'."
 
 - name: EMPTY_IMPORT_PATH
   id: 15
-  message: "Import path cannot be empty"
+  message: "An import path cannot be empty."
 
-- name: FILE_RUNTIME_NAME_CLASH
-  id: 18
-  message: "Files '{}' and '{}' have the same runtime name '{}'"
+- name: FILE_OPEN_FAILED
+  id: 2
+  message: "Cannot open file '{}'."
 
-- name: IMPORT_CANT_FIND_PREFIX
-  id: 16
-  message: "Can't find prefix for '{}' in {}"
+- name: FILE_READ_FAILED
+  id: 44319
+  message: "Cannot read file '{}'."
+
+- name: FILE_WRITE_FAILED
+  id: 45950
+  message: "Cannot write file '{}'."
+
+- name: INCOMPLETE_OUTPUT_REMOVAL_FAILED
+  id: 49325
+  message: "Cannot remove incomplete output '{}'."
 
 - name: INVALID_COMPILER_ARGUMENTS
   id: 142054
   message: "{}"
 
-- name: INVALID_INTRINSIC
-  id: 61709
-  message: "Internal compiler error: the checker received an unknown intrinsic."
-
 - name: MISSING_EXPRESSION_TYPE
   id: 44221
-  message: "Internal compiler error: the checker returned no type for '{}'."
+  message: "Internal compiler error. The checker returned no type for '{}'."
+
+- name: MISSING_IMPORT_PREFIX
+  id: 16
+  message: "No prefix for '{}' was found in '{}'."
 
 - name: MISSING_OUTPUT_FILE
   id: 25
-  message: "Output file path must be specified."
+  message: "Specify an output file path."
 
-- name: MODULE_INVALID_EXT
-  id: 7
-  message: "ArkTS does not support '--module'."
-
-- name: NO_INPUT
+- name: NO_INPUT_FILES
   id: 3
-  message: "No files to compile"
+  message: "No files to compile."
 
-- name: OPEN_FAILED
-  id: 2
-  message: "Failed to open file: {}"
-
-- name: OPEN_FAILED_ARKTSCONF
-  id: 12
-  message: "Failed to open arktsconfig: {}"
+- name: OUTPUT_IN_PROJECT_BUILD
+  id: 6
+  message: "Project compilation does not accept '--output'."
 
 - name: OUTPUT_OVERWRITES_INPUT
   id: 18840
   message: "Output '{}' would overwrite an input file."
 
-- name: PLUGIN_LOAD_FAILED
-  id: 4
-  message: "Failed to load plugin {}"
-
-- name: POSTCOND_FAILED
-  id: 22257
-  message: "Internal compiler error: postcondition failed for {}."
-
-- name: PRECOND_FAILED
-  id: 37346
-  message: "Internal compiler error: precondition failed for {}."
-
-- name: PROJ_COMP_WITH_OUTPUT
-  id: 6
-  message: "Project compilation does not accept '--output'."
-
-- name: PUBLISH_FAILED
+- name: OUTPUT_PUBLICATION_FAILED
   id: 57539
-  message: "Cannot publish '{}': {}"
+  message: "Cannot publish '{}'. {}"
 
-- name: READ_FAILED
-  id: 44319
-  message: "Failed to read file: {}"
-
-- name: REMOVE_FAILED
-  id: 49325
-  message: "Cannot remove incomplete output '{}'."
-
-- name: RESTORE_FAILED
+- name: OUTPUT_RESTORE_FAILED
   id: 142053
   message: "Cannot restore '{}'. The previous file is in '{}'."
 
-- name: SOURCE_OUTSIDE_PATH
-  id: 20
-  message: "Source file {} outside ets-path"
+- name: PLUGIN_LOAD_FAILED
+  id: 4
+  message: "Cannot load plugin '{}'."
 
-- name: UNKNOWN_EXT
+- name: POSTCONDITION_FAILED
+  id: 22257
+  message: "Internal compiler error. The postcondition for '{}' failed."
+
+- name: PRECONDITION_FAILED
+  id: 37346
+  message: "Internal compiler error. The precondition for '{}' failed."
+
+- name: PROFILE_ASSIGNMENT_FAILED
+  id: 23
+  message: "Cannot assign profiling information to the bytecode."
+
+- name: SOURCE_OUTSIDE_ETS_PATH
+  id: 20
+  message: "Source file '{}' is outside '--ets-path'."
+
+- name: UNKNOWN_INTRINSIC
+  id: 61709
+  message: "Internal compiler error. The checker received an unknown intrinsic."
+
+- name: UNKNOWN_SOURCE_EXTENSION
   id: 10
   message: "Expected an '.ets' source file, got '{}'. Use '--extension=ets' to specify the language."
 
-- name: UNRESOLVED_MODULE
+- name: UNRESOLVED_MODULE_NAME
   id: 14
-  message: "Unresolved module name for path: '{}'"
+  message: "Cannot determine a module name for '{}'."
 
-- name: UNSUPPORTED_FILE_NAME
-  id: 44
-  message: "Module name '{}' contains invalid characters: ':'"
-
-- name: UNSUPPORTED_IMPORT_WITH_METADATA
-  id: 64778
-  message: "Importing module with metadata recorded is not supported yet: '{}'"
-
-- name: UNSUPPORTED_PATH
+- name: UNSUPPORTED_IMPORT_PATH
   id: 19
-  message: "Not supported path: {}"
+  message: "Unsupported import path '{}'."
 
-- name: WRITE_FAILED
-  id: 45950
-  message: "Failed to write file: {}"
+- name: UNSUPPORTED_METADATA_IMPORT
+  id: 64778
+  message: "Cannot import module '{}' with recorded metadata."
+
+- name: UNSUPPORTED_MODULE_OPTION
+  id: 7
+  message: "ArkTS does not support '--module'."
 
 graveyard:
 - 1

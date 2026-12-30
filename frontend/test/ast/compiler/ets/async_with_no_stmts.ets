@@ -22,6 +22,6 @@ async function foo2(): Promise<boolean> {
 async function foo3(): Promise<String> {
 }
 
-/* @@? 16:16 Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
-/* @@? 19:16 Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
-/* @@? 22:16 Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */
+/* @@? 16:16 Error Semantic error ESE0103: This function must return a value. */
+/* @@? 19:16 Error Semantic error ESE0103: This function must return a value. */
+/* @@? 22:16 Error Semantic error ESE0103: This function must return a value. */

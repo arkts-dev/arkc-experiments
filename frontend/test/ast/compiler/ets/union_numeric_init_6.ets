@@ -28,4 +28,4 @@ function main() {
 }
 
 
-/* @@? 26:41 Error Semantic error ESE101680: Ambiguous value 32767, fits into multiple types */
+/* @@? 26:41 Error Semantic error ESE101680: The numeric literal '32767' fits more than one member of the union. */

@@ -18,4 +18,4 @@ abstract class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0047: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier. */
+/* @@@ label Error Semantic error ESE0047: An abstract method cannot be 'private', 'override', 'static', 'final' or 'native'. */

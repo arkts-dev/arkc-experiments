@@ -33,8 +33,8 @@ function foo(x: X) {}
 foo(/* @@ label */{})
 
 
-/* @@@ label Error Semantic error ESE0401: Non-optional property 'c' in super type 'Z' of type 'X' is missing in object literal. */
-/* @@@ label Error Semantic error ESE0401: Non-optional property 'b' in super type 'Y' of type 'X' is missing in object literal. */
+/* @@@ label Error Semantic error ESE0401: The object literal is missing property 'c' inherited from 'Z' by 'X'. */
+/* @@@ label Error Semantic error ESE0401: The object literal is missing property 'b' inherited from 'Y' by 'X'. */
 /* @@? 27:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
 /* @@? 28:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
 /* @@? 29:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

@@ -20,4 +20,4 @@ function main(): void {
   let valuesFail: FixedArray<Color> = values[0].values();
 }
 
-/* @@? 20:49 Error Semantic error ESE0207: 'values' is a static property of 'Color' */
+/* @@? 20:49 Error Semantic error ESE0207: 'values' is a static member of 'Color'. */

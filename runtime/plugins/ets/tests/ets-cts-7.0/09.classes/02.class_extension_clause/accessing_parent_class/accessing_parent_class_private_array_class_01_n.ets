@@ -16,7 +16,7 @@
 /*---
 desc: Subclasses accessing the initialization User[] of parent class members.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0087: Property 'value' does not exist on type 'Sub'"
+expected_out: "Semantic error ESE0087: Property 'value' does not exist on type 'Sub'."
 ---*/
 
 class User {

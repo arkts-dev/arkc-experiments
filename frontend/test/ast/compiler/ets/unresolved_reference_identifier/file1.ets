@@ -23,6 +23,6 @@ export function atomicTask(): int {
     return Atomics.load(shareArray, 0);
 }
 
-/* @@? 21:17 Error Semantic error ESE0143: Unresolved reference shareArray */
-/* @@? 21:32 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'BigInt' at index 3 */
-/* @@? 23:25 Error Semantic error ESE0143: Unresolved reference shareArray */
+/* @@? 21:17 Error Semantic error ESE0143: Cannot resolve name 'shareArray'. */
+/* @@? 21:32 Error Semantic error ESE0046: Argument 3 has type 'Int'. Expected 'BigInt'. */
+/* @@? 23:25 Error Semantic error ESE0143: Cannot resolve name 'shareArray'. */

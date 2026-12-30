@@ -21,4 +21,4 @@ class ReadonlyImpl implements IWritable {
     readonly value: int = 1
 }
 
-/* @@? 21:14 Error Semantic error ESE0337: Cannot implement interface IWritable: property 'value' must have a setter, but the implementation is readonly */
+/* @@? 21:14 Error Semantic error ESE0337: Interface 'IWritable' requires a setter for property 'value'. The implementation is readonly. */

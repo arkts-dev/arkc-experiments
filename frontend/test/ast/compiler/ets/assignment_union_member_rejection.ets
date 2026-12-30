@@ -20,4 +20,4 @@ function narrow(value: int | boolean): int {
 
 function main(): void {}
 
-/* @@@ incompatible Error Semantic error ESE0091: Type 'Int|Boolean' is not compatible with the enclosing method's return type 'Int' */
+/* @@@ incompatible Error Semantic error ESE0091: Cannot return a value of type 'Int|Boolean' where 'Int' is required. */

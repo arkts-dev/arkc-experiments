@@ -17,7 +17,7 @@
 desc: Call instance method of a class.
 assert: A method call expression calls a static or instance method of a class or an interface.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0273: Expected 0 type arguments, got 1 ."
+expected_out: "Semantic error ESE0273: Expected 0 type arguments for this call, got 1."
 ---*/
 
 class IFoo {

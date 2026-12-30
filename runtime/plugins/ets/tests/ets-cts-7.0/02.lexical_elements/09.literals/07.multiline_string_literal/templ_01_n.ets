@@ -19,7 +19,7 @@ desc: >-
     are called Template literals.
     A template literal with embedded expression is a template string.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0143: Unresolved reference a"
+expected_out: "Semantic error ESE0143: Cannot resolve name 'a'."
 ---*/
 
 function main() {

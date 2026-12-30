@@ -23,7 +23,7 @@ desc: >-
 tags: [compile-only, negative]
 expected_out: |-
     Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer.
-    Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer.
+    Semantic error ESE545720: An enum member after a non-constant initializer requires an explicit initializer.
 ---*/
 
 const c = 10

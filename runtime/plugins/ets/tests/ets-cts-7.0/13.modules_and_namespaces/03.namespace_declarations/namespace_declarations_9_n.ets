@@ -17,7 +17,7 @@
 desc: ES2PANDA_FAIL - TypeError Function foo is already declared.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0130: Function foo is already declared.
+    Semantic error ESE0130: Another overload of 'foo' has the same parameter types.
 ---*/
 
 namespace A {

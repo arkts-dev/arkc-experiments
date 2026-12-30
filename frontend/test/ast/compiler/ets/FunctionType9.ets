@@ -31,4 +31,4 @@ function main(): void {
 }
 
 
-/* @@? 30:12 Error Semantic error ESE0087: Property 'cb' does not exist on type 'A' */
+/* @@? 30:12 Error Semantic error ESE0087: Property 'cb' does not exist on type 'A'. */

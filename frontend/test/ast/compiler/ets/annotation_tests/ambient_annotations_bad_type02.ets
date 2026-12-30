@@ -18,12 +18,12 @@ import {ClassAuthor, Color} from "./annotation_src"
 @interface ClassAuthor {
 }
 
-/* @@? 18:1 Error Semantic error ESE0040: Field 'values' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
-/* @@? 18:1 Error Semantic error ESE0040: Field 'color' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
-/* @@? 18:1 Error Semantic error ESE0040: Field 'testBools' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
-/* @@? 18:1 Error Semantic error ESE0040: Field 'reviewers' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
-/* @@? 18:1 Error Semantic error ESE0040: Field 'favorColor' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
-/* @@? 18:1 Error Semantic error ESE0040: Field 'testBool' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
-/* @@? 18:1 Error Semantic error ESE0040: Field 'reviewersAge' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
-/* @@? 18:1 Error Semantic error ESE0040: Field 'authorAge' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
-/* @@? 18:1 Error Semantic error ESE0040: Field 'authorName' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'values' is missing from the implementation of annotation 'ClassAuthor'. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'color' is missing from the implementation of annotation 'ClassAuthor'. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'testBools' is missing from the implementation of annotation 'ClassAuthor'. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'reviewers' is missing from the implementation of annotation 'ClassAuthor'. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'favorColor' is missing from the implementation of annotation 'ClassAuthor'. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'testBool' is missing from the implementation of annotation 'ClassAuthor'. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'reviewersAge' is missing from the implementation of annotation 'ClassAuthor'. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'authorAge' is missing from the implementation of annotation 'ClassAuthor'. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'authorName' is missing from the implementation of annotation 'ClassAuthor'. */

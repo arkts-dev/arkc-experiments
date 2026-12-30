@@ -16,32 +16,32 @@ cases:
   - decl: |-
       declare const x: int = 1;
     expected: |-
-      "Syntax error ESY125125: Cannot initialize x in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'x' in a declaration file."
   - decl: |-
       declare const PI: double = 3.14;
     expected: |-
-      "Syntax error ESY125125: Cannot initialize PI in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'PI' in a declaration file."
   - decl: |-
       declare class A {
         s: string = "should fail"
       }
     expected: |-
-      "Syntax error ESY125125: Cannot initialize s in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 's' in a declaration file."
   # No literals allowed for const declaration type definition, only explicit typing
   - decl: |-
       declare const x = 1;
     expected: |-
-      "Syntax error ESY125125: Cannot initialize x in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'x' in a declaration file."
   - decl: |-
       declare const PI = 3.14;
     expected: |-
-      "Syntax error ESY125125: Cannot initialize PI in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'PI' in a declaration file."
   - decl: |-
       declare class A {
         s = "should fail"
       }
     expected: |-
-      "Syntax error ESY125125: Cannot initialize s in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 's' in a declaration file."
   # Ambient functions, methods, and constructors have no body.
   - decl: |-
       declare function fun(x: int): void {}
@@ -69,12 +69,12 @@ cases:
   - decl: |-
       declare function foo(int param = 1)
     expected: |-
-      "Semantic error ESE0018: Native and ambient methods require an explicit return type."
+      "Semantic error ESE0018: This declaration requires an explicit return type."
   # A compile-time error occurs if an explicit return type is not specified for an ambient function declaration
   - decl: |-
       declare function foo()
     expected: |-
-      "Semantic error ESE0018: Native and ambient methods require an explicit return type."
+      "Semantic error ESE0018: This declaration requires an explicit return type."
   # The modifier ‘async’ cannot be used in an ambient context
   - decl: |-
       declare async function foo(): void {}
@@ -99,34 +99,34 @@ cases:
         declare const c: char
       }
     expected: |-
-      "Semantic error ESE0143: Unresolved reference declare"
+      "Semantic error ESE0143: Cannot resolve name 'declare'."
   - decl: |-
       class A {
         declare y: int
       }
     expected: |-
-      "Syntax error ESY0121: Field type annotation expected."
+      "Syntax error ESY0121: Expected a field type annotation."
   - decl: |-
       declare {}
     expected: |-
-      "Semantic error ESE0143: Unresolved reference declare"
+      "Semantic error ESE0143: Cannot resolve name 'declare'."
   - decl: |-
       declare declare
     expected: |-
-      "Semantic error ESE0143: Unresolved reference declare"
+      "Semantic error ESE0143: Cannot resolve name 'declare'."
   - decl: |-
       declare const HelloWithType: String = "Hello"
     expected: |-
-      "Syntax error ESY125125: Cannot initialize HelloWithType in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'HelloWithType' in a declaration file."
   - decl: |-
       declare const ConstWithType: int = 42
     expected: |-
-      "Syntax error ESY125125: Cannot initialize ConstWithType in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'ConstWithType' in a declaration file."
   - decl: |-
       class A {}
       declare const a: A = new A;
     expected: |-
-      "Syntax error ESY125125: Cannot initialize a in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'a' in a declaration file."
   - decl: |-
       declare let a;
     expected: |-
@@ -134,4 +134,4 @@ cases:
   - decl: |-
       declare let a = 5;
     expected: |-
-      "Syntax error ESY125125: Cannot initialize a in a declaration file."
+      "Syntax error ESY125125: Cannot initialize 'a' in a declaration file."

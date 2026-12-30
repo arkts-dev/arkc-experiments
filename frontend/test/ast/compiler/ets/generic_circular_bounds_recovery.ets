@@ -15,4 +15,4 @@
 
 function invalid<A extends B, B extends /* @@ cycle */A>(first: A, second: B): void {}
 function main(): void { invalid("first", "second"); }
-/* @@@ cycle Error Semantic error ESE0184: Type parameter 'B' has circular constraint dependency. */
+/* @@@ cycle Error Semantic error ESE0184: Type parameter 'B' has a cyclic constraint. */

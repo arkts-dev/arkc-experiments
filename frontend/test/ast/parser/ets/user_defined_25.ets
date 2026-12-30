@@ -17,4 +17,4 @@ interface /* @@ label1 */type {
   type: number /* @@ label2 */= /* @@ label3 */0
 /* @@ label4 */}
 
-/* @@@ label2 Error Syntax error ESY0180: Interface member initialization is prohibited. */
+/* @@@ label2 Error Syntax error ESY0180: An interface member cannot have an initializer. */

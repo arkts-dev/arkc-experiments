@@ -1,3 +1,3 @@
-[warnings_suppression_begin_end_2.ets:22:7] Warning W0001: Suggest 'final' modifier for class.
-[warnings_suppression_begin_end_2.ets:47:7] Warning W0001: Suggest 'final' modifier for class.
-[warnings_suppression_begin_end_2.ets:73:13] Warning W378312: This test is always true.
+[warnings_suppression_begin_end_2.ets:22:7] Warning W0001: Consider declaring this class 'final'.
+[warnings_suppression_begin_end_2.ets:47:7] Warning W0001: Consider declaring this class 'final'.
+[warnings_suppression_begin_end_2.ets:73:13] Warning W378312: This condition is always true.

@@ -21,5 +21,5 @@ interface A {
 }
 
 
-/* @@? 18:9 Error Semantic error ESE0351: Variable 'color' has already been declared. */
-/* @@? 18:14 Error Syntax error ESY0031: Interface accessors must be abstract. */
+/* @@? 18:9 Error Semantic error ESE0351: The name 'color' is already declared in this scope. */
+/* @@? 18:14 Error Syntax error ESY0031: An interface accessor must be abstract. */

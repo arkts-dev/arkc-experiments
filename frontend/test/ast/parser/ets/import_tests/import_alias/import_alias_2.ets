@@ -19,4 +19,4 @@ function main():void{
     let a = new all./* @@ label */bar1();
 }
 
-/* @@@ label Error Semantic error ESE0070: 'bar1' type does not exist. */
+/* @@@ label Error Semantic error ESE0070: Type 'bar1' does not exist. */

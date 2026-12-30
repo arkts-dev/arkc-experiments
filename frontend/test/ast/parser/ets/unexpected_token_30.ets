@@ -20,6 +20,6 @@ function main(): void {
 }
 
 
-/* @@? 17:23 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
-/* @@? 17:27 Error Semantic error ESE0365: Variable 'i' is accessed before it's initialization. */
+/* @@? 17:23 Error Semantic error ESE0107: This operator requires numeric operands. */
+/* @@? 17:27 Error Semantic error ESE0365: Variable 'i' is accessed before initialization. */
 /* @@@ label Error Syntax error ESY0230: Expected ';', got ')'. */

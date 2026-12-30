@@ -16,4 +16,4 @@
 let str = "";
 let first: string = /* @@ label */str?.[0] || "";
 
-/* @@? 17:35 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 17:35 Warning Warning W65467: This condition relies on an implicit conversion to boolean. Write an explicit test. */

@@ -18,5 +18,5 @@ class A {
 }
 
 
-/* @@@ label Error Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
-/* @@? 17:62 Error Semantic error ESE0202: 'this' cannot be referenced from a static context */
+/* @@@ label Error Syntax error ESY0044: The 'this' type is not allowed here. */
+/* @@? 17:62 Error Semantic error ESE0202: Cannot use 'this' in a static context. */

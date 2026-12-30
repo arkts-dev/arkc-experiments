@@ -17,21 +17,21 @@ cases:
         let s = "100"
         --s  // Bad operand type, the type of the operand must be numeric type
       expected_out: >-
-        Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type.
+        Semantic error ESE0066: This operator requires a numeric operand.
     - use: |-
         let a: int[] = []
         --a  // Bad operand type, the type of the operand must be numeric type
       expected_out: >-
-        Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type.
+        Semantic error ESE0066: This operator requires a numeric operand.
     - use: |-
         --4  // Invalid left-hand side operator
       expected_out: >-
-        Syntax error ESY0071: Invalid left-hand side in prefix operation.
+        Syntax error ESY0071: Invalid operand for a prefix operator.
     - use: |-
         let x = -5;
         --(--x)  // Invalid left-hand side operator
       expected_out: >-
-        Syntax error ESY0071: Invalid left-hand side in prefix operation.
+        Syntax error ESY0071: Invalid operand for a prefix operator.
     - decl: |-
         class C {
             f: number
@@ -40,5 +40,5 @@ cases:
         let c = new C();
         --(c?.f)  // Invalid left-hand side operator
       expected_out: >-
-        Syntax error ESY0071: Invalid left-hand side in prefix operation.
+        Syntax error ESY0071: Invalid operand for a prefix operator.
 

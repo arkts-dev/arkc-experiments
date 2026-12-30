@@ -16,10 +16,10 @@
 class G /* @@ label */T/* @@ label1 */, S /* @@ label2 */extends T/* @@ label3 */> /* @@ label4 */{}
 
 
-/* @@@ label Error Syntax error ESY0230: Expected '{', got 'identification literal'. */
+/* @@@ label Error Syntax error ESY0230: Expected '{', got 'identifier'. */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 16:42 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 16:42 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token 'extends'. */
-/* @@? 16:67 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 16:67 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@@ label3 Error Syntax error ESY0227: Unexpected token '>'. */
 /* @@@ label4 Error Syntax error ESY0227: Unexpected token '{'. */

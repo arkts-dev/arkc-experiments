@@ -25,4 +25,4 @@ class Child extends Indexed {
     }
 }
 
-/* @@? 22:23 Error Semantic error ESE0679: 'super' cannot be referenced before super() call or this() call. */
+/* @@? 22:23 Error Semantic error ESE0679: Cannot reference 'super' before 'super()' or 'this()'. */

@@ -16,8 +16,8 @@ wildcards:
     - option: out Int
       expected_out: |-
           Semantic error ESE0371: Cannot find type 'out'.
-          Semantic error ESE0179: Interface expected here.
+          Semantic error ESE0179: Expected an interface.
 
     - option: in Int
       expected_out: |-
-          Syntax error ESY0122: Identifier expected.
+          Syntax error ESY0122: Expected a type name.

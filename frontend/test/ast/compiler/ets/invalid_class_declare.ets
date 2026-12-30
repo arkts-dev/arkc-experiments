@@ -17,5 +17,5 @@ class Integral /* @@ label1 */{}
 class Numeric /* @@ label2 */{}
 
 
-/* @@@ label1 Error Semantic error ESE0349: Class 'Integral' is already defined. */
-/* @@@ label2 Error Semantic error ESE0349: Class 'Numeric' is already defined. */
+/* @@@ label1 Error Semantic error ESE0349: Class 'Integral' is already declared. */
+/* @@@ label2 Error Semantic error ESE0349: Class 'Numeric' is already declared. */

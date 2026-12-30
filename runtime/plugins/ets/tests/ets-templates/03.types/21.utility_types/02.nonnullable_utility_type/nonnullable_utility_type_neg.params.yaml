@@ -19,51 +19,51 @@ cases:
     use: |-
       let x: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'String'.
   - decl: |-
       type A = NonNullable<string|undefined>
     use: |-
       let x: A = undefined
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'String'.
   # NonNullable applied to only null / only undefined (not in union with other types)
   - decl: |-
       type A = NonNullable<null>
     use: |-
       let x: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'never'.
   - decl: |-
       type A = NonNullable<undefined>
     use: |-
       let x: A = undefined
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'never'.
   - decl: |-
       type A = NonNullable<null|undefined>
     use: |-
       let x: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'never'.
   # Awaited
   - decl: |-
       type A = NonNullable<Awaited<Promise<string|null|undefined>>>
     use: |-
       const a: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'String'.
   - decl: |-
       type A = NonNullable<NonNullable<Awaited<Promise<Promise<number|null|undefined>>>>>
     use: |-
       const a: A = undefined
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Double'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'Double'.
   - decl: |-
       type A = NonNullable<Awaited<boolean|null|Promise<number|null|undefined>>>
     use: |-
       const a: A = undefined
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'Boolean|Double'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'Boolean|Double'.
   # Partial
   - decl: |-
       interface Issue {
@@ -75,7 +75,7 @@ cases:
       let a1: A = {title: "title"}
       let a2: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'Partial<Issue>'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'Partial<Issue>'.
   - decl: |-
       interface Issue {
           title: string
@@ -86,7 +86,7 @@ cases:
       let a1: A = {title: "title"}
       let a2: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'Partial<Issue>'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'Partial<Issue>'.
   # Required
   - decl: |-
       interface Issue {
@@ -98,7 +98,7 @@ cases:
       let a1: A = {title: "title", description: "description"}
       let a2: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'Required<Issue>'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'Required<Issue>'.
   - decl: |-
       interface Issue {
           title?: string
@@ -109,7 +109,7 @@ cases:
       let a1: A = {title: "title", description: "description"}
       let a2: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'Required<Issue>'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'Required<Issue>'.
   # Readonly
   - decl: |-
       interface Issue {
@@ -120,7 +120,7 @@ cases:
       let a1: A = {title: "title"}
       let a2: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'Readonly<Issue>'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'Readonly<Issue>'.
   - decl: |-
       interface Issue {
           title?: string
@@ -131,7 +131,7 @@ cases:
       let a1: A = {title: "title"}
       let a2: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'Readonly<Issue>'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'Readonly<Issue>'.
   # Record
   - decl: |-
       type A = NonNullable<Record<number, Object>|null>
@@ -142,7 +142,7 @@ cases:
       }
       let a: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'Record<Double,Object>'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'Record<Double,Object>'.
   - decl: |-
       type A = Record<NonNullable<number|null>, NonNullable<Object|null>>
     use: |-
@@ -155,7 +155,7 @@ cases:
           2: null
       }
     expect: |-
-      Semantic error ESE0046: Type 'null' is not compatible with type 'Object' at index 2
+      Semantic error ESE0046: Argument 2 has type 'null'. Expected 'Object'.
   # record with enums as keys
   - decl: |-
       enum Strings { A = "A", B = "B"}
@@ -170,29 +170,29 @@ cases:
           Strings.B: null
       }
     expect: |-
-      Semantic error ESE0046: Type 'Object' is not compatible with type 'Double' at index 2
+      Semantic error ESE0046: Argument 2 has type 'Object'. Expected 'Double'.
   # ReturnType
   - decl: |-
       type A = ReturnType<() => NonNullable<string|null>>
     use: |-
       const a: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'String'.
   - decl: |-
       type A = ReturnType<NonNullable<(() => string)|null>>
     use: |-
       const a: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'String'.
   - decl: |-
       type A = NonNullable<ReturnType<() => string>|null>
     use: |-
       const a: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'String'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'String'.
   - decl: |-
       type A = ReturnType<NonNullable<never|null>>
     use: |-
       const a: A = null
     expect: |-
-      Semantic error ESE0318: Type 'null' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'null' is not assignable to type 'never'.

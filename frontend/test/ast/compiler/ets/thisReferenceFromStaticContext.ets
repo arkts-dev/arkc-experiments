@@ -21,4 +21,4 @@ class Klass {
     static a: int = 12;
 }
 
-/* @@? 18:9 Error Semantic error ESE0202: 'this' cannot be referenced from a static context */
+/* @@? 18:9 Error Semantic error ESE0202: Cannot use 'this' in a static context. */

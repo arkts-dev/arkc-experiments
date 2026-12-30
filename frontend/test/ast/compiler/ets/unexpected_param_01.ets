@@ -22,7 +22,7 @@ async function foo() {
     await byteP;
 }
 
-/* @@? 16:30 Error Semantic error ESE0143: Unresolved reference byteFunc */
+/* @@? 16:30 Error Semantic error ESE0143: Cannot resolve name 'byteFunc'. */
 /* @@? 17:41 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 17:41 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 17:41 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 17:41 Error Syntax error ESY0219: A required parameter cannot follow an optional parameter. */

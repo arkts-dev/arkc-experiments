@@ -20,4 +20,4 @@ class InferenceCell<T> {
 function same<T>(first: InferenceCell<T>, second: InferenceCell<T>): T { return first.value; }
 function read(first: InferenceCell<string>, second: InferenceCell<int>): Any { return same(first, /* @@ second */second); }
 
-/* @@@ second Error Semantic error ESE0046: Type 'InferenceCell<Int>' is not compatible with type 'InferenceCell<String>' at index 2 */
+/* @@@ second Error Semantic error ESE0046: Argument 2 has type 'InferenceCell<Int>'. Expected 'InferenceCell<String>'. */

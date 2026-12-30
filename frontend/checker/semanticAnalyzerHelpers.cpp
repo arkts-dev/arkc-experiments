@@ -103,7 +103,7 @@ void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *typ
     }
     if (type->IsReferenceType() && !argumentType->IsReferenceType() &&
         checker->MaybeBoxInRelation(argumentType) == nullptr) {
-        checker->LogError(diagnostic::INVALID_EXPR_IN_RETURN, {}, argument->Start());
+        checker->LogError(diagnostic::INVALID_RETURN_VALUE, {}, argument->Start());
     }
 }
 
@@ -149,7 +149,7 @@ static bool CheckExtensionInType(Checker *checker, ObjectType const *objType, ir
     // check if there are class and interfaces' instance fields with the same name as extensions.
     auto *const fieldVariable = objType->GetProperty(checker, methodName, PropertySearchFlags::SEARCH_INSTANCE_FIELD);
     if (fieldVariable != nullptr) {
-        checker->LogError(diagnostic::EXTENSION_NAME_CONFLICT_WITH_FIELD, {methodName, objType->Name()},
+        checker->LogError(diagnostic::EXTENSION_CONFLICTS_WITH_FIELD, {methodName, objType->Name()},
                           extensionFunc->Body()->Start());
         return true;
     }
@@ -168,13 +168,13 @@ static bool CheckExtensionInType(Checker *checker, ObjectType const *objType, ir
         }
 
         if (extensionFunc->IsGetter() || extensionFunc->IsSetter()) {
-            checker->LogError(diagnostic::EXTENSION_NAME_CONFLICT_WITH_METHOD, {funcType->Name(), objType->Name()},
+            checker->LogError(diagnostic::EXTENSION_ACCESSOR_CONFLICTS_WITH_METHOD, {funcType->Name(), objType->Name()},
                               extensionFunc->Body()->Start());
         } else if (funcSignature->HasSignatureFlag(SignatureFlags::PUBLIC)) {
-            checker->LogError(diagnostic::EXTENSION_FUNC_NAME_CONFLICT_WITH_METH, {funcType->Name(), objType->Name()},
+            checker->LogError(diagnostic::EXTENSION_FUNCTION_CONFLICTS_WITH_METHOD, {funcType->Name(), objType->Name()},
                               extensionFunc->Body()->Start());
         } else {
-            checker->LogDiagnostic(diagnostic::EXTENSION_NONPUBLIC_COLLISION, {funcType->Name(), objType->Name()},
+            checker->LogDiagnostic(diagnostic::EXTENSION_MATCHES_NONPUBLIC_METHOD, {funcType->Name(), objType->Name()},
                                    extensionFunc->Body()->Start());
             continue;
         }
@@ -262,7 +262,8 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
     // The parser rejects bodies in ambient declarations, including interfaces.
     if (scriptFunc->HasBody() && !node->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
         node->HasAnyModifier(ir::ModifierFlags::NATIVE | ir::ModifierFlags::ABSTRACT)) {
-        auto const &error = node->IsConstructor() ? diagnostic::NATIVE_WITH_BODY : diagnostic::UNEXPECTED_FUNC_BODY;
+        auto const &error = node->IsConstructor() ? diagnostic::NATIVE_CONSTRUCTOR_WITH_BODY
+                                                  : diagnostic::NATIVE_OR_ABSTRACT_METHOD_WITH_BODY;
         checker->LogError(error, {}, scriptFunc->Body()->Start());
     }
 
@@ -354,9 +355,9 @@ void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scrip
         return;
     }
     if (name.Is(compiler::Signatures::GET_INDEX_METHOD) && result->IsUndefinedType()) {
-        checker->LogError(diagnostic::UNEXPECTED_VOID, {name}, scriptFunc->Start());
+        checker->LogError(diagnostic::VOID_INDEX_GETTER, {name}, scriptFunc->Start());
     } else if (name.Is(compiler::Signatures::SET_INDEX_METHOD) && !result->IsUndefinedType()) {
-        checker->LogError(diagnostic::UNEXPECTED_NONVOID, {name}, scriptFunc->Start());
+        checker->LogError(diagnostic::INDEX_SETTER_RETURN_TYPE, {name}, scriptFunc->Start());
     } else if (name.Is(compiler::Signatures::ITERATOR_METHOD)) {
         CheckIteratorMethodReturnType(checker, scriptFunc);
     }
@@ -391,7 +392,7 @@ static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *
         }
     }
     if (!ContainsTypeError(type)) {
-        checker->LogError(diagnostic::RETURN_ISNT_ITERATOR, {scriptFunc->Id()->Name()}, scriptFunc->Start());
+        checker->LogError(diagnostic::INVALID_ITERATOR_METHOD_RESULT, {scriptFunc->Id()->Name()}, scriptFunc->Start());
     }
 }
 
@@ -612,7 +613,7 @@ void SetTsTypeForUnaryExpression(Checker *checker, ir::UnaryExpression *expr, ch
         case lexer::TokenType::PUNCTUATOR_TILDE: {
             if (operandType == nullptr || !operandType->IsObjectType() ||
                 !operandType->AsObjectType()->HasObjectFlag(checker::ObjectFlags::CONVERTIBLE_TO_NUMERIC)) {
-                checker->LogError(diagnostic::OPERAND_NOT_NUMERIC, {}, expr->Argument()->Start());
+                checker->LogError(diagnostic::NON_NUMERIC_OPERAND, {}, expr->Argument()->Start());
                 expr->SetTsType(checker->GlobalTypeError());
                 break;
             }
@@ -649,8 +650,8 @@ checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::As
         auto *decl = variable->Declaration();
         if (decl->IsConstDecl() || decl->IsReadonlyDecl()) {
             const auto &errorMsg =
-                decl->IsConstDecl() ? diagnostic::INVALID_CONST_ASSIGNMENT : diagnostic::INVALID_READONLY_ASSIGNMENT;
-            checker->LogError(errorMsg, {variable->Name()}, decl->Node()->Start());
+                decl->IsConstDecl() ? diagnostic::CONST_FOR_OF_BINDING : diagnostic::READONLY_FOR_OF_BINDING;
+            checker->LogError(errorMsg, {variable->Name()}, left->Start());
         }
         iterType = variable->TsType();
     } else if (left->IsVariableDeclaration()) {
@@ -660,7 +661,7 @@ checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::As
     }
 
     if (iterType == nullptr) {
-        checker->LogError(diagnostic::ITERATOR_TYPE_ABSENT, {}, left->Start());
+        checker->LogError(diagnostic::UNRESOLVED_ITERATOR_TYPE, {}, left->Start());
         return checker->GlobalTypeError();
     }
     return iterType;
@@ -675,20 +676,20 @@ void CheckMainFunctionReturnType(Type *type, Checker *checker, ir::ScriptFunctio
 
     if (!function->IsDeclaredAsync()) {
         if (!type->IsUndefinedType() && !checker->Relation()->IsSubtypeOf(type, checker->GlobalIntBuiltinType())) {
-            checker->LogDiagnostic(diagnostic::MAIN_BAD_RETURN, {}, position);
+            checker->LogDiagnostic(diagnostic::INVALID_MAIN_RETURN_TYPE, {}, position);
         }
         return;
     }
 
     if (!checker->IsPromiseType(type) || !type->IsObjectType()) {
-        checker->LogDiagnostic(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, position);
+        checker->LogDiagnostic(diagnostic::INVALID_ASYNC_MAIN_RETURN_TYPE, {}, position);
         return;
     }
 
     const auto rType = checker->PromiseTypeArg(type->AsObjectType());
     if (!checker->Relation()->IsSubtypeOf(rType, checker->GlobalUndefinedType()) &&
         !checker->Relation()->IsSubtypeOf(rType, checker->GlobalIntBuiltinType())) {
-        checker->LogDiagnostic(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, position);
+        checker->LogDiagnostic(diagnostic::INVALID_ASYNC_MAIN_RETURN_TYPE, {}, position);
         return;
     }
 }
@@ -752,7 +753,7 @@ bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::T
     }
 
     if (!ContainsTypeError(argumentType) && !ContainsTypeError(funcReturnType)) {
-        checker->LogError(diagnostic::ARROW_TYPE_MISMATCH, {argumentType, funcReturnType}, stArgument->Start());
+        checker->LogError(diagnostic::RETURN_TYPE_MISMATCH, {argumentType, funcReturnType}, stArgument->Start());
     }
     return false;
 }

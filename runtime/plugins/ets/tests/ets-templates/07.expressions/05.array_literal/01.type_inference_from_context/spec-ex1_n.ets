@@ -23,8 +23,8 @@ desc: >-
     or type of an array element or a class field.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 0
-    Semantic error ESE0057: Array initializer's type is not assignable to tuple type at index: 1
+    Semantic error ESE0057: The initializer at index 0 is incompatible with the corresponding tuple element type.
+    Semantic error ESE0057: The initializer at index 1 is incompatible with the corresponding tuple element type.
 ---*/
 
 function main() {

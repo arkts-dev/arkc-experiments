@@ -41,12 +41,12 @@ let broken2: AnotherBroken<xny>;
 
 
 /* @@? 21:27 Error Semantic error ESE0371: Cannot find type 'UndefinedMap'. */
-/* @@? 21:43 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 21:43 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@? 26:30 Error Semantic error ESE0371: Cannot find type 'NonExistent'. */
 /* @@? 27:27 Error Semantic error ESE0371: Cannot find type 'InvalidInterface'. */
-/* @@? 30:46 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 30:46 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@? 31:14 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 32:25 Error Syntax error ESY49888: Indexed access types are not supported. */
+/* @@? 32:25 Error Syntax error ESY49888: ArkTS does not support indexed access types. */
 /* @@? 36:27 Error Semantic error ESE0371: Cannot find type 'UndefinedInterface'. */
 /* @@? 39:25 Error Semantic error ESE0371: Cannot find type 'xny'. */
 /* @@? 40:28 Error Semantic error ESE0371: Cannot find type 'xny'. */

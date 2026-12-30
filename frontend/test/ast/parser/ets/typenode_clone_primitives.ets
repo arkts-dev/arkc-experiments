@@ -47,9 +47,9 @@ let str: StrAlias<string>;
 let bool: BoolAlias<true>;
 
 
-/* @@? 37:73 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 37:73 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@? 38:16 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 39:16 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 40:17 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 45:19 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 47:21 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 45:19 Error Syntax error ESY0138: Expected a type. */
+/* @@? 47:21 Error Syntax error ESY0138: Expected a type. */

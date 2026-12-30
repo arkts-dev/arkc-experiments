@@ -16,4 +16,4 @@
 type D = Awaited<Promise<E>>
 type E = Awaited<Promise<D>>
 
-/* @@? 16:17 Error Semantic error ESE0311: Circular type alias reference */
+/* @@? 16:17 Error Semantic error ESE0311: A type alias cannot depend on itself. */

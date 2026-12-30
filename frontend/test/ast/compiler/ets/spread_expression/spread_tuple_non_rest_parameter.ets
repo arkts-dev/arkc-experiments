@@ -32,4 +32,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE44192: The function or method being called needs a rest parameter to accept arguments passed via the spread operator. */
+/* @@@ label Error Semantic error ESE44192: A spread argument requires a rest parameter. */

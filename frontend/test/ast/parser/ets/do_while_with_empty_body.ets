@@ -18,10 +18,10 @@ do export  Boolean [1] = delete
 
 
 /* @@? 16:4 Error Syntax error ESY0227: Unexpected token 'export'. */
-/* @@? 16:4 Error Syntax error ESY0300: Missing body in do while statement */
-/* @@? 16:4 Error Syntax error ESY0228: Unexpected token, expected 'while'. */
-/* @@? 16:12 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 16:20 Error Syntax error ESY0204: Invalid left-hand side in array destructuring pattern. */
-/* @@? 16:26 Error Semantic error ESE55815: Types cannot be modified at runtime with 'delete'. */
+/* @@? 16:4 Error Syntax error ESY0300: Expected a loop body for 'do while'. */
+/* @@? 16:4 Error Syntax error ESY0228: Expected 'while'. */
+/* @@? 16:12 Error Syntax error ESY0228: Expected '('. */
+/* @@? 16:20 Error Syntax error ESY0204: Invalid assignment target in array destructuring. */
+/* @@? 16:26 Error Semantic error ESE0143: Cannot resolve name 'delete'. */
 /* @@? 17:4 Error Syntax error ESY0230: Expected ')', got 'while'. */
-/* @@? 28:1 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
+/* @@? 28:1 Error Syntax error ESY0227: Unexpected token 'end of file'. */

@@ -16,4 +16,4 @@
 import {/* @@ label */test_func} from "./selective_export_function"
 
 
-/* @@@ label Error Semantic error ESE0356: Cannot find imported element 'test_func' */
+/* @@@ label Error Semantic error ESE0356: Cannot find imported name 'test_func'. */

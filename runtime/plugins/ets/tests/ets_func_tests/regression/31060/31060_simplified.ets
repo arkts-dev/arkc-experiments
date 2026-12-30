@@ -18,7 +18,7 @@ desc: |
     Issue 31060. [FE] es2panda crash. Critical issue when accessing extension functions as properties without invocation.
     Gitcode FE issue 8240, simplified code
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Int'"
+expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'Int'."
 ---*/
 
 function foo<T>(this: T): void {}

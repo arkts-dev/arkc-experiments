@@ -20,13 +20,9 @@ let a = (... ( ()   => {
 } []
 
 
-/* @@? 18:5 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 16:10 Error Syntax error ESY0227: Unexpected token '...'. */
+/* @@? 18:5 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 18:7 Error Syntax error ESY0227: Unexpected token ':'. */
+/* @@? 18:9 Error Syntax error ESY0202: At the top level, 'async' applies only to functions. */
 /* @@? 18:9 Error Syntax error ESY0227: Unexpected token 'async'. */
-/* @@? 18:15 Error Syntax error ESY0202: At the top level, 'async' applies only to functions. */
-/* @@? 18:16 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 18:16 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 18:18 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 18:18 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 18:18 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 18:18 Error Syntax error ESY0227: Unexpected token '=>'. */
+/* @@? 20:3 Error Syntax error ESY15348: An element access requires an index. */

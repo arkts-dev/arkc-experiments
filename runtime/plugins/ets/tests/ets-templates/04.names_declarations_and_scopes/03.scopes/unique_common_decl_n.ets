@@ -18,15 +18,15 @@ desc: A name must be unique in its space
 tags: [negative, compile-only]
 expected_out: 
   compiler: 
-  - "Semantic error ESE0351: Variable 'x' has already been declared."
-  - "Semantic error ESE0351: Variable 'y' has already been declared."
-  - "Semantic error ESE0351: Variable 'z' has already been declared."
-  - "Semantic error ESE0351: Variable 'k' has already been declared."
-  - "Semantic error ESE0351: Variable 'j' has already been declared."
-  - "Semantic error ESE0351: Variable 'V1' has already been declared."
+  - "Semantic error ESE0351: The name 'x' is already declared in this scope."
+  - "Semantic error ESE0351: The name 'y' is already declared in this scope."
+  - "Semantic error ESE0351: The name 'z' is already declared in this scope."
+  - "Semantic error ESE0351: The name 'k' is already declared in this scope."
+  - "Semantic error ESE0351: The name 'j' is already declared in this scope."
+  - "Semantic error ESE0351: The name 'V1' is already declared in this scope."
   - "Semantic error ESE0369: Identifier 'B' has already been declared."
   - "Semantic error ESE0369: Identifier 'Enk' has already been declared."
-  - "Semantic error ESE0130: Function f is already declared. "
+  - "Semantic error ESE0130: Another overload of 'f' has the same parameter types. "
 ---*/
 
 enum En {V1, V1}

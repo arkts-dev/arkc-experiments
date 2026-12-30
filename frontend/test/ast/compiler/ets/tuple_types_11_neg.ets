@@ -19,4 +19,4 @@ function main(): void {
     let b: [number, number] = a;
 }
 
-/* @@? 19:31 Error Semantic error ESE0318: Type '[Double, Double, Double]' cannot be assigned to type '[Double, Double]' */
+/* @@? 19:31 Error Semantic error ESE0318: Type '[Double, Double, Double]' is not assignable to type '[Double, Double]'. */

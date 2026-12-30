@@ -20,7 +20,7 @@ cases:
                   return s + n + "A"
               }
           }
-      expected_out: "Syntax error ESY0120: Access modifier must precede field and method modifiers."
+      expected_out: "Syntax error ESY0120: An access modifier must precede all other field or method modifiers."
 
     # final method cannot be overridden
     - decl: |-
@@ -85,14 +85,14 @@ cases:
           abstract class A {
               abstract final meth(s: string, n: number): string;  // CTE
           }
-      expected_out: "Semantic error ESE0047: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier."
+      expected_out: "Semantic error ESE0047: An abstract method cannot be 'private', 'override', 'static', 'final' or 'native'."
 
     # final cannot be abstract
     - decl: |-
           class A {
               final abstract meth(s: string, n: number): string;  // CTE
           }
-      expected_out: "Semantic error ESE0047: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier."
+      expected_out: "Semantic error ESE0047: An abstract method cannot be 'private', 'override', 'static', 'final' or 'native'."
 
     # final cannot be abstract
     - decl: |-
@@ -102,7 +102,7 @@ cases:
           class B extends A {
               final abstract meth(s: string, n: number): string;  // CTE
           }
-      expected_out: "Semantic error ESE0190: B is not abstract and does not override abstract method meth(s: String, n: Double): String in A"
+      expected_out: "Semantic error ESE0190: 'B' must implement abstract method 'meth(s: String, n: Double): String' from 'A'."
 
     # final cannot be static
     - decl: |-
@@ -111,7 +111,7 @@ cases:
                   return s + n + "A"
               }
           }
-      expected_out: "Semantic error ESE0048: Invalid method modifier(s): a final method can't have abstract or static modifier."
+      expected_out: "Semantic error ESE0048: A final method cannot be 'abstract' or 'static'."
 
     # final cannot be static
     - decl: |-
@@ -120,14 +120,14 @@ cases:
                   return s + n + "A"
               }
           }
-      expected_out: "Semantic error ESE0048: Invalid method modifier(s): a final method can't have abstract or static modifier."
+      expected_out: "Semantic error ESE0048: A final method cannot be 'abstract' or 'static'."
 
     # final cannot be static and abstract
     - decl: |-
           abstract class A {
               abstract final static meth(s: string, n: number): string;  // CTE
           }
-      expected_out: "Semantic error ESE0047: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier."
+      expected_out: "Semantic error ESE0047: An abstract method cannot be 'private', 'override', 'static', 'final' or 'native'."
 
     # final method with type parameters cannot be overridden
     - decl: |-

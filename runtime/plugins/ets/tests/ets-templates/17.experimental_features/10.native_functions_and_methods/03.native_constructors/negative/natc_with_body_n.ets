@@ -16,7 +16,7 @@
 /*---
 desc: A compile-time error occurs if a native constructor has a body. A semicolon, or an empty body (i.e., no body at all) indicates the absence of implementation.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0084: Native constructor declaration cannot have a body."
+expected_out: "Semantic error ESE0084: A native constructor cannot have a body."
 ---*/
 
 class NativeConstructorClass {

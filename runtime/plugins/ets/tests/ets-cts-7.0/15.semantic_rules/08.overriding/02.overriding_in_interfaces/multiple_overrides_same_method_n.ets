@@ -16,7 +16,7 @@
 /*---
 desc: Two declarations with identical parameters cannot override the same method twice.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0130: Function foo is already declared."
+expected_out: "Semantic error ESE0130: Another overload of 'foo' has the same parameter types."
 ---*/
 
 interface Base {

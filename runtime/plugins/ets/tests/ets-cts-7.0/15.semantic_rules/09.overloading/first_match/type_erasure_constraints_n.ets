@@ -18,7 +18,7 @@
 /*---
 desc: If two signatures become indistinguishable after type erasure, a compile time error occurs
 tags: [compile-only, negative]
-expected_out: "[type_erasure_constraints_n_0.ets:27:1] Semantic error ESE0131: Function foo with this assembly signature already declared."
+expected_out: "[type_erasure_constraints_n_0.ets:27:1] Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types."
 ---*/
 
 function foo(p: {{c.type_1}}): void { }

@@ -17,7 +17,7 @@
 desc: Checking access of a private field inside a composite class outside the class
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0293: Property name is not visible here.
+    Semantic error ESE0293: Property 'name' is not accessible here.
 ---*/
 
 class Person {

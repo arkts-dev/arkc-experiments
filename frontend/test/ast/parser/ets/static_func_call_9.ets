@@ -26,6 +26,6 @@ function main() {
   f()!.foo()
 }
 
-/* @@? 25:7 Error Semantic error ESE0207: 'foo' is a static property of 'A' */
-/* @@? 26:3 Warning Warning W0015: Operand of the ensure-not-nullish expression is always non-nullish. */
-/* @@? 26:8 Error Semantic error ESE0207: 'foo' is a static property of 'A' */
+/* @@? 25:7 Error Semantic error ESE0207: 'foo' is a static member of 'A'. */
+/* @@? 26:3 Warning Warning W0015: The operand of '!' cannot be 'null' or 'undefined'. */
+/* @@? 26:8 Error Semantic error ESE0207: 'foo' is a static member of 'A'. */

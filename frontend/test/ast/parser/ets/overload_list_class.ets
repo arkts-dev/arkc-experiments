@@ -18,4 +18,4 @@ class Reader {
     overload read { readNumber }
 }
 
-/* @@? 18:5 Error Syntax error ESY496052: Explicit overload lists are not supported. Declare the overloads with the same name. */
+/* @@? 18:5 Error Syntax error ESY496052: ArkTS does not support explicit overload lists. Declare the overloads with the same name. */

@@ -16,7 +16,7 @@
 /*---
 desc: Declarations must be distinguishable in a declaration space.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0351: Variable 'PI' has already been declared."
+expected_out: "Semantic error ESE0351: The name 'PI' is already declared in this scope."
 ---*/
 
 // The constant and the function have the same name:

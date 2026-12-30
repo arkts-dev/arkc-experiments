@@ -19,7 +19,7 @@ assert: >-
     The extends clause must not appear in the definition of the class Object, or a compile-time error occurs,
     because it is the primordial class and has no direct superclass.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0295: Object is a predefined type, cannot be used as an identifier"
+expected_out: "Syntax error ESY0295: 'Object' is a predefined type and cannot be used as an identifier."
 ---*/
 
 class A {

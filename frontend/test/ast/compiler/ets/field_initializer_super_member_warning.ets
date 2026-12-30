@@ -23,5 +23,5 @@ class A {
 class C extends A {
     public y: string = super.bar()
 }
-/* @@? 17:24 Warning Warning W0010: The instance field initializer expression cannot use the this. */
-/* @@? 24:24 Warning Warning W0010: The instance field initializer expression cannot use the super. */
+/* @@? 17:24 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */
+/* @@? 24:24 Warning Warning W0010: The field initializer uses 'super' before construction is complete. */

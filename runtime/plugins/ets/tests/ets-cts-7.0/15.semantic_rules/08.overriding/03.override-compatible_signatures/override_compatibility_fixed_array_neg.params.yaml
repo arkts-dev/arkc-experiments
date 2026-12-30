@@ -24,7 +24,7 @@ cases:
           }
       params: override-incompatible parameter
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: FixedArray<Derived>): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: FixedArray<Derived>): undefined' in 'Derived' does not override any method."
 
     # FIXED ARRAY, RETURN TYPE
     - base: |-
@@ -39,7 +39,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'FixedArray<Base>', incompatible with the base method 'Base.foo' returning 'FixedArray<Derived>'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'FixedArray<Base>'. Base method 'Base.foo' requires a return type compatible with 'FixedArray<Derived>'."
 
     # FIXED ARRAY with Any/Object, PARAMETER - not contravariant
     - base: |-
@@ -52,7 +52,7 @@ cases:
           }
       params: override-incompatible parameter (FixedArray<Object> not contravariant to FixedArray<Any>)
       expected_out: |-
-        "Semantic error ESE0136: Method foo(i: FixedArray<Object>): undefined in Derived not overriding any method"
+        "Semantic error ESE0136: Method 'foo(i: FixedArray<Object>): undefined' in 'Derived' does not override any method."
 
     # FIXED ARRAY with Any/Object, RETURN TYPE - not covariant
     - base: |-
@@ -67,4 +67,4 @@ cases:
           }
       params: override-incompatible return type (FixedArray<Any> not covariant to FixedArray<Object>)
       expected_out: |-
-        "Semantic error ESE0141: 'Derived.foo' returns 'FixedArray<Any>', incompatible with the base method 'Base.foo' returning 'FixedArray<Object>'."
+        "Semantic error ESE0141: 'Derived.foo' returns 'FixedArray<Any>'. Base method 'Base.foo' requires a return type compatible with 'FixedArray<Object>'."

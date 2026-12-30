@@ -50,13 +50,13 @@ class A_class{
 }
 
 
-/* @@? 18:18 Error Syntax error ESY0040: Illegal start of CLASS expression. */
-/* @@? 19:9 Error Syntax error ESY0040: Illegal start of CLASS expression. */
-/* @@? 24:15 Error Syntax error ESY0040: Illegal start of CLASS expression. */
-/* @@? 30:9 Error Syntax error ESY0040: Illegal start of CLASS expression. */
-/* @@? 31:24 Error Syntax error ESY0040: Illegal start of CLASS expression. */
-/* @@? 33:18 Error Syntax error ESY0040: Illegal start of CLASS expression. */
+/* @@? 18:18 Error Syntax error ESY0040: Class declarations are not allowed here. */
+/* @@? 19:9 Error Syntax error ESY0040: Class declarations are not allowed here. */
+/* @@? 24:15 Error Syntax error ESY0040: Class declarations are not allowed here. */
+/* @@? 30:9 Error Syntax error ESY0040: Class declarations are not allowed here. */
+/* @@? 31:24 Error Syntax error ESY0040: Class declarations are not allowed here. */
+/* @@? 33:18 Error Syntax error ESY0040: Class declarations are not allowed here. */
 /* @@? 36:15 Error Semantic error ESE0371: Cannot find type 'AbstractLocalClass2'. */
 /* @@? 36:41 Error Semantic error ESE0371: Cannot find type 'AbstractLocalClass2'. */
-/* @@? 38:18 Error Syntax error ESY0040: Illegal start of CLASS expression. */
-/* @@? 43:15 Error Syntax error ESY0040: Illegal start of CLASS expression. */
+/* @@? 38:18 Error Syntax error ESY0040: Class declarations are not allowed here. */
+/* @@? 43:15 Error Syntax error ESY0040: Class declarations are not allowed here. */

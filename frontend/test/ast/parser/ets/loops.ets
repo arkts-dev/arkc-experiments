@@ -65,4 +65,4 @@ function labeledcontinue(): void {
 }
 
 
-/* @@? 19:15 Error Semantic error ESE0143: Unresolved reference i */
+/* @@? 19:15 Error Semantic error ESE0143: Cannot resolve name 'i'. */

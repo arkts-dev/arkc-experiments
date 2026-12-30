@@ -111,7 +111,7 @@ CheckResult IdentifierHasVariable::operator()(const ir::AstNode *ast)
         if (ast->AsIdentifier()->Variable() == nullptr) {
             return {CheckDecision::CORRECT, CheckAction::CONTINUE};
         }
-        AddCheckMessage("LABEL_HAS_VARIABLE", *ast);
+        AddCheckMessage("A label has a variable binding.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
     if (ast->AsIdentifier()->Variable() != nullptr) {
@@ -123,7 +123,7 @@ CheckResult IdentifierHasVariable::operator()(const ir::AstNode *ast)
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    AddCheckMessage("NULL_VARIABLE", *id);
+    AddCheckMessage("The identifier has no variable binding.", *id);
     return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
 }
 

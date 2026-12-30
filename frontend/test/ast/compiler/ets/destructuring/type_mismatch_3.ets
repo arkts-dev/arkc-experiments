@@ -27,5 +27,5 @@ function main() {
   [d, str] = bar();
 }
 
-/* @@? 26:15 Error Semantic error ESE324680: Destructuring requires an array or tuple, got 'String'. */
-/* @@? 27:14 Error Semantic error ESE324680: Destructuring requires an array or tuple, got 'Double'. */
+/* @@? 26:15 Error Semantic error ESE324680: Expected an array or tuple for destructuring, got 'String'. */
+/* @@? 27:14 Error Semantic error ESE324680: Expected an array or tuple for destructuring, got 'Double'. */

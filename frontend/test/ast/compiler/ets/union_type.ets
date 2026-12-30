@@ -28,5 +28,5 @@ function foo1(x : A | B) {
 }
 
 
-/* @@? 25:9 Error Semantic error ESE186623: Union member method reference is not supported now */
+/* @@? 25:9 Error Semantic error ESE186623: Cannot use a method of a union type as a value. */
 /* @@? 21:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

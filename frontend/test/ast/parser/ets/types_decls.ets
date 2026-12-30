@@ -57,9 +57,9 @@ let non_prim_c: Char = c'b';
 function v(): void {}
 
 
-/* @@? 35:21 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Float' */
-/* @@? 36:25 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Float' */
-/* @@@ label Error Semantic error ESE0351: Variable 'prim_b' has already been declared. */
+/* @@? 35:21 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'Float'. */
+/* @@? 36:25 Error Semantic error ESE0318: Type 'Double' is not assignable to type 'Float'. */
+/* @@@ label Error Semantic error ESE0351: The name 'prim_b' is already declared in this scope. */
 /* @@? 45:27 Error Semantic error ESE0371: Cannot find type 'bool'. */
-/* @@? 46:5 Error Semantic error ESE0351: Variable 'non_prim_b' has already been declared. */
+/* @@? 46:5 Error Semantic error ESE0351: The name 'non_prim_b' is already declared in this scope. */
 /* @@? 46:17 Error Semantic error ESE0371: Cannot find type 'Bool'. */

@@ -17,7 +17,7 @@ limitations under the License.
 desc: >-
     Interface member initialization is prohibited.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0180: Interface member initialization is prohibited."
+expected_out: "Syntax error ESY0180: An interface member cannot have an initializer."
 ---*/
 
 interface A {

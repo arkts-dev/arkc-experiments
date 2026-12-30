@@ -18,7 +18,7 @@ desc: >-
     Wrong type for implementation of the interface property
 tags: [compile-only, negative]
 expected_out: >-
-  Semantic error ESE0319: Type 'Int' is not compatible with type 'Double' at property 'num'
+  Semantic error ESE0319: Type 'Int' is not assignable to type 'Double' for property 'num'.
 ---*/
 
 interface I {

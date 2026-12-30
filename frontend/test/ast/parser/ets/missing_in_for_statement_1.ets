@@ -18,10 +18,10 @@ for /* @@ label */let i = 0; i < count; ++i) {
 }
 
 /* @@? 16:19 Error Syntax error ESY0230: Expected '(', got 'let'. */
-/* @@? 16:34 Error Semantic error ESE0143: Unresolved reference count */
-/* @@? 17:5 Error Semantic error ESE0143: Unresolved reference result */
-/* @@? 17:14 Error Semantic error ESE0143: Unresolved reference result */
+/* @@? 16:34 Error Semantic error ESE0143: Cannot resolve name 'count'. */
+/* @@? 17:5 Error Semantic error ESE0143: Cannot resolve name 'result'. */
+/* @@? 17:14 Error Semantic error ESE0143: Cannot resolve name 'result'. */
 
-/* @@? 17:23 Error Semantic error ESE0143: Unresolved reference p */
+/* @@? 17:23 Error Semantic error ESE0143: Cannot resolve name 'p'. */
 
-/* @@? 17:64 Error Semantic error ESE0143: Unresolved reference a */
+/* @@? 17:64 Error Semantic error ESE0143: Cannot resolve name 'a'. */

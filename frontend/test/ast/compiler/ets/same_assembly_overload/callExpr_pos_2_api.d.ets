@@ -18,4 +18,4 @@ export class A {
     on(type: Array<string>, cb: () => void): void
 }
 
-/* @@? 18:5 Error Semantic error ESE0131: Function on with this assembly signature already declared. */
+/* @@? 18:5 Error Semantic error ESE0131: Another overload of 'on' has the same runtime parameter types. */

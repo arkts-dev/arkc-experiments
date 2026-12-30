@@ -21,4 +21,4 @@ let a = new A()
 a.bar()
 
 
-/* @@? 21:3 Error Semantic error ESE0207: 'bar' is a static property of 'A' */
+/* @@? 21:3 Error Semantic error ESE0207: 'bar' is a static member of 'A'. */

@@ -20,5 +20,5 @@ function main(): void {
 let outA : /* @@ label2 */a;
 
 
-/* @@@ label1 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
+/* @@@ label1 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
 /* @@@ label2 Error Semantic error ESE0371: Cannot find type 'a'. */

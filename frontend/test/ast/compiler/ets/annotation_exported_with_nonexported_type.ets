@@ -19,4 +19,4 @@ export @interface my_anno {
     fromVersion: Version;
 }
 
-/* @@? 19:18 Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'Version' declared at annotation_exported_with_nonexported_type.ets:16:6. */
+/* @@? 19:18 Error Semantic error ESE1236581: An exported declaration refers to the unexported type 'Version' declared at annotation_exported_with_nonexported_type.ets:16:6. */

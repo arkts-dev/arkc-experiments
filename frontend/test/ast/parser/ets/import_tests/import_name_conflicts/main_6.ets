@@ -21,4 +21,4 @@ function main() {
   console.log(c);
 }
 
-/* @@@ label Error Semantic error ESE0350: Variable 'c' is already defined with different type. */
+/* @@@ label Error Semantic error ESE0350: Variable 'c' conflicts with another kind of declaration. */

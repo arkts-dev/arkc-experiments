@@ -166,104 +166,104 @@ function main(): void {
     f();
 }
 
-/* @@? 18:16 Error Syntax error ESY0096: Optional variable is not allowed in for of statements. */
-/* @@? 28:29 Error Semantic error ESE0083: Native and abstract methods cannot have a body. */
+/* @@? 18:16 Error Syntax error ESY0096: A 'for...of' loop variable cannot be optional. */
+/* @@? 28:29 Error Semantic error ESE0083: A native or abstract method cannot have a body. */
 /* @@? 34:5 Error Syntax error ESY0201: Only access modifiers and 'native' are allowed on a constructor. */
 /* @@? 37:33 Error Syntax error ESY0227: Unexpected token 'rethrows'. */
-/* @@? 37:33 Error Semantic error ESE0143: Unresolved reference rethrows */
+/* @@? 37:33 Error Semantic error ESE0143: Cannot resolve name 'rethrows'. */
 /* @@? 39:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 39:14 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 39:14 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 39:14 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 39:14 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 39:14 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 39:24 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 39:27 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 39:29 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 39:31 Error Syntax error ESY0163: return keyword should be used in function body. */
-/* @@? 41:1 Error Semantic error ESE0143: Unresolved reference type */
+/* @@? 39:31 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
+/* @@? 41:1 Error Semantic error ESE0143: Cannot resolve name 'type'. */
 /* @@? 41:6 Error Syntax error ESY0227: Unexpected token '123'. */
-/* @@? 41:10 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 41:10 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 41:12 Error Syntax error ESY0227: Unexpected token 'int'. */
-/* @@? 43:1 Error Semantic error ESE0143: Unresolved reference type */
+/* @@? 43:1 Error Semantic error ESE0143: Cannot resolve name 'type'. */
 /* @@? 43:6 Error Syntax error ESY0227: Unexpected token 'null'. */
-/* @@? 43:11 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 43:11 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 43:13 Error Syntax error ESY0227: Unexpected token 'byte'. */
-/* @@? 45:1 Error Semantic error ESE0143: Unresolved reference type */
+/* @@? 45:1 Error Semantic error ESE0143: Cannot resolve name 'type'. */
 /* @@? 45:6 Error Syntax error ESY0227: Unexpected token 'this'. */
-/* @@? 45:6 Error Semantic error ESE0202: 'this' cannot be referenced from a static context */
-/* @@? 45:11 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
+/* @@? 45:6 Error Semantic error ESE0202: Cannot use 'this' in a static context. */
+/* @@? 45:11 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 47:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
 /* @@? 49:13 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 51:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 51:35 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
+/* @@? 51:35 Error Syntax error ESY0067: A rest element must come last. */
 /* @@? 51:37 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 51:40 Error Syntax error ESY0227: Unexpected token 'p'. */
-/* @@? 51:43 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 51:43 Error Semantic error ESE0143: Unresolved reference FixedArray */
+/* @@? 51:43 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 51:43 Error Semantic error ESE0143: Cannot resolve name 'FixedArray'. */
 /* @@? 51:58 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 51:59 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 51:61 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 51:65 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 52:5 Error Syntax error ESY0163: return keyword should be used in function body. */
-/* @@? 52:12 Error Semantic error ESE0143: Unresolved reference q */
-/* @@? 52:23 Error Semantic error ESE0143: Unresolved reference p */
+/* @@? 52:5 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
+/* @@? 52:12 Error Semantic error ESE0143: Cannot resolve name 'q'. */
+/* @@? 52:23 Error Semantic error ESE0143: Cannot resolve name 'p'. */
 /* @@? 55:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 59:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 63:26 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 67:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
-/* @@? 68:3 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 68:3 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
 /* @@? 73:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
-/* @@? 74:11 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 77:22 Error Semantic error ESE0070: 'I' type does not exist. */
-/* @@? 78:22 Error Semantic error ESE0136: Method fee(): Int in B not overriding any method */
+/* @@? 74:11 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
+/* @@? 77:22 Error Semantic error ESE0070: Type 'I' does not exist. */
+/* @@? 78:22 Error Semantic error ESE0136: Method 'fee(): Int' in 'B' does not override any method. */
 /* @@? 83:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
-/* @@? 84:3 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 84:3 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
 /* @@? 92:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
-/* @@? 93:3 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 93:3 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
 /* @@? 103:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 104:21 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 115:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 115:26 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 115:26 Error Syntax error ESY0227: Unexpected token 'case'. */
-/* @@? 115:26 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 115:26 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 115:26 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 115:26 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 115:30 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 115:32 Error Syntax error ESY0227: Unexpected token 'U'. */
-/* @@? 115:32 Error Semantic error ESE0143: Unresolved reference U */
+/* @@? 115:32 Error Semantic error ESE0143: Cannot resolve name 'U'. */
 /* @@? 115:33 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 115:34 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 115:36 Error Syntax error ESY0227: Unexpected token 'T'. */
-/* @@? 115:36 Error Semantic error ESE0143: Unresolved reference T */
+/* @@? 115:36 Error Semantic error ESE0143: Cannot resolve name 'T'. */
 /* @@? 115:38 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 116:5 Error Syntax error ESY0163: return keyword should be used in function body. */
+/* @@? 116:5 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
 /* @@? 119:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 119:26 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 119:26 Error Syntax error ESY0227: Unexpected token 'case'. */
-/* @@? 119:26 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 119:26 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 119:26 Error Syntax error ESY0229: Expected ',' or ')'. */
+/* @@? 119:26 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 119:30 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 119:32 Error Syntax error ESY0227: Unexpected token 'U'. */
-/* @@? 119:32 Error Semantic error ESE0143: Unresolved reference U */
+/* @@? 119:32 Error Semantic error ESE0143: Cannot resolve name 'U'. */
 /* @@? 119:33 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 119:34 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 119:36 Error Syntax error ESY0227: Unexpected token 'T'. */
-/* @@? 119:36 Error Semantic error ESE0143: Unresolved reference T */
+/* @@? 119:36 Error Semantic error ESE0143: Cannot resolve name 'T'. */
 /* @@? 119:38 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 120:5 Error Syntax error ESY0163: return keyword should be used in function body. */
-/* @@? 123:5 Error Syntax error ESY0224: Identifier expected, got ','. */
+/* @@? 120:5 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
+/* @@? 123:5 Error Syntax error ESY0224: Expected an identifier, got ','. */
 /* @@? 123:6 Error Syntax error ESY0227: Unexpected token 'abc'. */
-/* @@? 123:6 Error Semantic error ESE0143: Unresolved reference abc */
-/* @@? 132:14 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 137:16 Error Syntax error ESY0101: Catch clause variable cannot have an initializer. */
-/* @@? 141:24 Error Semantic error ESE0046: Type 'undefined' is not compatible with type 'Boolean' at index 1 */
+/* @@? 123:6 Error Semantic error ESE0143: Cannot resolve name 'abc'. */
+/* @@? 132:14 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 137:16 Error Syntax error ESY0101: A catch parameter cannot have an initializer. */
+/* @@? 141:24 Error Semantic error ESE0046: Argument 1 has type 'undefined'. Expected 'Boolean'. */
 /* @@? 145:18 Error Semantic error ESE0052: Cannot instantiate abstract class 'A'. */
-/* @@? 146:28 Error Semantic error ESE0087: Property 'getInner' does not exist on type 'A' */
+/* @@? 146:28 Error Semantic error ESE0087: Property 'getInner' does not exist on type 'A'. */
 /* @@? 148:25 Error Semantic error ESE0052: Cannot instantiate abstract class 'A'. */
 /* @@? 149:24 Error Semantic error ESE0052: Cannot instantiate abstract class 'A'. */
 /* @@? 151:20 Error Semantic error ESE0371: Cannot find type 'D0'. */
 /* @@? 151:29 Error Semantic error ESE0371: Cannot find type 'D0'. */
 /* @@? 157:16 Error Semantic error ESE0052: Cannot instantiate abstract class 'A'. */
-/* @@? 158:26 Error Semantic error ESE0087: Property 'getInner' does not exist on type 'A' */
-/* @@? 161:9 Error Syntax error ESY0316: Hard keyword 'let' cannot be used as identifier */
-/* @@? 162:9 Error Syntax error ESY0316: Hard keyword 'const' cannot be used as identifier */
-/* @@? 163:9 Error Syntax error ESY0316: Hard keyword 'new' cannot be used as identifier */
+/* @@? 158:26 Error Semantic error ESE0087: Property 'getInner' does not exist on type 'A'. */
+/* @@? 161:9 Error Syntax error ESY0316: The keyword 'let' cannot be used as an identifier. */
+/* @@? 162:9 Error Syntax error ESY0316: The keyword 'const' cannot be used as an identifier. */
+/* @@? 163:9 Error Syntax error ESY0316: The keyword 'new' cannot be used as an identifier. */
 /* @@? 166:5 Error Semantic error ESE0124: Expected 1 argument, got 0. */

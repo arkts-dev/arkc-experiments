@@ -17,7 +17,7 @@
 desc: Ensuring that method_one in subclasses keeps parameter and return types unchanged.
 tags: [compile-only, negative]
 expected_out:
-    - "Semantic error ESE0141: 'Derived.foo' returns 'Base', incompatible with the base method 'Base.foo' returning 'Derived'."
+    - "Semantic error ESE0141: 'Derived.foo' returns 'Base'. Base method 'Base.foo' requires a return type compatible with 'Derived'."
 ---*/
 
 class Base {

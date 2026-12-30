@@ -60,7 +60,7 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
             return;
         }
 
-        LogError(diagnostic::PROP_INVISIBLE, {var->Name()}, expr->Start());
+        LogError(diagnostic::INACCESSIBLE_PROPERTY, {var->Name()}, expr->Start());
     }
 }
 
@@ -100,22 +100,22 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
 
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::CLASS) && callExpr->Callee() != ident &&
         callExpr->Callee() != ident->Parent()) {
-        std::ignore = TypeError(ident, diagnostic::CLASS_AS_OBJ, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::CLASS_AS_VALUE, {ident->ToString()}, ident->Start());
     }
 
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::INTERFACE) && callExpr->Callee() != ident &&
         callExpr->Callee() != ident->Parent()) {
-        std::ignore = TypeError(ident, diagnostic::INTERFACE_AS_OBJ, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::INTERFACE_AS_VALUE, {ident->ToString()}, ident->Start());
     }
 
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::ENUM_LITERAL) && callExpr->Callee() != ident &&
         callExpr->Callee() != ident->Parent()) {
-        std::ignore = TypeError(ident, diagnostic::ENUM_AS_OBJ, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::ENUM_AS_VALUE, {ident->ToString()}, ident->Start());
     }
 
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::NAMESPACE) && callExpr->Callee() != ident &&
         callExpr->Callee() != ident->Parent()) {
-        std::ignore = TypeError(ident, diagnostic::NAMESPACE_AS_OBJ, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::NAMESPACE_AS_VALUE, {ident->ToString()}, ident->Start());
     }
 
     if (callExpr->Callee() != ident && callExpr->Callee() != ident->Parent()) {
@@ -125,7 +125,7 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
     ES2PANDA_ASSERT(ident->Variable() != nullptr);
     if (ident->Variable()->Declaration()->Node() != nullptr &&
         ident->Variable()->Declaration()->Node()->IsImportNamespaceSpecifier()) {
-        std::ignore = TypeError(ident, diagnostic::NAMESPACE_CALL, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::NAMESPACE_NOT_CALLABLE, {ident->ToString()}, ident->Start());
     }
     if (type->IsMethodType()) {
         return;
@@ -142,7 +142,7 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
     // Invalid uses must not poison the shared declaration type: unreachable optional-call
     // branches are checked with diagnostics suppressed, then removed by lowering.
     if (!ContainsTypeError(type)) {
-        std::ignore = TypeError(ident, diagnostic::EXPR_NOT_CALLABLE, {}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::NONCALLABLE_EXPRESSION, {}, ident->Start());
     }
 }
 
@@ -154,7 +154,7 @@ static void ValidateAssignmentIdentifier(Checker *checker, ir::Identifier *const
     if (assignmentExpr->Left() == ident && resovledType != nullptr &&
         (resovledType->IsMethodType() && resovledType->AsMethodType()->HasGetter()) &&
         !(resovledType->IsMethodType() && resovledType->AsMethodType()->HasSetter())) {
-        checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, ident->Start());
+        checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROPERTY, {}, ident->Start());
         return;
     }
     if (assignmentExpr->Left() == ident && (resolved != nullptr) && !resolved->Declaration()->PossibleTDZ() &&
@@ -183,7 +183,8 @@ static bool ValidateBinaryExpressionIdentifier(Checker *checker, ir::Identifier 
         // Validate that resulting value there, rather than treating MethodType as
         // a runtime reference representation here.
         if (!type->IsMethodType() && !checker->IsReferenceType(type) && !ContainsTypeError(type)) {
-            std::ignore = checker->TypeError(ident, diagnostic::INSTANCEOF_NONOBJECT, {type}, ident->Start());
+            std::ignore =
+                checker->TypeError(ident, diagnostic::NON_REFERENCE_INSTANCEOF_OPERAND, {type}, ident->Start());
         }
         isFinished = true;
     }
@@ -198,7 +199,7 @@ static bool ValidateBinaryExpressionIdentifier(Checker *checker, ir::Identifier 
     }
     if (isInstanceOfKeyword && ident->Variable()->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE |
                                                           varbinder::VariableFlags::TYPE_ALIAS)) {
-        checker->LogError(diagnostic::WRONG_LEFT_OF_INSTANCEOF, {}, ident->Start());
+        checker->LogError(diagnostic::TYPE_AS_INSTANCEOF_OPERAND, {}, ident->Start());
     }
     return isFinished;
 }
@@ -207,7 +208,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type
 {
     varbinder::Variable *const resolved = ident->Variable();
     if (resolved->Declaration()->IsAnnotationDecl() && !ident->IsAnnotationUsage()) {
-        std::ignore = TypeError(ident, diagnostic::ANNOT_WITHOUT_AT, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::MISSING_ANNOTATION_AT, ident->Start());
         return;
     }
 
@@ -223,7 +224,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type
             auto *target = ident->Parent()->AsNewClassInstanceExpression()->GetTypeRef();
             if (target == ident) {
                 if (!resolved->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE) && !type->IsTypeError()) {
-                    LogError(diagnostic::REF_INVALID, {ident->Name()}, ident->Start());
+                    LogError(diagnostic::INVALID_REFERENCE, {ident->Name()}, ident->Start());
                 }
             } else if (isValidResolved && target->TsType() != nullptr && target->TsType()->IsArrayType()) {
                 // Array dimensions and fills bypass constructor overload resolution,
@@ -277,7 +278,7 @@ bool Checker::IsArrayExprSizeValidForTuple(const ir::ArrayExpression *const arra
                 size += argType->AsTupleType()->GetTupleSize();
                 continue;
             }
-            LogError(diagnostic::INVALID_SPREAD_IN_TUPLE, {argType}, element->Start());
+            LogError(diagnostic::INVALID_TUPLE_SPREAD, {argType}, element->Start());
         }
         ++size;
     }
@@ -286,7 +287,7 @@ bool Checker::IsArrayExprSizeValidForTuple(const ir::ArrayExpression *const arra
         return true;
     }
 
-    LogError(diagnostic::TUPLE_WRONG_NUMBER_OF_ELEMS, {size, tuple->GetTupleSize()}, arrayExpr->Start());
+    LogError(diagnostic::TUPLE_INITIALIZER_LENGTH_MISMATCH, {size, tuple->GetTupleSize()}, arrayExpr->Start());
     return false;
 }
 }  // namespace ark::es2panda::checker

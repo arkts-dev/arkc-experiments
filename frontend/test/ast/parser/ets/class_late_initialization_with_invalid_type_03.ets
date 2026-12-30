@@ -34,8 +34,8 @@ class E<T> extends A<T>{
 }
 
 
-/* @@? 17:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 33:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 17:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
+/* @@? 33:10 Error Semantic error ESE0376: A late-initialized field must have a non-nullish type. */
 /* @@? 17:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
 /* @@? 25:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
 /* @@? 29:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */

@@ -26,4 +26,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'Double|String|undefined' cannot be assigned to type 'String' */
+/* @@@ label Error Semantic error ESE0318: Type 'Double|String|undefined' is not assignable to type 'String'. */

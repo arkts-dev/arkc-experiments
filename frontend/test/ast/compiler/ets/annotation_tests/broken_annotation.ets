@@ -20,4 +20,4 @@ class A{
     foo(){}
 }
 
-/* @@? 16:21 Error Syntax error ESY97170: Computed member names are not supported. */
+/* @@? 16:21 Error Syntax error ESY97170: ArkTS does not support computed member names. */

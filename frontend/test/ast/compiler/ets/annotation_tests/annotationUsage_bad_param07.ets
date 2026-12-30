@@ -22,5 +22,5 @@
 function foo(){}
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
-/* @@@ label1 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Double' */
+/* @@@ label Error Semantic error ESE0318: Type 'Int' is not assignable to type 'String'. */
+/* @@@ label1 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Double'. */

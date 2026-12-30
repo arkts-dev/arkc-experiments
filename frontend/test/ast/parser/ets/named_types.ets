@@ -32,6 +32,6 @@ class auxilliary  {
 
 
 /* @@? 19:12 Error Semantic error ESE0371: Cannot find type 'ets'. */
-/* @@@ label Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@@ label1 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@@ label Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
+/* @@@ label1 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
 /* @@? 29:20 Error Semantic error ESE0170: Generic type 'inner<T>' requires type arguments. */

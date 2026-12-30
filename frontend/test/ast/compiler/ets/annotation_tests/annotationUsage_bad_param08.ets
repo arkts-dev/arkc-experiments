@@ -22,7 +22,7 @@
 class B{}
 
 
-/* @@? 21:2 Error Semantic error ESE0044: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */
-/* @@? 21:2 Error Semantic error ESE0044: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
-/* @@? 21:10 Error Semantic error ESE0045: The parameter 'a' does not match any declared property in the annotation 'MyAnno'. */
-/* @@? 21:16 Error Semantic error ESE0045: The parameter 'b' does not match any declared property in the annotation 'MyAnno'. */
+/* @@? 21:2 Error Semantic error ESE0044: Missing required annotation field 'testProperty2'. */
+/* @@? 21:2 Error Semantic error ESE0044: Missing required annotation field 'testProperty1'. */
+/* @@? 21:10 Error Semantic error ESE0045: Field 'a' is not declared in annotation 'MyAnno'. */
+/* @@? 21:16 Error Semantic error ESE0045: Field 'b' is not declared in annotation 'MyAnno'. */

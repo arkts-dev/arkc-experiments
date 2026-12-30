@@ -18,5 +18,5 @@ interface I {
 }
 
 
-/* @@? 17:7 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 17:5 Error Syntax error ESY0224: Identifier expected, got ':'. */
+/* @@? 17:7 Error Syntax error ESY0122: Expected a member name. */
+/* @@? 17:5 Error Syntax error ESY0224: Expected an identifier, got ':'. */

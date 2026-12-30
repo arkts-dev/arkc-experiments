@@ -17,7 +17,7 @@ cases:
       declarations:
           - 'const a: int = 5'
       operation: 'a += 10'
-      expected_out: 'Semantic error ESE4001: Cannot assign to a constant variable a'
+      expected_out: 'Semantic error ESE4001: Cannot assign to constant ''a''.'
 
     - description: 'Cannot use compound assignment with readonly property'
       topLevelDecl:
@@ -25,4 +25,4 @@ cases:
       declarations:
           - 'let t: Test = new Test()'
       operation: 't.value += 5'
-      expected_out: 'Semantic error ESE4002: Cannot assign to a readonly field value'
+      expected_out: 'Semantic error ESE4002: Cannot assign to readonly field ''value''.'

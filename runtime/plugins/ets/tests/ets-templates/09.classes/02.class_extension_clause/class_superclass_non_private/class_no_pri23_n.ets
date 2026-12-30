@@ -18,7 +18,7 @@ desc: >-
     The child class calls the parent class method, and the parent class method
     uses the setter overridden by the child class.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0293: Property _message is not visible here."
+expected_out: "Semantic error ESE0293: Property '_message' is not accessible here."
 ---*/
 
 class Parent {

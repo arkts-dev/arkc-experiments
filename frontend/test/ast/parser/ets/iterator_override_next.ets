@@ -19,5 +19,5 @@ class CLterator implements Iterator <string> /* @@ label */{
 
 
 
-/* @@@ label Error Semantic error ESE0190: CLterator is not abstract and does not override abstract method next(): IteratorResult<String> in Iterator */
-/* @@? 17:9 Error Semantic error ESE985118: 'CLterator.next' returns 'Iterator<String>', incompatible with the interface method 'Iterator<T>.next' returning 'IteratorResult<String>'. */
+/* @@@ label Error Semantic error ESE0190: 'CLterator' must implement abstract method 'next(): IteratorResult<String>' from 'Iterator'. */
+/* @@? 17:9 Error Semantic error ESE985118: 'CLterator.next' returns 'Iterator<String>'. Interface method 'Iterator<T>.next' requires a return type compatible with 'IteratorResult<String>'. */

@@ -20,4 +20,4 @@ function invalid(value: A | B): int {
     return /* @@ call */value.f(/* @@ argument */Value, Value);
 }
 
-/* @@@ argument Error Semantic error ESE132307: Class 'Value' cannot be used as object */
+/* @@@ argument Error Semantic error ESE132307: Class 'Value' cannot be used as a value. */

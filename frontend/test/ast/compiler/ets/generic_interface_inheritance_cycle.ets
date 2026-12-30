@@ -20,5 +20,5 @@ interface /* @@ direct */Direct<T> extends Direct<string> {}
 interface /* @@ mutual */First<T> extends Second<Array<T>> {}
 interface Second<T> extends First<T> {}
 
-/* @@@ direct Error Semantic error ESE0310: Cyclic inheritance involving Direct. */
-/* @@@ mutual Error Semantic error ESE0310: Cyclic inheritance involving First. */
+/* @@@ direct Error Semantic error ESE0310: Cyclic inheritance involving 'Direct'. */
+/* @@@ mutual Error Semantic error ESE0310: Cyclic inheritance involving 'First'. */

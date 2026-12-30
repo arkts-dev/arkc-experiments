@@ -16,16 +16,16 @@ cases:
   - type: |-
       undefined
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'never'.
   - type: |-
       void
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'never'.
   - type: |-
       null|undefined
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'never'.
   - type: |-
       null|void
     expect: |-
-      Semantic error ESE0318: Type 'undefined' cannot be assigned to type 'never'
+      Semantic error ESE0318: Type 'undefined' is not assignable to type 'never'.

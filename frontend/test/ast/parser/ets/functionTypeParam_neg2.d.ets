@@ -24,12 +24,12 @@ class Environment {
 }
 
 
-/* @@? 17:23 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@? 18:25 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
-/* @@? 19:25 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 17:23 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@? 18:25 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
+/* @@? 19:25 Error Syntax error ESY0138: Expected a type. */
 /* @@? 21:37 Error Syntax error ESY0230: Expected '=>', got '('. */
-/* @@? 21:20 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 21:28 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 22:20 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 23:25 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 21:20 Error Syntax error ESY0138: Expected a type. */
+/* @@? 21:28 Error Syntax error ESY0138: Expected a type. */
+/* @@? 22:20 Error Syntax error ESY0138: Expected a type. */
+/* @@? 23:25 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@? 23:36 Error Syntax error ESY0227: Unexpected token ','. */

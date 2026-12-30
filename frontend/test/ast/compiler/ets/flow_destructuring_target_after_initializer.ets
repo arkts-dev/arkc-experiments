@@ -21,7 +21,7 @@ function replacedReceiver(): void {
     [/* @@ replaced_receiver */target.value] = (target = undefined) === undefined ? elements() : elements();
 }
 
-/* @@@ replaced_receiver Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ replaced_receiver Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
 
 function replacedLiteralReceiver(): void {
     let target: Cell | undefined = new Cell();
@@ -39,5 +39,5 @@ function missingParameterAnnotation(): void {
     [target.step, saved] = [(/* @@ implicit_parameter */n) => n + 1, target = new CallbackCell()];
 }
 
-/* @@@ replaced_literal_receiver Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ implicit_parameter Error Semantic error ESE0132: The type of parameter 'n' cannot be inferred */
+/* @@@ replaced_literal_receiver Error Semantic error ESE0010: This value may be 'null' or 'undefined'. */
+/* @@@ implicit_parameter Error Semantic error ESE0132: Cannot infer the type of parameter 'n'. */

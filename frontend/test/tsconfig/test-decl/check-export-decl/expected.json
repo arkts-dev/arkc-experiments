@@ -1,5 +1,5 @@
 {
     "returncode": 1,
-    "stdout": "[index.d.ets:16:8] Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files.\n",
+    "stdout": "[index.d.ets:16:8] Syntax error ESY0104: ArkTS does not support 'declare'. Put ambient declarations in a '.d.ets' file.\n",
     "stderr": ""
 }

@@ -21,4 +21,4 @@ class TextBox implements ReturnBox<string> { get(): string { return "wrong type"
 function wrong(): ReturnBox<boolean> { return new TextBox(); }
 function main(): void {}
 
-/* @@? 21:47 Error Semantic error ESE0091: Type 'TextBox' is not compatible with the enclosing method's return type 'ReturnBox<Boolean>' */
+/* @@? 21:47 Error Semantic error ESE0091: Cannot return a value of type 'TextBox' where 'ReturnBox<Boolean>' is required. */

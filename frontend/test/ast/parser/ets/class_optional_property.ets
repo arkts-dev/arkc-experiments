@@ -17,4 +17,4 @@ class A {
     applyNormalAttribute ?: () => void = /* @@ label */1
 }
 
-/* @@@ label Error Semantic error ESE0318: Type 'Int' cannot be assigned to type '((() => undefined))|undefined' */
+/* @@@ label Error Semantic error ESE0318: Type 'Int' is not assignable to type '((() => undefined))|undefined'. */

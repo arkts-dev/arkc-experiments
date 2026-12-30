@@ -21,4 +21,4 @@ function main(): int {
     return value.length;
 }
 
-/* @@? 20:44 Error Semantic error ESE0318: Type 'Array<Int|Array<Int>|Array<A<Boolean,String,Int>>>' cannot be assigned to type 'Array<String|Array<String>|Array<A<Int,Boolean,String>>>' */
+/* @@? 20:44 Error Semantic error ESE0318: Type 'Array<Int|Array<Int>|Array<A<Boolean,String,Int>>>' is not assignable to type 'Array<String|Array<String>|Array<A<Int,Boolean,String>>>'. */

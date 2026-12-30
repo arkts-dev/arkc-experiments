@@ -18,7 +18,7 @@ desc: >-
   Empty array literal with Object context type should fail.
   Cannot infer array element type from empty array.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0301: Can't resolve array type"
+expected_out: "Semantic error ESE0301: Cannot infer the array type."
 ---*/
 
 function main() {

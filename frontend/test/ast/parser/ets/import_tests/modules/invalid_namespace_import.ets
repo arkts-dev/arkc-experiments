@@ -16,4 +16,4 @@
 import * /* @@ label */from "./module"
 
 
-/* @@@ label Error Syntax error ESY0228: Unexpected token, expected 'as'. */
+/* @@@ label Error Syntax error ESY0228: Expected 'as'. */

@@ -36,18 +36,18 @@ function main(): void {
 }
 
 
-/* @@? 17:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 17:19 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 17:19 Error Syntax error ESY0227: Unexpected token '.'. */
-/* @@? 17:19 Error Syntax error ESY0099: The function parameter 'this' must explicitly specify the typeAnnotation. */
-/* @@? 17:30 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:19 Error Syntax error ESY0099: The 'this' parameter requires an explicit type. */
+/* @@? 17:30 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 17:30 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 17:32 Error Syntax error ESY0227: Unexpected token 'this'. */
 /* @@? 17:36 Error Syntax error ESY0227: Unexpected token '.'. */
-/* @@? 17:41 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:41 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 17:41 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 17:42 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 17:48 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 17:48 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 17:49 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 18:9 Error Syntax error ESY0227: Unexpected token 'return'. */
-/* @@? 18:17 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 18:17 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 20:1 Error Syntax error ESY0227: Unexpected token '}'. */

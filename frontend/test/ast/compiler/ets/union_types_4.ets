@@ -34,4 +34,4 @@ function main() {
 
 
 
-/* @@@ label Error Semantic error ESE0318: Type 'B' cannot be assigned to type 'String|Short|A' */
+/* @@@ label Error Semantic error ESE0318: Type 'B' is not assignable to type 'String|Short|A'. */

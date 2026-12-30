@@ -20,7 +20,7 @@ desc: >-
     or function scope) from the place of declaration and up to the end of
     the body.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0143: Unresolved reference x"
+expected_out: "Semantic error ESE0143: Cannot resolve name 'x'."
 ---*/
 
 function f1() {

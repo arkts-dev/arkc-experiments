@@ -20,13 +20,13 @@ console.log(notExist)
 
 /* @@? import_in_package_with_error.ets:20:17 Error Semantic error ESE0371: Cannot find type 'notInit'. */
 /* @@? import_in_package_with_error.ets:20:29 Error Syntax error ESY0227: Unexpected token '='. */
-/* @@? import_in_package_with_error.ets:20:30 Error Syntax error ESY0228: Unexpected token, expected ')'. */
+/* @@? import_in_package_with_error.ets:20:30 Error Syntax error ESY0228: Expected ')'. */
 /* @@? import_in_package_with_error.ets:20:32 Error Syntax error ESY0227: Unexpected token ')'. */
 
 /* @@? distant_package.ets:22:14 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
 
-/* @@? master_file.ets:16:10 Error Semantic error ESE0356: Cannot find imported element 'moreImportantInfo' */
-/* @@? master_file.ets:16:38 Error Semantic error ESE0356: Cannot find imported element 'notExist' */
-/* @@? distant_package.ets:20:12 Error Semantic error ESE71336: Exported variable 'importantInfo' requires type annotation. */
-/* @@? distant_package.ets:22:14 Error Semantic error ESE71336: Exported variable 'notInit' requires type annotation. */
-/* @@? 16:29 Error Semantic error ESE0356: Cannot find imported element 'notInit' */
+/* @@? master_file.ets:16:10 Error Semantic error ESE0356: Cannot find imported name 'moreImportantInfo'. */
+/* @@? master_file.ets:16:38 Error Semantic error ESE0356: Cannot find imported name 'notExist'. */
+/* @@? distant_package.ets:20:12 Error Semantic error ESE71336: Exported variable 'importantInfo' requires a type annotation. */
+/* @@? distant_package.ets:22:14 Error Semantic error ESE71336: Exported variable 'notInit' requires a type annotation. */
+/* @@? 16:29 Error Semantic error ESE0356: Cannot find imported name 'notInit'. */

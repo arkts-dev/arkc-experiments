@@ -11,5 +11,5 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-Semantic error ESE0141: 'B.foo' returns '"a"|"b"', incompatible with the base method 'A.foo' returning '"a"'.
-Semantic error ESE0136: Method foo(v: String): "a"|"b" in B not overriding any method
+Semantic error ESE0141: 'B.foo' returns '"a"|"b"'. Base method 'A.foo' requires a return type compatible with '"a"'.
+Semantic error ESE0136: Method 'foo(v: String): "a"|"b"' in 'B' does not override any method.
