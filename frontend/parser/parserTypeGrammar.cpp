@@ -47,7 +47,6 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include "lexer/keywordsUtil.h"
 #include "lexer/lexer.h"
 #include "parser.h"
 #include "parser/parserStatusContext.h"
@@ -358,7 +357,7 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterfaceBody()
             Lexer()->NextToken();
         }
         if (separator()) {
-            Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+            Lexer()->NextToken();
         }
     }
 
@@ -381,7 +380,7 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterface()
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
     }
 
-    Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat '{'
+    Lexer()->NextToken();  // eat '{'
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_OVERRIDE) {
         LogError(diagnostic::OVERRIDE_IN_INTERFACE);
@@ -527,7 +526,7 @@ ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiationImpl(Ty
         // A type can be named 'out'. Only the two-word form 'out T' is a modifier here.
         bool const variance = token.KeywordType() == lexer::TokenType::KEYW_IN ||
                               (token.KeywordType() == lexer::TokenType::KEYW_OUT &&
-                               lexer::KeywordsUtil::IsIdentifierStart(Lexer()->Lookahead()));
+                               lexer::Lexer::IsIdentifierStart(Lexer()->Lookahead()));
         if (variance && (tmpOptions & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
             auto start = token.Start();
             LogError(diagnostic::VARIANCE_NOT_ALLOWED);

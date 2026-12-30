@@ -14,17 +14,8 @@
  */
 
 #include "lexer.h"
-#include "generated/keywords.h"
 
 namespace ark::es2panda::lexer {
-// NOLINTNEXTLINE(google-default-arguments)
-void Lexer::NextToken(NextTokenFlags flags)
-{
-    flags |= DefaultNextTokenFlags();
-    Keywords kws(this, static_cast<NextTokenFlags>(flags & ~NextTokenFlags::KEYWORD_TO_IDENT));
-    Lexer::ScanToken(&kws);
-}
-
 void Lexer::ScanHashMark()
 {
     LogError(diagnostic::UNSUPPORTED_PRIVATE_IDENTIFIER);
@@ -85,7 +76,7 @@ void Lexer::CheckNumberLiteralEnd()
         GetToken().src_ = SourceView(GetToken().Start().index, Iterator().Index());
         Iterator().Forward(1);
         const auto nextCp = Iterator().PeekCp();
-        if (KeywordsUtil::IsIdentifierStart(nextCp) || IsDecimalDigit(nextCp)) {
+        if (IsIdentifierStart(nextCp) || IsDecimalDigit(nextCp)) {
             LogError(diagnostic::INVALID_NUMERIC_LITERAL);
             Iterator().Forward(1);  // Error processing
         }

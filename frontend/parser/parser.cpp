@@ -1158,7 +1158,7 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
     Lexer()->NextToken();  // eat '{'
     lexer::SourcePosition end;
     const bool valid = ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
+        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE,
         [this, specifiers, kind](bool &typeOnly) {
             if (typeOnly && kind == ir::ImportKinds::TYPES) {
                 LogError(diagnostic::REDUNDANT_TYPE_KEYWORD);
@@ -1243,7 +1243,7 @@ ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds export
         LogError(diagnostic::EMPTY_EXPORT_SPECIFIER_LIST, {}, start);
     }
     ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
+        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE,
         [this, &result, exportKind](bool &typeKeywordOnSpecifier) {
             if (typeKeywordOnSpecifier && exportKind == ir::ExportKinds::TYPES) {
                 LogError(diagnostic::REDUNDANT_TYPE_KEYWORD);
@@ -2170,7 +2170,7 @@ ir::MethodDefinition *Parser::ParseMethodFragment(std::string_view source)
 {
     Fragment fragment(this, source);
     auto savedCtx = SavedStatusContext<ParserStatus::IN_CLASS_BODY>(&GetContext());
-    Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+    Lexer()->NextToken();
     auto *member = ParseClassElement(ArenaVector<ir::AstNode *> {Allocator()->Adapter()}, ir::ModifierFlags::NONE);
     return member != nullptr && member->IsMethodDefinition() ? member->AsMethodDefinition() : nullptr;
 }

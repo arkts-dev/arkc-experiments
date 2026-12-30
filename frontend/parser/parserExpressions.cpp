@@ -232,7 +232,7 @@ ir::Expression *Parser::ParsePropertyDefinition(ExpressionParseFlags flags)
     ParserStatus methodStatus = ParserStatus::NO_OPTS;
 
     const auto startPos = Lexer()->Save();
-    Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+    Lexer()->NextToken();
     lexer::SourcePosition start = Lexer()->GetToken().Start();
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
@@ -804,7 +804,7 @@ void Parser::ParseArgumentsNewExpression(ArenaVector<ir::Expression *> &argument
         Lexer()->NextToken();
 
         ParseList(
-            lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE,
+            lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS,
             [this, &arguments](bool &) {
                 ir::Expression *argument =
                     Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD

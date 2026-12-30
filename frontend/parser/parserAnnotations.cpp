@@ -156,7 +156,7 @@ static bool IsMemberAccessModifiers(lexer::TokenType type)
 
 ArenaVector<ir::AstNode *> Parser::ParseAnnotationProperties(ir::ModifierFlags memberModifiers)
 {
-    Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+    Lexer()->NextToken();
     ArenaVector<ir::AstNode *> properties(Allocator()->Adapter());
 
     while (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE &&

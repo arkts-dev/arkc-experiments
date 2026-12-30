@@ -222,7 +222,7 @@ ir::ArrayExpression *Parser::ParseArrayExpressionImpl(ExpressionParseFlags flags
 
     lexer::SourcePosition endLoc;
     ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET, lexer::NextTokenFlags::NONE,
+        lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET,
         [this, inPattern, startLoc, allowOmitted, &elements, &trailingComma](bool &) {
             if (allowOmitted && lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
                 auto *omitted = AllocNode<ir::OmittedExpression>();
@@ -868,7 +868,7 @@ ArenaVector<ir::Expression *> Parser::ParseCallExpressionArguments(bool &trailin
     ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
 
     ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE,
+        lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS,
         [this, &trailingComma, &arguments](bool &) {
             trailingComma = false;
             if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
@@ -1305,7 +1305,7 @@ bool Parser::ParsePropertyModifiers(ExpressionParseFlags flags, ir::PropertyKind
         ValidateAccessor(flags);
 
         *propertyKind = ir::PropertyKind::GET;
-        lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+        lexer_->NextToken();
 
         return false;
     }
@@ -1315,7 +1315,7 @@ bool Parser::ParsePropertyModifiers(ExpressionParseFlags flags, ir::PropertyKind
         ValidateAccessor(flags);
 
         *propertyKind = ir::PropertyKind::SET;
-        lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+        lexer_->NextToken();
 
         return false;
     }
@@ -1330,7 +1330,7 @@ void Parser::ParseGeneratorPropertyModifier(ExpressionParseFlags flags, ParserSt
         LogError(diagnostic::UNEXPECTED_TOKEN);
     }
 
-    lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+    lexer_->NextToken();
     *methodStatus |= ParserStatus::GENERATOR_FUNCTION;
 }
 

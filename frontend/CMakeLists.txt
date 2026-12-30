@@ -418,7 +418,7 @@ set(ES2PANDA_LIB_SRC
   ir/ts/tsTypeParameter.cpp
   ir/ts/tsTypeParameterDeclaration.cpp
   ir/ts/tsTypeParameterInstantiation.cpp
-  lexer/keywordsUtil.cpp
+  lexer/identifier.cpp
   lexer/lexer.cpp
   lexer/lexerTokens.cpp
   lexer/token/number.cpp

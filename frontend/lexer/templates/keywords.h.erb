@@ -18,154 +18,35 @@
 #ifndef ES2PANDA_LEXER_KEYWORDS_H
 #define ES2PANDA_LEXER_KEYWORDS_H
 
-#include "lexer/keywordString.h"
-#include "lexer/keywordsUtil.h"
-#include "util/es2pandaMacros.h"
-#include "libarkbase/utils/span.h"
+#include "generated/tokenType.h"
 
-// NOLINTBEGIN(readability-identifier-naming)
+#include <string_view>
 
 namespace ark::es2panda::lexer {
-% token_type_prefix = 'TokenType::'
-% extension_name = 'ets'
-% desc = Keywords::extensions.fetch(extension_name)
-% class_name = 'Keywords'
-class <%=class_name%> final {
-public:
-
-public:
-    explicit Keywords(Lexer *lexer, lexer::NextTokenFlags flags) : util_(KeywordsUtil(lexer, flags)) {}
-    NO_COPY_SEMANTIC(Keywords);
-    NO_MOVE_SEMANTIC(Keywords);
-    ~Keywords() = default;
-
-    KeywordsUtil &Util()
-    {
-        return util_;
-    }
-
-    const KeywordsUtil &Util() const
-    {
-        return util_;
-    }
-
-    void SetKeyword(KeywordString kws) const
-    {
-        if ((util_.Flags() & NextTokenFlags::KEYWORD_TO_IDENT) != 0) {
-            util_.SetKeyword({kws.Str(), TokenType::LITERAL_IDENT, kws.GetKeywordType()});
-        } else {
-            util_.CheckEscapedKeyword();
-            util_.SetKeyword(kws);
-        }
-    }
-
-private:
-    template <KeywordString HANDLER(const KeywordsUtil &, std::string_view, TokenType)>
-    void SetKeyword(KeywordString kws) const
-    {
-        if ((util_.Flags() & NextTokenFlags::KEYWORD_TO_IDENT) != 0) {
-            util_.SetKeyword({kws.Str(), TokenType::LITERAL_IDENT, kws.GetKeywordType()});
-        } else {
-            util_.SetKeyword(HANDLER(util_, kws.Str(), kws.GetTokenType()));
-        }
-    }
-
-private:
-    KeywordsUtil util_;
-public:
-    Span<const KeywordString> KeywordMap(char32_t cp) const {
-        switch(cp) {
-%   desc['keyword_starts'].each do |cp|
-        case '<%= cp %>': return Span<const KeywordString>(KEYWORDS_<%= cp %>);
-%   end
-        default: return Span<const KeywordString>();
-        }
-    }
-
-    void ScanKeyword(char32_t cp) {
-        ES2PANDA_ASSERT((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z'));
-        switch(cp) {
-%   desc['all_word_starts'].each do |cp|
-        case '<%=cp%>': Scan_<%=cp%>(); break;
-%   end
-        default: Util().ScanIdContinue(); break;
-        }
-    }
-
-    void HandlePotentialEscapedKeyword(const KeywordString& kws) const {
-        switch(kws.GetTokenType()) {
-%   desc['all_words'].select { |kw| kw&.custom_handler&.include? extension_name}.each do |kw|
-        case <%=token_type_prefix + kw.token %>: Util().SetKeyword(Handle_<%=kw.name %>(Util(), "<%=kw.name %>", <%=token_type_prefix + kw.token %>)); return;
-%   end
-        default: if (Util().KeywordToIdent()) {
-            return;
-        }
-        }
-
-        Util().LogEscapedKeyword();
-    }
-
-%   desc['all_words'].select { |kw| kw&.custom_handler&.include? extension_name}.each do |kw|
-    // NOLINTNEXTLINE(readability-identifier-naming)
-    static KeywordString Handle_<%= kw.name%>(const KeywordsUtil& util, std::string_view src, TokenType tokenType);
-%   end
-
-private:
-%   desc['keyword_starts'].each do |cp|
-%     kws = desc['keywords'].select { |kw| kw.name[0] == cp }
-    static constexpr std::array<const KeywordString, <%= kws.size %>> KEYWORDS_<%= cp %> = {{
-%     kws.each do |kw|
-        {"<%= kw.name%>", <%= token_type_prefix + kw.token %>},
-%     end
-    }};
-%   end
-
-%   desc['tree'].each do |key, prefixes|
-    inline void Scan_<%= key %>()
-    {
-        switch(Util().Iterator().Peek()) {
-%   prefixes.select{|p| !p.nil? }.each do |prefix|
-        case '<%=prefix%>': {
-            Util().Iterator().Forward(1);
-            Scan_<%= key%><%= prefix %>();
-            return;
-        }
-%     end
-%     if prefixes.include?(nil)
-        default: {
-            if (!KeywordsUtil::IsIdentifierPart(Util().Iterator().PeekCp())) {
-%       kw_desc = desc['all_words'].find{ |x| x.name == key }
-%       if kw_desc&.custom_handler&.include? extension_name
-                SetKeyword<Handle_<%=key%>>({"<%=key%>", <%= token_type_prefix + kw_desc.token%>});
-%       else
-%         token_type =kw_desc.token
-%         if kw_desc&.keyword_like&.include? extension_name
-%           token_type = 'LITERAL_IDENT'
-%         end
-                SetKeyword({"<%=key%>", <%=token_type_prefix + token_type%>, <%=token_type_prefix + kw_desc.token%>});
-%       end
-                return;
-            }
-            break;
-        }
-        }
-%     else
-        default: {
-            break;
-        }
-        }
-%     end
-%     if desc['keyword_starts'].include?(key[0])
-        Util().ScanIdContinueMaybeKeyword(this, Span<const KeywordString>(KEYWORDS_<%= key[0] %>));
-%     else
-        Util().ScanIdContinue();
-%     end
-    }
-
-%   end
+struct IdentifierKind {
+    TokenType type;
+    TokenType keyword;
 };
-} // namespace ark::es2panda::lexer
 
-// NOLINTEND(readability-identifier-naming)
+// Both plain and escaped identifiers reach this lookup after the complete spelling is known.
+inline IdentifierKind ClassifyIdentifier(std::string_view name)
+{
+    switch (name.size()) {
+% Keywords::active.group_by { |word| word.name.size }.sort.each do |length, words|
+        case <%= length %>:
+%   words.each do |word|
+%     type = word.keyword&.include?('ets') ? word.token : 'LITERAL_IDENT'
+            if (name == "<%= word.name %>") {
+                return {TokenType::<%= type %>, TokenType::<%= word.token %>};
+            }
+%   end
+            break;
+% end
+        default:
+            break;
+    }
+    return {TokenType::LITERAL_IDENT, TokenType::LITERAL_IDENT};
+}
+}  // namespace ark::es2panda::lexer
 
 #endif

@@ -27,18 +27,12 @@
 #include <type_traits>
 
 namespace ark::es2panda::lexer {
-class Keywords;
-class KeywordsUtil;
-
 using ENUMBITOPS_OPERATORS;
 
 enum class NextTokenFlags : uint32_t {
     NONE = 0U,
-    KEYWORD_TO_IDENT = 1U << 0U,
-    NUMERIC_SEPARATOR_ALLOWED = 1U << 1U,
-    BIGINT_ALLOWED = 1U << 2U,
-    UNARY_MINUS = 1U << 3U,
-    CHAR_PERCENT_ALLOWED = 1U << 4U,
+    UNARY_MINUS = 1U << 0U,
+    CHAR_PERCENT_ALLOWED = 1U << 1U,
 };
 
 class LexerPosition final {
@@ -228,11 +222,6 @@ public:
     LexerTemplateString ScanTemplateString();
     void ScanTemplateStringEnd();
     void PushTemplateContext(TemplateLiteralParserContext *ctx);
-    void LogUnexpectedStrictModeReservedKeyword() const
-    {
-        LogError(diagnostic::RESERVED_KEYWORD_IN_STRICT_MODE);
-    }
-
     enum class ConversionResult : uint8_t {
         SUCCESS,
         INVALID_ARGUMENT,
@@ -302,10 +291,7 @@ public:
         return GetToken().Start();
     }
 
-    NextTokenFlags DefaultNextTokenFlags() const
-    {
-        return defaultNextTokenFlags_;
-    }
+    static bool IsIdentifierStart(char32_t cp);
 
     void SetDefaultNextTokenFlags(NextTokenFlags flags)
     {
@@ -313,7 +299,7 @@ public:
     }
 
 private:
-    void ScanToken(Keywords *kws);
+    void ScanIdentifier(char32_t first, NextTokenFlags flags);
     ArenaAllocator *Allocator();
     bool IsLineTerminatorOrEos() const;
 
@@ -345,7 +331,6 @@ private:
     void SkipSingleLineComment();
     void RecordWarningSuppressions(size_t begin, size_t end);
 
-    bool ScanPunctuator();
     void ScanQuestionPunctuator();
     void ScanLessThanPunctuator();
     void ScanGreaterThanPunctuator();
@@ -356,9 +341,8 @@ private:
     void ScanMinusPunctuator();
     void ScanSlashPunctuator();
     void ScanPercentPunctuator();
-    void ScanDotPunctuator(KeywordsUtil &kwu);
+    void ScanDotPunctuator(bool unaryMinus);
     void ScanColonPunctuator();
-    bool ScanDollarPunctuator();
 
     void SkipMultiLineComment();
     void ScanBackTick();
@@ -394,7 +378,6 @@ private:
     inline static bool IsBinaryDigit(char32_t ch);
     inline static bool IsOctalDigit(char32_t ch);
 
-    friend class KeywordsUtil;
     friend class TemplateLiteralParserContext;
 
     LexerPosition &Pos();

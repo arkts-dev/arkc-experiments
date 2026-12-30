@@ -788,10 +788,6 @@ syntax:
   id: 213
   message: "'await' is reserved in modules."
 
-- name: RESERVED_KEYWORD_IN_STRICT_MODE
-  id: 264
-  message: "This keyword is reserved in strict mode."
-
 - name: RESERVED_TYPE_OR_VARIABLE_NAME
   id: 242
   message: "'{}' is reserved and cannot be used as a variable or type name."

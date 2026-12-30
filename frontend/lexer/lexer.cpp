@@ -14,7 +14,6 @@
  */
 
 #include "generated/diagnostic.h"
-#include "generated/keywords.h"
 #include "generated/signatures.h"
 #include "lexer/lexer.h"
 
@@ -1111,7 +1110,7 @@ void Lexer::ScanSlashPunctuator()
     }
 }
 
-void Lexer::ScanDotPunctuator(KeywordsUtil &kwu)
+void Lexer::ScanDotPunctuator(bool unaryMinus)
 {
     GetToken().type_ = TokenType::PUNCTUATOR_PERIOD;
 
@@ -1126,7 +1125,7 @@ void Lexer::ScanDotPunctuator(KeywordsUtil &kwu)
         case LEX_CHAR_7:
         case LEX_CHAR_8:
         case LEX_CHAR_9: {
-            ScanNumber((kwu.Flags() & NextTokenFlags::UNARY_MINUS) != std::underlying_type_t<NextTokenFlags>(0U));
+            ScanNumber(unaryMinus);
             break;
         }
         case LEX_CHAR_QUESTION: {
@@ -1355,16 +1354,12 @@ void Lexer::ScanColonPunctuator()
     GetToken().type_ = TokenType::PUNCTUATOR_COLON;
 }
 
-bool Lexer::ScanDollarPunctuator()
-{
-    return false;
-}
-
 // CC-OFFNXT(huge_method,huge_cyclomatic_complexity,G.FUN.01-CPP) big switch-case, solid logic
 // NOLINTNEXTLINE(readability-function-size)
-void Lexer::ScanToken(Keywords *kws)
+void Lexer::NextToken(NextTokenFlags flags)
 {
-    KeywordsUtil &kwu = kws->Util();
+    flags |= defaultNextTokenFlags_;
+    const bool unaryMinus = (flags & NextTokenFlags::UNARY_MINUS) != 0;
 
     auto &it = Iterator();
     while (UNLIKELY(it.Peek() == LEX_CHAR_AT)) {
@@ -1437,7 +1432,7 @@ void Lexer::ScanToken(Keywords *kws)
             break;
         }
         case LEX_CHAR_DOT: {
-            ScanDotPunctuator(kwu);
+            ScanDotPunctuator(unaryMinus);
             break;
         }
         case LEX_CHAR_SLASH: {
@@ -1446,8 +1441,7 @@ void Lexer::ScanToken(Keywords *kws)
         }
         case LEX_CHAR_0: {
             if (Iterator().Peek() != LEX_CHAR_DOT) {
-                ScanNumberLeadingZero((kwu.Flags() & NextTokenFlags::UNARY_MINUS) !=
-                                      std::underlying_type_t<NextTokenFlags>(0U));
+                ScanNumberLeadingZero(unaryMinus);
                 break;
             }
             [[fallthrough]];
@@ -1461,7 +1455,7 @@ void Lexer::ScanToken(Keywords *kws)
         case LEX_CHAR_7:
         case LEX_CHAR_8:
         case LEX_CHAR_9: {
-            ScanNumber((kwu.Flags() & NextTokenFlags::UNARY_MINUS) != std::underlying_type_t<NextTokenFlags>(0U));
+            ScanNumber(unaryMinus);
             break;
         }
         case LEX_CHAR_COLON: {
@@ -1492,27 +1486,6 @@ void Lexer::ScanToken(Keywords *kws)
             GetToken().type_ = TokenType::PUNCTUATOR_AT;
             break;
         }
-        case LEX_CHAR_DOLLAR_SIGN:
-        case LEX_CHAR_UPPERCASE_E:
-        case LEX_CHAR_UPPERCASE_G:
-        case LEX_CHAR_UPPERCASE_H:
-        case LEX_CHAR_UPPERCASE_J:
-        case LEX_CHAR_UPPERCASE_K:
-        case LEX_CHAR_UPPERCASE_M:
-        case LEX_CHAR_UPPERCASE_P:
-        case LEX_CHAR_UPPERCASE_Q:
-        case LEX_CHAR_UPPERCASE_R:
-        case LEX_CHAR_UPPERCASE_T:
-        case LEX_CHAR_UPPERCASE_U:
-        case LEX_CHAR_UPPERCASE_V:
-        case LEX_CHAR_UPPERCASE_W:
-        case LEX_CHAR_UPPERCASE_X:
-        case LEX_CHAR_UPPERCASE_Y:
-        case LEX_CHAR_UPPERCASE_Z:
-        case LEX_CHAR_UNDERSCORE: {
-            kwu.ScanIdContinue();
-            break;
-        }
         case LEX_CHAR_LEFT_SQUARE: {
             GetToken().type_ = TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET;
             break;
@@ -1525,8 +1498,7 @@ void Lexer::ScanToken(Keywords *kws)
                 break;
             }
 
-            cp = ScanUnicodeEscapeSequence();
-            kwu.ScanIdentifierStart(kws, cp);
+            ScanIdentifier(ScanUnicodeEscapeSequence(), flags);
             break;
         }
         case LEX_CHAR_RIGHT_SQUARE: {
@@ -1542,47 +1514,9 @@ void Lexer::ScanToken(Keywords *kws)
             return;
         }
         case LEX_CHAR_LOWERCASE_C: {
-            if (ScanCharLiteral()) {
-                break;
+            if (!ScanCharLiteral()) {
+                ScanIdentifier(cp, flags);
             }
-        }
-            [[fallthrough]];
-        case LEX_CHAR_LOWERCASE_A:
-        case LEX_CHAR_LOWERCASE_B:
-        case LEX_CHAR_LOWERCASE_D:
-        case LEX_CHAR_LOWERCASE_E:
-        case LEX_CHAR_LOWERCASE_F:
-        case LEX_CHAR_LOWERCASE_G:
-        case LEX_CHAR_LOWERCASE_H:
-        case LEX_CHAR_LOWERCASE_I:
-        case LEX_CHAR_LOWERCASE_J:
-        case LEX_CHAR_LOWERCASE_K:
-        case LEX_CHAR_LOWERCASE_L:
-        case LEX_CHAR_LOWERCASE_M:
-        case LEX_CHAR_LOWERCASE_N:
-        case LEX_CHAR_LOWERCASE_O:
-        case LEX_CHAR_LOWERCASE_P:
-        case LEX_CHAR_LOWERCASE_Q:
-        case LEX_CHAR_LOWERCASE_R:
-        case LEX_CHAR_LOWERCASE_S:
-        case LEX_CHAR_LOWERCASE_T:
-        case LEX_CHAR_LOWERCASE_U:
-        case LEX_CHAR_LOWERCASE_V:
-        case LEX_CHAR_LOWERCASE_W:
-        case LEX_CHAR_LOWERCASE_X:
-        case LEX_CHAR_LOWERCASE_Y:
-        case LEX_CHAR_LOWERCASE_Z:
-        case LEX_CHAR_UPPERCASE_A:
-        case LEX_CHAR_UPPERCASE_B:
-        case LEX_CHAR_UPPERCASE_C:
-        case LEX_CHAR_UPPERCASE_D:
-        case LEX_CHAR_UPPERCASE_F:
-        case LEX_CHAR_UPPERCASE_I:
-        case LEX_CHAR_UPPERCASE_L:
-        case LEX_CHAR_UPPERCASE_N:
-        case LEX_CHAR_UPPERCASE_O:
-        case LEX_CHAR_UPPERCASE_S: {
-            kws->ScanKeyword(cp);
             break;
         }
         case LEX_CHAR_LEFT_BRACE: {
@@ -1613,14 +1547,15 @@ void Lexer::ScanToken(Keywords *kws)
             break;
         }
         default: {
-            Iterator().Backward(1);
-            if (cp == util::StringView::Iterator::INVALID_CP) {
-                GetToken().type_ = TokenType::EOS;
-                break;
+            if (cp >= LEX_ASCII_MAX_BITS) {
+                it.Backward(1);
+                if (cp == util::StringView::Iterator::INVALID_CP) {
+                    GetToken().type_ = TokenType::EOS;
+                    break;
+                }
+                cp = it.Next();
             }
-
-            cp = Iterator().Next();
-            kwu.ScanIdentifierStart(kws, cp);
+            ScanIdentifier(cp, flags);
             break;
         }
     }

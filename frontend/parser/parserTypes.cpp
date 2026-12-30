@@ -258,7 +258,7 @@ ir::TypeNode *Parser::ParseTupleType(TypeAnnotationParsingOptions *const options
     };
 
     lexer::SourcePosition endLoc;
-    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET, lexer::NextTokenFlags::NONE, parseElem, &endLoc,
+    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET, parseElem, &endLoc,
               ParseListOptions::ALLOW_TRAILING_SEP);
 
     ES2PANDA_ASSERT(tupleType != nullptr);

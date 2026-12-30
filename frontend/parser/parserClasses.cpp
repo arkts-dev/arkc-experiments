@@ -200,7 +200,7 @@ std::tuple<ir::ModifierFlags, bool, bool> Parser::ParseClassMemberAccessModifier
         LogError(diagnostic::LOCAL_ACCESS_MODIFIER, {}, Lexer()->GetToken().Start());
     }
 
-    Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+    Lexer()->NextToken();
     return {accessFlag, true, false};
 }
 
@@ -237,7 +237,7 @@ void Parser::ParseClassFieldModifiers(ir::ModifierFlags &memberModifiers)
             LogError(diagnostic::DUPLICATE_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
         }
 
-        Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+        Lexer()->NextToken();
         memberModifiers |= currentFlag;
     }
 }
@@ -347,7 +347,7 @@ void Parser::ParseClassMethodModifiers(ir::ModifierFlags &memberModifiers)
             LogError(diagnostic::ASYNC_IN_AMBIENT_CONTEXT);
         }
 
-        Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+        Lexer()->NextToken();
         memberModifiers |= currentFlag;
     }
 }

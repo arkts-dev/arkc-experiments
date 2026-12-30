@@ -206,7 +206,7 @@ Parser::ClassBody Parser::ParseClassBody(ir::ClassDefinitionModifiers modifiers,
 
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
     const auto startOfInnerBody = lexer_->GetToken().End();
-    lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+    lexer_->NextToken();
 
     ir::MethodDefinition *ctor = nullptr;
     ArenaVector<ir::AstNode *> properties(Allocator()->Adapter());
@@ -267,7 +267,7 @@ ArenaVector<ir::Expression *> Parser::ParseFunctionParams()
         return true;
     };
 
-    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE, parseFunc, nullptr,
+    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, parseFunc, nullptr,
               ParseListOptions::ALLOW_TRAILING_SEP);
 
     return params;
@@ -737,7 +737,7 @@ static bool CanRecoverMissingComma(lexer::Lexer *lexer)
            next == lexer::LEX_CHAR_COLON || next == lexer::LEX_CHAR_LEFT_SQUARE;
 }
 
-bool Parser::ParseList(lexer::TokenType termToken, lexer::NextTokenFlags flags,
+bool Parser::ParseList(lexer::TokenType termToken,
                        const std::function<bool(bool &typeKeywordOnSpecifier)> &parseElement,
                        lexer::SourcePosition *sourceEnd, ParseListOptions parseListOptions)
 {
@@ -757,12 +757,12 @@ bool Parser::ParseList(lexer::TokenType termToken, lexer::NextTokenFlags flags,
         if (savedPos.GetToken().Type() == lexer::TokenType::LITERAL_NUMBER &&
             savedPos.GetToken().End().index == Lexer()->GetToken().Start().index && Lexer()->GetToken().IsLiteral()) {
             LogUnexpectedToken(Lexer()->GetToken());
-            Lexer()->NextToken(flags);
+            Lexer()->NextToken();
             success = false;
         }
         bool hasSep = false;
         if (Lexer()->GetToken().Type() == sep) {
-            Lexer()->NextToken(flags);
+            Lexer()->NextToken();
             hasSep = true;
         }
         if (!elemSuccess) {

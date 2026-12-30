@@ -151,7 +151,6 @@ public:
     static bool IsTsParamToken(TokenType type);
 
 private:
-    friend class KeywordsUtil;
     TokenType type_ {TokenType::EOS};
     TokenType keywordType_ {TokenType::EOS};
     TokenFlags flags_ {TokenFlags::NONE};

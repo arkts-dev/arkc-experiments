@@ -11,10 +11,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-extensions:
-  - name: 'ets'
-    description: ETS keyword
-
 keywords:
   - name: 'abstract'
     token: KEYW_ABSTRACT
@@ -42,7 +38,6 @@ keywords:
   - name: 'as'
     token: KEYW_AS
     keyword: [ets]
-    custom_handler: []
 
   - name: 'asserts'
     token: KEYW_ASSERTS
@@ -56,7 +51,6 @@ keywords:
   - name: 'await'
     token: KEYW_AWAIT
     keyword: [ets]
-    custom_handler: []
     flags: [unary]
 
   - name: 'bigint'
@@ -576,5 +570,4 @@ keywords:
   - name: 'yield'
     token: KEYW_YIELD
     keyword_like: [ets]
-    custom_handler: []
     flags: [definable_type_name]
