@@ -1891,8 +1891,10 @@ type checking and be independent of constant evaluation.
 the original lexical scope. A written arrow selects the constructor instead.
 A callable passed by name is a fill value.
 
-**Open.** Should bracket syntax always use the language array type while a
-written `Array.create` continues to use lexical lookup?
+**Decision.** Bracket syntax always selects the language array type.
+A written `Array.create` follows ordinary lexical lookup. A declaration
+named Array must not redirect a compiler-generated array operation.
+The lowering and shadowing tests still need verification.
 
 ## 90. Which errors must an importer report in an unused source body?
 
@@ -1988,3 +1990,233 @@ Forbidding this reuse would require a separate rule.
 **Decision.** Inside a namespace, export the declaration directly or use
 `export { C }`. Renaming it with `as` is an error (ESY328818). Module export
 lists and re-exports still support aliases.
+
+## 95. What does it mean to split a module into files?
+
+**Decision.** A named module has one root, one lexical scope and one
+ordered body. The root lists its parts in source order. A part contributes
+complete top-level items to that body. Each item retains its physical
+source location and relative locators. A part introduces no scope, import
+environment, export boundary, runtime record or initializer of its own.
+
+```ets
+// graphics.ets
+module graphics with "./storage.ets", "./draw.ets";
+import { Point } from geometry;
+
+initialize();
+```
+
+```ets
+// storage.ets
+module graphics part
+
+let last: Point | null = null;
+function initialize(): void { last = null; }
+```
+
+```ets
+// draw.ets
+module graphics part
+
+export function draw(p: Point): void { last = p; }
+```
+
+Lexical scopes form a tree. The module root owns imports and re-exports
+from other modules. Every part sees the same bindings, including private
+declarations and imported extensions.
+
+Parts may export their own declarations. Reopening a namespace in the same
+owner contributes to the same nested scope. Imports refer to declarations
+in other modules without making those modules lexical parents.
+
+Resolve the list relative to the root. Each entry must identify a distinct
+part of the named module. Only the root lists parts. A part cannot be
+imported, re-exported as a module or targeted by `initModule`. Finding
+other files with matching names cannot add members to a module.
+
+**Order.** Interpret the root's import section, the listed bodies in
+written order, then the root body as one ordinary source unit. An
+explicit `initModule` operation keeps its place in that sequence. This
+preserves the first-applicable overload order, early-read rules and
+initialization triggers of the equivalent single file. Scope membership
+does not make storage readable early. A type-only reopening must never
+move an initializer to the first occurrence of a namespace.
+
+**Acceptance test.** Inline the parts in place, preserving locator targets.
+The same references, overloads, captures, diagnostics apart from source
+locations, observable effects and published signatures must result.
+Renaming a file and updating its locator, or reversing discovery order,
+cannot change behavior. Reordering the list is a source edit.
+
+**Status.** Accepted design, pending implementation. The existing
+[compilation unit rules](frontend/docs/import_export.md#compilation-units)
+group selected files by header and use path order. The
+[existing module tests](frontend/test/options/modules.py) also exercise
+imports of individual members. Both behaviors change.
+
+## 96. What does an import bind?
+
+**Decision.** Each import specifier binds one target at one local name.
+The name may be a path. Equal bindings behave identically regardless of
+the syntax that introduced them. The examples illustrate the bindings.
+
+| Import | Local name | Target |
+|---|---|---|
+| `import { Point } from graphics.geometry` | `Point` | The exported Point |
+| `import { Point as P } from graphics.geometry` | `P` | The same Point |
+| `import * as Geo from graphics.geometry` | `Geo` | The module's public namespace |
+| `import module graphics.geometry` | `graphics.geometry` | The same public namespace |
+
+A member may itself be a namespace or an ordered overload family.
+A default import selects the default export. Preserve type-only access
+restrictions on a binding.
+
+The dotted operand requests the module declared under exactly that name.
+It is independent of lexical variables. A quoted operand locates a
+provider. Slashes belong to paths. Two operands selecting the same
+provider preserve identity and initialization. For example, if
+`"./shapes"` identifies graphics.geometry, `import module "./shapes"`
+introduces `graphics.geometry`. A filename or package mapping cannot
+supply a missing declared name. A module without one needs an explicit
+binding or a member selection.
+
+An import introduces only the requested binding. In particular importing
+Point alone does not grant `graphics.geometry.Rectangle`. Otherwise even
+adding an unrelated alias could disrupt an existing use of `graphics`.
+Request both bindings to use both forms. For a module named graphics,
+`import module graphics` and
+`import * as graphics from graphics` are equivalent.
+
+Resolve imports without textual priority. Repeating an identical binding
+is harmless. Distinct targets competing for the same explicit local name
+conflict. This includes independent overload families and declarations
+read from different files. A producer and its verified contract describe
+one target. Import order does not schedule user code. Explicit
+initialization is an executable operation.
+
+**Publication.** An export supplies a public binding to its target.
+[Re-exports](#87-should-a-namespace-re-export-introduce-a-local-name)
+introduce no local name. Forwarding a declaration preserves its original
+identity, access restrictions and overload order. Forwarding a module
+exposes only its exports through that binding. A private dependency of
+the producer supplies no names to a consumer.
+Several paths to the same declaration agree. A cycle of aliases alone
+cannot define a missing declaration.
+
+## 97. How do qualified paths, namespaces and module identities interact?
+
+**Decision.** A prefix can exist solely to reach a requested child.
+The prefix alone has no value, file, initialization or runtime record.
+Only a real module can satisfy a request for the parent itself.
+A separate child module does not inherit its parent's lexical scope.
+A namespace declared inside that parent does.
+
+Assume graphics exports version but no geometry, and graphics.geometry
+exports Point.
+
+```ets
+import module graphics.geometry;
+import module graphics;
+import * as G from graphics;
+```
+
+| Use | Expected result |
+|---|---|
+| `graphics.version()`, `G.version()` | Same function |
+| `graphics.geometry.Point` | Supplied by the first import, even without either parent import |
+| `G.geometry.Point` | Missing member unless graphics publishes geometry |
+
+Removing `import module graphics` removes only `graphics.version()`.
+An alias of the parent exposes exactly its exports. If graphics adds
+`export * as geometry from graphics.geometry`, both paths to Point work.
+Following a re-export back to an owner does not restart lookup at the
+local root.
+
+A structural prefix alone cannot be exported as a module. Qualifying
+the current module by its own name also selects its public bindings.
+Private names remain available lexically.
+
+At each component, consider both a public member and the next component
+of an explicitly bound path. Identical targets agree. A path can continue
+through a real module or namespace only if it owns that prefix. A function,
+value, class or alias to an unrelated owner cannot acquire the requested
+child. Report a conflict at the contested component. A suffix or a
+successful overload must never decide which earlier prefix was meant.
+
+**Defining names.** Each complete module or namespace name has one
+defining owner in a composition. A namespace geometry defined in graphics
+and an independent module graphics.geometry cannot coexist. This holds
+even if the namespace is unexported, the members are disjoint, or callers
+use different aliases. Visibility controls lookup. It does not release
+the defining name. A forward creates no second definition.
+
+A genuine namespace graphics.geometry and the separate module
+graphics.geometry.transforms do not claim the same name. The latter
+only needs a prefix at geometry. It gains no access to private members.
+
+Check required definitions together when the relevant evidence is
+available. Neither a directory of possible providers nor a cache of
+loaded modules defines the program. Independent builds need not be
+able to diagnose a conflicting combination before it is assembled.
+Never silently substitute one definition for another.
+
+## 98. Can a value shadow a type or a module qualifier?
+
+**Decision.** Yes. For an ordinary name, select the nearest lexical
+binding before checking its kind. Apply the rule to simple names and
+the first component of qualified names in annotations, construction
+and expressions. Inner declarations shadow outer bindings, including
+the implicit standard names and the root `std`. A wrong kind, missing
+member, invalid early read or failed call never restarts lookup.
+
+```ets
+class T {}
+function f(T: T): T {
+    let x: T = T; // Error. The annotation selects the value parameter.
+    return T;
+}
+```
+
+The signature types see the enclosing class and any applicable type
+parameters. The function's own value parameters enter the environment
+for default expressions and the body. Defaults follow parameter
+initialization order and cannot capture body locals.
+
+A local value Q hides a module alias Q in `Q.Item`, `new Q.Item()` and
+`Q.Item.create()` alike. The same rule lets a local Int hide the short
+standard name while `std.core.Int` still selects the standard type.
+A local std hides that path too. An explicit `import * as Core from std.core`
+preserves access through `Core.Int` while Core remains unshadowed.
+
+The module's own public path, the implicit standard bindings and explicit
+imports determine the available roots. Loading or initializing a
+dependency grants no names. Import-free discovery and an absolute root
+escape are deferred.
+
+## 99. Which names are intrinsic, and what must survive compilation?
+
+**Decision.** In type positions `string`, `number`, `bigint` and `object`
+are intrinsic spellings for the standard String, double, BigInt and
+Object types respectively. Remove the four library aliases. Preserve
+permitted value and property uses of these words. Capitalized library
+declarations such as `String`, `Number`, `Int`, `Array` and `Object` follow
+ordinary lookup. A qualified suffix alone never denotes an intrinsic.
+
+Written references follow source lookup. Language operations and
+compiler-generated references retain their designated declarations
+under shadowing, including [bracket syntax](#89-can-a-declaration-named-array-change-bracket-syntax).
+A user-defined homonym gains no compiler privilege.
+
+**Acceptance test.** A consumer must resolve the same declarations,
+applied types, access rights and overload order against source,
+standalone declarations and embedded declarations. For example, a
+library declaring its own String and exporting an inferred string
+literal must not publish the library class as that literal's type.
+Preserve an authorized spelling or diagnose a type that cannot be
+published. When diagnostic names collide, identify the two origins.
+
+**Status of decisions 95–99.** These are the target rules. Existing
+programs can rely on different lookup, file grouping and declaration
+behavior. Updating the frontend, standard library, clients and regression
+tests remains part of the implementation.

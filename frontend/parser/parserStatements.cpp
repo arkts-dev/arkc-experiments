@@ -243,26 +243,33 @@ ir::Statement *Parser::ParseTopLevelStatement()
 
 ir::Statement *Parser::ParseInitModuleStatement()
 {
-    auto startLoc = Lexer()->GetToken().Start();
-
+    auto start = Lexer()->GetToken().Start();
     auto *callee = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+    callee->SetRange(Lexer()->GetToken().Loc());
     Lexer()->NextToken();  // eat initModule
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
-        return AllocBrokenStatement(startLoc);
+        return AllocBrokenStatement(start);
     }
-    ir::CallExpression *expr = ParseCallExpression(callee, false);
-    expr->SetRange({startLoc, Lexer()->GetToken().End()});
-    if (expr->Arguments().size() != 1 || !expr->Arguments().front()->IsStringLiteral()) {
-        LogError(diagnostic::INVALID_INIT_MODULE_ARGUMENT, {}, expr->Start());
-        return AllocBrokenStatement(startLoc);
+
+    auto *call = ParseCallExpression(callee, false);
+    const auto &args = call->Arguments();
+    if (args.size() != 1 || !args.front()->IsStringLiteral() || call->TrailingLambda() != nullptr) {
+        LogError(diagnostic::INVALID_INIT_MODULE_ARGUMENT, {}, start);
+        return AllocBrokenStatement(call->Range());
     }
-    // In order to build relationship between the current program and initModule program.
-    GetImportPathManager()->GatherImportInfo(const_cast<parser::Program *>(GetContext().GetProgram()),
-                                             expr->Arguments().front()->AsStringLiteral());
-    auto initModuleStatement = AllocNode<ir::ExpressionStatement>(expr);
-    ConsumeSemicolon(initModuleStatement);
-    return initModuleStatement;
+
+    auto *target = GetImportPathManager()->GatherImportInfo(GetProgram(), args.front()->AsStringLiteral());
+    if (target == nullptr) {
+        ES2PANDA_ASSERT(DiagnosticEngine().IsAnyError());
+        return AllocBrokenStatement(call->Range());
+    }
+
+    auto *statement = AllocNode<ir::ExpressionStatement>(call);
+    statement->SetRange(call->Range());
+    ConsumeSemicolon(statement);
+    moduleInitializations_.push_back({statement, target});
+    return statement;
 }
 
 ir::Statement *Parser::ParseAnnotationsInStatement(StatementParsingFlags flags)

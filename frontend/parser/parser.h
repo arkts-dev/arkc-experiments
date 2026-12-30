@@ -97,6 +97,11 @@ struct ExportSpecifiers final {
     ArenaVector<ir::ExportSpecifier *> defaults;
 };
 
+struct ModuleInitialization final {
+    ir::ExpressionStatement *statement;
+    const Program *target;
+};
+
 struct ArrowParamState final {
     size_t openParens;
     size_t openBraces;
@@ -112,6 +117,11 @@ public:
     ~Parser() = default;
 
     void ParseGlobal();
+
+    const ArenaVector<ModuleInitialization> &ModuleInitializations() const
+    {
+        return moduleInitializations_;
+    }
 
     util::DiagnosticEngine &DiagnosticEngine() const;
 
@@ -414,6 +424,7 @@ private:
     const util::Options *options_;
     public_lib::Context *ctx_ {nullptr};
     std::unique_ptr<util::ImportPathManager> importPathManager_;
+    ArenaVector<ModuleInitialization> moduleInitializations_ {Allocator()->Adapter()};
     RecursiveContext recursiveCtx_;
 
 private:

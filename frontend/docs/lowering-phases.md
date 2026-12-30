@@ -31,6 +31,13 @@ kinds. `ExportAnonymousConstPhase`, `InitModuleLowering` and
 statements. The latter phase can load the standard library and parse
 additional sources. Its elapsed time includes that work.
 
+The bundled specification describes `initModule` as a standard library
+function. The parser recognizes the explicit statement with one string
+literal, resolves its locator relative to the source file and records
+the target. `InitModuleLowering` uses that target after parsing its
+header. Calls in expression position, such as `let x = initModule()`,
+follow ordinary lookup.
+
 For example, the variable in `let count = next()` becomes a field on the
 module's global class. The call stays in the module initializer, ordered
 with respect to other top-level statements. A function reading `count`

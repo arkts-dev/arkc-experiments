@@ -65,7 +65,6 @@ enum class StatementParsingFlags : uint32_t {
     GLOBAL = 1U << 1U,
     IF_ELSE = 1U << 2U,
     LABELLED = 1U << 3U,
-    INIT_MODULE = 1U << 4U,
 
     STMT_LEXICAL_SCOPE_NEEDED = IF_ELSE | LABELLED,
     STMT_GLOBAL_LEXICAL = GLOBAL | ALLOW_LEXICAL,

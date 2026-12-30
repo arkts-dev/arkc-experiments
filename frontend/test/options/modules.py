@@ -40,6 +40,26 @@ def execute(entry, *libraries, expected="ready\n25 13"):
     assert output.strip() == expected, output
 
 
+# Only an import binding exposes a name. Loading a module as an implementation
+# dependency or explicitly initializing it does not bind its declared path.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    entry = root / "entry.ets"
+    facade = root / "facade.ets"
+    (root / "hidden.ets").write_text("module behind.scene\nexport class Item {}\n")
+    args = [compiler, "--extension=ets", f"--arktsconfig={base_config}", entry, f"--output={root / 'app.abc'}"]
+    for dependency in ('', 'import { Item } from "./hidden"'):
+        facade.write_text(f'module facade\n{dependency}\nexport function f(): int {{ return 1 }}\n')
+        for initialize in ('', 'initModule("./hidden")'):
+            entry.write_text(f'''module app
+import {{ f }} from "./facade"
+{initialize}
+function main(): void {{ let item = new behind.scene.Item() }}
+''')
+            errors = run(*args, error="ESE0371: Cannot find type 'behind'.")
+            assert errors.count("error E") == 1, errors
+
+
 # The consumer sees the type of the default value, without its initializer.
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)

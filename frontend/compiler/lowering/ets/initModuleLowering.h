@@ -17,18 +17,17 @@
 #define ES2PANDA_COMPILER_LOWERING_INIT_MODULE_LOWERING_LOWERING_H
 
 #include "compiler/lowering/phase.h"
-#include "parser/program/program.h"
 
 namespace ark::es2panda::compiler {
 
-class InitModuleLowering final : public PhaseForProgramsToBeEmitted {
+class InitModuleLowering final : public Phase {
 public:
     std::string_view Name() const override
     {
         return "InitModuleLowering";
     }
 
-    bool PerformForProgram(parser::Program *program) override;
+    bool Perform() override;
 };
 
 }  // namespace ark::es2panda::compiler

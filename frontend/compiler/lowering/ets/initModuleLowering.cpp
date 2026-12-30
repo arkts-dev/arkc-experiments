@@ -13,73 +13,38 @@
  * limitations under the License.
  */
 
+#include "compiler/lowering/ets/initModuleLowering.h"
+
 #include "compiler/lowering/util.h"
-#include "generated/diagnostic.h"
 #include "generated/signatures.h"
-#include "initModuleLowering.h"
-#include "ir/astNode.h"
 #include "ir/ets/intrinsicNode.h"
-#include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "util/es2pandaMacros.h"
-#include "util/helpers.h"
+#include "ir/statements/expressionStatement.h"
+#include "parser/parser.h"
+#include "parser/program/program.h"
 
 namespace ark::es2panda::compiler {
 
-static bool IsInitModuleCall(ir::AstNode *node)
+bool InitModuleLowering::Perform()
 {
-    if (!node->IsCallExpression()) {
-        return false;
+    auto *ctx = Context();
+    auto *allocator = ctx->Allocator();
+    for (auto [statement, target] : ctx->parser->ModuleInitializations()) {
+        // The target's declared module name is known once its header has been parsed.
+        ArenaVector<ir::Expression *> params(allocator->Adapter());
+        params.push_back(ctx->AllocNode<ir::StringLiteral>(util::StringView(target->ModuleName())));
+        auto *module = ctx->AllocNode<ir::IntrinsicNode>("typereference", std::move(params));
+        auto *init = ctx->AllocNode<ir::Identifier>(Signatures::CLASS_INITIALIZE_METHOD, allocator);
+        auto *callee = ctx->AllocNode<ir::MemberExpression>(module, init, ir::MemberExpressionKind::PROPERTY_ACCESS,
+                                                           false, false);
+        auto *call = ctx->AllocNode<ir::CallExpression>(callee, ArenaVector<ir::Expression *>(allocator->Adapter()),
+                                                       nullptr, false);
+        SetSourceRangesRecursively(call, statement->GetExpression()->Range());
+        statement->SetExpression(call);
     }
-    auto *callee = node->AsCallExpression()->Callee();
-    if (callee->IsIdentifier() && callee->AsIdentifier()->Name() == compiler::Signatures::INIT_MODULE_METHOD) {
-        return true;  // NOLINT(readability-simplify-boolean-expr)
-    }
-    return false;
-}
-
-static ir::AstNode *TransformInitModuleCallExpression(ir::CallExpression *callExpr, public_lib::Context *ctx,
-                                                      parser::Program *program)
-{
-    auto *parser = ctx->parser;
-    auto *allocator = ctx->allocator;
-    auto dependentProg =
-        parser->GetImportPathManager()->GatherImportInfo(program, callExpr->Arguments().front()->AsStringLiteral());
-    if (dependentProg == nullptr) {
-        // Replace the broken "InitModule" expression with error node. The error message has been logged in parser.
-        ES2PANDA_ASSERT(ctx->diagnosticEngine->IsAnyError());
-        auto node = util::NodeAllocator::Alloc<ir::Identifier>(allocator, allocator);
-        node->SetRange(callExpr->Range());
-        node->SetParent(callExpr->Parent());
-        return node;
-    }
-
-    ArenaVector<ir::Expression *> params(allocator->Adapter());
-    auto moduleName = util::NodeAllocator::Alloc<ir::StringLiteral>(allocator, util::StringView(dependentProg->ModuleName()));
-
-    params.emplace_back(moduleName);
-    auto moduleNode = util::NodeAllocator::Alloc<ir::IntrinsicNode>(allocator, "typereference", std::move(params));
-    auto initIdent =
-        util::NodeAllocator::Alloc<ir::Identifier>(allocator, compiler::Signatures::CLASS_INITIALIZE_METHOD, allocator);
-    auto callee = util::NodeAllocator::Alloc<ir::MemberExpression>(
-        allocator, moduleNode, initIdent, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-    auto const newCallExpr = util::NodeAllocator::Alloc<ir::CallExpression>(
-        allocator, callee, ArenaVector<ir::Expression *>(allocator->Adapter()), nullptr, false, false);
-    newCallExpr->SetParent(callExpr->Parent());
-    return newCallExpr;
-}
-
-bool InitModuleLowering::PerformForProgram(parser::Program *program)
-{
-    program->Ast()->TransformChildrenRecursively([ctx = Context(), program](ir::AstNode *node) -> ir::AstNode * {
-        if (IsInitModuleCall(node)) {
-            return TransformInitModuleCallExpression(node->AsCallExpression(), ctx, program);
-        }
-        return node;
-    });
     return true;
 }
 
