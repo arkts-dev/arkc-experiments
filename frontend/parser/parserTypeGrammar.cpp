@@ -51,17 +51,6 @@
 
 namespace ark::es2panda::parser {
 
-lexer::Token Parser::PeekToken()
-{
-    const auto saved = Lexer()->Save();
-    const auto diagnostics = DiagnosticEngine().Save();
-    Lexer()->NextToken();
-    auto next = Lexer()->GetToken();
-    Lexer()->Rewind(saved);
-    DiagnosticEngine().Rollback(diagnostics);
-    return next;
-}
-
 bool Parser::StartsNamedDeclaration(lexer::TokenType introducer)
 {
     if (Lexer()->GetToken().KeywordType() != introducer) {

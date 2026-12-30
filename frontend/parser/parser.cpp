@@ -973,12 +973,14 @@ ir::ImportDeclaration *Parser::ParseImportRequest(ArenaVector<ir::AstNode *> &&s
     auto *importDeclaration = BuildImportDeclaration(kind, std::move(specifiers), source, GetProgram());
     ES2PANDA_ASSERT(importDeclaration != nullptr);
     importDeclaration->SetRange({start, source->End()});
-    if (Lexer()->GetToken().Ident().Is("assert")) {
+    const auto &token = Lexer()->GetToken();
+    if (!token.NewLine() && token.Type() == lexer::TokenType::LITERAL_IDENT && token.Ident().Is("assert") &&
+        Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_BRACE) {
         LogError(diagnostic::UNSUPPORTED_IMPORT_ASSERTION);
+        SkipInvalidImport();
         return importDeclaration;
     }
-    if (kind == ir::ImportKinds::MODULE && !Lexer()->GetToken().NewLine() &&
-        Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_AS) {
+    if (kind == ir::ImportKinds::MODULE && !token.NewLine() && token.Type() == lexer::TokenType::KEYW_AS) {
         LogUnexpectedToken(Lexer()->GetToken());
         SkipInvalidImport();
         return importDeclaration;
@@ -995,6 +997,29 @@ ir::ImportDeclaration *Parser::BuildImportDeclaration(ir::ImportKinds importKind
     return AllocNode<ir::ImportDeclaration>(source, target, std::move(specifiers), importKind);
 }
 
+bool Parser::IsImportTypeModifier()
+{
+    using TT = lexer::TokenType;
+    if (Lexer()->GetToken().KeywordType() != TT::KEYW_TYPE) {
+        return false;
+    }
+
+    auto next = PeekToken();
+    if (next.KeywordType() != TT::KEYW_FROM) {
+        return next.Type() == TT::LITERAL_IDENT || next.Type() == TT::PUNCTUATOR_MULTIPLY ||
+               next.Type() == TT::PUNCTUATOR_LEFT_BRACE;
+    }
+
+    // 'import type from M' binds type. To bind from instead, it must be
+    // followed by a comma or a second from introducing the request.
+    auto after = PeekToken(2);
+    if (after.KeywordType() != TT::KEYW_FROM) {
+        return after.Type() == TT::PUNCTUATOR_COMMA;
+    }
+    auto request = PeekToken(3);
+    return request.Type() == TT::LITERAL_IDENT || request.Type() == TT::LITERAL_STRING;
+}
+
 ir::ImportDeclaration *Parser::ParseImportClause()
 {
     auto start = Lexer()->GetToken().Start();
@@ -1003,7 +1028,11 @@ ir::ImportDeclaration *Parser::ParseImportClause()
     if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_MODULE)) {
         return ParseImportRequest(std::move(specifiers), start, ir::ImportKinds::MODULE);
     }
-    auto kind = TryEatTypeKeyword() ? ir::ImportKinds::TYPES : ir::ImportKinds::ALL;
+    auto kind = ir::ImportKinds::ALL;
+    if (IsImportTypeModifier()) {
+        Lexer()->NextToken();
+        kind = ir::ImportKinds::TYPES;
+    }
     ParseImportSpecifiers(&specifiers, kind);
     return specifiers.empty() ? nullptr : ParseImportRequest(std::move(specifiers), start, kind);
 }
@@ -1134,6 +1163,23 @@ bool Parser::ParseExportSpecifier(ExportSpecifiers &result)
     return true;
 }
 
+void Parser::ParseSpecifierModifier(ir::ImportKinds kind)
+{
+    using TT = lexer::TokenType;
+    if (Lexer()->GetToken().KeywordType() != TT::KEYW_TYPE) {
+        return;
+    }
+    // '{ type }' and '{ type as T }' select a declaration called type.
+    auto next = PeekToken().Type();
+    if (next != TT::LITERAL_IDENT && next != TT::KEYW_DEFAULT) {
+        return;
+    }
+    if (kind == ir::ImportKinds::TYPES) {
+        LogError(diagnostic::REDUNDANT_TYPE_KEYWORD);
+    }
+    Lexer()->NextToken();
+}
+
 void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::ImportKinds kind)
 {
     auto const start = Lexer()->GetToken().Start();
@@ -1142,11 +1188,8 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
     lexer::SourcePosition end;
     const bool valid = ParseList(
         lexer::TokenType::PUNCTUATOR_RIGHT_BRACE,
-        [this, specifiers, kind](bool &typeOnly) {
-            if (typeOnly && kind == ir::ImportKinds::TYPES) {
-                LogError(diagnostic::REDUNDANT_TYPE_KEYWORD);
-            }
-            typeOnly = false;
+        [this, specifiers, kind]() {
+            ParseSpecifierModifier(kind);
             auto token = Lexer()->GetToken();
             if (token.Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
                 LogError(diagnostic::ASTERISK_IN_NAMED_IMPORT_OR_EXPORT);
@@ -1196,7 +1239,7 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
             specifiers->push_back(specifier);
             return true;
         },
-        &end, ParseListOptions::ALLOW_TRAILING_SEP | ParseListOptions::ALLOW_TYPE_KEYWORD);
+        &end);
     if (!valid && Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_FROM) {
         while (!Lexer()->GetToken().NewLine() && Lexer()->GetToken().Type() != lexer::TokenType::EOS &&
                Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON &&
@@ -1227,21 +1270,17 @@ ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds export
     }
     ParseList(
         lexer::TokenType::PUNCTUATOR_RIGHT_BRACE,
-        [this, &result, exportKind](bool &typeKeywordOnSpecifier) {
-            if (typeKeywordOnSpecifier && exportKind == ir::ExportKinds::TYPES) {
-                LogError(diagnostic::REDUNDANT_TYPE_KEYWORD);
-            }
+        [this, &result, exportKind]() {
+            ParseSpecifierModifier(exportKind);
             if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
                 LogError(diagnostic::ASTERISK_IN_NAMED_IMPORT_OR_EXPORT);
             }
 
-            typeKeywordOnSpecifier = false;
             if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_DEFAULT) {
                 return ParseDefaultExportAlias(result);
             }
             return ParseExportSpecifier(result);
-        },
-        nullptr, ParseListOptions::ALLOW_TRAILING_SEP | ParseListOptions::ALLOW_TYPE_KEYWORD);
+        });
     return result;
 }
 

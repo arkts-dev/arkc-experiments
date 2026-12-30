@@ -816,10 +816,6 @@ syntax:
   id: 227
   message: "Unexpected token '{}'."
 
-- name: UNEXPECTED_TRAILING_COMMA
-  id: 150
-  message: "A trailing comma is not allowed here."
-
 - name: UNPARENTHESIZED_EXPONENTIATION
   id: 196
   message: "Parenthesize the left operand or the entire exponentiation."

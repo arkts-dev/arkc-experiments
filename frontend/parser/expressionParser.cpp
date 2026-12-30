@@ -180,7 +180,7 @@ ir::ArrayExpression *Parser::ParseArrayExpressionImpl(ExpressionParseFlags flags
     lexer::SourcePosition endLoc;
     ParseList(
         lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET,
-        [this, inPattern, startLoc, allowOmitted, &elements, &trailingComma](bool &) {
+        [this, inPattern, startLoc, allowOmitted, &elements, &trailingComma]() {
             if (allowOmitted && lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
                 auto *omitted = AllocNode<ir::OmittedExpression>();
                 omitted->SetRange(lexer_->GetToken().Loc());
@@ -202,7 +202,7 @@ ir::ArrayExpression *Parser::ParseArrayExpressionImpl(ExpressionParseFlags flags
             trailingComma = ParseArrayExpressionRightBracketHelper(containsRest, startLoc);
             return true;
         },
-        &endLoc, ParseListOptions::ALLOW_TRAILING_SEP);
+        &endLoc);
 
     auto nodeType = inPattern ? ir::AstNodeType::ARRAY_PATTERN : ir::AstNodeType::ARRAY_EXPRESSION;
     auto *arrayExpressionNode =
@@ -804,7 +804,7 @@ ArenaVector<ir::Expression *> Parser::ParseCallExpressionArguments(lexer::Source
 
     ParseList(
         lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS,
-        [this, &arguments](bool &) {
+        [this, &arguments]() {
             if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
                 LogUnexpectedToken(lexer_->GetToken());
                 return false;
@@ -818,7 +818,7 @@ ArenaVector<ir::Expression *> Parser::ParseCallExpressionArguments(lexer::Source
             arguments.push_back(argument);
             return true;
         },
-        &endLoc, ParseListOptions::ALLOW_TRAILING_SEP);
+        &endLoc);
 
     return arguments;
 }

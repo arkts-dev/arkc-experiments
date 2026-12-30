@@ -62,10 +62,7 @@ ModuleHeader Lexer::ScanModuleHeader()
 {
     auto name = ScanModuleName();
     // A word on the next line may begin an ordinary statement.
-    bool part = !GetToken().NewLine() && GetToken().Type() == TokenType::LITERAL_IDENT && GetToken().Ident().Is("part");
-    if (part) {
-        NextToken();
-    }
+    const bool part = !GetToken().NewLine() && TryEatContextualKeyword(TokenType::KEYW_PART);
     return {std::move(name), part};
 }
 

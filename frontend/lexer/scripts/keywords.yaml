@@ -91,6 +91,7 @@ contextual:
   - { name: 'namespace', token: KEYW_NAMESPACE }
   - { name: 'of', token: KEYW_OF }
   - { name: 'out', token: KEYW_OUT }
+  - { name: 'part', token: KEYW_PART }
   - { name: 'readonly', token: KEYW_READONLY }
   - { name: 'set', token: KEYW_SET }
   - { name: 'struct', token: KEYW_STRUCT }

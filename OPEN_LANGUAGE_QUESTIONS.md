@@ -2073,6 +2073,11 @@ A member may itself be a namespace or an ordered overload family.
 A default import selects the default export. Preserve type-only access
 restrictions on a binding.
 
+In `import type from M`, the default binding is named `type`. In
+`import type from from M`, it is named `from`. Within braces,
+`{ type as T }` selects the name `type`, and `{ type C as T }` selects
+`C` with the modifier. These rules also apply to quoted requests.
+
 The dotted operand requests the module declared under exactly that name.
 It is independent of lexical variables. A quoted operand locates a
 provider. Slashes belong to paths. Two operands selecting the same

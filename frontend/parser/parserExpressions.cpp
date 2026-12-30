@@ -800,7 +800,7 @@ void Parser::ParseArgumentsNewExpression(ArenaVector<ir::Expression *> &argument
 
         ParseList(
             lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS,
-            [this, &arguments](bool &) {
+            [this, &arguments]() {
                 ir::Expression *argument =
                     Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD
                         ? ParseSpreadElement(ExpressionParseFlags::POTENTIALLY_IN_PATTERN)
@@ -812,7 +812,7 @@ void Parser::ParseArgumentsNewExpression(ArenaVector<ir::Expression *> &argument
                 arguments.push_back(argument);
                 return true;
             },
-            &endLoc, ParseListOptions::ALLOW_TRAILING_SEP);
+            &endLoc);
     }
 }
 

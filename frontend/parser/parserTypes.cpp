@@ -184,7 +184,7 @@ ir::TypeNode *Parser::ParseTupleType(TypeAnnotationParsingOptions *const options
     ArenaVector<ir::TypeNode *> tupleTypeList(Allocator()->Adapter());
     auto *const tupleType = AllocNode<ir::Tuple>(Allocator());
 
-    auto parseElem = [this, options, &tupleTypeList, &tupleType](bool &) {
+    auto parseElem = [this, options, &tupleTypeList, &tupleType]() {
         TypeAnnotationParsingOptions elemOptions = *options;
         elemOptions &= ~(TypeAnnotationParsingOptions::DISALLOW_UNION);
         auto *const currentTypeAnnotation = ParseTypeAnnotation(&elemOptions);
@@ -204,8 +204,7 @@ ir::TypeNode *Parser::ParseTupleType(TypeAnnotationParsingOptions *const options
     };
 
     lexer::SourcePosition endLoc;
-    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET, parseElem, &endLoc,
-              ParseListOptions::ALLOW_TRAILING_SEP);
+    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET, parseElem, &endLoc);
 
     ES2PANDA_ASSERT(tupleType != nullptr);
     tupleType->SetTypeAnnotationsList(std::move(tupleTypeList));

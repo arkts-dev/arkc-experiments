@@ -245,7 +245,7 @@ ArenaVector<ir::Expression *> Parser::ParseFunctionParams()
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
     bool seenOptional = false;
-    auto parseFunc = [this, &params, &seenOptional](bool &) {
+    auto parseFunc = [this, &params, &seenOptional]() {
         auto *parameter = ParseFunctionParameter();
         if (parameter == nullptr) {
             return false;
@@ -267,8 +267,7 @@ ArenaVector<ir::Expression *> Parser::ParseFunctionParams()
         return true;
     };
 
-    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, parseFunc, nullptr,
-              ParseListOptions::ALLOW_TRAILING_SEP);
+    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, parseFunc);
 
     return params;
 }
@@ -643,31 +642,17 @@ lexer::SourcePosition Parser::GetPositionForDiagnostic() const
     return Lexer()->GetToken().Start();
 }
 
-bool Parser::TryEatTypeKeyword()
+lexer::Token Parser::PeekToken(size_t distance)
 {
-    bool res = false;
-    auto posBeforeType = Lexer()->Save();
-    lexer::LexerPosition posAfterType = posBeforeType;
-    if (Lexer()->TryEatContextualKeyword(lexer::TokenType::KEYW_TYPE)) {
-        posAfterType = Lexer()->Save();
-        res = (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT ||
-               Lexer()->GetToken().Type() == lexer::TokenType::KEYW_DEFAULT ||
-               Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY ||
-               Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
-        if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_FROM) {
-            Lexer()->NextToken();
-            if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING) {
-                res = false;
-            }
-        }
+    const auto saved = Lexer()->Save();
+    const auto diagnostics = DiagnosticEngine().Save();
+    for (size_t i = 0; i < distance && Lexer()->GetToken().Type() != lexer::TokenType::EOS; ++i) {
+        Lexer()->NextToken();
     }
-
-    if (res) {
-        Lexer()->Rewind(posAfterType);
-    } else {
-        Lexer()->Rewind(posBeforeType);
-    }
-    return res;
+    auto next = Lexer()->GetToken();
+    Lexer()->Rewind(saved);
+    DiagnosticEngine().Rollback(diagnostics);
+    return next;
 }
 
 static void UpdateSourceEndIfNeeded(lexer::Lexer *lexer, lexer::SourcePosition *sourceEnd)
@@ -691,22 +676,14 @@ static bool CanRecoverMissingComma(lexer::Lexer *lexer)
            next == lexer::LEX_CHAR_COLON || next == lexer::LEX_CHAR_LEFT_SQUARE;
 }
 
-bool Parser::ParseList(lexer::TokenType termToken,
-                       const std::function<bool(bool &typeKeywordOnSpecifier)> &parseElement,
-                       lexer::SourcePosition *sourceEnd, ParseListOptions parseListOptions)
+bool Parser::ParseList(lexer::TokenType termToken, const std::function<bool()> &parseElement,
+                       lexer::SourcePosition *sourceEnd)
 {
     bool success = true;
-    bool allowTypeKeyword = (parseListOptions & ParseListOptions::ALLOW_TYPE_KEYWORD) != 0U;
-    auto sep = lexer::TokenType::PUNCTUATOR_COMMA;
-    bool typeKeywordOnSpecifier = false;
+    constexpr auto sep = lexer::TokenType::PUNCTUATOR_COMMA;
     while (Lexer()->GetToken().Type() != termToken && Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
-        // ErrorRecursionGuard is not feasible because we can break without consuming any tokens
-        if (allowTypeKeyword && TryEatTypeKeyword()) {
-            typeKeywordOnSpecifier = true;
-            continue;
-        }
         auto savedPos = lexer_->Save();
-        auto elemSuccess = parseElement(typeKeywordOnSpecifier);
+        auto elemSuccess = parseElement();
         // Keep a malformed numeric suffix such as GH in 0xABCDEFGH within one element.
         if (savedPos.GetToken().Type() == lexer::TokenType::LITERAL_NUMBER &&
             savedPos.GetToken().End().index == Lexer()->GetToken().Start().index && Lexer()->GetToken().IsLiteral()) {
@@ -714,11 +691,7 @@ bool Parser::ParseList(lexer::TokenType termToken,
             Lexer()->NextToken();
             success = false;
         }
-        bool hasSep = false;
-        if (Lexer()->GetToken().Type() == sep) {
-            Lexer()->NextToken();
-            hasSep = true;
-        }
+        bool const hasSep = Lexer()->TryEatTokenType(sep);
         if (!elemSuccess) {
             // list element is invalid
             success = false;
@@ -727,13 +700,7 @@ bool Parser::ParseList(lexer::TokenType termToken,
             }
             continue;
         }
-        if (termToken == Lexer()->GetToken().Type()) {
-            if (hasSep && (parseListOptions & ParseListOptions::ALLOW_TRAILING_SEP) == 0U) {
-                LogError(diagnostic::UNEXPECTED_TRAILING_COMMA);
-            }
-            break;
-        }
-        if (hasSep) {
+        if (hasSep || termToken == Lexer()->GetToken().Type()) {
             continue;
         }
         LogError(diagnostic::EXPECTED_ALTERNATIVE_TOKENS, {lexer::TokenToString(sep), lexer::TokenToString(termToken)});

@@ -32,11 +32,11 @@ import type dd from "./source"
 import {type default as ddd} from "./source"
 import {type default as type} from "./source";
 
-import type { type /* @@ first */M, N } from "./source"   // expect: CTE
-import type { O, type /* @@ second */P } from "./source"   // expect: CTE
-import type { type /* @@ third */Q, type /* @@ fourth */R } from "./source"   // expect: CTE
+import type { /* @@ first */type M, N } from "./source"   // expect: CTE
+import type { O, /* @@ second */type P } from "./source"   // expect: CTE
+import type { /* @@ third */type Q, /* @@ fourth */type R } from "./source"   // expect: CTE
 
-import type {type /* @@ fifth */default as DD} from "./source"
+import type {/* @@ fifth */type default as DD} from "./source"
 
 
 /* @@@ first Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */

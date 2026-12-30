@@ -86,12 +86,6 @@ enum class TypeAnnotationParsingOptions : uint32_t {
     HERITAGE_CLAUSE = 1U << 21U
 };
 
-enum class ParseListOptions : uint32_t {
-    NO_OPT = 0U,
-    ALLOW_TRAILING_SEP = 1U << 0U,
-    ALLOW_TYPE_KEYWORD = 1U << 1U,
-};
-
 // The trailing 'from' decides whether the names are local references or imports.
 struct ExportName final {
     ir::Identifier *name;
@@ -385,11 +379,10 @@ private:
         return classId_;
     }
 
-    bool TryEatTypeKeyword();
-    bool ParseList(lexer::TokenType termToken,
-                   const std::function<bool(bool &typeKeywordOnSpecifier)> &parseElement,
-                   lexer::SourcePosition *sourceEnd = nullptr,
-                   ParseListOptions parseListOptions = ParseListOptions::NO_OPT);
+    bool IsImportTypeModifier();
+    void ParseSpecifierModifier(ir::ImportKinds kind);
+    bool ParseList(lexer::TokenType termToken, const std::function<bool()> &parseElement,
+                   lexer::SourcePosition *sourceEnd = nullptr);
 
     RecursiveContext &RecursiveCtx()
     {
@@ -426,7 +419,7 @@ private:
     ir::TSTypeParameterDeclaration *ParseFunctionTypeParameters();
 
     static bool CheckClassElementInterfaceBody(ir::AstNode *property, ArenaVector<ir::AstNode *> &properties);
-    lexer::Token PeekToken();
+    lexer::Token PeekToken(size_t distance = 1);
     bool StartsNamedDeclaration(lexer::TokenType introducer);
     bool ConsumeReadonlyTypeModifier(TypeAnnotationParsingOptions options);
 
@@ -786,8 +779,5 @@ private:
 
 template <>
 struct enumbitops::IsAllowedType<ark::es2panda::parser::TypeAnnotationParsingOptions> final : std::true_type {};
-
-template <>
-struct enumbitops::IsAllowedType<ark::es2panda::parser::ParseListOptions> final : std::true_type {};
 
 #endif

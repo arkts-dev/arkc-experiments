@@ -13,11 +13,6 @@
  * limitations under the License.
  */
 
-import * as Pt from "mod" /* @@ label1 */assert /* @@ label2 */{ type: /* @@ label3 */"json" }
-
-
+import * as Pt from "mod" /* @@ label1 */assert /* gap */ { type: "json" }
 
 /* @@@ label1 Error Syntax error ESY0313: ArkTS does not support import assertions. */
-/* @@@ label1 Error Semantic error ESE0143: Cannot resolve name 'assert'. */
-/* @@@ label2 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@@ label3 Error Syntax error ESY0038: A label must precede a loop. */

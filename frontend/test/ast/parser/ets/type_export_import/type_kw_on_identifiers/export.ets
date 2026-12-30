@@ -21,9 +21,9 @@ export { type H, type I }
 export { J, K, type L }
 
 export {type a as default};
-export type { type /* @@ first */M, N }     // expect: CTE
-export type { O, type /* @@ second */P }     // expect: CTE
-export type { type /* @@ third */Q, type /* @@ fourth */R }     // expect: CTE
+export type { /* @@ first */type M, N }     // expect: CTE
+export type { O, /* @@ second */type P }     // expect: CTE
+export type { /* @@ third */type Q, /* @@ fourth */type R }     // expect: CTE
 
 class A {}
 class B {}

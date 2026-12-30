@@ -233,6 +233,13 @@ function main(): void {{
 ''')
             run(*consume, "--ast-verifier:phases=each")
             execute(app, lib, expected="init\n42 37 37 4")
+        for request in ("graphics.geometry", f'"{locator}"'):
+            entry.write_text(f'''module app
+import type from {request}
+function main() {{ console.log(type().x) }}
+''')
+            run(*consume, "--ast-verifier:phases=each")
+            execute(app, lib, expected="init\n37")
         if inputs:
             (root / inputs[0]).unlink()
 
@@ -245,6 +252,51 @@ function main(): void {{
     entry.write_text("module app\n" + exact + "\n")
     errors = run(*consume, error="ESE1024130")
     assert "graphics.geometry" in errors and "graphics.mismatch" in errors, errors
+
+
+# Here type and from can each be a declaration, a binding or syntax.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "library.ets", root / "entry.ets"
+    cfg, app, lib = root / "arktsconfig.json", root / "app.abc", root / "lib.abc"
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, source.name]}))
+    args = [compiler, "--extension=ets", "--thread=0"]
+    consume = [*args, f"--arktsconfig={cfg}", entry, f"--output={app}"]
+    source.write_text('''module from.source
+class type { x: int = 1 }
+class from { x: int = 2 }
+export { type, type from }
+export default class Entry { x: int = 3 }
+''')
+    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}")
+    for clause, binding, expected in [
+        ("type", "type", "3"),
+        ("type from", "from", "3"),
+        ("type from, { type }", "from", "3"),
+        ("{ type }", "type", "1"),
+        ("{ type as from }", "from", "1"),
+        ("{ type type as from }", "from", "1"),
+        ("{ type from as type }", "type", "2"),
+        ("type { type, from }", "from", "2"),
+    ]:
+        entry.write_text(f'''module app
+import {clause} from from.source
+function main() {{ console.log(new {binding}().x) }}
+''')
+        run(*consume, "--ast-verifier:phases=each")
+        execute(app, lib, expected=expected)
+
+    entry.write_text('''module app
+import { type } from from.source
+assert(new type().x)
+function assert(value: int) { console.log(value) }
+function main() {}
+''')
+    run(*consume)
+    execute(app, lib, expected="1")
+
+    entry.write_text('module app\nimport type { type type } from from.source\n')
+    run(*consume, error="ESY135857")
 
 
 # A locator may select a provider by mapping, a directory index or the
@@ -1189,7 +1241,7 @@ function main(): void { console.log(snapshot()(), state) }
     cfg.write_text(json.dumps({"extends": str(base_config), "files": [p.name for p in files]}))
     args = [compiler, "--extension=ets", f"--arktsconfig={cfg}", f"--output={abc}"]
     first.write_text(head + left)
-    second.write_text(head + right)
+    second.write_text('module app p\\u0061rt\n' + right)
     for a, b, order, expected in [
         (first, second, left + right, "first 7\nsecond 7\nroot 1\n7 7"),
         (second, first, right + left, "second 7\nfirst 7\nroot 2\n7 7")

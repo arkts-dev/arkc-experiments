@@ -52,7 +52,7 @@ ir::Statement *Parser::ParseEnumDeclaration()
     }
 
     ArenaVector<ir::AstNode *> members(Allocator()->Adapter());
-    auto const parseMember = [this, &members](bool &) {
+    auto const parseMember = [this, &members]() {
         auto const &token = Lexer()->GetToken();
         if (token.Type() == lexer::TokenType::PUNCTUATOR_COMMA ||
             token.Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
@@ -76,8 +76,7 @@ ir::Statement *Parser::ParseEnumDeclaration()
     // After a missing brace, keep a plausible first member or leave the next declaration to its owner.
     auto end = Lexer()->GetToken().Start();
     if (hasOpener || opening == TT::LITERAL_IDENT || opening == TT::PUNCTUATOR_RIGHT_BRACE) {
-        ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, parseMember, &end,
-                  ParseListOptions::ALLOW_TRAILING_SEP);
+        ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, parseMember, &end);
     }
     auto *decl = AllocNode<ir::TSEnumDeclaration>(
         Allocator(), key, std::move(members),
