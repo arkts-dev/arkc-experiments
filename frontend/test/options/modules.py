@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     run(*args)
     execute(app, expected="42")
     entry.write_bytes((prefix + "  console.log(missing)\n}").encode())
-    diagnostic = run(*args, error="Unresolved reference missing")
+    diagnostic = run(*args, error="ESE0143: Cannot resolve name 'missing'.")
     assert "[app.ets:5:15]" in diagnostic, diagnostic
 
 
@@ -265,11 +265,11 @@ function main(): void { console.log(render(), greet()); }
     entry.write_text('module app\nfunction f(): Object { return new Box<int>(1); }\n')
     run(*args, entry, "--output=" + str(app), error="Cannot find type 'Box'")
     entry.write_text('module app\nimport { Date as D } from "my.component";\n')
-    run(*args, "--simultaneous", "--output=" + str(app), error="Cannot find imported element 'Date'")
+    run(*args, "--simultaneous", "--output=" + str(app), error="ESE0356: Cannot find imported name 'Date'.")
     entry.write_text(original)
     original = second.read_text()
     second.write_text(original + "class Date {}\n")
-    run(*args, "--simultaneous", "--output=" + str(app), error="Class 'Date' is already defined")
+    run(*args, "--simultaneous", "--output=" + str(app), error="ESE0349: Class 'Date' is already declared.")
     second.write_text(original)
 
     # The same file can match both an include pattern and an explicit path.
@@ -313,7 +313,7 @@ function main(): void { console.log(render(), greet()); }
     run(*incremental_args)
     execute(incremental / "app.abc", incremental / "my/component.abc")
     third.unlink()
-    run(*incremental_args, error="Unresolved reference answer")
+    run(*incremental_args, error="ESE0143: Cannot resolve name 'answer'.")
     first.write_text(original)
     del project["include"], project["exclude"]
     project["files"] = ["entry.ets", *reversed(members)]
@@ -348,9 +348,9 @@ function main(): void { console.log(render(), greet()); }
         second.write_text(body + statement)
         run(*args, first, error="ESE1351145")
     second.write_text(body.replace("my.component", "other"))
-    run(*args, first, error="Unresolved reference second")
+    run(*args, first, error="ESE0143: Cannot resolve name 'second'.")
     second.write_text(body.replace("module my.component", ""))
-    run(*args, first, error="Unresolved reference second")
+    run(*args, first, error="ESE0143: Cannot resolve name 'second'.")
     second.write_text(body.replace("module my.component", 'module my.component; import {render} from "../ui/view";'))
     run(*args, first, error="itself")
     second.write_text(body)
@@ -437,7 +437,7 @@ function main(): void { console.log(render(), greet()); }
     entry.write_text('module app\nimport * as Api from "./index";\nconsole.log(Api.read());')
     run(*args)
     entry.write_text(entry.read_text().replace("Api.read()", "read()"))
-    run(*args, error="Unresolved reference read")
+    run(*args, error="ESE0143: Cannot resolve name 'read'.")
     entry.write_text('module app\nimport {read} from "./index";\nconsole.log(read());')
     run(*args)
     # Export contracts apply even when a client never requests the body.
@@ -602,7 +602,7 @@ console.log(receiver.greet());
     # A cached declaration cannot supply a module absent from the ABC.
     (cached / "absent.etscache").write_text("export class Missing {}")
     entry.write_text('module app\nimport {Missing} from "@test/lib/absent";')
-    run(*args, error="Unresolved module name for path: '@test/lib/absent'")
+    run(*args, error="F0014: Cannot determine a module name for '@test/lib/absent'.")
 
     # Resolve each group in the producer's scope. Neither the client's
     # homonym nor the order of the calls can affect the selected prototypes.
@@ -854,7 +854,7 @@ export function answer(): int {{ return {alias}() }}
     project["files"] = [client.name]
     config.write_text(json.dumps(project))
     client.write_text('module app\nimport {answer} from "numbers/missing"')
-    run(*args, client, f"--output={app}", error="Unresolved module name for path: 'numbers/missing'")
+    run(*args, client, f"--output={app}", error="F0014: Cannot determine a module name for 'numbers/missing'.")
 
     project["compilerOptions"]["dependencies"]["numbers"]["declarations"] = str(index)
     config.write_text(json.dumps(project))
@@ -995,7 +995,7 @@ with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:
     base = root / "base.json"
     base.write_text(json.dumps({"extends": "./arktsconfig.json"}))
     config.write_text(json.dumps({"extends": "base.json"}))
-    run(*args, error="EAC0002: Cycle in the 'extends' chain.")
+    run(*args, error="EAC0002: The configuration files form a cycle through 'extends'.")
     for key, value in (("files", [None]), ("include", [42]), ("exclude", [""]), ("compilerOptions", False)):
         config.write_text(json.dumps({key: value}))
         run(*args, error=f"EAC0010: Invalid type for '{key}'.")
@@ -1004,7 +1004,7 @@ with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:
         config.write_text(json.dumps({"compilerOptions": {key: value}}))
         run(*args, error=f"EAC0010: Invalid type for '{key}'.")
     config.write_text(json.dumps({"compilerOptions": {"dependencies": {"lib": {}}}}))
-    run(*args, error="EAC0004: Invalid value for 'path' at key 'lib'.")
+    run(*args, error="EAC0004: Invalid entry in 'path' at key 'lib'.")
 
     # Patterns are relative to the config that declares them. Only ** crosses directories.
     for path, name in (("src/a", "direct"), ("src/deep/b", "nested"), ("lib/test/c", "excluded"),
@@ -1503,10 +1503,16 @@ export class Pair {
         fields = [line for line in listing.read_text().splitlines() if " value <" in line]
         assert sorted(line.split()[0] for line in fields) == types, fields
 
-    # The override writes the inherited slot. Its owner supplies the field type.
+    # The declaration embedded in the binary must preserve the public field.
+    entry.write_text('module app\nimport { Pair } from "library";\n'
+                     'class Child extends Pair { override count: int = 2; }')
+    run(*args, f"--arktsconfig={config}", entry, f"--output={app}",
+        error="ESE1357366: Cannot redeclare public field 'count' inherited from 'Pair'.")
+
+    # A constructor may assign the inherited slot without redeclaring it.
     entry.write_text("""module app
 import { Pair } from "library";
-class Child extends Pair { override count: int = 2; }
+class Child extends Pair { constructor() { super(); this.count = 2; } }
 const child = new Child();
 console.log(child.count);
 child.count = 3;
