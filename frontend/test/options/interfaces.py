@@ -124,6 +124,29 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"
+    (root / "helper.ets").write_text("module helper\nexport function secret(): int { return 42 }\nexport class Token {}")
+    args = configure(["api.ets", "helper.ets"])
+
+    def publish(imports, implementation):
+        (root / "api.ets").write_text(f"""module api
+{imports}
+export class Stamp {{ secret: int = 0 }}
+export function id<Token>(value: Token): Token {{ return value }}
+export function local(secret: int): int {{ return secret }}
+export function result(): int {{ return {implementation} }}
+""")
+        run(*args, "api.ets", "--declarations-only", "--declaration-output=api.etsd")
+        return (root / "api.etsd").read_bytes()
+
+    # A member, parameter or type parameter with the same spelling as an
+    # implementation import does not introduce a dependency on that import.
+    before = publish("", "42")
+    assert publish("import { secret, Token } from helper", "secret()") == before
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
     (root / "types.d.ets").write_text("module types\nexport type Count = int\nexport type Weight = double")
     run(*configure(["types.d.ets"]), "--declarations-only", "--declaration-output=types.etsd")
     (root / "app.ets").write_text("""module app

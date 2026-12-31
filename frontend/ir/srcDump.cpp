@@ -429,6 +429,16 @@ static const ImportDeclaration *ModuleImport(const Identifier *id)
 void Declgen::Reference(SrcDumper *dumper, const Identifier *use)
 {
     auto *parent = use->Parent();
+    // Only lexical uses can require a local declaration or import. The
+    // imported side of a re-export belongs to the provider's scope.
+    auto role = use->Role();
+    if (role == IdentifierRole::BINDING || role == IdentifierRole::SELECTOR ||
+        (role == IdentifierRole::IMPORT_EXPORT && (parent == nullptr || !parent->IsExportSpecifier()))) {
+        return;
+    }
+    if (auto *binding = use->Variable(); binding != nullptr && binding->HasFlag(varbinder::VariableFlags::TYPE_PARAMETER)) {
+        return;
+    }
     if (parent != nullptr && parent->IsTypeReference()) {
         auto *type = parent->AsTypeReference();
         if (type->BaseName() != use) {
