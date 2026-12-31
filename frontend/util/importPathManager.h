@@ -258,6 +258,8 @@ public:
     void SetupGlobalProgram();
 
     [[nodiscard]] bool LoadStandardLibrary();
+    void ReleaseDeclarationIndexes();
+    void CloseAbcFiles();
 
     const ArenaVector<parser::Program *> &Prelude() const
     {

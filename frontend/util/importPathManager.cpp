@@ -978,6 +978,22 @@ struct ImportPathManager::AbcFile {
 
 ImportPathManager::~ImportPathManager() = default;
 
+void ImportPathManager::ReleaseDeclarationIndexes()
+{
+    // Programs own the selected declarations. Keep the executable snapshot for
+    // plugins that check physical method signatures after type checking.
+    for (auto &[path, abc] : abcFiles_) {
+        abc->index = nullptr;
+        decltype(abc->buffer) {}.swap(abc->buffer);
+        decltype(abc->modules) {}.swap(abc->modules);
+    }
+}
+
+void ImportPathManager::CloseAbcFiles()
+{
+    abcFiles_.clear();
+}
+
 const panda_file::File *ImportPathManager::GetAbcFile(const ImportInfo &info) const
 {
     if (!info.ReferencesABC()) {

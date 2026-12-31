@@ -56,7 +56,6 @@
 #include <set>
 #include <string>
 #include <unordered_map>
-#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -127,15 +126,16 @@ public:
     inline const std::string &AddDependence(std::string const &str)
     {
         std::lock_guard lock(mutex_);
-        // Code generation borrows these names until emission finishes.
-        // Inserts and rehashing preserve references to the stored strings.
-        return *reachable_.insert(str).first;
+        // A name first discovered in this pass is eligible in the next one.
+        // Keep the first pass and the borrowed spelling stable on reinsertion.
+        return reachable_.try_emplace(str, pass_ + 1U).first->first;
     }
 
     bool IsNotRequired(std::string const &str, bool isExternal = true)
     {
         if (isExternal) {
-            return toEmit_.find(str) == toEmit_.end();
+            auto it = reachable_.find(str);
+            return it == reachable_.end() || it->second != pass_;
         }
         if (RUNTIME_EMIT_IGNORELIST.find(str) != RUNTIME_EMIT_IGNORELIST.end()) {
             return true;
@@ -144,33 +144,24 @@ public:
         return false;
     }
 
-    void ProcessToEmitExternal()
+    void BeginExternalPass()
     {
-        toEmit_ = reachable_;
+        ++pass_;
     }
 
-    void ProceedToEmitExternalDelta()
+    void ReleaseFieldNames()
     {
-        if (reachable_.size() == toEmit_.size()) {
-            toEmit_.clear();
-            return;
+        // Encoded instructions own their names. GenClassField still needs the keys.
+        for (auto &[field, name] : fields) {
+            std::string {}.swap(name);
         }
-
-        std::unordered_set<std::string> diff;
-
-        for (auto &e : reachable_) {
-            if (toEmit_.find(e) == toEmit_.end()) {
-                diff.insert(e);
-            }
-        }
-        std::swap(toEmit_, diff);
     }
     ~EmitterDependencies() = default;
 
 private:
     std::mutex mutex_;
-    std::unordered_set<std::string> reachable_ {};
-    std::unordered_set<std::string> toEmit_ {};
+    size_t pass_ {};
+    std::unordered_map<std::string, size_t> reachable_;
 };
 
 }  // namespace detail
@@ -430,6 +421,8 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
 {
     auto *main = Context()->parserProgram;
     auto *dependencies = DependenciesForProgram(owner);
+    instructionIds_ = {};
+    dependencies->ReleaseFieldNames();
     const bool incremental = owner != main;
     Program()->lang = EXTENSION;
     const auto traverseRecords = [&](bool traverseExternals) {
@@ -477,11 +470,11 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
             dependencies->AddDependence(std::string(Signatures::BUILTIN_STRING_BUILDER_APPEND_BUILTIN_STRING));
         }
     }
-    dependencies->ProcessToEmitExternal();
-    // compile external dependencies
-    traverseRecords(true);                        // initial pass, which contributes to the difference
-    dependencies->ProceedToEmitExternalDelta();  // compute the difference
-    traverseRecords(true);                        // re-run the pass
+    // The second pass emits only dependencies introduced by the first.
+    dependencies->BeginExternalPass();
+    traverseRecords(true);
+    dependencies->BeginExternalPass();
+    traverseRecords(true);
 }
 
 void Emitter::EmitRecords()

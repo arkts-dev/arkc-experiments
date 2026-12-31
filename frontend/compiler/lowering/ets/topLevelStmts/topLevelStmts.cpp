@@ -50,6 +50,7 @@ bool TopLevelStatements::Perform()
     {
         ES2PANDA_PERF_SCOPE("@phases/TopLevelStatements/ParseSources");
         ctx->parser->ParseSources();
+        ctx->parser->GetImportPathManager()->ReleaseDeclarationIndexes();
     }
     ES2PANDA_PERF_SCOPE("@phases/TopLevelStatements/PrepareDeclarations");
     auto lower = [ctx](parser::Program *program) {
