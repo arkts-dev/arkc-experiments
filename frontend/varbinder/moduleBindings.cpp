@@ -45,6 +45,7 @@
 #include "varbinder/earlyTypeLookup.h"
 
 #include <algorithm>
+#include <iterator>
 #include <map>
 #include <set>
 #include <unordered_map>
@@ -748,7 +749,7 @@ GlobalScope *Binder::BuildPrelude()
         if (program->ModuleName() != "arkruntime" && program->Declarations() != nullptr) {
             auto *globals = GetContext()->GetChecker()->GetGlobalTypesHolder();
             ExportLookup lookup(this);
-            lookup.VisitNames(program, [&](auto name) {
+            lookup.VisitNames(program, [&](auto name, auto *, size_t) {
                 std::string full(program->ModuleName());
                 full += '.';
                 full += name.Utf8();
@@ -971,42 +972,45 @@ Variable *Binder::FindNamedExport(parser::Program *program, util::StringView nam
     return ExportLookup(this).FindPublic(program, name);
 }
 
-// A spelling can be reachable through several paths. Walking the graph does
-// not need to resolve the binding behind each one.
+// Follow wildcard edges in source order, breadth first, just as Find does.
+// The first direct declaration of a name gives its shortest route. An alias
+// can forward again or rename the request, so it still needs ordinary lookup.
 template <class Visit>
 void Binder::ExportLookup::VisitNames(parser::Program *target, Visit visit)
 {
-    std::vector<parser::Program *> pending {target};
+    std::vector<std::pair<parser::Program *, size_t>> pending {{target, 0}};
     std::unordered_set<parser::Program *> visited;
-    while (!pending.empty()) {
-        auto *program = pending.back();
-        pending.pop_back();
+    for (size_t i = 0; i < pending.size(); ++i) {
+        auto *program = pending[i].first;
+        size_t first = pending[i].second;
         if (program == nullptr || !visited.insert(program).second) {
             continue;
         }
         if (program->Is<util::ModuleKind::METADATA_DECL>()) {
-            ForEachExportedType(program, [&](auto name, auto *) { visit(name); });
+            ForEachExportedType(program, [&](auto name, auto *) { visit(name, program, first); });
             auto *global = program->GlobalClassScope();
             for (auto *scope : {global->StaticFieldScope(), global->StaticMethodScope()}) {
                 for (auto const &[name, variable] : scope->Bindings()) {
                     if (ir::IsExported(variable->Declaration()->Node())) {
-                        visit(name);
+                        visit(name, program, first);
                     }
                 }
             }
         } else {
             for (auto name : program->Exports().named.direct) {
-                visit(name);
+                visit(name, program, first);
             }
         }
         for (auto const &[name, alias] : program->Exports().aliases) {
             if (name != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
-                visit(name);
+                visit(name, program, first);
             }
         }
         if (!program->Exports().wildcards.empty()) {
             const auto &targets = GetWildcards(program).targets;
-            pending.insert(pending.end(), targets.begin(), targets.end());
+            for (size_t edge = 0; edge < targets.size(); ++edge) {
+                pending.emplace_back(targets[edge], program == target ? edge : first);
+            }
         }
     }
 }
@@ -1015,15 +1019,16 @@ std::map<util::StringView, Variable *> Binder::GetNamedExports(parser::Program *
 {
     ExportLookup lookup(this);
     ExportBindings names;
-    lookup.VisitNames(target, [&](auto name) { names.try_emplace(name); });
-    for (auto it = names.begin(); it != names.end();) {
-        auto *variable = lookup.FindPublic(target, it->first);
-        if (variable == nullptr) {
-            it = names.erase(it);
-        } else {
-            it->second = variable;
-            ++it;
+    lookup.VisitNames(target, [&](auto name, auto *provider, size_t) {
+        auto [it, inserted] = names.try_emplace(name, nullptr);
+        if (!inserted) {
+            return;
         }
+        auto *start = provider->Exports().aliases.count(name) == 0 ? provider : target;
+        it->second = lookup.FindPublic(start, name);
+    });
+    for (auto it = names.begin(); it != names.end();) {
+        it = it->second != nullptr ? std::next(it) : names.erase(it);
     }
     return names;
 }
@@ -1034,20 +1039,18 @@ std::vector<std::vector<util::StringView>> Binder::WildcardExports(parser::Progr
 {
     const auto &exports = program->Exports();
     ExportLookup lookup(this);
-    std::set<util::StringView> names;
-    lookup.VisitNames(program, [&](auto name) { names.insert(name); });
-    for (auto name : exports.named.direct) {
-        names.erase(name);
-    }
-    for (const auto &[name, alias] : exports.aliases) {
-        names.erase(name);
-    }
+    std::unordered_set<util::StringView> names;
     std::vector<std::vector<util::StringView>> result(exports.wildcards.size());
-    for (auto name : names) {
-        size_t edge = 0;
-        if (lookup.Find(program, name, &edge).first != nullptr) {
+    lookup.VisitNames(program, [&](auto name, auto *provider, size_t edge) {
+        if (!names.insert(name).second || provider == program) {
+            return;
+        }
+        if (provider->Exports().aliases.count(name) == 0 || lookup.Find(program, name, &edge).first != nullptr) {
             result[edge].push_back(name);
         }
+    });
+    for (auto &group : result) {
+        std::sort(group.begin(), group.end());
     }
     return result;
 }
@@ -1206,7 +1209,7 @@ void Binder::ValidateExports()
     for (auto *edge : wildcards) {
         auto *source = GetExternalProgram(edge);
         std::set<util::StringView> collisions;
-        lookup.VisitNames(source, [&](auto name) {
+        lookup.VisitNames(source, [&](auto name, auto *, size_t) {
             auto [it, inserted] = first.try_emplace(name, source);
             if (!inserted && it->second != source && exports.aliases.count(name) == 0) {
                 collisions.insert(name);
