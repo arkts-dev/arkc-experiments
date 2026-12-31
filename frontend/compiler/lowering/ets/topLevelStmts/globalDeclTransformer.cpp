@@ -17,6 +17,7 @@
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
@@ -37,9 +38,9 @@
 
 namespace ark::es2panda::compiler {
 
-GlobalDeclTransformer::Result GlobalDeclTransformer::Transform()
+GlobalDeclTransformer::Result GlobalDeclTransformer::Transform(ir::Module *unit)
 {
-    auto &body = currentModule_->StatementsForUpdates();
+    auto &body = unit->StatementsForUpdates();
     size_t kept = 0;
     for (auto *stmt : body) {
         switch (stmt->Type()) {
@@ -145,7 +146,7 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
         field->SetIsTopLevelLexicalDecl();
         if (declarator->Init() != nullptr) {
             field->SetIsImmediateInit();
-        } else if ((modifiers & ir::ModifierFlags::CONST) != 0 && !currentModule_->IsNamespace()) {
+        } else if ((modifiers & ir::ModifierFlags::CONST) != 0 && owner_->IsGlobal()) {
             field->SetNeedInitInStaticBlock();
         }
         field->SetRange(declarator->Range());
@@ -164,7 +165,7 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
 void GlobalDeclTransformer::VisitClassStaticBlock(ir::ClassStaticBlock *classStaticBlock)
 {
     ES2PANDA_ASSERT(classStaticBlock->Function()->IsStaticBlock());
-    if (currentModule_->IsNamespace() && blocks_.size() == 1) {
+    if (owner_->IsNamespaceTransformed() && blocks_.size() == 1) {
         parser_->LogError(diagnostic::MULTIPLE_STATIC_BLOCKS, {}, classStaticBlock->Start());
     }
     blocks_.emplace_back(classStaticBlock);

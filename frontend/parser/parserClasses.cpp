@@ -26,7 +26,6 @@
 #include "ir/base/spreadElement.h"
 #include "ir/brokenTypeNode.h"
 #include "ir/ets/functionType.h"
-#include "ir/ets/module.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/reExportDeclaration.h"

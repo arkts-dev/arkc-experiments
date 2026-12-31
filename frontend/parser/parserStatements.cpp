@@ -14,12 +14,10 @@
  */
 
 #include "generated/diagnostic.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"

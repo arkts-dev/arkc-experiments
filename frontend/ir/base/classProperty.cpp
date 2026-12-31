@@ -138,7 +138,8 @@ void ClassProperty::DumpModifiers(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(key_);
     if (Parent() != nullptr) {
-        if (compiler::HasGlobalClassParent(this)) {
+        if (compiler::HasGlobalClassParent(this) || (dumper->IsDeclgen() && Parent()->IsClassDefinition() &&
+                                                     Parent()->AsClassDefinition()->IsNamespaceTransformed())) {
             if (ir::IsExported(this)) {
                 dumper->Add("export ");
             }
@@ -168,34 +169,6 @@ void ClassProperty::DumpModifiers(ir::SrcDumper *dumper) const
     if (HasAnyModifier(ir::ModifierFlags::READONLY)) {
         dumper->Add("readonly ");
     }
-}
-
-bool ClassProperty::DumpNamespaceForDeclGen(ir::SrcDumper *dumper) const
-{
-    if (!dumper->IsDeclgen()) {
-        return false;
-    }
-
-    if (Parent() == nullptr) {
-        return false;
-    }
-
-    bool isNamespaceTransformed =
-        Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsNamespaceTransformed();
-    if (isNamespaceTransformed) {
-        dumper->Add("let ");
-        return true;
-    }
-    return false;
-}
-
-void ClassProperty::DumpPrefix(ir::SrcDumper *dumper) const
-{
-    DumpAnnotations(dumper);
-    if (DumpNamespaceForDeclGen(dumper)) {
-        return;
-    }
-    DumpModifiers(dumper);
 }
 
 void ClassProperty::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
@@ -268,7 +241,8 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
 void ClassProperty::ForceDump(ir::SrcDumper *dumper) const
 {
 
-    DumpPrefix(dumper);
+    DumpAnnotations(dumper);
+    DumpModifiers(dumper);
 
     if (Key() != nullptr) {
         Key()->Dump(dumper);

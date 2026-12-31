@@ -827,7 +827,20 @@ void Binder::BindImports(GlobalScope *prelude)
         }
         lookup.InstallImports(TopScope(), program);
     };
-    Program()->GetExternalDecls()->Visit(bind);
+    // A source import can load an alias immediately. Its right hand side
+    // needs the provider's prelude and deferred imports, even when the
+    // source was queued before the provider in a simultaneous build.
+    auto *externals = Program()->GetExternalDecls();
+    for (auto *program : externals->Get<util::ModuleKind::CACHE_DECL>()) {
+        if (program->Declarations() != nullptr) {
+            bind(program);
+        }
+    }
+    externals->Visit([&bind](auto *program) {
+        if (program->Declarations() == nullptr) {
+            bind(program);
+        }
+    });
     bind(Program());
 }
 

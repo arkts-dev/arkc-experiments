@@ -136,7 +136,7 @@ void GlobalClassHandler::SetupGlobalClass()
 ir::ClassDefinition *GlobalClassHandler::LowerDeclarationUnit(ir::Module *unit, ir::ClassDefinition *owner)
 {
     ImportExportDecls(context_).HandleDeclarationUnit(unit, owner);
-    auto parts = GlobalDeclTransformer(allocator_, unit, context_->parser).Transform();
+    auto parts = GlobalDeclTransformer(allocator_, owner, context_->parser).Transform(unit);
     if (owner->IsGlobal() && parts.members.empty()) {
         return nullptr;
     }
@@ -168,7 +168,7 @@ ir::ClassDefinition *GlobalClassHandler::LowerDeclarationUnit(ir::Module *unit, 
 void GlobalClassHandler::LowerMembers(ir::Module *module, ir::ClassDeclaration *decl)
 {
     auto *classDef = decl->Definition();
-    auto parts = GlobalDeclTransformer(allocator_, module, context_->parser).Transform();
+    auto parts = GlobalDeclTransformer(allocator_, classDef, context_->parser).Transform(module);
     for (auto *statement : module->Statements()) {
         if (statement->IsClassDeclaration()) {
             AddStaticBlock(statement->AsClassDeclaration()->Definition());

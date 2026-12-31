@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "generated/signatures.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"

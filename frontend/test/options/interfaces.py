@@ -123,6 +123,57 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
+    cfg = root / "config.json"
+    (root / "types.d.ets").write_text("module types\nexport type Count = int\nexport type Weight = double")
+    run(*configure(["types.d.ets"]), "--declarations-only", "--declaration-output=types.etsd")
+    (root / "app.ets").write_text("""module app
+import { Count, Weight } from types
+function value(n: Count, amount: Weight): Count { return n }
+function main(): void { console.log(value(42, 0.5)) }
+""")
+    # In a batch the consumer is queued before the aliases' own module.
+    for mode in ("app.ets", "--simultaneous"):
+        run(*configure(["app.ets"], {"types": "types.etsd"}), mode, "--output=app.abc")
+        execute()
+
+    # Narrowing a generic value can emit a cast to the runtime Null
+    # record without a single mention of its class in source.
+    (root / "app.ets").write_text("""module app
+function requireValue<T>(value: T, message?: string): void {
+    if (value != undefined) return
+    throw new Error(message ?? `missing '${value}'`)
+}
+function main(): void { requireValue(42); console.log(42) }
+""")
+    run(*configure(["app.ets"]), "app.ets", "--opt-level=1", "--output=app.abc")
+    execute()
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg, plain = root / "config.json", root / "lib.d.ets"
+    (root / "lib.ets").write_text("""module lib
+export namespace Defaults {
+    export const answer: int = 41
+    export let offset: int = 0
+}
+""")
+    run(*configure(["lib.ets"]), "lib.ets", "--output=lib.abc", "--generate-decl:enabled",
+        f"--generate-decl:path={plain}", "--declaration-output=lib.etsd")
+    assert "export const answer: int;" in plain.read_text()
+    assert "export let offset: int;" in plain.read_text()
+    for files, deps in [(["lib.ets"], {}), (["lib.d.ets"], {}), ([], {"lib": "lib.etsd"})]:
+        args = [*configure(["app.ets", *files], deps), "app.ets", "--output=app.abc"]
+        header = "module app\nimport { Defaults } from lib\nfunction main(): void "
+        (root / "app.ets").write_text(header + "{ Defaults.offset = 1; console.log(Defaults.answer + Defaults.offset) }")
+        run(*args)
+        execute("lib.abc")
+        (root / "app.ets").write_text(header + "{ Defaults.answer = 10 }")
+        run(*args, error="ESE4001")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
     cfg, index = root / "config.json", root / "pair.etsd"
     for name in ("left", "right"):
         (root / f"{name}.d.ets").write_text(f"module {name}\nexport function read(): int")

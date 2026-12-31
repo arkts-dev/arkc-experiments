@@ -726,8 +726,20 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const pa
     if (classDef->IsModule() && owner->Declarations() != nullptr && classDef->Scope() != nullptr) {
         // Loaded declaration units share a scope, but each has its own syntax tree.
         auto *scope = classDef->Scope()->AsClassScope();
-        for (auto const &[_, field] : scope->StaticFieldScope()->Bindings()) {
-            GenClassField(dependencies, field->Declaration()->Node()->AsClassProperty(), classRecord, external);
+        std::vector<const ir::ClassProperty *> fields;
+        for (auto const &[_, binding] : scope->StaticFieldScope()->Bindings()) {
+            auto *field = binding->Declaration()->Node()->AsClassProperty();
+            if (dependencies->fields.count(field) != 0) {
+                fields.push_back(field);
+            }
+        }
+        // The scope's insertion order reflects client demand. Keep field
+        // references in the same order as in the producer's declaration.
+        std::sort(fields.begin(), fields.end(), [](auto *left, auto *right) {
+            return left->Start().index < right->Start().index;
+        });
+        for (auto *field : fields) {
+            GenClassField(dependencies, field, classRecord, external);
         }
         for (auto const &[_, method] : scope->StaticMethodScope()->Bindings()) {
             auto *node = method->Declaration()->Node();

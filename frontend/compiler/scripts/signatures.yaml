@@ -81,8 +81,6 @@ defines:
     ref: UNDEFINED_ASSEMBLY_TYPE
   - name: 'novalue'
     ref: NOVALUE_ASSEMBLY_TYPE
-  - name: 'std.core.Null'
-    ref: NULL_ASSEMBLY_TYPE
   - name: 'Awaited'
     ref: AWAITED_TYPE_NAME
   - name: 'ReturnType'
@@ -183,6 +181,9 @@ primitives:
     ref: PRIMITIVE_VOID
 
 builtins:
+  - name: 'Null'
+    package: PKG_STD_CORE
+    ref: NULL_ASSEMBLY_TYPE
   - name: never
     package: PKG_STD_CORE
     ref: BUILTIN_NEVER

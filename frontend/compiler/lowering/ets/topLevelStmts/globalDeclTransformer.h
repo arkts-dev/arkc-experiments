@@ -23,8 +23,8 @@ namespace ark::es2panda::compiler {
 
 class GlobalDeclTransformer final {
 public:
-    explicit GlobalDeclTransformer(ArenaAllocator *allocator, ir::Module *module, parser::Parser *parser)
-        : allocator_(allocator), currentModule_(module), parser_(parser)
+    explicit GlobalDeclTransformer(ArenaAllocator *allocator, const ir::ClassDefinition *owner, parser::Parser *parser)
+        : allocator_(allocator), owner_(owner), parser_(parser)
     {
     }
 
@@ -39,7 +39,7 @@ public:
         ArenaVector<ir::Module *> namespaces;
     };
 
-    Result Transform();
+    Result Transform(ir::Module *unit);
 
 private:
     void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl);
@@ -51,7 +51,7 @@ private:
     void ProcessDestructuringDeclarator(ir::VariableDeclarator *destructDecl, ir::VariableDeclaration *varDecl);
 
     ArenaAllocator *const allocator_;
-    ir::Module *const currentModule_;
+    const ir::ClassDefinition *const owner_;
     parser::Parser *const parser_;
     Result result_ {allocator_};
     ArenaVector<ir::ClassStaticBlock *> blocks_ {allocator_->Adapter()};

@@ -52,12 +52,17 @@ static auto WriteReExports(flatbuffers::FlatBufferBuilder &builder, parser::Prog
             if (origin.module == program->ModuleName()) {
                 continue;
             }
-            auto key = builder.CreateString(name.Utf8());
+            // A library can forward the same overload group through many
+            // modules. Share the spelling and exact signature bytes.
+            auto key = builder.CreateSharedString(name.Utf8());
             auto provider = builder.CreateSharedString(origin.module);
-            auto local = builder.CreateString(origin.local);
-            auto signatures = checker::PublishedSignatures(checker, binding);
-            auto keys = signatures.empty() ? 0 : builder.CreateVectorOfStrings(signatures);
-            entries.push_back(Metadata::CreateReExport(builder, key, provider, local, origin.kind, keys));
+            auto local = builder.CreateSharedString(origin.local);
+            std::vector<flatbuffers::Offset<flatbuffers::String>> signatures;
+            for (const auto &signature : checker::PublishedSignatures(checker, binding)) {
+                signatures.push_back(builder.CreateSharedString(signature));
+            }
+            auto group = signatures.empty() ? 0 : builder.CreateVector(signatures);
+            entries.push_back(Metadata::CreateReExport(builder, key, provider, local, origin.kind, group));
         }
     }
     return entries.empty() ? 0 : builder.CreateVector(entries);
@@ -70,12 +75,12 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
     flatbuffers::FlatBufferBuilder builder;
     std::vector<flatbuffers::Offset<Metadata::Module>> modules;
     for (const auto &[name, declaration] : declarations) {
-        auto key = builder.CreateString(name);
+        auto key = builder.CreateSharedString(name);
         auto entries = WriteReExports(builder, declaration.program);
         std::vector<flatbuffers::Offset<Metadata::Member>> members;
         members.reserve(declaration.members.size());
         for (const auto &member : declaration.members) {
-            auto spelling = builder.CreateString(member.name);
+            auto spelling = builder.CreateSharedString(member.name);
             members.push_back(Metadata::CreateMember(builder, spelling, member.start, member.end, member.exported,
                                                      member.record));
         }
