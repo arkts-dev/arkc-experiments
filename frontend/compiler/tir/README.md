@@ -31,8 +31,10 @@ matter when changing the pipeline.
   Reading the current slot type cannot recover a previous use-site type.
 * Use `GetIf<T>()` when an operation is optional, `Is<T>()` for a predicate and
   `As<T>()` after establishing the kind. Use `Visit` with a case per operation in
-  whole-value passes. The variant already supplies a discriminant. Adding an
-  operation should force a decision in lowering, verification and emission.
+  whole-value passes. The variant holds only the operation tag. The concrete
+  allocation stores the corresponding payload immediately after the common
+  header. Adding an operation should force a decision in lowering, verification
+  and emission.
 
 ### Execution and control flow
 

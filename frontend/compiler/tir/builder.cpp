@@ -22,15 +22,37 @@
 #include "compiler/tir/value.h"
 #include "varbinder/variable.h"
 
+#include <type_traits>
 #include <utility>
 
 namespace ark::es2panda::tir {
 
 template <class Op>
+static checker::Type const *ResultType(Op const &op)
+{
+    auto storage = [](varbinder::LocalVariable const *slot) { return slot == nullptr ? nullptr : slot->TsType(); };
+    if constexpr (std::is_same_v<Op, LocalRead>) {
+        return op.refinement != nullptr ? op.refinement : storage(op.variable);
+    } else if constexpr (std::is_same_v<Op, Field>) {
+        return op.type != nullptr ? op.type : storage(op.variable);
+    } else if constexpr (std::is_same_v<Op, LocalWrite>) {
+        return storage(op.variable);
+    } else if constexpr (std::is_same_v<Op, Sequence>) {
+        return op.result == nullptr ? nullptr : op.result->Type();
+    } else if constexpr (std::is_same_v<Op, Call>) {
+        return op.site.assignmentType != nullptr ? op.site.assignmentType : op.site.result;
+    } else {
+        return op.type;
+    }
+}
+
+template <class Op>
 Value const *ValueBuilder::Make(Op &&operation) const
 {
     ES2PANDA_ASSERT(origin_ != nullptr);
-    auto *value = ctx_->Allocator()->New<Value>(Value::Key {}, origin_, std::forward<Op>(operation));
+    using Storage = Value::Storage<std::decay_t<Op>>;
+    auto *value = ctx_->Allocator()->New<Storage>(origin_, ResultType(operation), std::forward<Op>(operation));
+    ctx_->allocatedValues.Add(1, sizeof(Storage), sizeof(Storage));
     ctx_->GetChecker()->Types().CheckType(value->Type());
     return value;
 }

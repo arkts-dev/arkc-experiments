@@ -85,6 +85,7 @@ public:
     }
 
     static size_t AllocatedSize();
+    static size_t CommittedSize();
     static size_t FreedSize();
 
     class Scope final {
@@ -211,6 +212,11 @@ private:
         size_t AllocatedSize() const
         {
             return current_ - ToUintPtr(buffer_);
+        }
+
+        size_t CommittedSize() const
+        {
+            return currentCommitted_ - ToUintPtr(buffer_);
         }
 
         size_t FreedSize() const

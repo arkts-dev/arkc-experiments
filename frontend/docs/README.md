@@ -2,6 +2,7 @@
 
 - `docs/frontend-onboarding.md`: frontend onboarding, workflow, rules, and test strategy.
 - `docs/cheatsheet.md`: practical compile/run/disasm cheat sheet.
+- [Frontend memory](memory.md) describes arena ownership, buffer lifetimes and per-store metrics.
 - [AST ownership](ast-ownership.md) covers phase boundaries, structural edits, semantic facts and lifetimes.
 - [AST verification](ast-verification.md) reports interpreter coverage, object sizes and paired compiler measurements.
 - [Type judgments and erased dispatch](type-judgments.md): source relations, conversions and Ark bridge contracts.

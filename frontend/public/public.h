@@ -19,6 +19,7 @@
 #include "compiler/base/literals.h"
 #include "util/eheap.h"
 #include "util/generatedNames.h"
+#include "util/memoryUsage.h"
 #include "util/nodeAllocator.h"
 
 #include <cstdint>
@@ -147,6 +148,7 @@ struct Context final {
     std::shared_ptr<compiler::BodyTransforms const> bodyTransforms;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body const *> bodies;
+    util::MemoryUsage allocatedValues;
     // Only completed bodies contribute work to the allocation lowerings.
     std::vector<tir::Value const *> pendingLiterals;
     std::vector<compiler::ClosurePlan> pendingClosures;

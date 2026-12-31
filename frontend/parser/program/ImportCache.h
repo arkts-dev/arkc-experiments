@@ -26,6 +26,7 @@
 #include <vector>
 
 namespace ark::es2panda::util {
+struct MemoryUsage;
 
 enum class ModuleKind : uint8_t {
     UNKNOWN,
@@ -63,6 +64,7 @@ public:
     ImportBufferPtr Find(std::string_view key) const;
     ImportBufferPtr Store(std::string_view key, util::ModuleKind kind, std::string path, std::string text);
     void Clear();
+    util::MemoryUsage SourceUsage() const;
 
 private:
     mutable std::mutex mutex_;

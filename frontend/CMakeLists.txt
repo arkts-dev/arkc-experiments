@@ -262,6 +262,7 @@ set(ES2PANDA_LIB_SRC
   compiler/core/compileJob.cpp
   compiler/core/compileQueue.cpp
   compiler/core/compilerImpl.cpp
+  compiler/core/memoryUsage.cpp
   compiler/core/emitter.cpp
   compiler/core/programElement.cpp
   compiler/core/regAllocator.cpp

@@ -15,6 +15,7 @@
 
 #include "ImportCache.h"
 #include "util/es2pandaMacros.h"
+#include "util/memoryUsage.h"
 
 #include <utility>
 
@@ -53,6 +54,17 @@ ImportBufferPtr ImportCache::Store(std::string_view key, util::ModuleKind kind, 
         entry = buffer;
     }
     return buffer;
+}
+
+util::MemoryUsage ImportCache::SourceUsage() const
+{
+    std::lock_guard lock(mutex_);
+    util::MemoryUsage result;
+    for (auto const &entry : files_) {
+        auto const &text = std::get<std::string>(entry.second->contents);
+        result.Add(1, text.size(), text.capacity());
+    }
+    return result;
 }
 
 void ImportCache::Clear()

@@ -21,6 +21,7 @@
 #include "util/eheap.h"
 
 #include <functional>
+#include <iosfwd>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -55,6 +56,8 @@ public:
     explicit TypeRelation(Checker *checker, OriginMap const *origins = nullptr);
     NO_COPY_SEMANTIC(TypeRelation);
     NO_MOVE_SEMANTIC(TypeRelation);
+
+    void DumpMemoryUsage(std::ostream &out) const;
 
     // REJECTED denotes an unsupported value conversion, never predicted cast failure.
     // Target erasure is computed separately and compared with ordinary judgments.

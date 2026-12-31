@@ -479,28 +479,37 @@ struct Value {
 private:
     friend class ValueBuilder;
 
-    // The arena invokes the constructor on behalf of ValueBuilder.
-    struct Key {
-        explicit Key() = default;
+    // A value and its concrete operation occupy one allocation. Only Storage<Op>
+    // can construct the corresponding tag. The variant keeps visitors exhaustive.
+    template <class Op>
+    struct Storage;
+
+    template <class Op>
+    struct Tag {
     };
+
+    template <class... Ops>
+    using Kinds = std::variant<Tag<Ops>...>;
 
     template <class... Cases>
     struct Visitor : Cases... {
         using Cases::operator()...;
     };
 
-    using Operation = std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, ArrayCopy,
-                                   Constant, DefaultValue, UninitializedReference, Trap, Arithmetic, Unary,
-                                   BigIntToDouble, InstanceOf, TypeOf, StringConversion, Await, NonNull, Cast, Call,
-                                   Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>;
+    using Kind = Kinds<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, ArrayCopy, Constant,
+                       DefaultValue, UninitializedReference, Trap, Arithmetic, Unary, BigIntToDouble, InstanceOf,
+                       TypeOf, StringConversion, Await, NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral,
+                       ClosureAllocation, StringConcat>;
 
-public:
+    Value(ir::AstNode const *node, Kind kind, checker::Type const *type) : origin(node), kind_(kind), type_(type) {}
+
     template <class Op>
-    Value(Key, ir::AstNode const *node, Op &&op)
-        : origin(node), operation_(std::forward<Op>(op)), type_(ResultType(operation_))
+    Op const &Payload(Tag<Op>) const
     {
+        return static_cast<Storage<Op> const *>(this)->operation;
     }
 
+public:
     NO_COPY_SEMANTIC(Value);
     NO_MOVE_SEMANTIC(Value);
 
@@ -509,25 +518,26 @@ public:
     template <class Op>
     bool Is() const
     {
-        return std::holds_alternative<Op>(operation_);
+        return std::holds_alternative<Tag<Op>>(kind_);
     }
 
     template <class Op>
     Op const *GetIf() const
     {
-        return std::get_if<Op>(&operation_);
+        return Is<Op>() ? &Payload(Tag<Op> {}) : nullptr;
     }
 
     template <class Op>
     Op const &As() const
     {
-        return std::get<Op>(operation_);
+        return Payload(std::get<Tag<Op>>(kind_));
     }
 
     template <class... Cases>
     decltype(auto) Visit(Cases... cases) const
     {
-        return std::visit(Visitor<Cases...> {std::move(cases)...}, operation_);
+        auto visitor = Visitor<Cases...> {std::move(cases)...};
+        return std::visit([&](auto tag) -> decltype(auto) { return visitor(Payload(tag)); }, kind_);
     }
 
     checker::Type const *Type() const
@@ -536,11 +546,20 @@ public:
     }
 
 private:
-    Operation const operation_;
-
+    Kind const kind_;
     // Keep the checked type when unboxing later changes a binding's storage.
-    static checker::Type const *ResultType(Operation const &operation);
-    checker::Type const *const type_;
+    EPtr<checker::Type const> const type_;
+};
+
+template <class Op>
+struct Value::Storage final : Value {
+    template <class Input>
+    Storage(ir::AstNode const *node, checker::Type const *type, Input &&input)
+        : Value(node, Tag<Op> {}, type), operation(std::forward<Input>(input))
+    {
+    }
+
+    Op const operation;
 };
 
 // A delegated this() initializes the fields in its target constructor.

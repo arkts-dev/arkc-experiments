@@ -113,6 +113,30 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/visitor/IterateAstVisitor.h"
 
+namespace ark::es2panda::ir {
+
+// This translation unit already sees every concrete node definition.
+size_t NodeSize(AstNodeType nodeType)
+{
+    switch (nodeType) {
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
+#define NODE_SIZE(kind, type) \
+    case AstNodeType::kind:   \
+        return sizeof(type);
+        ACTIVE_AST_NODE_MAPPING(NODE_SIZE)
+#define PATTERN_SIZE(expr, pattern, type, alias) \
+    case AstNodeType::pattern:                   \
+        NODE_SIZE(expr, type)
+        AST_NODE_REINTERPRET_MAPPING(PATTERN_SIZE)
+#undef PATTERN_SIZE
+#undef NODE_SIZE
+            // NOLINTEND(cppcoreguidelines-macro-usage)
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
+}
+}  // namespace ark::es2panda::ir
+
 namespace ark::es2panda::ir::visitor::detail {
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)

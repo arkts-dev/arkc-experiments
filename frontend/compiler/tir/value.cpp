@@ -259,29 +259,6 @@ bool Unary::Supports(lexer::TokenType op, checker::Type const *type)
            (type->HasTypeFlag(checker::TypeFlag::NUMERIC) || type->IsBigIntType());
 }
 
-checker::Type const *Value::ResultType(Operation const &operation)
-{
-    auto storage = [](varbinder::LocalVariable const *slot) { return slot == nullptr ? nullptr : slot->TsType(); };
-    return std::visit(
-        [storage](auto const &op) -> checker::Type const * {
-            using Op = std::decay_t<decltype(op)>;
-            if constexpr (std::is_same_v<Op, LocalRead>) {
-                return op.refinement != nullptr ? op.refinement : storage(op.variable);
-            } else if constexpr (std::is_same_v<Op, Field>) {
-                return op.type != nullptr ? op.type : storage(op.variable);
-            } else if constexpr (std::is_same_v<Op, LocalWrite>) {
-                return storage(op.variable);
-            } else if constexpr (std::is_same_v<Op, Sequence>) {
-                return op.result == nullptr ? nullptr : op.result->Type();
-            } else if constexpr (std::is_same_v<Op, Call>) {
-                return op.site.assignmentType != nullptr ? op.site.assignmentType : op.site.result;
-            } else {
-                return op.type;
-            }
-        },
-        operation);
-}
-
 // Verify physical operands after representation lowering. Source-level
 // applicability and overload selection have already been decided.
 static bool Fits(checker::TypeRelation *relation, checker::Type const *value, checker::Type const *slot)

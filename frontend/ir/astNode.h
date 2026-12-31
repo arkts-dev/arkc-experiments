@@ -105,6 +105,8 @@ enum class AstNodeType : uint8_t {
         return #nodeType2;         /* CC-OFF(G.PRE.05) function gen */                       \
     }
 
+size_t NodeSize(AstNodeType nodeType);
+
 inline std::string_view ToString(AstNodeType nodeType)
 {
     switch (nodeType) {

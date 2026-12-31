@@ -37,6 +37,7 @@
 #include "checker/types/typeRelation.h"
 #include "libarkbase/compat/macros.h"
 #include "util/es2pandaMacros.h"
+#include "util/memoryUsage.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -248,6 +249,21 @@ TypeRelation::TypeRelation(Checker *checker, OriginMap const *origins)
       identicalRelationStack_(checker->Allocator()->Adapter()),
       subtypeRelationStack_(checker->Allocator()->Adapter())
 {
+}
+
+void TypeRelation::DumpMemoryUsage(std::ostream &out) const
+{
+    // Only the key/value payload and current buckets are observable through std::unordered_map.
+    auto report = [&out](std::string_view name, auto const &cache) {
+        size_t const payload = cache.size() * sizeof(typename std::decay_t<decltype(cache)>::value_type);
+        util::MemoryUsage {cache.size(), payload, payload}.Print(out, name);
+        auto const buckets = cache.bucket_count() * sizeof(void *);
+        util::MemoryUsage {cache.bucket_count(), buckets, buckets}.Print(out, std::string(name) + ".buckets");
+    };
+    report("relation.identical", identicalResults_);
+    report("relation.assignable", assignableResults_);
+    report("relation.subtype", subtypeResults_);
+    report("relation.disjoint", disjointResults_);
 }
 
 bool TypeRelation::IsIdenticalTo(Type const *first, Type const *second)

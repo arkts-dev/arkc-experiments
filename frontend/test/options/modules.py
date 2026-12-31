@@ -40,6 +40,30 @@ def execute(entry, *libraries, expected="ready\n25 13"):
     assert output.strip() == expected, output
 
 
+# The optional store accounting must leave the emitted program unchanged.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, binary = root / "app.ets", root / "app.abc"
+    source.write_text("module app\nexport function add(x: int): int { return x + 1 }")
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}", source, f"--output={binary}"]
+    assert "@memory/" not in run(*args)
+    expected = binary.read_bytes()
+    binary.unlink()
+    report = run(*args, "--dump-perf-metrics")
+    assert binary.read_bytes() == expected
+    stores = {}
+    for line in report.splitlines():
+        if line.startswith("@memory/"):
+            name, *fields = line.split()
+            usage = dict(field.split("=") for field in fields)
+            assert 0 <= int(usage["used_bytes"]) <= int(usage["capacity_bytes"]), line
+            stores[name] = int(usage["count"])
+    for store in ["arena", "tir.allocated_values", "assembly.instructions", "imports.input_buffers"]:
+        assert stores.get("@memory/" + store, 0) > 0, stores
+    assert any(key.startswith("@memory/ast.") for key in stores)
+    assert "@memory/relation.identical" in stores
+
+
 # Enum layout sees the same imported names as a later type annotation.
 # Selective imports introduce only the local name. A qualified import also
 # introduces the first component when the ancestor module does not exist.

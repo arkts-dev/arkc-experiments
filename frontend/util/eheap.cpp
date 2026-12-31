@@ -182,6 +182,11 @@ size_t EHeap::AllocatedSize()
     return gEHeapSpace_ == nullptr ? 0 : gEHeapSpace_->AllocatedSize();
 }
 
+size_t EHeap::CommittedSize()
+{
+    return gEHeapSpace_ == nullptr ? 0 : gEHeapSpace_->CommittedSize();
+}
+
 size_t EHeap::FreedSize()
 {
     return gEHeapSpace_ == nullptr ? 0 : gEHeapSpace_->FreedSize();

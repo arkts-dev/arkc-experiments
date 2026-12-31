@@ -330,6 +330,9 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     if (ParseAndRunPhases(context)) {
         MarkAsLowered(context);
         res = EmitProgram(context);
+        if (unit.options.IsDumpPerfMetrics()) {
+            DumpMemoryUsage(context, res);
+        }
     }
 
     context->diagnosticEngine->FinishCompilation(*context);

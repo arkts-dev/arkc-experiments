@@ -2600,6 +2600,15 @@ TEST_F(GlobalObjectTypeTest, TypedGlobalIdentifiersKeepTheSelectedStorageAndGett
     auto *local = parameter->GetIf<tir::LocalRead>();
     ASSERT_NE(local, nullptr);
     EXPECT_EQ(local->variable, checker::GetParameterBinding(function->Signature()->Params().front()));
+
+    // New reads occupy just their own payload, even when the same body has larger operations.
+    auto before = context->allocatedValues;
+    auto *copy = tir::ValueBuilder(context, parameter->origin).CreateRead(local->variable);
+    EXPECT_EQ(context->allocatedValues.count, before.count + 1U);
+    EXPECT_LT(context->allocatedValues.used - before.used, sizeof(tir::Value) + sizeof(tir::Call));
+    EXPECT_EQ(copy->Type(), parameter->Type());
+    EXPECT_EQ(copy->GetIf<tir::Call>(), nullptr);
+    EXPECT_EQ(copy->As<tir::LocalRead>().variable, local->variable);
 }
 
 TEST_F(GlobalObjectTypeTest, LiftedLambdaReadsItsCaptureAndParameterFromDistinctSlots)
@@ -6403,9 +6412,14 @@ TEST_F(GlobalObjectTypeTest, ImportCachesAreIsolatedAndRetainBorrowedBuffers)
     auto duplicate = sources.Store("module", util::ModuleKind::MODULE, "other.ets", "duplicate");
     EXPECT_EQ(sources.Find("module").get(), promoted);
     EXPECT_EQ(std::get<std::string>(duplicate->contents), "duplicate");
+    auto usage = sources.SourceUsage();
+    EXPECT_EQ(usage.count, 1U);
+    EXPECT_EQ(usage.used, std::string_view("declaration").size());
+    EXPECT_GE(usage.capacity, usage.used);
     auto *metadata =
         first.KeepImport(std::make_shared<parser::ImportBuffer>("module.abc", std::vector<uint8_t> {1, 2, 3}));
     sources.Clear();
+    EXPECT_EQ(sources.SourceUsage().used, 0U);
     EXPECT_EQ(sources.Find("module"), nullptr);
     EXPECT_EQ(std::get<std::string>(original->contents), "original");
     EXPECT_EQ(std::get<std::string>(promoted->contents), "declaration");
