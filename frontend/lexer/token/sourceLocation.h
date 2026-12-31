@@ -104,39 +104,6 @@ private:
     const parser::Program *program_ {};
 };
 
-class Range final {
-public:
-    explicit Range(size_t bS) noexcept : byteSize(bS) {}
-
-    DEFAULT_COPY_SEMANTIC(Range);
-    DEFAULT_MOVE_SEMANTIC(Range);
-    ~Range() = default;
-
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    size_t byteSize {};
-    size_t cnt {1};
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
-};
-
-class OffsetEntry final {
-public:
-    explicit OffsetEntry(size_t l) : lineStart(l), offset_(l) {};
-
-    DEFAULT_COPY_SEMANTIC(OffsetEntry);
-    DEFAULT_MOVE_SEMANTIC(OffsetEntry);
-    ~OffsetEntry() = default;
-
-    void AddCol(size_t offset);
-
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    std::vector<Range> ranges {};
-    size_t lineStart {};
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
-
-private:
-    size_t offset_ {};
-};
-
 class LineIndex final {
 public:
     explicit LineIndex(const util::StringView &source) noexcept;
@@ -145,12 +112,20 @@ public:
     ~LineIndex() = default;
 
     SourceLocation GetLocation(SourcePosition pos) const noexcept;
-    std::pair<size_t, size_t> GetLocation(size_t offset) const noexcept;
-    size_t GetOffset(SourceLocation loc) const noexcept;
-    size_t GetOffsetOfLine(size_t line) const noexcept;
+    size_t LineNumber(size_t offset) const noexcept;
 
 private:
-    std::vector<OffsetEntry> entries_;
+    struct Line {
+        size_t start;
+        size_t firstRun;
+    };
+    struct Run {
+        size_t width;
+        size_t count;
+    };
+
+    std::vector<Line> lines_;
+    std::vector<Run> runs_;
 };
 }  // namespace ark::es2panda::lexer
 

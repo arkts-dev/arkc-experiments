@@ -63,9 +63,9 @@ public:
     explicit MemberExpression(Expression *object, Expression *property, MemberExpressionKind kind,
                               bool optional = false)
         : MaybeOptionalExpression(AstNodeType::MEMBER_EXPRESSION, optional),
+          kind_(kind),
           object_(object),
-          property_(property),
-          kind_(kind)
+          property_(property)
     {
         ES2PANDA_ASSERT(IsComputed() || property->IsIdentifier());
     }
@@ -219,9 +219,9 @@ protected:
     }
 
 private:
+    MemberExpressionKind const kind_;
     EPtr<Expression> object_ = nullptr;
     EPtr<Expression> property_ = nullptr;
-    MemberExpressionKind const kind_;
     EPtr<checker::AccessorResolution const> accessors_ {nullptr};
     EPtr<checker::Type> uncheckedType_ {};
     EPtr<checker::Type> receiverType_ {};

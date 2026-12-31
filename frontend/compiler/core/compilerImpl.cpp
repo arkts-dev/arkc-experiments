@@ -313,9 +313,6 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     context->queue = compilerImpl->Queue();
     context->plugins = &compilerImpl->Plugins();
 
-    // NOTE(dkofanov): #32416 eliminate 'SourceFile' and 'CompilationUnit'
-    context->input = unit.input.source;
-    context->sourceFileName = unit.input.filePath;
     context->sourceFile = &unit.input;
     auto parser = parser::Parser(context, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     context->parser = &parser;

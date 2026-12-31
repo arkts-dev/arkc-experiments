@@ -153,7 +153,7 @@ void DiagnosticEngine::FinalizeProgramDiagnostics(const parser::Program &program
             }
             if (used.count(&entry) == 0) {
                 const auto index = static_cast<size_t>(entry.name.data() - program.SourceCode().data());
-                const auto lineNumber = program.GetLineIndex().GetLocation(index).first;
+                const auto lineNumber = program.GetLineIndex().LineNumber(index);
                 LogDiagnostic(diagnostic::UNUSED_WARNING_SUPPRESSION, DiagnosticMessageParams {entry.name},
                               lexer::SourcePosition {index, lineNumber - 1, &program});
             }

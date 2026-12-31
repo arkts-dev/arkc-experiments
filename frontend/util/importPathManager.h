@@ -283,8 +283,6 @@ public:
     }
 
 private:
-    void SetupGlobalProgram(public_lib::Context *ctx);
-
     ImportInfo ResolvePath(parser::Program *importer, std::string_view importPath) const;
     ImportInfo ResolvePackage(std::string_view name) const;
     ImportInfo ResolveModule(std::string_view name);

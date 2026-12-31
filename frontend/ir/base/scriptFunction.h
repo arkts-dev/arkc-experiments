@@ -336,13 +336,13 @@ public:
 
     bool WasChecked() const
     {
-        return wasChecked_;
-    }
-    void SetWasChecked(bool wasChecked = true)
-    {
-        wasChecked_ = wasChecked;
+        return CheckedField::Decode(bitFields_);
     }
 
+    void SetWasChecked()
+    {
+        CheckedField::Set(true, &bitFields_);
+    }
 
     void EmplaceParams(Expression *params);
     void SetParams(ArenaVector<Expression *> &&paramsList);
@@ -351,6 +351,7 @@ public:
     ArenaVector<Expression *> &ParamsForUpdate();
 
 private:
+    using CheckedField = TypeField::NextFlag;
     void DumpBody(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
     EPtr<Identifier> id_ {};
@@ -361,8 +362,6 @@ private:
     EPtr<const checker::Signature> signature_ {};
     EPtr<checker::Type> preferredReturnType_ {};
     EPtr<ScriptFunction> asyncPairFunction_;
-
-    bool wasChecked_ {false};
 };
 }  // namespace ark::es2panda::ir
 

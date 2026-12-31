@@ -155,16 +155,18 @@ private:
     bool CheckObjectSubtype(ObjectType const *sub, Type const *super);
     void PreventCaching() const;
 
+    // Relation operands can include temporary, non-arena type views.
     using TypePair = std::pair<Type const *, Type const *>;
     struct TypePairHash {
-        size_t operator()(TypePair const &types) const
+        size_t operator()(TypePair const &types) const noexcept
         {
             return ark::MergeHashes(std::hash<Type const *> {}(types.first), std::hash<Type const *> {}(types.second));
         }
     };
-    using Cache = ArenaUnorderedMap<TypePair, bool, TypePairHash>;
-    using AssignmentCache = ArenaUnorderedMap<TypePair, AssignmentConversion, TypePairHash>;
-    bool IsIdenticalRelationInProgress(TypePair types) const;
+    // Relations own their tables. Rehash releases old buckets immediately,
+    // including for short-lived comparisons of separately checked modules.
+    using Cache = std::unordered_map<TypePair, bool, TypePairHash>;
+    using AssignmentCache = std::unordered_map<TypePair, AssignmentConversion, TypePairHash>;
 
     std::vector<Type const *> reducingTypes_;
     std::unordered_map<Type const *, Type const *> reducedTypes_;

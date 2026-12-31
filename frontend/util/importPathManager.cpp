@@ -491,12 +491,12 @@ void ImportPathManager::CollectProjectSources()
     }
     const auto simultaneous = options.IsSimultaneous();
     const auto all = simultaneous && ctx_.sourceFileNames.empty();
-    const auto input = ark::os::GetAbsolutePath(ctx_.sourceFileName);
+    const auto input = ark::os::GetAbsolutePath(std::string(ctx_.sourceFile->filePath));
     const bool configured = all || UsesProjectSources(config, input);
     auto files = configured ? GetSourceList(config) : std::vector<std::string> {};
     if (!simultaneous) {
         if (!files.empty()) {
-            sources_.Collect(config, files, input, ctx_.input);
+            sources_.Collect(config, files, input, ctx_.sourceFile->source);
         }
         return;
     }
@@ -517,24 +517,6 @@ void ImportPathManager::CollectProjectSources()
     }
 }
 
-void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
-{
-    ES2PANDA_ASSERT(ctx_.options->GetCompilationMode() != CompilationMode::GEN_STD_LIB);
-    // NOTE(dkofanov): this code tries to handle pseudo-files provided by unrelated 'ctx->sourceFile->filePath' and
-    // 'ctx->input'.
-
-    auto normalizedPathForGlobalProg = ark::os::GetAbsolutePath(std::string(ctx->sourceFile->filePath));
-    if (normalizedPathForGlobalProg.empty()) {
-        normalizedPathForGlobalProg = ark::os::NormalizePath(std::string(ctx->sourceFile->filePath));
-    }
-
-    util::ImportInfo importInfo {*this, normalizedPathForGlobalProg};
-    auto kind = Helpers::EndsWith(normalizedPathForGlobalProg, D_SUFFIX) ? ModuleKind::SOURCE_DECL : ModuleKind::MODULE;
-    importInfo.buffer_ =
-        ctx->KeepImport(ctx->importCache->Store(importInfo.Key(), kind, normalizedPathForGlobalProg, ctx->input));
-    ctx->parserProgram = IntroduceProgram(importInfo);
-}
-
 static constexpr auto STDLIB_MAIN_PROG_NAME = "etsstdlib.ets";
 static constexpr auto SIMULT_MAIN_PROG_NAME = "<simult>";
 
@@ -550,7 +532,16 @@ void ImportPathManager::SetupGlobalProgram()
         return;
     }
     CollectProjectSources();
-    return SetupGlobalProgram(Context());
+    auto const &input = *ctx_.sourceFile;
+    auto path = ark::os::GetAbsolutePath(std::string(input.filePath));
+    if (path.empty()) {
+        path = ark::os::NormalizePath(std::string(input.filePath));
+    }
+    ImportInfo info {*this, path};
+    auto const kind = Helpers::EndsWith(path, D_SUFFIX) ? ModuleKind::SOURCE_DECL : ModuleKind::MODULE;
+    info.buffer_ =
+        ctx_.KeepImport(ctx_.importCache->Store(info.Key(), kind, std::move(path), std::string(input.source)));
+    ctx_.parserProgram = IntroduceProgram(info);
 }
 
 static ArenaString OhmurlToMname(ArenaString &&ohmurl)

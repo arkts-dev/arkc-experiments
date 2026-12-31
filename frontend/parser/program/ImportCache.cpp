@@ -42,16 +42,19 @@ ImportBufferPtr ImportCache::Find(std::string_view key) const
 ImportBufferPtr ImportCache::Store(std::string_view key, util::ModuleKind kind, std::string path, std::string text)
 {
     std::lock_guard lock(mutex_);
-    auto &entry = files_[std::string(key)];
+    std::string name(key);
+    auto entry = files_.find(name);
     // Preserve the first provider. Only a declaration can supersede its source.
-    bool const publish =
-        entry == nullptr || (entry->kind != util::ModuleKind::CACHE_DECL && kind == util::ModuleKind::CACHE_DECL);
-    if (publish && entry != nullptr && path.empty()) {
-        path = entry->path;
+    bool const promote = entry != files_.end() && entry->second->kind != util::ModuleKind::CACHE_DECL &&
+                         kind == util::ModuleKind::CACHE_DECL;
+    if (promote && path.empty()) {
+        path = entry->second->path;
     }
     auto buffer = std::make_shared<ImportBuffer>(kind, std::move(path), std::move(text));
-    if (publish) {
-        entry = buffer;
+    if (entry == files_.end()) {
+        files_.emplace(std::move(name), buffer);
+    } else if (promote) {
+        entry->second = buffer;
     }
     return buffer;
 }

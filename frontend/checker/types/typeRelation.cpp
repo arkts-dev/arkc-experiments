@@ -242,10 +242,6 @@ bool TypeRelation::CanRemoveUnionMember(Type const *member, Type const *other)
 TypeRelation::TypeRelation(Checker *checker, OriginMap const *origins)
     : checker_(checker),
       origins_(origins),
-      identicalResults_(checker->Allocator()->Adapter()),
-      assignableResults_(checker->Allocator()->Adapter()),
-      subtypeResults_(checker->Allocator()->Adapter()),
-      disjointResults_(checker->Allocator()->Adapter()),
       identicalRelationStack_(checker->Allocator()->Adapter()),
       subtypeRelationStack_(checker->Allocator()->Adapter())
 {
@@ -298,17 +294,16 @@ bool TypeRelation::IsIdenticalTo(Type const *first, Type const *second)
         !HasSameNominalConstructor(first->AsObjectType(), second->AsObjectType())) {
         return false;
     }
-    TypePair const key {first, second};
-    TypePair const reversePair {second, first};
+    // Identity is symmetric. Keep one obligation and one completed answer per pair.
+    TypePair const key = std::minmax(first, second, std::less<Type const *> {});
     // Completed recursive types may close a coinductive proof cycle. Re-entry
     // while constructing an alias is incomplete evidence, including when union
     // normalization asks about an obligation from the enclosing expansion.
-    if (IsIdenticalRelationInProgress(key) || IsIdenticalRelationInProgress(reversePair)) {
+    auto const active = std::find(identicalRelationStack_.begin(), identicalRelationStack_.end(), key);
+    if (active != identicalRelationStack_.end()) {
         PreventCaching();
         return !IsUnresolvedRecursiveAlias(first) && !IsUnresolvedRecursiveAlias(second) &&
-               std::any_of(std::find_if(identicalRelationStack_.begin(), identicalRelationStack_.end(),
-                                        [&](auto const &pair) { return pair == key || pair == reversePair; }),
-                           identicalRelationStack_.end(),
+               std::any_of(active, identicalRelationStack_.end(),
                            [this](auto const &pair) { return IsStructuralGuard(pair.first, pair.second); });
     }
     if (auto cached = identicalResults_.find(key); cached != identicalResults_.end()) {
@@ -334,7 +329,6 @@ bool TypeRelation::IsIdenticalTo(Type const *first, Type const *second)
     }
     if (identical || (!IsUnresolvedRecursiveAlias(first) && !IsUnresolvedRecursiveAlias(second))) {
         cacheScope.CacheResult(identicalResults_, key, identical);
-        cacheScope.CacheResult(identicalResults_, reversePair, identical);
     }
     identicalRelationStack_.pop_back();
     return identical;
@@ -374,13 +368,13 @@ bool TypeRelation::IsSubtypeOf(Type const *sub, Type const *super)
     if (auto cached = subtypeResults_.find(key); cached != subtypeResults_.end()) {
         return cached->second;
     }
-    if (std::find(subtypeRelationStack_.begin(), subtypeRelationStack_.end(), key) != subtypeRelationStack_.end()) {
+    auto const active = std::find(subtypeRelationStack_.begin(), subtypeRelationStack_.end(), key);
+    if (active != subtypeRelationStack_.end()) {
         // Recursive structural types close a coinductive proof. An inner result
         // depending on that assumption is not an independently cacheable fact.
         PreventCaching();
         return !IsUnresolvedRecursiveAlias(sub) && !IsUnresolvedRecursiveAlias(super) &&
-               std::any_of(std::find(subtypeRelationStack_.begin(), subtypeRelationStack_.end(), key),
-                           subtypeRelationStack_.end(),
+               std::any_of(active, subtypeRelationStack_.end(),
                            [this](auto const &pair) { return IsStructuralGuard(pair.first, pair.second); });
     }
     subtypeRelationStack_.push_back(key);
@@ -580,12 +574,6 @@ static bool IsUnresolvedRecursiveAlias(Type const *type)
 void TypeRelation::PreventCaching() const
 {
     QueryCacheScope::MarkIncomplete();
-}
-
-bool TypeRelation::IsIdenticalRelationInProgress(TypePair key) const
-{
-    return std::find(identicalRelationStack_.begin(), identicalRelationStack_.end(), key) !=
-           identicalRelationStack_.end();
 }
 
 // Alias expansion is a construction dependency, not a property of identity.

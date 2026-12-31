@@ -134,8 +134,6 @@ struct Context final {
     std::vector<ArenaOwner<parser::Program>> programs;
     const util::Options *options = nullptr;
 
-    std::string sourceFileName;
-    std::string input;
     SourceFile const *sourceFile = nullptr;
     ArenaAllocator *allocator = nullptr;
     compiler::CompileQueue *queue = nullptr;

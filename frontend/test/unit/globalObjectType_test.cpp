@@ -87,6 +87,7 @@
 #include <array>
 #include <atomic>
 #include <gtest/gtest.h>
+#include <sstream>
 #include <thread>
 #include <type_traits>
 #include <variant>
@@ -6871,6 +6872,22 @@ TEST_F(GlobalObjectTypeTest, RuntimeProjectionInvalidationKeepsPublishedValuesAl
     EXPECT_EQ(query.Get(&parameter).primitive, checker::TypeFlag::INT);
     EXPECT_EQ(before.primitive, checker::TypeFlag::INT);
     EXPECT_EQ(opaque.kind, checker::RuntimeType::Kind::ANY);
+}
+
+TEST_F(GlobalObjectTypeTest, IdentityCachesOneAnswerPerUnorderedPair)
+{
+    auto *integer = Checker()->GlobalIntType();
+    auto *boolean = Checker()->GlobalBooleanType();
+    checker::TypeRelation relation(Checker());
+    EXPECT_FALSE(relation.IsIdenticalTo(integer, boolean));
+    EXPECT_FALSE(relation.IsIdenticalTo(boolean, integer));
+    std::ostringstream report;
+    relation.DumpMemoryUsage(report);
+    EXPECT_NE(report.str().find("@memory/relation.identical count=1 "), std::string::npos);
+
+    auto *never = Checker()->GlobalNeverType();
+    EXPECT_TRUE(relation.IsSubtypeOf(never, integer));
+    EXPECT_FALSE(relation.IsSubtypeOf(integer, never));
 }
 
 TEST_F(GlobalObjectTypeTest, RuntimeReturnProjectionDistinguishesReachableAndNonreturningResults)

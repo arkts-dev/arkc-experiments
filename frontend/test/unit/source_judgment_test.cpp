@@ -89,6 +89,29 @@ TEST_F(GlobalObjectTypeTest, AstSourceRangePreservesCoordinatesAcrossRepresentat
     check(1, 0, 0, 0);
 }
 
+TEST_F(GlobalObjectTypeTest, SourceColumnsCountCodePointsWithinUtf8Runs)
+{
+    lexer::LineIndex index(util::StringView(u8"αβγX\r\n\n甲乙丙\U0001F600\U0001F600\u2028z"));
+    auto check = [&](size_t offset, size_t line, size_t column) {
+        auto location = index.GetLocation(lexer::SourcePosition {offset, line - 1U, nullptr});
+        EXPECT_EQ(location.line, line);
+        EXPECT_EQ(location.col, column);
+        EXPECT_EQ(index.LineNumber(offset), line);
+    };
+    check(0, 1, 1);
+    check(2, 1, 2);
+    check(4, 1, 3);
+    check(6, 1, 4);
+    check(8, 1, 5);
+    check(9, 2, 1);
+    check(10, 3, 1);
+    check(13, 3, 2);
+    check(19, 3, 4);
+    check(23, 3, 5);
+    check(30, 4, 1);
+    check(31, 4, 2);
+}
+
 TEST_F(GlobalObjectTypeTest, AstSourceRangeRetainsLongFileDiagnosticLocation)
 {
     std::string source = "module large";

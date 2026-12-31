@@ -52,8 +52,6 @@ bool CheckerTest::CheckSource(std::string_view fileName, std::string_view src, c
     input_ = std::make_unique<ark::es2panda::SourceFile>(fileName_, source_, options_->IsModule());
     auto *ctx = publicContext_.get();
     ctx->options = options_.get();
-    ctx->input = input_->source;
-    ctx->sourceFileName = input_->filePath;
     ctx->sourceFile = input_.get();
     ctx->allocator = Allocator();
     ctx->diagnosticEngine = &diagnosticEngine_;

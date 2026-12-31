@@ -77,7 +77,7 @@ void DumpMemoryUsage(public_lib::Context *context,
                      const std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> &programs)
 {
     std::ostringstream out;
-    out << "==== Memory for " << context->sourceFileName
+    out << "==== Memory for " << context->sourceFile->filePath
         << " (overlapping stores, bytes exclude allocator overhead) ====\n";
     util::MemoryUsage {1, EHeap::AllocatedSize(), EHeap::CommittedSize()}.Print(out, "arena");
     context->importCache->SourceUsage().Print(out, "imports.session_text");

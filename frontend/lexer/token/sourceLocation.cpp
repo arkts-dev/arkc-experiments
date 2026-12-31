@@ -18,53 +18,35 @@
 #include "lexer/token/letters.h"
 #include "parser/program/program.h"
 
-#include <cstdint>
+#include <algorithm>
 
 namespace ark::es2panda::lexer {
-void OffsetEntry::AddCol(size_t offset)
-{
-    size_t diff = offset - offset_;
-    offset_ = offset;
-
-    if (ranges.empty()) {
-        ranges.emplace_back(Range {diff});
-        return;
-    }
-
-    auto &range = ranges.back();
-
-    if (diff == range.byteSize) {
-        range.cnt++;
-    } else {
-        ranges.emplace_back(Range {diff});
-    }
-}
-
 LineIndex::LineIndex(const util::StringView &source) noexcept
 {
     auto iter = util::StringView::Iterator(source);
-    entries_.emplace_back(0);
-
-    while (true) {
+    lines_.push_back({0, 0});
+    while (iter.HasNext()) {
+        auto const start = iter.Index();
         switch (iter.Next()) {
-            case util::StringView::Iterator::INVALID_CP: {
+            case util::StringView::Iterator::INVALID_CP:
                 return;
-            }
-            case LEX_CHAR_CR: {
+            case LEX_CHAR_CR:
                 if (iter.HasNext() && iter.Peek() == LEX_CHAR_LF) {
                     iter.Forward(1);
                 }
-
                 [[fallthrough]];
-            }
             case LEX_CHAR_LF:
             case LEX_CHAR_PS:
-            case LEX_CHAR_LS: {
-                entries_.emplace_back(iter.Index());
+            case LEX_CHAR_LS:
+                lines_.push_back({iter.Index(), runs_.size()});
                 break;
-            }
             default: {
-                entries_.back().AddCol(iter.Index());
+                auto const width = iter.Index() - start;
+                if (lines_.back().firstRun == runs_.size() || runs_.back().width != width) {
+                    runs_.push_back({width, 1});
+                } else {
+                    ++runs_.back().count;
+                }
             }
         }
     }
@@ -72,119 +54,33 @@ LineIndex::LineIndex(const util::StringView &source) noexcept
 
 SourceLocation LineIndex::GetLocation(SourcePosition pos) const noexcept
 {
-    size_t line = pos.line;
-
-    size_t col = 0;
-
-    // It can occur during stdlib parsing where entries does not uploaded
-    if (line > entries_.size()) {
-        return SourceLocation(line + 1, col + 1, pos.Program());
+    // Generated positions can extend beyond the indexed source.
+    if (pos.line > lines_.size()) {
+        return SourceLocation(pos.line + 1U, 1U, pos.Program());
     }
-
-    if (line == entries_.size()) {
-        --line;
-    }
-
-    const auto &entry = entries_[line];
-    size_t diff = pos.index - entry.lineStart;
-
-    for (const auto &range : entry.ranges) {
-        if (diff < range.cnt) {
-            col += diff;
+    auto const line = std::min(pos.line, lines_.size() - 1U);
+    auto const &entry = lines_[line];
+    auto const end = line + 1U == lines_.size() ? runs_.size() : lines_[line + 1U].firstRun;
+    size_t bytes = pos.index > entry.start ? pos.index - entry.start : 0U;
+    size_t column = 1U;
+    for (size_t i = entry.firstRun; i < end; ++i) {
+        auto const &run = runs_[i];
+        auto const length = run.width * run.count;
+        if (bytes < length) {
+            column += bytes / run.width;
             break;
         }
-
-        diff -= range.cnt * range.byteSize;
-        col += range.cnt;
+        bytes -= length;
+        column += run.count;
     }
-
-    return SourceLocation(line + 1, col + 1, pos.Program());
+    return SourceLocation(line + 1U, column, pos.Program());
 }
 
-std::pair<size_t, size_t> LineIndex::GetLocation(size_t offset) const noexcept
+size_t LineIndex::LineNumber(size_t offset) const noexcept
 {
-    if (entries_.empty() || offset == 0) {
-        return {1, 1};
-    }
-
-    size_t line = 0;
-    size_t left = 0;
-    size_t right = entries_.size();
-
-    while (left < right) {
-        size_t mid = left + (right - left) / 2;
-        if (entries_[mid].lineStart <= offset) {
-            line = mid;
-            left = mid + 1;
-        } else {
-            right = mid;
-        }
-    }
-
-    if (line >= entries_.size()) {
-        return {entries_.size() + 1, 1};
-    }
-
-    const auto &entry = entries_[line];
-    size_t remainingOffset = offset - entry.lineStart;
-    size_t col = 0;
-
-    for (const auto &range : entry.ranges) {
-        size_t rangeBytes = range.cnt * range.byteSize;
-
-        if (remainingOffset < rangeBytes) {
-            col += remainingOffset / range.byteSize;
-            break;
-        }
-
-        col += range.cnt;
-        remainingOffset -= rangeBytes;
-    }
-
-    return {line + 1, col + 1};
-}
-
-size_t LineIndex::GetOffset(SourceLocation loc) const noexcept
-{
-    ES2PANDA_ASSERT(loc.line != 0);
-    ES2PANDA_ASSERT(loc.col != 0);
-    size_t line = loc.line - 1;
-    size_t col = loc.col - 1;
-
-    if (line >= entries_.size()) {
-        return 0;
-    }
-
-    const auto &entry = entries_[line];
-    size_t offset = entry.lineStart;
-
-    for (const auto &range : entry.ranges) {
-        if (col < range.cnt) {
-            offset += col * range.byteSize;
-            break;
-        }
-
-        col -= range.cnt;
-        offset += range.cnt * range.byteSize;
-    }
-
-    return offset;
-}
-
-size_t LineIndex::GetOffsetOfLine(size_t line) const noexcept
-{
-    if (line >= entries_.size()) {
-        return 0;
-    }
-
-    const auto &entry = entries_[line];
-    size_t offset = entry.lineStart;
-
-    for (const auto &range : entry.ranges) {
-        offset += range.cnt * range.byteSize;
-    }
-
-    return offset;
+    auto const next = std::upper_bound(lines_.begin(), lines_.end(), offset,
+                                       [](size_t index, const Line &line) { return index < line.start; });
+    return static_cast<size_t>(next - lines_.begin());
 }
 
 SourceLocation SourcePosition::ToLocation() const
