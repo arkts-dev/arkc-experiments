@@ -4,7 +4,7 @@
         "baseUrl": "${CURRENT_SOURCE_DIR}/entry",
         "cacheDir": "${DEFAULT_CACHE_DIR}",
         "dependencies": {
-            "@panda/lib":  { "path": "${LIB_SOURCE_ABC}", "mainFile": "index" }
+            "@panda/lib":  { "path": "${LIB_SOURCE_ABC}.etsd", "mainFile": "index" }
         }
     }
 }

@@ -29,7 +29,7 @@ configure_file(${CURRENT_SOURCE_DIR}/lib/arktsconfig.in.json ${PACKAGE_CONFIG})
 
 compile_ets_code(${LIB_SOURCE_ETS} ${LIB_SOURCE_ABC} ${LIB_SOURCE_ABC_TARGET}
                  ARKTS_CONFIG "${PACKAGE_CONFIG}"
-                 COMPILER_EXTRA_OPTIONS "--emit-declaration")
+                 PUBLISH_INTERFACE)
 
 set(ETS_CONFIG ${CURRENT_BINARY_DIR}/arktsconfig.json)
 configure_file(${CURRENT_SOURCE_DIR}/entry/arktsconfig.in.json ${ETS_CONFIG})

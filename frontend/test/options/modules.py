@@ -40,6 +40,15 @@ def execute(entry, *libraries, expected="ready\n25 13"):
     assert output.strip() == expected, output
 
 
+def publish(*args, output, index):
+    """Compare the checked contract with and without code generation."""
+    run(*args, f"--output={output}", f"--declaration-output={index}")
+    contract = index.with_suffix(".only.etsd")
+    run(*args, "--declarations-only", f"--declaration-output={contract}")
+    assert contract.read_bytes() == index.read_bytes()
+    return contract
+
+
 # The optional store accounting must leave the emitted program unchanged.
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
@@ -83,10 +92,9 @@ export function add(n: int): int { return n + 1 }
 export function add(n: int, step: int): int { return n + step }
 export function skip(): void {}
 """)
-    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
-        f"--declaration-output={index}")
-    for extra in ({}, {"declarations": str(index)}):
-        dependency = {"path": str(lib), **extra}
+    contract = publish(*args, f"--arktsconfig={base_config}", source, output=lib, index=index)
+    for path in (contract, index):
+        dependency = {"path": str(path)}
         cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name],
                                   "compilerOptions": {"dependencies": {"library": dependency}}}))
         deferred = []
@@ -137,8 +145,7 @@ export function ready(): int { return 7 }
         source.write_text(f"module {name}\n" + body)
         files = [f"{n}.ets" for n in sources] if name == "facade" else [source.name]
         cfg.write_text(json.dumps({"extends": str(base_config), "files": files}))
-        run(*args, source, f"--output={root / (name + '.abc')}", "--emit-declaration",
-            f"--declaration-output={root / (name + '.etsd')}")
+        publish(*args, source, output=root / f"{name}.abc", index=root / f"{name}.etsd")
 
     for name, body in sources.items():
         produce(name, body)
@@ -147,11 +154,8 @@ export function ready(): int { return 7 }
                                (sources["storage"] + sources["options"], "ESE685267")]:
         if replacement:
             produce("storage", replacement)
-        for indexed in (False, True):
-            deps = {name: {"path": str(root / f"{name}.abc")} for name in sources}
-            if indexed:
-                for name in deps:
-                    deps[name]["declarations"] = str(root / f"{name}.etsd")
+        for suffix in (".only.etsd", ".etsd"):
+            deps = {name: {"path": str(root / (name + suffix))} for name in sources}
             cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name],
                                        "compilerOptions": {"dependencies": deps}}))
             if error:
@@ -301,15 +305,14 @@ export function select(Item: Item = make(), get: () => int = (): int => base): I
     return Item
 }
 """)
-    run(*args, api, f"--output={lib}", "--emit-declaration", f"--declaration-output={index}",
-        "--generate-decl:enabled", f"--generate-decl:path={decl}")
+    contract = publish(*args, api, "--generate-decl:enabled", f"--generate-decl:path={decl}", output=lib, index=index)
     header = decl.read_text()
     assert "Item?: Item" in header and "get?:" in header, header
     assert "make()" not in header and "base" not in header, header
     assert all(name not in header for name in ("gensym", "first", "last", "next")), header
     assert "fetch(x?: int): Core.Promise<int>" in header, header
 
-    for mode in ("source", "plain", "embedded", "index"):
+    for mode in ("source", "plain", "only", "index"):
         project = {"extends": str(base_config), "files": [entry.name]}
         if mode == "source":
             project["files"].append(api.name)
@@ -317,10 +320,8 @@ export function select(Item: Item = make(), get: () => int = (): int => base): I
             api.unlink()
             project["files"].append(decl.name)
         else:
-            dependency = {"path": str(lib)}
-            if mode == "index":
-                dependency["declarations"] = str(index)
-            else:
+            dependency = {"path": str(index if mode == "index" else contract)}
+            if mode == "only":
                 decl.unlink()
             project["compilerOptions"] = {"dependencies": {"items": dependency}}
         cfg.write_text(json.dumps(project))
@@ -397,8 +398,8 @@ console.log("init")
 export class Point { x: int = 37 }
 export default function make(): Point { return new Point() }
 ''')
-    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
-        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={decl}")
+    contract = publish(*args, f"--arktsconfig={base_config}", source, "--generate-decl:enabled",
+                       f"--generate-decl:path={decl}", output=lib, index=index)
     facade.write_text('''module api
 export * as Geo from graphics.geometry
 export { Point as Vertex } from graphics.geometry
@@ -459,8 +460,8 @@ function main(): void {{}}
         ([], {"paths": {"graphics.geometry": [str(decl)]}}, "./api.d.ets"),
         ([], {"dependencies": {"graphics.geometry": {"path": str(decl)}}}, "./api.d.ets"),
         ([decl.name], {}, "./api.d.ets"),
-        ([], {"dependencies": {"graphics.geometry": {"path": str(lib)}}}, "graphics.geometry"),
-        ([], {"dependencies": {"graphics": {"path": str(lib), "declarations": str(index)}}}, "graphics/geometry")
+        ([], {"dependencies": {"graphics.geometry": {"path": str(contract)}}}, "graphics.geometry"),
+        ([], {"dependencies": {"graphics": {"path": str(index)}}}, "graphics/geometry")
     ]:
         project["files"] = [entry.name, facade.name, *inputs]
         project["compilerOptions"] = options
@@ -534,7 +535,7 @@ export class Other {}
     assert "typeOnly" not in forwarded and whole["typeOnly"], tree
     assert forwarded["ets_import_declarations"]["specifiers"][0]["typeOnly"], forwarded
     run(*args, "--ast-verifier:phases=each", "--generate-decl:enabled", f"--generate-decl:path={header}",
-        "--emit-declaration", f"--declaration-output={index}")
+        f"--declaration-output={index}")
     for clause in clauses:
         assert clause in header.read_text(), header.read_text()
         assert clause.encode() in index.read_bytes(), clause
@@ -566,13 +567,13 @@ namespace Parts { export class Part {} }
 export { type Box, item, type Shape, type Step, type Count, Parts }
 export default function make(): Box { return item }
 """)
-    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--generate-decl:enabled",
-        f"--generate-decl:path={header}", "--emit-declaration", f"--declaration-output={index}")
+    contract = publish(*args, f"--arktsconfig={base_config}", source, "--generate-decl:enabled",
+                       f"--generate-decl:path={header}", output=lib, index=index)
     for inputs, options in [
         ([source], {}),
         ([header], {}),
-        ([], {"dependencies": {"library": {"path": str(lib)}}}),
-        ([], {"dependencies": {"library": {"path": str(lib), "declarations": str(index)}}}),
+        ([], {"dependencies": {"library": {"path": str(contract)}}}),
+        ([], {"dependencies": {"library": {"path": str(index)}}}),
     ]:
         cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *(p.name for p in inputs)],
                                    "compilerOptions": options}))
@@ -713,46 +714,38 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
         paths = {"paths": {"example.a": [str(source)]}}
         cfg.write_text(json.dumps({"extends": str(base_config), "compilerOptions": paths, "files": [source.name]}))
         index = root / "physical.etsd"
-        run(*args, f"--arktsconfig={cfg}", source, f"--output={lib}", "--emit-declaration",
-            f"--declaration-output={index}")
+        contract = publish(*args, f"--arktsconfig={cfg}", source, output=lib, index=index)
         reject_substitution(paths, error, lib)
         source.unlink()
         if not header:
-            dep = {"path": str(lib)}
-            reject_substitution({"dependencies": {"example.a": dep}}, error, lib)
-            dep["declarations"] = str(index)
-            reject_substitution({"dependencies": {"example.a": dep}}, error, lib)
+            for path in (contract, index):
+                reject_substitution({"dependencies": {"example.a": {"path": str(path)}}}, error, lib)
 
     for name in ("wrong.provider", "example.a.index"):
         source.write_text(f"module {name}\n{body}\n")
         lib, index = root / "lib.abc", root / "lib.etsd"
-        run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
-            f"--declaration-output={index}")
+        contract = publish(*args, f"--arktsconfig={base_config}", source, output=lib, index=index)
         source.unlink()
-        dep = {"path": str(lib)}
-        reject_substitution({"dependencies": {"example.a": dep}}, "ESE1024132", lib)
-        if name == "example.a.index":
-            dep["declarations"] = str(index)
+        for path in (contract, index):
+            dep = {"path": str(path)}
             reject_substitution({"dependencies": {"example.a": dep}}, "ESE1024132", lib)
         entry.write_text(f"module app\nimport {{ answer }} from {name}\n{main}\n")
         run(*consume)
         execute(app, lib, expected="7")
 
-    # The same ABC under two package keys is one producer. Different
+    # The same interface under two package keys is one producer. Different
     # producers compete even if they happen to have identical exports.
     entry.write_text(f"module app\nimport {{ answer }} from example.a.index\n{main}\n")
-    other = root / "other.abc"
-    other.write_bytes(lib.read_bytes())
-    for second in (lib, other):
-        deps = {"left": {"path": str(lib)}, "right": {"path": str(second)}}
+    for second in (index, contract):
+        deps = {"left": {"path": str(index)}, "right": {"path": str(second)}}
         project["compilerOptions"] = {"dependencies": deps}
         cfg.write_text(json.dumps(project))
-        if second == lib:
+        if second == index:
             run(*consume)
             execute(app, lib, expected="7")
         else:
             errors = run(*consume, error="ESE1024129")
-            assert str(lib) in errors and str(other) in errors, errors
+            assert str(index) in errors and str(contract) in errors, errors
 
 
 # A module path grants only the explicitly imported modules. Its prefixes
@@ -869,8 +862,8 @@ function main(): void {
     assert errors.count("error ") == 1, errors
 
     for binding in (parent, "import * as graphics from graphics"):
-        for publish in ("export { graphics as default }", "export default graphics"):
-            (root / "facade.ets").write_text(f"module facade\n{binding}\n{child}\n{publish}")
+        for clause in ("export { graphics as default }", "export default graphics"):
+            (root / "facade.ets").write_text(f"module facade\n{binding}\n{child}\n{clause}")
             run(*args, root / "facade.ets", f"--output={root / 'facade.abc'}")
             entry.write_text("module app\nimport G from facade\nfunction main(): void { console.log(G.version()) }")
             run(*consume)
@@ -1024,9 +1017,8 @@ export function make(): graphics.geometry.Point {
     source_names = [f"{name}.ets" for name in sources]
     cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *source_names]}))
     for name in sources:
-        run(*args, root / f"{name}.ets", f"--output={root / (name + '.abc')}", "--emit-declaration",
-            f"--declaration-output={root / (name + '.etsd')}", "--generate-decl:enabled",
-            f"--generate-decl:path={root / (name + '.d.ets')}")
+        publish(*args, root / f"{name}.ets", "--generate-decl:enabled", f"--generate-decl:path={root / (name + '.d.ets')}",
+                output=root / f"{name}.abc", index=root / f"{name}.etsd")
     header = (root / "api.d.ets").read_text()
     assert "import module graphics.geometry;" in header and "import module graphics;" in header, header
     assert "graphics.colors" not in header, header
@@ -1052,18 +1044,16 @@ import { graphics as G } from api
         elif mode == "plain":
             project["files"].extend(f"{name}.d.ets" for name in public)
         else:
-            deps = {name: {"path": str(root / f"{name}.abc")} for name in public}
-            if mode == "index":
-                for name in deps:
-                    deps[name]["declarations"] = str(root / f"{name}.etsd")
+            suffix = ".etsd" if mode == "index" else ".only.etsd"
+            deps = {name: {"path": str(root / (name + suffix))} for name in public}
             project["compilerOptions"] = {"dependencies": deps}
         cfg.write_text(json.dumps(project))
 
-    for mode in ("source", "plain", "embedded", "index"):
+    for mode in ("source", "plain", "only", "index"):
         if mode == "plain":
             for name in source_names:
                 (root / name).unlink()
-        if mode == "embedded":
+        if mode == "only":
             for name in sources:
                 (root / f"{name}.d.ets").unlink()
         configure(mode, ("graphics", "graphics.geometry", "api"))
@@ -1110,26 +1100,23 @@ export function f(): int { return 1 }
         src = root / f"{name}.ets"
         src.write_text(text)
         cfg.write_text(json.dumps({"extends": str(base_config), "files": [src.name]}))
-        run(*options, src, f"--output={root / (name + '.abc')}", "--emit-declaration",
-            f"--declaration-output={root / (name + '.etsd')}", "--generate-decl:enabled",
-            f"--generate-decl:path={root / (name + '.d.ets')}")
+        publish(*options, src, "--generate-decl:enabled", f"--generate-decl:path={root / (name + '.d.ets')}",
+                output=root / f"{name}.abc", index=root / f"{name}.etsd")
     assert "namespace vectors" in (root / "graphics.d.ets").read_text()
-    for mode in ("source", "plain", "embedded", "index"):
+    for mode in ("source", "plain", "only", "index"):
         project = {"extends": str(base_config), "files": [entry.name]}
         if mode == "plain":
             for name in modules:
                 (root / f"{name}.ets").unlink()
-        if mode == "embedded":
+        if mode == "only":
             for name in modules:
                 (root / f"{name}.d.ets").unlink()
         if mode in ("source", "plain"):
             suffix = ".ets" if mode == "source" else ".d.ets"
             project["files"].extend(name + suffix for name in modules)
         else:
-            deps = {name: {"path": str(root / f"{name}.abc")} for name in modules}
-            if mode == "index":
-                for name in deps:
-                    deps[name]["declarations"] = str(root / f"{name}.etsd")
+            suffix = ".etsd" if mode == "index" else ".only.etsd"
+            deps = {name: {"path": str(root / (name + suffix))} for name in modules}
             project["compilerOptions"] = {"dependencies": deps}
         cfg.write_text(json.dumps(project))
         app = root / "app.abc"
@@ -1237,14 +1224,14 @@ export namespace N {
     }
 }
 """)
-    run(*args, f"--arktsconfig={base_config}", source, f"--output={library}", "--emit-declaration",
-        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={api}")
+    contract = publish(*args, f"--arktsconfig={base_config}", source, "--generate-decl:enabled",
+                       f"--generate-decl:path={api}", output=library, index=index)
     consume = [*args, f"--arktsconfig={cfg}", entry, f"--output={app}"]
     for files, options in [
         ([source.name], {}),
         ([api.name], {}),
-        ([], {"dependencies": {"types.example": {"path": str(library)}}}),
-        ([], {"dependencies": {"types": {"path": str(library), "declarations": str(index)}}})
+        ([], {"dependencies": {"types.example": {"path": str(contract)}}}),
+        ([], {"dependencies": {"types": {"path": str(index)}}})
     ]:
         cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *files],
                                    "compilerOptions": options}))
@@ -1391,8 +1378,9 @@ export type Alias = Item
 export class Bin<T> { value: T; constructor(v: T) { this.value = v } }
 export namespace Inner { export class Item { n: int = 38 } }
 """)
-    run(*args, f"--arktsconfig={base_config}", source, "--emit-declaration", f"--output={model}")
-    model_dep = {"shapes.model": {"path": str(model)}}
+    model_api = model.with_suffix(".etsd")
+    run(*args, f"--arktsconfig={base_config}", source, f"--declaration-output={model_api}", f"--output={model}")
+    model_dep = {"shapes.model": {"path": str(model_api)}}
     provider, library = root / "provider.ets", root / "provider.abc"
     api, index = root / "api.d.ets", root / "provider.etsd"
 
@@ -1443,8 +1431,8 @@ export class Bin<T> {{}}
 export default ({expression})
 """)
         configure([provider.name], model_dep)
-        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration",
-            f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={api}")
+        contract = publish(*args, f"--arktsconfig={cfg}", provider, "--generate-decl:enabled",
+                           f"--generate-decl:path={api}", output=library, index=index)
         entry.write_text(f"""module app
 import item from shapes.provider
 import * as M from shapes.model
@@ -1456,8 +1444,8 @@ function main(): void {{
         for files, deps in [
             ([provider.name], {}),
             ([api.name], {}),
-            ([], {"shapes.provider": {"path": str(library)}}),
-            ([], {"shapes.provider": {"path": str(library), "declarations": str(index)}}),
+            ([], {"shapes.provider": {"path": str(contract)}}),
+            ([], {"shapes.provider": {"path": str(index)}}),
         ]:
             configure([entry.name, *files], {**model_dep, **deps})
             run(*args, f"--arktsconfig={cfg}", entry, f"--output={app}")
@@ -1475,8 +1463,8 @@ function fail(): {spelling} {{ throw new Error() }}
 export default (fail())
 """)
         configure([provider.name], {})
-        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration",
-            f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={api}")
+        contract = publish(*args, f"--arktsconfig={cfg}", provider, "--generate-decl:enabled",
+                           f"--generate-decl:path={api}", output=library, index=index)
         assert f"export default const: {spelling};" in api.read_text(), api.read_text()
         entry.write_text("""module app
 import item from shapes.provider
@@ -1485,8 +1473,8 @@ function check(): string { return item }
         for files, deps in [
             ([provider.name], {}),
             ([api.name], {}),
-            ([], {"shapes.provider": {"path": str(library)}}),
-            ([], {"shapes.provider": {"path": str(library), "declarations": str(index)}}),
+            ([], {"shapes.provider": {"path": str(contract)}}),
+            ([], {"shapes.provider": {"path": str(index)}}),
         ]:
             configure([entry.name, *files], deps)
             run(*args, f"--arktsconfig={cfg}", entry, f"--output={app}")
@@ -1499,7 +1487,8 @@ export class {name} {{}}
 export default ({make}())
 """)
         configure([provider.name], model_dep)
-        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration", error="ESE936925")
+        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", f"--declaration-output={index}",
+            error="ESE936925")
 
     for name, wrapper, expression in [("string", "String", '"word"'), ("int", "Int", "42")]:
         provider.write_text(f"""module shapes.provider
@@ -1509,7 +1498,8 @@ export class std {{}}
 export default ({expression})
 """)
         configure([provider.name], model_dep)
-        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration", error="ESE936925")
+        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", f"--declaration-output={index}",
+            error="ESE936925")
 
     # The return type of make is visible to the checker but has no spelling here.
     provider.write_text("""module shapes.provider
@@ -1518,7 +1508,8 @@ export class Item {}
 export default (make())
 """)
     configure([provider.name], model_dep)
-    run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration", error="ESE936925")
+    run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", f"--declaration-output={index}",
+        error="ESE936925")
 
 
 # The consumer sees the type of the default value, without its initializer.
@@ -1591,22 +1582,22 @@ export literal class Options<T> {{ readonly label?: T; enabled: boolean = true }
 export literal class Row extends Options<string> {{ {"; ".join(fields)} }}
 export literal class Button extends Row {{ action: () => int; readonly id: int = 9 }}
 """)
-        publish = ["--emit-declaration", f"--declaration-output={index}", "--generate-decl:enabled",
-                   f"--generate-decl:path={decl}"] if library == libraries[0] else []
-        run(*args, *publish, source, f"--output={library}")
+        if library == libraries[0]:
+            contract = publish(*args, source, "--generate-decl:enabled", f"--generate-decl:path={decl}",
+                               output=library, index=index)
+        else:
+            run(*args, source, f"--output={library}")
         assert literal_classes(library) == []
     source.unlink()
     assert "literal class Options" in decl.read_text() and " = ..." in decl.read_text()
     assert "constructor(" not in decl.read_text()
     header = "module app\nimport { Button, Options, Row } from shapes\n"
-    for mode in ("plain", "embedded", "index"):
+    for mode in ("plain", "only", "index"):
         files, options = [entry.name], {}
         if mode == "plain":
             files.append(decl.name)
         else:
-            provider = {"path": str(libraries[0])}
-            if mode == "index":
-                provider["declarations"] = str(index)
+            provider = {"path": str(index if mode == "index" else contract)}
             options["dependencies"] = {"shapes": provider}
         config.write_text(json.dumps({"extends": str(base_config), "files": files, "compilerOptions": options}))
         client = root / (mode + ".abc")
@@ -1685,9 +1676,11 @@ export abstract class NeedsArgument {{ constructor(n: int) {{}} }}
 export class Style {{ width!: int }}
 export class TextStyle extends Style {{ color?: int }}
 """)
-        publish = ["--emit-declaration", f"--declaration-output={index}", "--generate-decl:enabled",
-                   f"--generate-decl:path={decl}"] if library == libraries[0] else []
-        run(*args, *publish, source, f"--output={library}")
+        if library == libraries[0]:
+            contract = publish(*args, source, "--generate-decl:enabled", f"--generate-decl:path={decl}",
+                               output=library, index=index)
+        else:
+            run(*args, source, f"--output={library}")
         assert literal_classes(library) == []
     source.unlink()
     client_source = """module app
@@ -1704,15 +1697,13 @@ function main(): void {
     console.log(pair.left, pair.right, calls, base.read(), reflect.isLiteralInitializedInterface(pair), style.width)
 }
 """
-    for mode in ("plain", "embedded", "index"):
+    for mode in ("plain", "only", "index"):
         files = [entry.name]
         options = {}
         if mode == "plain":
             files.append(decl.name)
         else:
-            provider = {"path": str(libraries[0])}
-            if mode == "index":
-                provider["declarations"] = str(index)
+            provider = {"path": str(index if mode == "index" else contract)}
             options["dependencies"] = {"shapes": provider}
         config.write_text(json.dumps({"extends": str(base_config), "files": files, "compilerOptions": options}))
         client = root / (mode + ".abc")
@@ -1722,7 +1713,7 @@ function main(): void {
         entry.write_text(client_source)
         api = client.with_suffix(".etsd")
         plain = client.with_suffix(".d.ets")
-        run(*args, entry, f"--output={client}", "--emit-declaration", f"--declaration-output={api}",
+        run(*args, entry, f"--output={client}", f"--declaration-output={api}",
             "--generate-decl:enabled", f"--generate-decl:path={plain}")
         assert "%%literal-" not in plain.read_text()
         assert literal_classes(client) == ["app.%%literal-shapes%2EBase", "app.%%literal-shapes%2EPair"]
@@ -1802,10 +1793,10 @@ function second(): Alias {
     # The producer's bound and default must not rebind to app.Bound when
     # only a declaration is available.
     index = single / "api.etsd"
-    run(*args, source, f"--output={single / 'api.abc'}", "--emit-declaration", f"--declaration-output={index}")
+    run(*args, source, f"--output={single / 'api.abc'}", f"--declaration-output={index}")
     config.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, peer.name],
                                   "compilerOptions": {"dependencies": {"api": {
-                                      "path": str(single / "api.abc"), "declarations": str(index)}}}}))
+                                      "path": str(index)}}}}))
     run(*args, "--simultaneous", f"--output={combined}")
     assert literal_classes(combined) == ["app.%%literal-api%2EBox", "peer.%%literal-api%2EBox"]
     execute(combined, single / "api.abc", expected=expected)
@@ -2142,12 +2133,12 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 export class Item { n: int = 42 }
 export function get(): Item { return new Item() }
 """)
-    run(*args, f"--arktsconfig={base_config}", source, f"--output={library}", "--emit-declaration",
-        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={header}")
+    contract = publish(*args, f"--arktsconfig={base_config}", source, "--generate-decl:enabled",
+                       f"--generate-decl:path={header}", output=library, index=index)
     valid = header.read_text()
     source.unlink()
     consume = [*args, f"--arktsconfig={cfg}", entry, f"--output={app}"]
-    for dependency in ({"path": str(library)}, {"path": str(library), "declarations": str(index)}):
+    for dependency in ({"path": str(contract)}, {"path": str(index)}):
         cfg.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets", "api.d.ets"],
                                    "compilerOptions": {"dependencies": {"library": dependency}}}))
         # A configured dependency is not a second provider until a request selects it.
@@ -2290,8 +2281,8 @@ import { Item, choose } from "library"
 function main(): void { console.log(new Item().read(), choose("x")) }
 ''')
     args = [compiler, "--extension=ets", "--thread=0"]
-    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
-        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={decl}")
+    only = publish(*args, f"--arktsconfig={base_config}", source, "--generate-decl:enabled",
+                   f"--generate-decl:path={decl}", output=lib, index=index)
     contract, fragment = root / "contract.d.ets", root / "fragment.d.ets"
     assert "part.ets" not in decl.read_text() and "hidden" not in decl.read_text()
     contract.write_text('module library with "./fragment.d.ets"\n')
@@ -2300,8 +2291,8 @@ function main(): void { console.log(new Item().read(), choose("x")) }
         (["library.ets"], {}),
         (["api.d.ets"], {}),
         (["contract.d.ets"], {}),
-        ([], {"dependencies": {"library": {"path": str(lib)}}}),
-        ([], {"dependencies": {"library": {"path": str(lib), "declarations": str(index)}}})
+        ([], {"dependencies": {"library": {"path": str(only)}}}),
+        ([], {"dependencies": {"library": {"path": str(index)}}})
     ]:
         cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *inputs],
                                    "compilerOptions": options}))
@@ -2332,13 +2323,13 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 export @interface Target { longs: ValueArray<long> }
 export @interface Retention {}
 ''')
-    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
-        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={decl}")
+    contract = publish(*args, f"--arktsconfig={base_config}", source, "--generate-decl:enabled",
+                       f"--generate-decl:path={decl}", output=lib, index=index)
     for inputs, options in [
         ([source.name], {}),
         ([decl.name], {}),
-        ([], {"dependencies": {"tags": {"path": str(lib)}}}),
-        ([], {"dependencies": {"tags": {"path": str(lib), "declarations": str(index)}}}),
+        ([], {"dependencies": {"tags": {"path": str(contract)}}}),
+        ([], {"dependencies": {"tags": {"path": str(index)}}}),
     ]:
         cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *inputs],
                                    "compilerOptions": options}))
@@ -2768,7 +2759,7 @@ function main(): void { console.log(render(), greet()); }
     run(*args, error="ESY0034")
     part.unlink()
 
-    # An ABC can contain multiple declarations that import each other by path.
+    # One interface can contain multiple modules that import each other by path.
     # A default method in a cached interface uses declaration-only syntax.
     opts = {"baseUrl": ".", "package": "@test/lib", "cacheDir": str(cache)}
     batch = {"extends": str(base_config), "compilerOptions": opts, "files": ["a.ets", "b.ets"]}
@@ -2797,9 +2788,10 @@ export namespace Nested {
 }
 export function twice(): int { return read() * 2; }
 """)
-    run(*args[:-2], "--emit-declaration", "--simultaneous", f"--output={lib}")
+    index = lib.with_suffix(".etsd")
+    run(*args[:-2], f"--declaration-output={index}", "--simultaneous", f"--output={lib}")
     del opts["package"]
-    opts["dependencies"] = {"@test/lib": {"path": str(lib)}}
+    opts["dependencies"] = {"@test/lib": {"path": str(index)}}
     batch["files"] = ["entry.ets"]
     standalone.write_text(json.dumps(batch))
     entry.write_text("""module app
@@ -2825,7 +2817,7 @@ function main(): void {
     execute(app, lib, expected="37 37")
 
     # A fully qualified module name still needs its parent for relative imports.
-    opts["dependencies"]["@test/lib.b"] = {"path": str(lib)}
+    opts["dependencies"]["@test/lib.b"] = {"path": str(index)}
     standalone.write_text(json.dumps(batch))
     entry.write_text('module app\nimport {B} from "@test/lib.b";\nconsole.log(new B().greet());')
     run(*args)
@@ -2846,7 +2838,7 @@ console.log(receiver.greet());
     run(*args)
     execute(app, lib, expected="7")
 
-    # A cached declaration cannot supply a module absent from the ABC.
+    # A cached declaration cannot supply a module absent from the chosen interface.
     (cached / "absent.etscache").write_text("export class Missing {}")
     entry.write_text('module app\nimport {Missing} from "@test/lib/absent";')
     run(*args, error="F0014: Cannot determine a module name for '@test/lib/absent'.")
@@ -2914,7 +2906,7 @@ export class DefaultItem implements Item {
     config.write_text(json.dumps(project))
     args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
     index = root / "lib.etsd"
-    run(*args, "--simultaneous", "--emit-declaration", f"--declaration-output={index}", f"--output={lib}")
+    contract = publish(*args, "--simultaneous", output=lib, index=index)
     # No producer source is available. The three spellings must share the same Item.
     (src / "view/index.ets").unlink()
     (src / "view/shape.svg.ets").unlink()
@@ -2936,15 +2928,15 @@ function main(): void {
 """)
     project["files"] = ["app.ets"]
     project["compilerOptions"] = {"baseUrl": ".", "paths": {"ui.widgets": ["./lib"], "#item": ["./lib/view/index"]},
-                                  "dependencies": {"ui.widgets": {"path": str(lib)}}}
+                                  "dependencies": {"ui.widgets": {"path": str(contract)}}}
     config.write_text(json.dumps(project))
     run(*args, entry, f"--output={app}")
     execute(app, lib, expected="42 42")
-    embedded = app.read_bytes()
-    project["compilerOptions"]["dependencies"]["ui.widgets"]["declarations"] = str(index)
+    original = app.read_bytes()
+    project["compilerOptions"]["dependencies"]["ui.widgets"]["path"] = str(index)
     config.write_text(json.dumps(project))
     run(*args, entry, f"--output={app}")
-    assert app.read_bytes() == embedded
+    assert app.read_bytes() == original
     run(runtime.with_name("ark_disasm"), app, app.with_suffix(".pa"))
     members = [line for line in app.with_suffix(".pa").read_text().splitlines()
                if line.startswith(".function ") and (".Item.%%get-n(" in line or ".Item.twice(" in line)]
@@ -2997,7 +2989,7 @@ export class Base {
         project = {"extends": str(base_config), "files": [str(path) for path in sources],
                    "compilerOptions": {"baseUrl": str(src), "package": "lib"}}
         config.write_text(json.dumps(project))
-        run(*args, "--simultaneous", "--emit-declaration", f"--declaration-output={index}", f"--output={lib}")
+        publish(*args, "--simultaneous", output=lib, index=index)
         return index.read_bytes()
 
     def check_client(dependencies):
@@ -3047,9 +3039,9 @@ function main(): void {
     after = check_client({})
     for path in sources:
         path.unlink()
-    embedded = check_client({"lib": {"path": str(lib)}})
-    detached = check_client({"lib": {"path": str(lib), "declarations": str(index)}})
-    assert before == after == embedded == detached
+    standalone = check_client({"lib": {"path": str(index.with_suffix(".only.etsd"))}})
+    combined = check_client({"lib": {"path": str(index)}})
+    assert before == after == standalone == combined
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
@@ -3095,15 +3087,15 @@ export function answer(): int {{ return {alias}() }}
     abc = lib.read_bytes()
     run(*args, "--simultaneous", f"--output={lib}")
     assert lib.read_bytes() == abc
-    run(*args, "--simultaneous", "--emit-declaration", f"--output={lib}")
+    contract = publish(*args, "--simultaneous", output=lib, index=index)
     producer.unlink()
-    project["compilerOptions"]["dependencies"] = {"numbers": {"path": str(lib)}}
+    project["compilerOptions"]["dependencies"] = {"numbers": {"path": str(contract)}}
     project["files"] = [client.name]
     config.write_text(json.dumps(project))
     client.write_text('module app\nimport {answer} from "numbers/missing"')
     run(*args, client, f"--output={app}", error="F0014: Cannot determine a module name for 'numbers/missing'.")
 
-    project["compilerOptions"]["dependencies"]["numbers"]["declarations"] = str(index)
+    project["compilerOptions"]["dependencies"]["numbers"]["path"] = str(index)
     config.write_text(json.dumps(project))
     client.write_text('module app\nimport {answer} from "numbers"\nfunction main(): void { console.log(answer()) }')
     run(*args, client, f"--output={app}")
@@ -3129,7 +3121,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     paths = {"ui": [str(root / "lib")], "ui/test": [str(root / "test")]}
     dependencies = {}
 
-    def publish(name, file, text):
+    def publish_package(name, file, text):
         source = root / file
         source.parent.mkdir()
         source.write_text(text)
@@ -3140,14 +3132,14 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
         config.write_text(json.dumps(project))
         run(*args, "--simultaneous", f"--declaration-output={index}", f"--output={library}")
         source.unlink()
-        dependencies[name] = {"path": str(library), "declarations": str(index)}
+        dependencies[name] = {"path": str(index)}
         return library
 
-    lib = publish("ui", "lib/types.ets", """export function answer(): int { return 42 }
+    lib = publish_package("ui", "lib/types.ets", """export function answer(): int { return 42 }
 export native function external(): int
 """)
-    wrapper = publish("ui/test", "test/suite.ets",
-                      'import {answer, external} from "../lib/types"\nexport {answer, external}')
+    wrapper = publish_package("ui/test", "test/suite.ets",
+                              'import {answer, external} from "../lib/types"\nexport {answer, external}')
     entry, app = root / "entry.ets", root / "entry.abc"
     entry.write_text("""module app
 import {answer, external} from "ui/test/suite"
@@ -3174,10 +3166,10 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     def project(libraries):
         return {"extends": str(base_config), "compilerOptions": {
             "baseUrl": ".", "paths": paths,
-            "dependencies": {name: {"path": str(path), "declarations": str(path.with_suffix(".etsd"))}
+            "dependencies": {name: {"path": str(path.with_suffix(".etsd"))}
                              for name, path in libraries.items()}}}
 
-    def publish(name, version, text, **libraries):
+    def publish_version(name, version, text, **libraries):
         src = root / name / "types.ets"
         src.parent.mkdir(exist_ok=True)
         src.write_text(text)
@@ -3221,13 +3213,13 @@ function main(): void {
         return app
 
     model_source = "export interface I {}\nexport interface Tag<T> {}\nexport final class A"
-    before = publish("model", 1, model_source + " {}")
-    old_api = publish("api", 1, api_source, model=before)
+    before = publish_version("model", 1, model_source + " {}")
+    old_api = publish_version("api", 1, api_source, model=before)
     old_client = build_client(1, before, old_api)
     execute(old_client, old_api, before, expected="200 true true true true 42 false")
 
-    after = publish("model", 2, model_source + " implements I, Tag<string> {}")
-    new_api = publish("api", 2, api_source, model=after)
+    after = publish_version("model", 2, model_source + " implements I, Tag<string> {}")
+    new_api = publish_version("api", 2, api_source, model=after)
     assert old_api.with_suffix(".etsd").read_bytes() == new_api.with_suffix(".etsd").read_bytes()
     for library in (old_api, new_api):
         execute(old_client, library, after, expected="200 true true true true 42 true")
@@ -3680,11 +3672,12 @@ function main(): void {
 }
 """)
     args = [compiler, "--extension=ets", "--thread=0"]
-    run(*args, f"--arktsconfig={base_config}", "--emit-declaration", source, f"--output={lib}")
+    index = lib.with_suffix(".etsd")
+    run(*args, f"--arktsconfig={base_config}", f"--declaration-output={index}", source, f"--output={lib}")
     config = root / "arktsconfig.json"
     for binary in (False, True):
         # Both forms must keep the middle constructor ahead of the second make overload.
-        options = {"dependencies": {"library": {"path": str(lib)}}} if binary else {}
+        options = {"dependencies": {"library": {"path": str(index)}}} if binary else {}
         sources = ["app.ets"] if binary else ["app.ets", "library.ets"]
         config.write_text(json.dumps({"extends": str(base_config), "compilerOptions": options, "files": sources}))
         run(*args, f"--arktsconfig={config}", entry, f"--output={app}")
@@ -3715,10 +3708,11 @@ function main(): void {
 }
 """)
     args = [compiler, "--extension=ets", "--thread=0"]
-    run(*args, f"--arktsconfig={base_config}", "--emit-declaration", source, f"--output={lib}")
+    index = lib.with_suffix(".etsd")
+    run(*args, f"--arktsconfig={base_config}", f"--declaration-output={index}", source, f"--output={lib}")
     config = root / "arktsconfig.json"
     config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"],
-                                  "compilerOptions": {"dependencies": {"library": {"path": str(lib)}}}}))
+                                  "compilerOptions": {"dependencies": {"library": {"path": str(index)}}}}))
     run(*args, f"--arktsconfig={config}", entry, f"--output={app}")
     execute(app, lib, expected="11 12")
 
@@ -3735,10 +3729,11 @@ export class Pair {
 }
 """)
     args = [compiler, "--extension=ets", "--thread=0"]
-    run(*args, f"--arktsconfig={base_config}", "--emit-declaration", source, f"--output={lib}")
+    index = lib.with_suffix(".etsd")
+    run(*args, f"--arktsconfig={base_config}", f"--declaration-output={index}", source, f"--output={lib}")
     config = root / "arktsconfig.json"
     config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"],
-                                  "compilerOptions": {"dependencies": {"library": {"path": str(lib)}}}}))
+                                  "compilerOptions": {"dependencies": {"library": {"path": str(index)}}}}))
     cases = [("Pair.value", "1", ["i32"]),
              ("new Pair().value", "ok", ["std.core.String"]),
              ("Pair.value, new Pair().value", "1 ok", ["i32", "std.core.String"])]
@@ -3751,7 +3746,7 @@ export class Pair {
         fields = [line for line in listing.read_text().splitlines() if " value <" in line]
         assert sorted(line.split()[0] for line in fields) == types, fields
 
-    # The declaration embedded in the binary must preserve the public field.
+    # The compiled interface must preserve the public field.
     entry.write_text('module app\nimport { Pair } from "library";\n'
                      'class Child extends Pair { override count: int = 2; }')
     run(*args, f"--arktsconfig={config}", entry, f"--output={app}",
@@ -3787,10 +3782,11 @@ arktest.assertTrue(numbers[2] === Values.Third)
 arktest.assertTrue(labels[0] === Names.Initial)
 console.log(Values.Third.valueOf(), Names.Initial.valueOf());
 """)
-    run(*args, f"--arktsconfig={base_config}", "--emit-declaration", source, f"--output={lib}")
+    index = lib.with_suffix(".etsd")
+    run(*args, f"--arktsconfig={base_config}", f"--declaration-output={index}", source, f"--output={lib}")
     config = root / "arktsconfig.json"
     for binary in (False, True):
-        options = {"dependencies": {"library": {"path": str(lib)}}} if binary else {}
+        options = {"dependencies": {"library": {"path": str(index)}}} if binary else {}
         sources = ["app.ets"] if binary else ["app.ets", "library.ets"]
         config.write_text(json.dumps({"extends": str(base_config), "compilerOptions": options, "files": sources}))
         run(*args, f"--arktsconfig={config}", entry, f"--output={app}")
@@ -3833,7 +3829,8 @@ export function get(): Item;
 export function value<T extends Item>(item: T): int;
 """)
     config.write_text(json.dumps({"extends": str(base_config)}))
-    run(*args, source, "--emit-declaration", f"--output={lib}")
+    index = lib.with_suffix(".etsd")
+    run(*args, source, f"--declaration-output={index}", f"--output={lib}")
 
     # The same bound and return type must work whether the body is available or not.
     for imports, calls in (("get, value", "value(get()), get().value"),
@@ -3841,7 +3838,7 @@ export function value<T extends Item>(item: T): int;
         for path in ("./lib", "./contract", "library"):
             project = {"extends": str(base_config), "files": ["app.ets"]}
             if path == "library":
-                project["compilerOptions"] = {"dependencies": {"library": {"path": str(lib)}}}
+                project["compilerOptions"] = {"dependencies": {"library": {"path": str(index)}}}
             config.write_text(json.dumps(project))
             entry.write_text(f'module app\nimport {{ {imports} }} from "{path}";\n'
                              f'function main(): void {{ console.log({calls}); }}')
@@ -3908,12 +3905,15 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     plain, index = root / "library.d.ets", root / "library.etsd"
     config = root / "arktsconfig.json"
     args = [compiler, "--extension=ets", "--thread=0", "--opt-level=0"]
-    producer = [*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
-                "--generate-decl:enabled", f"--generate-decl:path={plain}", f"--declaration-output={index}"]
+    producer = [*args, f"--arktsconfig={base_config}", source, "--generate-decl:enabled",
+                f"--generate-decl:path={plain}"]
+
+    def publish_api():
+        return publish(*producer, output=lib, index=index)
 
     def consumers():
-        for files, dependency in (([source.name], {}), ([plain.name], {}), ([], {"path": str(lib)}),
-                                  ([], {"path": str(lib), "declarations": str(index)})):
+        for files, dependency in (([source.name], {}), ([plain.name], {}), ([], {"path": str(contract)}),
+                                  ([], {"path": str(index)})):
             options = {"dependencies": {"library": dependency}} if dependency else {}
             config.write_text(json.dumps({"extends": str(base_config), "compilerOptions": options,
                                           "files": [entry.name, *files]}))
@@ -3929,7 +3929,7 @@ export function make(): Value { return new Internal() }
 import { Public, make } from "library"
 function main(): void { let x: Public = make(); console.log(x.value) }
 """)
-    run(*producer)
+    contract = publish_api()
     for consumer in consumers():
         run(*consumer)
         execute(app, lib, expected="42")
@@ -3962,14 +3962,14 @@ function main(): void { let x: Public = make(); console.log(x.value) }
         "export class C {}\ntype H = C\nexport function f(x: H):void {}",
     ):
         source.write_text("module library\nexport function run(): void {}\n" + hidden + "\n")
-        for cmd in (producer, consumer):
+        for cmd in ([*producer, f"--output={lib}", f"--declaration-output={index}"], consumer):
             output = run(*cmd, error="ESE1236581")
             assert output.count(" error ") == 1 and "type 'H'" in output and "library.ets:" in output, output
 
     for declaration in ("class C { value = 42 }", "class C { f() { return 42 } }",
                         "function C() { return 42 }", "let C = 42"):
         source.write_text(f"module library\nexport function run(): void {{}}\n{declaration}\nexport {{ C as Public }}")
-        for cmd in (producer, consumer):
+        for cmd in ([*producer, f"--output={lib}", f"--declaration-output={index}"], consumer):
             output = run(*cmd, error="ESE71336")
             assert output.count(" error ") == 1, output
 
@@ -3983,7 +3983,7 @@ export class Public {
 }
 export type Recursive = Array<Recursive>
 """)
-    run(*producer)
+    contract = publish_api()
 
     source.write_text("""module library
 import { annotation } from "arkruntime"
@@ -4000,7 +4000,7 @@ export abstract class Base<T> {
 }
 export class Allowed extends Base<int> {}
 """)
-    run(*producer)
+    contract = publish_api()
     for consumer in consumers():
         # The imported name is a use. The alias declares a spelling. A dotted
         # selector does not read that binding, but a computed index does.

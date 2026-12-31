@@ -30,6 +30,7 @@ from runner.common_exceptions import (
     CompileEtsTestPartTimeoutException,
     InvalidConfiguration,
 )
+from runner.extensions.generators.ets_cts.build_system_configs import stdlib_interface
 from runner.extensions.generators.igenerator import IGenerator
 from runner.logger import Log
 from runner.options.config import Config
@@ -53,7 +54,7 @@ class GTestEtsCompiler(IGenerator):
     def __init__(self, source: Path, target: Path, config: Config) -> None:
         super().__init__(source, target, config)
         self.config = config
-        self.stdlib_path = config.general.static_core_root / 'plugins' / 'ets' / 'stdlib'
+        self.stdlib_path = stdlib_interface(config)
         self.steps = config.workflow.steps
         self.extension = config.workflow.get_parameter("extension")
         self.processes = self.config.general.processes

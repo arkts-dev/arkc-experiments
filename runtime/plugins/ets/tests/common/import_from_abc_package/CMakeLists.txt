@@ -28,7 +28,7 @@ configure_file(${CURRENT_SOURCE_DIR}/lib/arktsconfig.in.json ${PACKAGE_CONFIG})
 
 compile_ets_code("" ${LIB_SOURCE_ABC} ${LIB_SOURCE_ABC_TARGET}
                  ARKTS_CONFIG "${PACKAGE_CONFIG}"
-                 COMPILER_EXTRA_OPTIONS "--simultaneous;--emit-declaration")
+                 PUBLISH_INTERFACE COMPILER_EXTRA_OPTIONS "--simultaneous")
 
 set(ENTRY_CONFIG ${CURRENT_BINARY_DIR}/arktsconfig_entry.json)
 configure_file(${CURRENT_SOURCE_DIR}/arktsconfig.in.json ${ENTRY_CONFIG})

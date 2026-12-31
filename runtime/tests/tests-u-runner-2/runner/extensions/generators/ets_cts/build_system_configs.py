@@ -29,6 +29,13 @@ class CaseConfig(TypedDict, total=False):
     files: list[str]
 
 
+def stdlib_interface(config: Config) -> Path:
+    build_dir = config.general.build.resolve()
+    if config.general.gn_build:
+        build_dir /= "gen/arkcompiler/runtime_core/static_core"
+    return build_dir / "plugins/ets/etsstdlib.abc.etsd"
+
+
 class BuildSystemConfigs:
     def __init__(self, config: Config) -> None:
         self._config = config
@@ -44,6 +51,7 @@ class BuildSystemConfigs:
         manifests = sorted((plugin / "tests/build-system-configs").rglob("configs.json"))
         inputs = [plugin / "stdlib-packages.txt", *manifests]
         digest = sha256()
+        digest.update(Path(__file__).read_bytes())
         digest.update(str(config.general.build.resolve()).encode())
         digest.update(str(config.general.gn_build).encode())
         for path in inputs:
@@ -59,16 +67,13 @@ class BuildSystemConfigs:
 
     @cached_property
     def _stdlib_dependencies(self) -> dict[str, dict[str, str]]:
-        build_dir = self._config.general.build.resolve()
-        if self._config.general.gn_build:
-            build_dir /= "gen/arkcompiler/runtime_core/static_core"
-        abc = build_dir / "plugins/ets/etsstdlib.abc"
+        interface = stdlib_interface(self._config)
         lines = (self._plugin / "stdlib-packages.txt").read_text(encoding="utf-8").splitlines()
         packages = [line.split()[0] for line in lines if line.strip()]
         # Preserve the metadata fixtures' legacy module mappings, which differ
         # from the compiler defaults by this alias.
         packages = packages + ["escompat"]
-        return {name: {"language": "ets", "path": str(abc), "ohmUrl": name} for name in packages}
+        return {name: {"language": "ets", "path": str(interface), "ohmUrl": name} for name in packages}
 
     def generate_for_test(self, source: Path, output: Path) -> bool:
         source = source.resolve()
@@ -92,10 +97,11 @@ class BuildSystemConfigs:
         return True
 
     def _render(self, spec: CaseConfig, case_dir: Path, intermediate: Path) -> str:
-        dependencies = {
-            name: {"path": path.replace("${CASE}", str(case_dir)).replace("${INTERMEDIATE}", str(intermediate))}
-            for name, path in spec.get("dependencies", {}).items()
-        }
+        dependencies = {}
+        for name, path in spec.get("dependencies", {}).items():
+            path = path.replace("${CASE}", str(case_dir)).replace("${INTERMEDIATE}", str(intermediate))
+            # The case manifest names the runtime output of each dependency.
+            dependencies[name] = {"path": path + ".etsd" if path.endswith(".abc") else path}
         options: dict[str, str | dict[str, dict[str, str]]] = {
             "baseUrl": str(case_dir / spec.get("baseUrl", ".")),
             "cacheDir": str(case_dir / "decls"),

@@ -29,7 +29,8 @@ configure_file(${CURRENT_SOURCE_DIR}/lib/arktsconfig.in.json ${PACKAGE_CONFIG})
 add_custom_target(use_simultaneous_mode_z COMMENT "Generating interface library declaration"
     COMMAND ${PANDA_BINARY_ROOT}/bin/es2panda ${CMAKE_CURRENT_SOURCE_DIR}/lib/z.ets
     --arktsconfig=${PACKAGE_CONFIG}
-    --emit-declaration
+    --stdlib=${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc.etsd
+    --declaration-output=${CMAKE_CURRENT_BINARY_DIR}/z.abc.etsd
     --opt-level=2 --extension=ets --gen-stdlib=false --output=${CMAKE_CURRENT_BINARY_DIR}/z.abc
     DEPENDS es2panda etsstdlib)
 
@@ -38,13 +39,17 @@ configure_file(${CURRENT_SOURCE_DIR}/arktsconfig.in.json ${ENTRY_CONFIG})
 
 add_custom_target(use_simultaneous_mode_x1 COMMENT "Using interface literal in dir1/x.ets"
     COMMAND ${PANDA_BINARY_ROOT}/bin/es2panda --opt-level=2 --extension=ets --gen-stdlib=false
-    --arktsconfig=${ENTRY_CONFIG} --emit-declaration --simultaneous=true
+    --arktsconfig=${ENTRY_CONFIG} --simultaneous=true
+    --stdlib=${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc.etsd
+    --declaration-output=${CMAKE_CURRENT_BINARY_DIR}/x1.abc.etsd
     --output=${CMAKE_CURRENT_BINARY_DIR}/x1.abc ${CMAKE_CURRENT_SOURCE_DIR}/dir1/x.ets
     DEPENDS es2panda etsstdlib)
 
 add_custom_target(use_simultaneous_mode_x2 COMMENT "Using interface literal in dir1/dir2/x.ets"
     COMMAND ${PANDA_BINARY_ROOT}/bin/es2panda --opt-level=2 --extension=ets --gen-stdlib=false
-    --arktsconfig=${ENTRY_CONFIG} --emit-declaration --simultaneous=true
+    --arktsconfig=${ENTRY_CONFIG} --simultaneous=true
+    --stdlib=${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc.etsd
+    --declaration-output=${CMAKE_CURRENT_BINARY_DIR}/x2.abc.etsd
     --output=${CMAKE_CURRENT_BINARY_DIR}/x2.abc ${CMAKE_CURRENT_SOURCE_DIR}/dir1/dir2/x.ets
     DEPENDS es2panda etsstdlib)
 

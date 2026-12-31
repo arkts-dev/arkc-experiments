@@ -4,7 +4,7 @@
     "baseUrl": "${CURRENT_SOURCE_DIR}",
     "cacheDir": "${DEFAULT_CACHE_DIR}",
     "dependencies": {
-      "@MyLib": { "path": "${LIB_SOURCE_ABC}", "mainFile": "file1" }
+      "@MyLib": { "path": "${LIB_SOURCE_ABC}.etsd", "mainFile": "file1" }
     }
   }
 }

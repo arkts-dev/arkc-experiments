@@ -73,7 +73,7 @@ function(do_panda_ets_package TARGET)
     set(ETS_CONFIG_TARGET "")
     if(DEFINED ARG_ETS_CONFIG)
         list(APPEND ES2PANDA_ARGUMENTS --arktsconfig=${ARG_ETS_CONFIG})
-        list(APPEND ES2PANDA_ARGUMENTS --stdlib=${PANDA_ROOT}/plugins/ets/stdlib)
+        list(APPEND ES2PANDA_ARGUMENTS --stdlib=${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc.etsd)
         set(ETS_CONFIG_TARGET "${ARG_ETS_CONFIG}")
     endif()
 
@@ -91,7 +91,7 @@ function(do_panda_ets_package TARGET)
                 COMMENT "${TARGET}: Convert ets files to ${OUTPUT_ABC}"
                 COMMAND mkdir -p ${BUILD_DIR}/src
                 COMMAND ${es2panda_bin} ${ES2PANDA_ARGUMENTS} --output=${OUTPUT_ABC} ${ARG_ETS_SOURCES}
-                DEPENDS ${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc ${es2panda_target} ${ARG_ETS_SOURCES} ${ETS_CONFIG_TARGET}
+                DEPENDS ${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc.etsd ${es2panda_target} ${ARG_ETS_SOURCES} ${ETS_CONFIG_TARGET}
             )
         else()
             # Compile several .ets files and link them to OUTPUT_ABC
@@ -106,7 +106,7 @@ function(do_panda_ets_package TARGET)
                     COMMENT "${TARGET}: Convert ets files to ${CUR_OUTPUT_ABC}"
                     COMMAND mkdir -p ${BUILD_DIR}/src
                     COMMAND ${es2panda_bin} ${ES2PANDA_ARGUMENTS} --output=${CUR_OUTPUT_ABC} ${ETS_SOURCE}
-                    DEPENDS ${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc ${es2panda_target} ${ETS_SOURCE} ${ETS_CONFIG_TARGET}
+                    DEPENDS ${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc.etsd ${es2panda_target} ${ETS_SOURCE} ${ETS_CONFIG_TARGET}
                 )
             endforeach()
 

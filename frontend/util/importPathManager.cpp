@@ -1154,12 +1154,18 @@ parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
                 break;
             }
         }
-        // An explicitly mapped dependency can alias a single-module ABC.
-        // An arbitrary child of the mapping must still exist in the file.
-        if (module == abc->modules.end() && abc->modules.size() == 1U &&
+        // A quoted package key may alias its sole module. A child path must
+        // still exist in that package, and exact names were checked earlier.
+        if (declaration == nullptr && module == abc->modules.end() &&
             ArkTSConfig().Dependencies().count(std::string(info->ResolvedSource())) != 0U) {
-            module = abc->modules.begin();
-            info->moduleName_ = module->first;
+            if (abc->index != nullptr && abc->index->size() == 1U) {
+                auto *only = abc->index->Get(0);
+                info->moduleName_ = only->name()->string_view();
+                declaration = only->data();
+            } else if (abc->modules.size() == 1U) {
+                module = abc->modules.begin();
+                info->moduleName_ = module->first;
+            }
         }
         if (name == info->ModuleName()) {
             DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE_NAME, DiagnosticMessageParams {info->ResolvedSource()},

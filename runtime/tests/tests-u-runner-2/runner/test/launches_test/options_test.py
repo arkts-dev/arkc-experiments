@@ -207,7 +207,7 @@ class OptionsTest(TestCase):
                 match step.step_kind:
                     case StepKind.COMPILER:
                         expanded_step = test.configure_step_last_call(step)
-                        self.assertIn("--emit-declaration", expanded_step.args)
+                        self.assertIn(f"--declaration-output={test.test_abc}.etsd", expanded_step.args)
 
         finally:
             clear_after_test()
@@ -236,7 +236,7 @@ class OptionsTest(TestCase):
                 match step.step_kind:
                     case StepKind.COMPILER:
                         expanded_step = test.configure_step_last_call(step)
-                        self.assertIn("--emit-metadata", expanded_step.args)
+                        self.assertIn(f"--declaration-output={test.test_abc}.etsd", expanded_step.args)
 
         finally:
             clear_after_test()
@@ -294,7 +294,8 @@ class OptionsTest(TestCase):
                 match step.step_kind:
                     case StepKind.COMPILER:
                         expanded_step = test.configure_step_last_call(step)
-                        self.assertIn("--read-metadata", expanded_step.args)
+                        self.assertNotIn("--read-metadata", expanded_step.args)
+                        self.assertFalse(any(arg.startswith("--declaration-output=") for arg in expanded_step.args))
 
         finally:
             clear_after_test()

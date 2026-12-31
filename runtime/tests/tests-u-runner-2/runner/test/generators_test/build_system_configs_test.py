@@ -56,9 +56,9 @@ class BuildSystemConfigsTest(TestCase):
                 self.assertEqual(options['package'], '@panda/lib')
                 self.assertEqual(data['files'], [str(generated / name) for name in ('a.ets', 'b.ets')])
                 self.assertEqual(options['dependencies']['@panda/dep'], {
-                    'path': str(root / 'work/intermediate' / case / 'dep.ets.abc')})
+                    'path': str(root / 'work/intermediate' / case / 'dep.ets.abc.etsd')})
                 self.assertEqual(options['dependencies']['std/new'], {
-                    'path': str(root / 'build/plugins/ets/etsstdlib.abc'),
+                    'path': str(root / 'build/plugins/ets/etsstdlib.abc.etsd'),
                     'language': 'ets', 'ohmUrl': 'std/new'})
                 self.assertIn('arkruntime/debug', options['dependencies'])
                 self.assertIn('arkruntime/unsafe', options['dependencies'])

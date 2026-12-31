@@ -32,6 +32,7 @@ from runner.enum_types.fail_kind import FailKind
 from runner.enum_types.validation_result import ValidationResult, ValidatorFailKind
 from runner.extensions.flows.itest_flow import ITestFlow
 from runner.extensions.flows.test_flow_registry import workflow_registry
+from runner.extensions.generators.ets_cts.build_system_configs import stdlib_interface
 from runner.extensions.updaters.iupdater import get_updater_class
 from runner.extensions.validators.base_validator import BaseValidator
 from runner.extensions.validators.ivalidator import IValidator
@@ -406,13 +407,14 @@ class TestStandardFlow(ITestFlow, Test):
         post_requirements = [replace(req, value=self.__expand_last_call_in_args([req.value])[0])
                              for req in step.post_requirements]
         if step.step_kind == StepKind.COMPILER and self.metadata.es2panda_options:
+            # Both sets of CTS fixtures publish the same interface. Reading it
+            # is determined by the dependencies in the generated configuration.
+            if {'emit-declaration', 'emit-metadata'}.intersection(self.metadata.es2panda_options):
+                flags.insert(0, f'--declaration-output={self.test_abc}.etsd')
             es2panda_replaces = [
                 ('ast-after-check', '--dump-after-phases=CheckerPhase',
                  lambda: flags.index("--dump-ast") if "--dump-ast" in flags else -1),
                 ('module', '--module', lambda: 0),
-                ('emit-declaration', '--emit-declaration', lambda: 0),
-                ('emit-metadata', '--emit-metadata', lambda: 0),
-                ('read-metadata', '--read-metadata', lambda: 0),
                 # Option simultaneous replaces the last arg - source file
                 ('simultaneous', '--simultaneous', lambda: len(flags) - 1)
             ]
@@ -581,7 +583,7 @@ class TestStandardFlow(ITestFlow, Test):
         new_args = args[:]
         for index, arg in enumerate(args):
             if arg.startswith("--arktsconfig=") and self.metadata.arktsconfig is not None:
-                stdlib_path = self.test_env.config.general.static_core_root / 'plugins' / 'ets' / 'stdlib'
+                stdlib_path = stdlib_interface(self.test_env.config)
                 new_args[index] = f"--arktsconfig={self.metadata.arktsconfig}"
                 new_args.insert(0, f"--stdlib={stdlib_path.as_posix()}")
                 break
