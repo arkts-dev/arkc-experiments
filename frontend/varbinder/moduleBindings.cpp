@@ -126,7 +126,8 @@ struct ModulePath;
 struct Binder::ExportLookup {
     explicit ExportLookup(Binder *owner) : binder(owner) {}
 
-    std::pair<Variable *, const ir::AstNode *> Find(parser::Program *program, util::StringView name);
+    std::pair<Variable *, const ir::AstNode *> Find(parser::Program *program, util::StringView name,
+                                                   size_t *firstEdge = nullptr);
 
     Variable *FindPublic(parser::Program *program, util::StringView name)
     {
@@ -141,7 +142,6 @@ struct Binder::ExportLookup {
     void ValidateForwarded(ExportBindings &exported, const ir::ReExportDeclaration *clause);
     template <class Visit>
     void VisitNames(parser::Program *target, Visit visit);
-    bool Publishes(parser::Program *target, util::StringView name);
 
     void InstallImports(GlobalScope *scope, parser::Program *program);
     Variable *PublicMember(LocalVariable *owner, util::StringView name);
@@ -166,20 +166,23 @@ struct Binder::ExportLookup {
 
     Binder *binder;
     std::unordered_map<parser::Program *, Wildcards> wildcards;
-    std::unordered_map<parser::Program *, std::unordered_set<util::StringView>> published;
 };
 
 // A re-export changes the requested name only on its own edge. Reaching the
 // same module with a different name can still lead to a distinct declaration.
 // Lookup must never install bindings in an intermediate module.
-std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Program *program, util::StringView name)
+std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Program *program, util::StringView name,
+                                                                    size_t *firstEdge)
 {
     struct Request {
         parser::Program *target;
         util::StringView imported;
         const ir::AstNode *specifier;
+        size_t first;
     };
     std::vector<Request> pending;
+    size_t next = 0;
+    size_t first = 0;
     std::set<std::pair<parser::Program *, util::StringView>> visited;
     Wildcards *root = nullptr;
     // A private or default declaration is useful for a missing import diagnostic,
@@ -199,7 +202,12 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
         }
         bool forwarded = alias != nullptr && alias->IsImportDeclaration();
         auto local = alias == nullptr ? name : found->second.local;
-        auto *variable = forwarded ? nullptr : FindModuleBinding(program, local, alias);
+        auto *spec = alias == nullptr ? nullptr : found->second.importSpecifier;
+        bool imported = spec != nullptr && !spec->IsImportNamespaceSpecifier() && !spec->IsImportDeclaration();
+        // A bound import is sufficient for ordinary lookup. To publish a
+        // route, follow it to the declaration even if it is already bound.
+        auto *variable = forwarded || (firstEdge != nullptr && imported) ? nullptr
+                                                                         : FindModuleBinding(program, local, alias);
         if (variable == nullptr && !forwarded && local == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
             variable = FindDefaultExport(program);
         }
@@ -224,30 +232,30 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
                     return {match->second, nullptr};
                 }
             }
-            for (auto it = stars.targets.rbegin(); it != stars.targets.rend(); ++it) {
-                pending.push_back({*it, name, reexport});
+            for (size_t i = 0; i < stars.targets.size(); ++i) {
+                pending.push_back({stars.targets[i], name, reexport, visited.size() == 1 ? i : first});
             }
         } else if (alias != nullptr && visited.emplace(program, name).second) {
             if (forwarded) {
-                pending.push_back({binder->GetExternalProgram(alias->AsImportDeclaration()), local, alias});
-            } else {
-                // In a cycle the local import may not have a binding yet.
-                auto *spec = found->second.importSpecifier;
-                if (spec != nullptr && !spec->IsImportNamespaceSpecifier() && !spec->IsImportDeclaration()) {
-                    auto source = spec->IsImportDefaultSpecifier() ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
-                                                                   : spec->AsImportSpecifier()->Imported()->Name();
-                    auto *target = binder->GetExternalProgram(spec->Parent()->AsImportDeclaration());
-                    pending.push_back({target, source, alias});
-                }
+                pending.push_back({binder->GetExternalProgram(alias->AsImportDeclaration()), local, alias, first});
+            } else if (imported) {
+                auto source = spec->IsImportDefaultSpecifier() ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
+                                                               : spec->AsImportSpecifier()->Imported()->Name();
+                auto *target = binder->GetExternalProgram(spec->Parent()->AsImportDeclaration());
+                pending.push_back({target, source, alias, first});
             }
         }
-        if (pending.empty()) {
+        if (next == pending.size()) {
             break;
         }
-        program = pending.back().target;
-        name = pending.back().imported;
-        reexport = pending.back().specifier;
-        pending.pop_back();
+        const auto &request = pending[next++];
+        program = request.target;
+        name = request.imported;
+        reexport = request.specifier;
+        first = request.first;
+        if (firstEdge != nullptr) {
+            *firstEdge = first;
+        }
     }
     return {hidden, nullptr};
 }
@@ -599,25 +607,27 @@ parser::Program *Binder::GetExternalProgram(const ir::ImportDeclaration *import)
     return program;
 }
 
-// Install recovery bindings only after all imports have had a chance to bind.
-static void RecoverImports(Binder *binder, ir::ImportDeclaration *import)
+// Bind the failed name once so its uses don't fall through to a prelude
+// homonym or each report a second error.
+static Variable *RecoverImport(Binder *binder, ir::AstNode *spec)
 {
     auto *scope = binder->TopScope();
-    auto *error = binder->GetContext()->GetChecker()->GlobalTypeError();
-    for (auto *spec : import->Specifiers()) {
-        auto *local = ir::ImportBinding(spec);
-        if (local == nullptr || local->Variable() != nullptr ||
-            scope->FindLocal(local->Name(), ResolveBindingOptions::ALL) != nullptr) {
-            continue;
-        }
-        auto *decl = binder->Allocator()->New<ImportDecl>(local->Name(), spec);
-        auto *var = binder->Allocator()->New<LocalVariable>(decl, VariableFlags::READONLY | VariableFlags::INITIALIZED);
-        var->SetScope(scope);
-        var->SetTsType(error);
-        scope->InsertBinding(local->Name(), var);
-        local->SetVariable(var);
-        local->SetTsType(error);
+    auto *local = ir::ImportBinding(spec);
+    if (local == nullptr || local->Variable() != nullptr) {
+        return nullptr;
     }
+    if (auto *existing = scope->Scope::FindLocal(local->Name(), ResolveBindingOptions::ALL)) {
+        return existing;
+    }
+    auto *decl = binder->Allocator()->New<ImportDecl>(local->Name(), spec);
+    auto *var = binder->Allocator()->New<LocalVariable>(decl, VariableFlags::READONLY | VariableFlags::INITIALIZED);
+    auto *error = binder->GetContext()->GetChecker()->GlobalTypeError();
+    var->SetScope(scope);
+    var->SetTsType(error);
+    scope->InsertBinding(local->Name(), var);
+    local->SetVariable(var);
+    local->SetTsType(error);
+    return var;
 }
 
 static void TraverseAST(Binder *binder)
@@ -625,8 +635,11 @@ static void TraverseAST(Binder *binder)
     for (auto *stmt : binder->Program()->Ast()->Statements()) {
         if (!stmt->IsImportDeclaration()) {
             binder->ResolveReference(stmt);
-        } else if (binder->GetContext()->diagnosticEngine->IsAnyError()) {
-            RecoverImports(binder, stmt->AsImportDeclaration());
+        } else if (binder->GetContext()->diagnosticEngine->IsAnyError() &&
+                   !binder->CanDeferMembers(binder->TopScope())) {
+            for (auto *spec : stmt->AsImportDeclaration()->Specifiers()) {
+                RecoverImport(binder, spec);
+            }
         }
     }
 }
@@ -777,7 +790,9 @@ void Binder::BuildExternalProgram(parser::Program *extProgram)
         extProgram->Records().Clear();
         TraverseAST(this);
     }
-    ValidateExports();
+    if (!CanDeferMembers(TopScope())) {
+        ValidateExports();
+    }
 }
 
 void GlobalScope::DeferImport(util::StringView name, ir::AstNode *specifier)
@@ -807,7 +822,8 @@ Variable *GlobalScope::FindExplicit(util::StringView name, ResolveBindingOptions
     if (target != nullptr) {
         binder->BindImportSpecifier(target, specifier, lookup);
     }
-    return Scope::FindLocal(name, options);
+    auto *binding = Scope::FindLocal(name, options);
+    return binding == nullptr ? RecoverImport(binder, specifier) : binding;
 }
 
 void Binder::BindImportSpecifier(parser::Program *target, ir::AstNode *specifier, ExportLookup &lookup)
@@ -839,14 +855,11 @@ void Binder::BuildImportDeclaration(ir::ImportDeclaration *decl, ExportLookup &l
         }
         if (checked) {
             auto local = ir::ImportBinding(specifier)->Name();
-            auto imported = specifier->IsImportSpecifier() ? specifier->AsImportSpecifier()->Imported()->Name()
-                                                           : compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
-            // Collisions require identity now. Renames and type-only imports
-            // can require annotation diagnostics even without a use.
+            // The producer checked aliases and accessibility. Resolve a
+            // published signature's imports only when that signature is bound.
             if (TopScope()->FindExplicit(local, ResolveBindingOptions::ALL) == nullptr &&
-                Program()->GlobalClassScope()->FindLocal(local, ResolveBindingOptions::ALL) == nullptr &&
-                !decl->IsTypeOnly(specifier) && (local == imported || specifier->IsImportDefaultSpecifier()) &&
-                lookup.Publishes(program, imported)) {
+                !TopScope()->IsForeignBinding(local) &&
+                Program()->GlobalClassScope()->FindLocal(local, ResolveBindingOptions::ALL) == nullptr) {
                 TopScope()->DeferImport(local, specifier);
                 continue;
             }
@@ -900,31 +913,6 @@ void Binder::ExportLookup::VisitNames(parser::Program *target, Visit visit)
     }
 }
 
-bool Binder::ExportLookup::Publishes(parser::Program *target, util::StringView name)
-{
-    auto const &exports = target->Exports();
-    if (exports.aliases.count(name) != 0) {
-        // Export clauses are independently checked in their declaring module.
-        return true;
-    }
-    if (name == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
-        return !exports.defaultName.Empty();
-    }
-    auto const &direct = exports.named.direct;
-    if (std::binary_search(direct.begin(), direct.end(), name)) {
-        return true;
-    }
-    if (exports.wildcards.empty()) {
-        return false;
-    }
-    auto result = published.try_emplace(target);
-    auto &names = result.first->second;
-    if (result.second) {
-        VisitNames(target, [&names](auto spelling) { names.insert(spelling); });
-    }
-    return names.count(name) != 0;
-}
-
 std::map<util::StringView, Variable *> Binder::GetNamedExports(parser::Program *target)
 {
     ExportLookup lookup(this);
@@ -940,6 +928,30 @@ std::map<util::StringView, Variable *> Binder::GetNamedExports(parser::Program *
         }
     }
     return names;
+}
+
+// Every published edge must shorten the distance to the declaration.
+// In particular, two sides of a cycle must not forward a name to each other.
+std::vector<std::vector<util::StringView>> Binder::WildcardExports(parser::Program *program)
+{
+    const auto &exports = program->Exports();
+    ExportLookup lookup(this);
+    std::set<util::StringView> names;
+    lookup.VisitNames(program, [&](auto name) { names.insert(name); });
+    for (auto name : exports.named.direct) {
+        names.erase(name);
+    }
+    for (const auto &[name, alias] : exports.aliases) {
+        names.erase(name);
+    }
+    std::vector<std::vector<util::StringView>> result(exports.wildcards.size());
+    for (auto name : names) {
+        size_t edge = 0;
+        if (lookup.Find(program, name, &edge).first != nullptr) {
+            result[edge].push_back(name);
+        }
+    }
+    return result;
 }
 
 static bool SameExport(const Variable *left, const Variable *right)
@@ -967,11 +979,6 @@ static void RecordExport(Binder *binder, ExportBindings &exported, const ir::Ide
     auto [it, inserted] = exported.emplace(name->Name(), variable);
     if (inserted) {
         return;
-    }
-    // The first claim may have needed only a spelling check. A second
-    // claim needs its identity, including through a forwarding chain.
-    if (it->second == nullptr) {
-        it->second = binder->FindNamedExport(binder->Program(), name->Name());
     }
     auto spelling = ExportSpelling(name->Name());
     if (!SameExport(it->second, variable)) {
@@ -1026,8 +1033,6 @@ void Binder::ExportLookup::ValidateForwarded(ExportBindings &exported, const ir:
 {
     auto *edge = clause->Import();
     auto *target = binder->GetExternalProgram(edge);
-    const bool checked = target != nullptr && binder->CanDeferMembers(binder->TopScope()) &&
-                         !clause->HasAnyModifier(ir::ModifierFlags::TYPE_ONLY);
     for (auto *spec : edge->Specifiers()) {
         if (spec->IsImportNamespaceSpecifier()) {
             if (auto *name = spec->AsImportNamespaceSpecifier()->Local()) {
@@ -1040,17 +1045,6 @@ void Binder::ExportLookup::ValidateForwarded(ExportBindings &exported, const ir:
         }
         auto *imported = spec->AsImportSpecifier()->Imported();
         auto *name = spec->AsImportSpecifier()->Local();
-        // A direct, unchanged spelling in a checked library needs no identity
-        // until use or collision. Aliases can cycle, and type-only clauses
-        // require the kind of the declaration, so check both here.
-        if (checked && name->Name() == imported->Name() &&
-            !spec->HasAnyModifier(ir::ModifierFlags::TYPE_ONLY)) {
-            const auto &direct = target->Exports().named.direct;
-            if (std::binary_search(direct.begin(), direct.end(), name->Name()) &&
-                exported.try_emplace(name->Name(), nullptr).second) {
-                continue;
-            }
-        }
         auto [var, alias] = Find(target, imported->Name());
         if (var == nullptr) {
             binder->ThrowError(imported->Start(), diagnostic::MISSING_REEXPORT_TARGET,

@@ -188,7 +188,7 @@ public:
     bool IsDeclgen() const;
     Declgen *GetDeclgen() const;
 
-    void DumpExports(const parser::Program &program);
+    void DumpExports(parser::Program &program);
 
     void SetDefaultExport() noexcept;
     [[nodiscard]] bool HasDefaultExport() const noexcept;

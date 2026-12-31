@@ -175,6 +175,7 @@ public:
     parser::Program *GetExternalProgram(const ir::ImportDeclaration *import);
     Variable *FindNamedExport(parser::Program *program, util::StringView name);
     std::map<util::StringView, Variable *> GetNamedExports(parser::Program *program);
+    std::vector<std::vector<util::StringView>> WildcardExports(parser::Program *program);
     static Variable *FindDefaultExport(parser::Program *program);
 
     void ThrowError(const lexer::SourcePosition &pos, const diagnostic::DiagnosticKind &kind) const

@@ -199,6 +199,9 @@ static bool ValidateBinaryExpressionIdentifier(Checker *checker, ir::Identifier 
 
 void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type)
 {
+    if (type->IsTypeError()) {
+        return;
+    }
     varbinder::Variable *const resolved = ident->Variable();
     if (resolved->Declaration()->IsAnnotationDecl() && !ident->IsAnnotationName()) {
         std::ignore = TypeError(ident, diagnostic::MISSING_ANNOTATION_AT, ident->Start());
@@ -216,7 +219,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type
         case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION: {
             auto *target = ident->Parent()->AsNewClassInstanceExpression()->GetTypeRef();
             if (target == ident) {
-                if (!resolved->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE) && !type->IsTypeError()) {
+                if (!resolved->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)) {
                     LogError(diagnostic::INVALID_REFERENCE, {ident->Name()}, ident->Start());
                 }
             } else if (isValidResolved && target->TsType() != nullptr && target->TsType()->IsArrayType()) {

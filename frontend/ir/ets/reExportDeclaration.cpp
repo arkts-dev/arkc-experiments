@@ -17,6 +17,7 @@
 #include "ir/ets/reExportDeclaration.h"
 
 #include "ir/astDump.h"
+#include "ir/module/importNamespaceSpecifier.h"
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
@@ -42,10 +43,15 @@ void ReExportDeclaration::Dump(ir::AstDumper *dumper) const
                  {"ets_import_declarations", Import()}});
 }
 
-void ReExportDeclaration::Dump([[maybe_unused]] ir::SrcDumper *dumper) const
+void ReExportDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     auto *importDeclaration = Import();
     const auto &specifiers = importDeclaration->Specifiers();
+    if (dumper->IsDeclgen() && specifiers.size() == 1 && specifiers.front()->IsImportNamespaceSpecifier() &&
+        specifiers.front()->AsImportNamespaceSpecifier()->Local() == nullptr) {
+        // DumpExports writes the names selected by the producer.
+        return;
+    }
     dumper->Add(HasAnyModifier(ModifierFlags::TYPE_ONLY) ? "export type " : "export ");
     if (specifiers.size() == 1 &&
         (specifiers[0]->IsImportNamespaceSpecifier() || specifiers[0]->IsImportDefaultSpecifier())) {

@@ -116,8 +116,8 @@ export function skip(): void {}
         assert functions["@memory/parser.deferred_namespaces"] > types["@memory/parser.deferred_namespaces"], deferred
 
 
-# A checked import shadows the prelude on first use. Replacing a provider
-# must still diagnose a missing name in a signature the client never uses.
+# A checked import shadows the prelude on first use. A removed declaration
+# must be diagnosed when the client needs the affected signature.
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     cfg, entry, app = root / "config.json", root / "entry.ets", root / "app.abc"
@@ -149,9 +149,10 @@ export function ready(): int { return 7 }
 
     for name, body in sources.items():
         produce(name, body)
-    for replacement, error in [(None, None), (dates + default + count, "ESE0356"),
-                               (dates + other + count, "ESE0358"), (dates + other + default, "ESE0361"),
-                               (sources["storage"] + sources["options"], "ESE685267")]:
+    for replacement, use, error in [(None, None, None), (dates + default + count, "cold", "ESE0356"),
+                                    (dates + other + count, "read", "ESE0358"),
+                                    (dates + other + default, "count", "ESE0356"),
+                                    (sources["storage"] + sources["options"], None, None)]:
         if replacement:
             produce("storage", replacement)
         for suffix in (".only.etsd", ".etsd"):
@@ -160,6 +161,8 @@ export function ready(): int { return 7 }
                                        "compilerOptions": {"dependencies": deps}}))
             if error:
                 entry.write_text("module app\nimport { ready } from facade\nfunction main() { ready() }")
+                run(*args, entry, f"--output={app}")
+                entry.write_text(f"module app\nimport {{ {use} }} from facade\nfunction main() {{ let f = {use} }}")
                 errors = run(*args, entry, f"--output={app}", error=error)
                 assert errors.count("error E") == 1, errors
             else:
@@ -170,6 +173,10 @@ function main(): void { console.log(read(new Moment(), new Step()) + count()) }
 """)
                 run(*args, entry, f"--output={app}", "--ast-verifier:phases=each")
                 execute(app, *(root / f"{n}.abc" for n in sources), expected="43")
+
+    # Only rebuilding the original wildcard clauses sees the competing Options.
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": [f"{n}.ets" for n in sources]}))
+    run(*args, root / "facade.ets", f"--output={root / 'rebuilt.abc'}", error="ESE685267")
 
 
 # An identifier in a part uses that file's line starts, even when the root is shorter.

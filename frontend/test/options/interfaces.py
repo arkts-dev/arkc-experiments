@@ -38,11 +38,13 @@ def configure(files, dependencies=None):
     return [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
 
 
-def execute(*libraries):
+def execute(*libraries, error=None):
     output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets",
                  "--compiler-enable-jit=false", "--compiler-enable-osr=false",
-                 *(f"--panda-files={root / lib}" for lib in libraries), root / "app.abc", "app")
-    assert output.strip() == "42", output
+                 *(f"--panda-files={root / lib}" for lib in libraries), root / "app.abc", "app", error=error)
+    if error is None:
+        assert output.strip() == "42", output
+    return output
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
@@ -107,3 +109,123 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
                                   "function main(): void { console.log(answer()) }")
     run(*configure(["app.ets"], {"api": "contract.etsd"}), "app.ets", "--output=app.abc")
     execute("api.abc", "helper.abc")
+
+    # A client compiled against the same interface has the same physical
+    # entry even if a stale implementation happens to be next to that file.
+    expected = (root / "app.abc").read_bytes()
+    (root / "api.ets").write_text("module api\nexport function answer(n: int): int { return n }")
+    run(*configure(["api.ets"]), "api.ets", "--output=api.abc")
+    run(*configure(["app.ets"], {"api": "api.etsd"}), "app.ets", "--output=app.abc")
+    assert (root / "app.abc").read_bytes() == expected
+    diagnostic = execute("api.abc", error="LinkerVerificationError")
+    assert "Cannot find method 'answer ()I' in class 'api'" in diagnostic, diagnostic
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg, index = root / "config.json", root / "pair.etsd"
+    for name in ("left", "right"):
+        (root / f"{name}.d.ets").write_text(f"module {name}\nexport function read(): int")
+    run(*configure(["left.d.ets", "right.d.ets"]), "--declarations-only", f"--declaration-output={index}")
+    original = index.read_bytes()
+    (root / "app.ets").write_text("module app\nimport { read } from left\nfunction f(): int { return read() }")
+    client = [*configure(["app.ets"], {"left": index}), "app.ets", "--output=app.abc"]
+    run(*client)
+    expected = (root / "app.abc").read_bytes()
+    # Truncated tables, corrupt root offsets and wrong file identifiers must
+    # fail cleanly and leave the last successfully compiled client intact.
+    for invalid in [b"", original[:7], original[:len(original) // 2], b"\xff" * 4 + original[4:],
+                    original[:4] + b"ABCD" + original[8:]]:
+        index.write_bytes(invalid)
+        run(*client, error="ESE702151")
+        assert (root / "app.abc").read_bytes() == expected
+    index.write_bytes(original)
+    run(*client)
+    assert (root / "app.abc").read_bytes() == expected
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
+    deps = {}
+
+    def build(module, source, error=None):
+        path = root / (module + ".ets")
+        path.write_text(f"module {module}\n{source}\n")
+        available = {name: index for name, index in deps.items() if name != module}
+        index = root / (module + ".etsd")
+        run(*configure([path.name], available), path, f"--output={module}.abc",
+            f"--declaration-output={index}", error=error)
+        path.unlink()
+        if error is None:
+            deps[module] = index
+
+    def client(name, expression, error=None):
+        (root / "app.ets").write_text(f"module app\nimport {{ {name} }} from facade\n"
+                                      f"function main(): void {{ console.log({expression}) }}")
+        run(*configure(["app.ets"], deps), "app.ets", "--output=app.abc", error=error)
+        if error is None:
+            execute("facade.abc", "alpha.abc", "beta.abc")
+
+    a = "export class First {}"
+    b = "export class Item { n: int = 42 }"
+    facade = "export * from alpha\nexport * from beta\nexport function ready(): int { return 42 }"
+    build("alpha", a)
+    build("beta", b)
+    build("facade", facade)
+    published = deps["facade"].read_bytes()
+    assert b"export *" not in published and b"export { Item } from beta" in published
+    client("Item", "new Item().n")
+    original = (root / "app.abc").read_bytes()
+    build("alpha", a + "\nexport class Item { n: int = 3 }\nexport class Extra {}")
+    client("ready", "ready()")
+    client("Item", "new Item().n")
+    assert (root / "app.abc").read_bytes() == original
+    client("Extra", "new Extra()", error="ESE0356")
+    build("facade", facade, error="ESE685267")
+    assert deps["facade"].read_bytes() == published
+    build("beta", "export class Removed {}")
+    client("ready", "ready()")
+    client("Item", "new Item().n", error="ESE0356")
+    build("beta", b)
+    client("Item", "new Item().n")
+    assert (root / "app.abc").read_bytes() == original
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
+    # The first edge out of either side points back into the cycle. A
+    # shortest route to the declaration also collapses the diamond below it.
+    graph = {"alpha": "export * from beta\nexport * from left",
+             "beta": "export * from alpha\nexport * from right",
+             "left": "export * from origin", "right": "export * from origin",
+             "outer": "export * from aliasing\nexport * from alpha",
+             "aliasing": "export {Item} from outer",
+             "another": "export * from localalias\nexport * from outer",
+             "localalias": "import { Item as X } from another\nexport { X as Item }",
+             "origin": "export class Item { n: int = 42 }\nexport default class Hidden {}"}
+    for module, text in graph.items():
+        (root / f"{module}.ets").write_text(f"module {module}\n{text}")
+    files = [f"{name}.ets" for name in graph]
+    run(*configure(files), "--simultaneous", "--output=graph.abc", "--declaration-output=graph.etsd")
+    for path in files:
+        (root / path).unlink()
+    deps = dict.fromkeys(graph, "graph.etsd")
+    (root / "app.ets").write_text("""module app
+import { Item } from alpha
+import { Item as Peer } from beta
+import { Item as First } from aliasing
+import { Item as Last } from localalias
+function main(): void {
+    let x: Peer = new Item()
+    let y: First = x
+    let z: Last = y
+    console.log(z.n)
+}
+""")
+    args = configure(["app.ets"], deps)
+    run(*args, "app.ets", "--output=app.abc")
+    execute("graph.abc")
+    (root / "app.ets").write_text("module app\nimport Missing from alpha")
+    run(*args, "app.ets", "--output=app.abc", error="ESE0358")

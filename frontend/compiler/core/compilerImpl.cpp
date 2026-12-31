@@ -55,7 +55,7 @@ static bool CheckOptionsBeforePhase(const public_lib::Context &context, const st
     return options.GetExitBeforePhase() == name;
 }
 
-static void HandleGenerateDecl(public_lib::Context *context, const parser::Program *program, const std::string &outputPath)
+static void HandleGenerateDecl(public_lib::Context *context, parser::Program *program, const std::string &outputPath)
 {
     ir::Declgen dg {context};
     ir::SrcDumper dumper {&dg};

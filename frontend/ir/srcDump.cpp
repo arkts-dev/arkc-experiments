@@ -175,11 +175,37 @@ bool SrcDumper::HasDefaultExport() const noexcept
     return IsDeclgen() && hasDefaultExport_;
 }
 
-void SrcDumper::DumpExports(const parser::Program &program)
+static void DumpWildcardExports(SrcDumper *dumper, parser::Program &program)
+{
+    const auto &stars = program.Exports().wildcards;
+    if (stars.empty()) {
+        return;
+    }
+    const auto names = program.Binder()->WildcardExports(&program);
+    for (size_t i = 0; i < stars.size(); i++) {
+        if (names[i].empty()) {
+            continue;
+        }
+        dumper->Add(stars[i]->Parent()->HasAnyModifier(ModifierFlags::TYPE_ONLY) ? "export type { " : "export { ");
+        for (auto name : names[i]) {
+            if (name != *names[i].begin()) {
+                dumper->Add(", ");
+            }
+            dumper->Add(name.Utf8());
+        }
+        dumper->Add(" } from ");
+        stars[i]->Source()->Dump(dumper);
+        dumper->Add(";");
+        dumper->Endl();
+    }
+}
+
+void SrcDumper::DumpExports(parser::Program &program)
 {
     if (dg_ == nullptr) {
         return;
     }
+    DumpWildcardExports(this, program);
     // A local declaration already prints its named export. Lists still need
     // to publish aliases, imported bindings and the second name of a default.
     std::set<util::StringView> emitted;
