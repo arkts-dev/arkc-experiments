@@ -79,9 +79,10 @@ Omission supplies `undefined`. Initializers run in parameter order and can
 use earlier parameters. Declaration output retains the original parameter
 names and marks optional parameters.
 
-`ScopesInitPhase` creates lexical scopes and declaration bindings, including
-the temporaries introduced above. Declaration lint and metadata loading
-precede [enum lowering](../compiler/lowering/ets/enumLowering.cpp).
+`ScopesInitPhase` publishes module names and prepares source signatures.
+A method's parameters and result have scopes before its block has one.
+Declaration lint and metadata loading precede
+[enum lowering](../compiler/lowering/ets/enumLowering.cpp).
 
 An enum becomes a final class extending `std.core.Enum`. Its static readonly
 instances carry a name, ordinal and payload. An explicit base must name a
@@ -105,12 +106,31 @@ array of the same instances.
 `PrepareModuleDeclarations` produces the requested syntax dump. Parse-only
 compilation stops here. Otherwise it places the synthetic global class after
 imports and removes the simultaneous root's import scaffolding.
-`ResolveIdentifiers` binds imports and lexical names. A successful wildcard
-lookup can be reused within the import pass. See [re-exports](import_export.md#65-re-export).
+`ResolveIdentifiers` binds imports and references in the declarations
+prepared so far. A successful wildcard lookup can be reused within the
+import pass. See [re-exports](import_export.md#65-re-export).
+
+For a dependency supplied by a checked ABC, each module or namespace
+publishes only its immediate names. Qualification opens a namespace.
+Resolving a class or interface type binds its header, including bases
+and type parameters. The first member query builds the immediate name
+tables. Each field type, constructor group and method overload group
+binds on demand in the declaring module. A query for all members of a
+kind requests the whole group of names of that kind.
+
+Enum base lookup, runtime annotations and conflicts with a module name
+can also require a namespace. Source and standalone declaration files
+still need their own diagnostics, including checks on unused exports.
 
 ## Checked facts and diagnostics
 
-`SetJumpTargetPhase` resolves jump targets. `CheckerPhase` records selected
+`SetJumpTargetPhase` resolves jump targets from syntax. Method checking
+and return type inference request the block scope and bind its references.
+A pending constant check in a source dependency can request just the
+block's declarations to distinguish local names from built-ins. Methods
+in compilation inputs still need checking even when never called.
+
+`CheckerPhase` records selected
 declarations, signatures, conversions and control flow on the original
 occurrences. Annotation arguments use the types of their declared fields.
 Resolution of an interface field uses the substituted accessor type.

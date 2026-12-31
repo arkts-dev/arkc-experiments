@@ -25,7 +25,6 @@ class NodeChecker;
 
 namespace ark::es2panda::ir {
 class Identifier;
-class LoopStatement;
 
 class LabelledStatement final : public Statement {
 public:
@@ -57,18 +56,7 @@ public:
         return ident_;
     }
 
-    // This label exits the whole labelled region. Its continuation is a physical
-    // loop that can change during lowering while the labelled region survives.
-    // Switch labels have no continuation. Clones bind their own source syntax.
-    LoopStatement const *ContinueTarget() const noexcept
-    {
-        return continueTarget_;
-    }
-
-    void SetContinueTarget(LoopStatement const *target) noexcept
-    {
-        continueTarget_ = target;
-    }
+    const Statement *ContinueTarget() const noexcept;
 
     void TransformChildren(const NodeTransformer &cb) override;
 
@@ -86,7 +74,6 @@ public:
 private:
     Identifier *ident_;
     Statement *body_;
-    LoopStatement const *continueTarget_ {nullptr};
 };
 
 // An explicit label names the labelled region. An unlabelled jump uses the

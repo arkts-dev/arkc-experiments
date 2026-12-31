@@ -200,6 +200,10 @@ void Binder::VisitScriptFunction(ir::ScriptFunction *func)
         return;
     }
 
+    if (func->Body()->IsBlockStatement() && func->Body()->AsBlockStatement()->Scope() == nullptr) {
+        return;
+    }
+
     auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);
     ResolveReference(func->Body());
 }

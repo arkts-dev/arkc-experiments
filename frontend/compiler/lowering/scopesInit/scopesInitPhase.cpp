@@ -46,7 +46,6 @@
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/functionDeclaration.h"
-#include "ir/statements/labelledStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/switchStatement.h"
 #include "ir/statements/variableDeclaration.h"
@@ -70,13 +69,14 @@
 
 namespace ark::es2panda::compiler {
 
-template <typename T>
-static varbinder::LexicalScope<T> LexicalScopeCreateOrEnter(varbinder::Binder *varBinder, ir::AstNode *ast)
+template <typename T, typename... Args>
+static varbinder::LexicalScope<T> LexicalScopeCreateOrEnter(varbinder::Binder *varBinder, ir::AstNode *ast,
+                                                           Args &&...args)
 {
     if (ast != nullptr && ast->Scope() != nullptr) {
         return varbinder::LexicalScope<T>::Enter(varBinder, reinterpret_cast<T *>(ast->Scope()));
     }
-    return varbinder::LexicalScope<T>(varBinder);
+    return varbinder::LexicalScope<T>(varBinder, std::forward<Args>(args)...);
 }
 
 template <typename T, typename... Args>
@@ -93,13 +93,6 @@ static T *AddOrGetDecl(varbinder::Binder *varBinder, util::StringView name, ir::
     }
 
     return varBinder->AddDecl<T>(pos, args...);
-}
-
-static void BindLabelContinuation(ir::AstNode *node, ir::LoopStatement const *target)
-{
-    if (auto *parent = node->Parent(); parent != nullptr && parent->IsLabelledStatement()) {
-        parent->AsLabelledStatement()->SetContinueTarget(target);
-    }
 }
 
 void ScopesInitPhase::VisitBlockStatement(ir::BlockStatement *blockStmt)
@@ -188,7 +181,14 @@ void ScopesInitPhase::VisitScriptFunction(ir::ScriptFunction *function)
     BindFunctionScopes(functionScope, funcParamScope);
 
     if (function->Body() != nullptr && function->Body()->IsBlockStatement()) {
-        HandleBlockStmt(function->Body()->AsBlockStatement(), functionScope);
+        // A method's signature has its own scope. The block is entered only
+        // when checking the implementation, including return type inference.
+        auto *parent = function->Parent();
+        bool const method = parent != nullptr && parent->IsFunctionExpression() &&
+                            parent->Parent() != nullptr && parent->Parent()->IsMethodDefinition();
+        if (mode_ == Mode::GENERATED || !method) {
+            HandleBlockStmt(function->Body()->AsBlockStatement(), functionScope);
+        }
     } else {
         Iterate(function->Body());
     }
@@ -228,7 +228,6 @@ void ScopesInitPhase::VisitForUpdateStatement(ir::ForUpdateStatement *forUpdateS
     }
 
     auto lexicalScope = LexicalScopeCreateOrEnter<varbinder::LoopScope>(Binder(), forUpdateStmt);
-    BindLabelContinuation(forUpdateStmt, forUpdateStmt);
     CallNode(forUpdateStmt->Test());
     CallNode(forUpdateStmt->Update());
     CallNode(forUpdateStmt->Body());
@@ -259,7 +258,6 @@ void ScopesInitPhase::VisitForOfStatement(ir::ForOfStatement *forOfStmt)
     CallNode(forOfStmt->Left());
 
     auto lexicalScope = LexicalScopeCreateOrEnter<varbinder::LoopScope>(Binder(), forOfStmt);
-    BindLabelContinuation(forOfStmt, forOfStmt);
     CallNode(forOfStmt->Right());
     CallNode(forOfStmt->Body());
     HandleFor(declCtx.GetScope(), lexicalScope.GetScope(), forOfStmt);
@@ -330,7 +328,6 @@ void ScopesInitPhase::VisitSwitchStatement(ir::SwitchStatement *switchStmt)
 {
     CallNode(switchStmt->Discriminant());
     auto localCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), switchStmt);
-    BindLabelContinuation(switchStmt, nullptr);
     BindScopeNode(localCtx.GetScope(), switchStmt);
     CallNode(switchStmt->Cases());
 }
@@ -339,7 +336,6 @@ void ScopesInitPhase::VisitWhileStatement(ir::WhileStatement *whileStmt)
 {
     CallNode(whileStmt->Test());
     auto lexicalScope = LexicalScopeCreateOrEnter<varbinder::LoopScope>(Binder(), whileStmt);
-    BindLabelContinuation(whileStmt, whileStmt);
     BindScopeNode(lexicalScope.GetScope(), whileStmt);
     CallNode(whileStmt->Body());
 }
@@ -355,9 +351,9 @@ void ScopesInitPhase::VisitStructDeclaration(ir::StructDeclaration *structDecl)
 void ScopesInitPhase::VisitClassDeclaration(ir::ClassDeclaration *classDecl)
 {
     auto *def = classDecl->Definition();
-    // Modules and namespaces publish their names before imports are resolved.
-    // An imported type needs only its name until someone requests its type.
-    if (def->IsModule() || !Binder()->CanDeferMembers(GetScope())) {
+    // A module publishes its immediate names. A namespace publishes its own
+    // children when qualification or another declaration first needs them.
+    if (def->IsGlobal() || !Binder()->CanDeferMembers(GetScope())) {
         Iterate(classDecl);
     }
     BindClassDefinition(def);
@@ -387,7 +383,6 @@ void ScopesInitPhase::VisitAnnotationUsage(ir::AnnotationUsage *annoUsage)
 void ScopesInitPhase::VisitDoWhileStatement(ir::DoWhileStatement *doWhileStmt)
 {
     auto lexicalScope = LexicalScopeCreateOrEnter<varbinder::LoopScope>(Binder(), doWhileStmt);
-    BindLabelContinuation(doWhileStmt, doWhileStmt);
     BindScopeNode(lexicalScope.GetScope(), doWhileStmt);
     Iterate(doWhileStmt);
 }
@@ -401,14 +396,9 @@ void ScopesInitPhase::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl
     Iterate(funcDecl);
 }
 
-void ScopesInitPhase::IterateNoTParams(ir::ClassDefinition *classDef)
+void ScopesInitPhase::InitClassMembers(ir::ClassDefinition *classDef)
 {
-    CallNode(classDef->Super());
-    CallNode(classDef->SuperTypeParams());
-    CallNodeAnnotations(classDef);
-    CallNode(classDef->Implements());
     CallNode(classDef->Ctor());
-
     for (auto *property : classDef->Body()) {
         CallNode(property);
     }
@@ -417,7 +407,7 @@ void ScopesInitPhase::IterateNoTParams(ir::ClassDefinition *classDef)
 void ScopesInitPhase::LogDiagnostic(const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params,
                                     const lexer::SourcePosition &pos) const
 {
-    DE()->LogDiagnostic(kind, params, pos);
+    Binder()->GetContext()->diagnosticEngine->LogDiagnostic(kind, params, pos);
 }
 
 void ScopesInitPhase::CreateFuncDecl(ir::ScriptFunction *func)
@@ -467,10 +457,10 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
     }
 
     if (name.Is(ERROR_LITERAL)) {
-        name = compiler::GenName(Context()).View();
+        name = compiler::GenName(Binder()->GetContext()).View();
     } else {
         if (auto var = scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL_VARIABLES); var != nullptr) {
-            ES2PANDA_ASSERT(DE()->IsAnyError());
+            ES2PANDA_ASSERT(Binder()->GetContext()->diagnosticEngine->IsAnyError());
             return {var->Declaration(), var};
         }
     }
@@ -508,19 +498,49 @@ void ScopesInitPhase::RunExternalNode(ir::AstNode *node, parser::Program *ctx)
 {
     auto scopesPhase = ScopesInitPhase();
     scopesPhase.SetProgram(ctx);
+    scopesPhase.mode_ = Mode::GENERATED;
     scopesPhase.CallNode(node);
+}
+
+void ScopesInitPhase::InitClassDeclaration(ir::ClassDeclaration *declaration, parser::Program *program)
+{
+    ScopesInitPhase phase;
+    phase.SetProgram(program);
+    phase.VisitClassDeclaration(declaration);
 }
 
 void ScopesInitPhase::InitImportedType(ir::AstNode *declaration, parser::Program *program)
 {
     ScopesInitPhase phase;
     phase.SetProgram(program);
-    phase.bindingImportedType_ = true;
+    phase.mode_ = Mode::IMPORTED_TYPE;
     if (declaration->IsClassDefinition()) {
         phase.VisitClassDefinition(declaration->AsClassDefinition());
     } else {
         phase.InitInterfaceScope(declaration->AsTSInterfaceDeclaration());
     }
+}
+
+void ScopesInitPhase::InitImportedMembers(ir::AstNode *declaration, parser::Program *program)
+{
+    ScopesInitPhase phase;
+    phase.SetProgram(program);
+    phase.mode_ = Mode::IMPORTED_TYPE;
+    if (declaration->IsClassDefinition()) {
+        phase.InitClassMembers(declaration->AsClassDefinition());
+    } else {
+        phase.CallNode(declaration->AsTSInterfaceDeclaration()->Body());
+    }
+}
+
+void ScopesInitPhase::InitMethodBody(ir::ScriptFunction *function, parser::Program *program)
+{
+    ScopesInitPhase phase;
+    phase.SetProgram(program);
+    auto *block = function->Body()->AsBlockStatement();
+    ES2PANDA_ASSERT(block->Scope() == nullptr && function->Scope() == phase.GetScope());
+    block->SetScope(function->Scope());
+    phase.Iterate(block);
 }
 
 bool ScopesInitPhase::Perform()
@@ -719,7 +739,7 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
             auto pos = previous->Start().index > methodName->Start().index ? previous->Start() : methodName->Start();
             Binder()->ThrowRedeclaration(pos, methodName->Name(), varbinder::DeclType::FUNC);
         }
-        if (bindingImportedType_) {
+        if (mode_ == Mode::IMPORTED_TYPE) {
             // The producer has checked the group. Link its signatures without
             // changing the parsed member list or reparenting syntax during checking.
             ES2PANDA_ASSERT(method->Overloads().empty());
@@ -825,9 +845,10 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
         Binder()->ThrowLocalRedeclaration(methodName->Start(), result->Name());
     }
 
-    // Generated methods always need scopes. Imported signatures bind on first use.
-    bool const imported = bindingImportedType_ || (Context() != nullptr && Binder()->CanDeferMembers(curScope));
-    if (!imported || method->Function()->HasBody()) {
+    // Imported enum methods can have generated bodies. Their signatures
+    // follow the same first-use rule as methods written in a declaration.
+    bool const imported = mode_ != Mode::GENERATED && Binder()->CanDeferMembers(curScope);
+    if (!imported) {
         Iterate(method);
     }
     DeclareClassMethod(method);
@@ -876,8 +897,12 @@ void ScopesInitPhase::InitInterfaceScope(ir::TSInterfaceDeclaration *decl)
     auto typeParamsCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), decl->TypeParams());
     CallNode(decl->TypeParams());
     CallNode(decl->Extends());
-    auto localScope = LexicalScopeCreateOrEnter<varbinder::ClassScope>(Binder(), decl);
-    CallNode(decl->Body());
+    using Members = varbinder::ClassScope::Members;
+    auto localScope = LexicalScopeCreateOrEnter<varbinder::ClassScope>(
+        Binder(), decl, mode_ == Mode::IMPORTED_TYPE ? Members::DEFERRED : Members::EAGER);
+    if (mode_ != Mode::IMPORTED_TYPE) {
+        CallNode(decl->Body());
+    }
     CallNodeAnnotations(decl);
     BindScopeNode(localScope.GetScope(), decl);
 }
@@ -962,11 +987,19 @@ void ScopesInitPhase::VisitClassDefinition(ir::ClassDefinition *classDef)
     }
     auto typeParamsCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), classDef->TypeParams());
     CallNode(classDef->TypeParams());
-    auto classCtx = LexicalScopeCreateOrEnter<varbinder::ClassScope>(Binder(), classDef);
+    using Members = varbinder::ClassScope::Members;
+    bool const defer = mode_ == Mode::IMPORTED_TYPE && !classDef->IsNamespaceTransformed();
+    auto classCtx = LexicalScopeCreateOrEnter<varbinder::ClassScope>(
+        Binder(), classDef, defer ? Members::DEFERRED : Members::EAGER);
 
-    IterateNoTParams(classDef);
-
-    if (!bindingImportedType_) {
+    CallNode(classDef->Super());
+    CallNode(classDef->SuperTypeParams());
+    CallNodeAnnotations(classDef);
+    CallNode(classDef->Implements());
+    if (!defer) {
+        InitClassMembers(classDef);
+    }
+    if (mode_ != Mode::IMPORTED_TYPE) {
         FilterOverloads(classDef->BodyForUpdate());
     }
     auto *classScope = classCtx.GetScope();
@@ -986,7 +1019,7 @@ void ScopesInitPhase::VisitTSInterfaceBody(ir::TSInterfaceBody *interfBody)
             }
         }
     }
-    if (!bindingImportedType_) {
+    if (mode_ != Mode::IMPORTED_TYPE) {
         FilterOverloads(interfBody->Body());
     }
 }
@@ -1003,6 +1036,15 @@ void ScopesInitPhase::VisitClassProperty(ir::ClassProperty *classProp)
         AddOrGetDecl<varbinder::ReadonlyDecl>(Binder(), name, classProp, classProp->Key()->Start(), name, classProp);
     } else {
         AddOrGetDecl<varbinder::LetDecl>(Binder(), name, classProp, classProp->Key()->Start(), name, classProp);
+    }
+    // Annotation parameters also use ClassProperty, but belong to an annotation scope.
+    if (GetScope()->IsClassScope() && mode_ != Mode::GENERATED && Binder()->CanDeferMembers(GetScope())) {
+        auto *variable = classProp->Id()->Variable();
+        ES2PANDA_ASSERT(variable != nullptr || Binder()->GetContext()->diagnosticEngine->IsAnyError());
+        if (variable != nullptr) {
+            variable->AddFlag(varbinder::VariableFlags::DEFERRED_FIELD);
+        }
+        return;
     }
     Iterate(classProp);
 }

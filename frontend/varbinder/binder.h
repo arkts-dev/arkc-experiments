@@ -158,8 +158,13 @@ public:
     void IdentifierAnalysis();
     void LookupTypeReference(ir::Identifier *ident);
     bool CanDeferMembers(const Scope *scope) const;
+    void BindNamespace(ir::ClassDefinition *ns);
     void BindImportedType(ir::AstNode *declaration, Scope *owner);
+    void BindImportedMembers(ir::AstNode *declaration);
+    void BindField(ir::ClassProperty *field);
     void BindMethod(ir::MethodDefinition *method);
+    void InitMethodBodyScope(ir::ScriptFunction *function);
+    void BindMethodBody(ir::ScriptFunction *function);
 
     // Lifted lambdas already have bound bodies.
     bool RegisterFunction(ir::ScriptFunction *function);

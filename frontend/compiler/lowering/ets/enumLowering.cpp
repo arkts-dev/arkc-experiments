@@ -428,7 +428,7 @@ void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const
         auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
         ES2PANDA_ASSERT(scope);
         scope->EraseBinding(ident->Name());
-        ScopesInitPhase::RunExternalNode(enumClassDecl, varbinder_);
+        ScopesInitPhase::InitClassDeclaration(enumClassDecl, program_);
         var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::ALL);
     } else if (flags.isTopLevel) {
         auto *scope = program_->GlobalClassScope();
@@ -436,7 +436,7 @@ void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const
         auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
         ES2PANDA_ASSERT(scope);
         scope->StaticDeclScope()->EraseBinding(ident->Name());
-        ScopesInitPhase::RunExternalNode(enumClassDecl, varbinder_);
+        ScopesInitPhase::InitClassDeclaration(enumClassDecl, program_);
         var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::ALL);
         if (var != nullptr) {
             program_->GlobalScope()->InsertBinding(ident->Name(), var);
@@ -445,7 +445,7 @@ void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const
         auto *scope = enumDecl->Parent()->Scope();
         auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
         scope->AsClassScope()->StaticDeclScope()->EraseBinding(ident->Name());
-        ScopesInitPhase::RunExternalNode(enumClassDecl, varbinder_);
+        ScopesInitPhase::InitClassDeclaration(enumClassDecl, program_);
         var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::DECLARATION);
     } else {
         ES2PANDA_UNREACHABLE();
@@ -528,6 +528,9 @@ ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)
     // The base is outside the enum member scope. Casts inside initializers
     // also see the enum members.
     auto const flags = GetDeclFlags(decl);
+    if (flags.isNamespace) {
+        varbinder_->BindNamespace(decl->Parent()->AsClassDefinition());
+    }
     auto *outer = flags.isTopLevel ? program_->GlobalClassScope() : ir::EnclosingScope(decl->Parent());
     auto base = bindings_->Builtin(decl->TypeAnnotation(), outer);
     bool runtimeInitializer = false;

@@ -146,34 +146,38 @@ made both identifiers refer to the same declaration.
 
 ### Binding imported types on first use
 
-The [binder](../varbinder/binder.cpp) publishes each imported class or
-interface in its module or namespace. It registers the binary name for
-collision checks and emission. Neither step needs the member list. The
-[first type query](../checker/ets/typeCreation.cpp) creates the scopes
-and binds the members in the declaring module. A method signature still
-waits for its own query. Aliases share the original declaration.
+For declarations from a selected ABC, the [binder](../varbinder/binder.cpp)
+publishes a module's immediate names. A namespace waits until lookup,
+enum lowering, runtime annotations or a possible module name conflict
+requires its children. The [first type query](../checker/ets/typeCreation.cpp)
+binds bases and type parameters. The [first member query](../checker/declarations.cpp)
+allocates the seven member scopes together and indexes the names. Fields
+and overload groups bind separately, in the declaring module. Aliases
+share the original declaration.
 
-This applies to declarations supplied by the selected ABC, including
-classes produced by enum lowering. Sources and standalone declaration
-files still require diagnostics. Namespace scopes stay available for
-qualified lookup. Parsing and enum lowering still process imported syntax.
+An instrumented Release build counted scopes at the end of compilation,
+compared with `169eaf5b5`. Types include classes, interfaces and lowered
+enums. Member bindings count entries in their seven tables. Neither count
+includes the synthetic classes representing modules and namespaces.
 
-An instrumented Release build counted declaration scopes and entries in
-their seven member tables. The counts exclude module and namespace
-containers. All imported types had a binary name and **none** had a
-member scope at the end of identifier resolution. These are counts at
-the end of compilation, compared with `169eaf5b5`.
-
-| Input | Class scopes | Interface scopes | Lowered enum scopes | Member bindings |
+| Input | Namespace scopes | Type headers | Types with member scopes | Member bindings |
 | --- | ---: | ---: | ---: | ---: |
-| Empty file | 208 → 52 | 72 → 28 | 5 → 0 | 2,582 → 865 |
-| ArkUI3 Billboard demo | 964 → 125 | 403 → 53 | 254 → 14 | 16,590 → 2,404 |
-| ArkUI3 UI framework | 411 → 177 | 125 → 69 | 94 → 43 | 7,990 → 4,042 |
+| Empty file | 13 → 4 | 285 → 80 | 285 → 2 | 2,582 → 16 |
+| ArkUI3 Billboard demo | 27 → 6 | 1,621 → 192 | 1,621 → 62 | 16,590 → 691 |
+| ArkUI3 UI framework | 22 → 7 | 630 → 289 | 630 → 244 | 7,990 → 3,590 |
 
-The empty build requested 78 of 209 types declared directly in modules
-and two of 76 in namespaces. The checker still built the same 26 imported
-signatures. Skipping 205 types avoided 1,640 scope objects just for the
-class scopes and their seven member scopes.
+After identifier resolution all three builds had zero imported type
+scopes. The empty file eventually needed 78 of the 209 types in modules
+and two of the 76 types in namespaces. Only `Object` and
+`Intl.LocaleOptions` needed members. The checker still built 26 imported
+signatures. The binder avoided 205 type scopes and 1,981 member scopes.
+
+Source inputs still require checking and emission. Identifier resolution
+entered none of the 11 method blocks in Billboard or the 5,018 in the UI
+framework. Checking entered all of them. A source dependency can require
+an earlier local scope for a constant check. Source and handwritten
+declaration files retain export diagnostics. Parsing and enum lowering
+still process imported syntax.
 
 Release with BCO O1 and `--thread=0`, one warm-up pair and ten measured
 pairs per input, alternating which compiler ran first. Times are median
@@ -183,19 +187,20 @@ outputs also matched with `--thread=3`.
 
 | Input | Before ms | After ms | Speedup | Before MiB | After MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Empty file | 21.53 | 20.75 | 1.04× | 21.43 | 21.17 |
-| ArkUI3 Billboard demo | 101.31 | 91.02 | 1.11× | 50.68 | 48.12 |
-| ArkUI3 Media demo | 88.56 | 81.72 | 1.08× | 44.72 | 42.68 |
-| ArkUI3 Preso demo | 573.33 | 564.23 | 1.02× | 93.38 | 91.16 |
-| ArkUI3 Chat app | 571.39 | 562.27 | 1.02× | 89.63 | 87.10 |
-| ArkUI3 UI demo | 758.47 | 752.40 | 1.01× | 104.56 | 102.70 |
-| ArkUI3 QR library | 333.37 | 328.82 | 1.01× | 41.49 | 41.16 |
-| ArkUI3 Graphics library | 465.21 | 461.07 | 1.01× | 60.73 | 60.34 |
-| ArkUI3 UI framework | 2,744.72 | 2,737.21 | 1.00× | 212.05 | 211.31 |
+| Empty file | 21.82 | 20.16 | 1.08× | 21.40 | 21.01 |
+| ArkUI3 Billboard demo | 99.58 | 89.00 | 1.12× | 50.67 | 47.68 |
+| ArkUI3 Media demo | 88.18 | 80.19 | 1.10× | 44.68 | 42.32 |
+| ArkUI3 Preso demo | 569.96 | 560.82 | 1.02× | 93.41 | 90.89 |
+| ArkUI3 Chat app | 567.79 | 557.91 | 1.02× | 89.57 | 86.86 |
+| ArkUI3 UI demo | 751.98 | 740.90 | 1.01× | 104.56 | 102.32 |
+| ArkUI3 QR library | 334.82 | 330.48 | 1.01× | 41.48 | 40.99 |
+| ArkUI3 Graphics library | 460.76 | 461.73 | 1.00× | 60.66 | 60.21 |
+| ArkUI3 UI framework | 2,744.56 | 2,734.50 | 1.00× | 212.01 | 211.15 |
 
-Peak RSS fell in all 90 pairs. Billboard and Media were faster in every
-pair. For the UI framework, paired times ranged from 19.85 ms faster to
-21.40 ms slower. Its median difference is small relative to that spread.
+Peak RSS fell in all 90 pairs. The empty file, Billboard, Media and
+Preso were faster in every pair. Graphics was slower in five pairs.
+UI framework times ranged from 46.36 ms faster to 44.23 ms slower.
+Neither of the last two workloads showed a clear speedup.
 
 First use moves some binding into the checker. The following times in
 milliseconds come from 11 separate pairs with `--dump-perf-metrics`.
@@ -203,13 +208,13 @@ The last row is the median of per-run sums.
 
 | Phase | Empty file | Billboard |
 | --- | ---: | ---: |
-| Scope initialization | 1.86 → 0.64 | 8.82 → 3.18 |
-| Enum lowering | 0.12 → 0.08 | 3.82 → 2.19 |
-| Identifier resolution | 0.54 → 0.31 | 12.80 → 9.42 |
-| Checker | 0.66 → 1.14 | 3.73 → 5.02 |
-| Combined | 3.21 → 2.17 | 29.09 → 19.85 |
+| Scope initialization | 1.85 → 0.52 | 8.87 → 2.95 |
+| Enum lowering | 0.12 → 0.10 | 3.84 → 2.23 |
+| Identifier resolution | 0.54 → 0.29 | 12.90 → 9.39 |
+| Checker | 0.67 → 0.82 | 3.77 → 4.29 |
+| Combined | 3.20 → 1.74 | 29.29 → 18.87 |
 
-Arena use fell by 312,816 bytes for the empty file and 2,792,144 bytes
+Arena use fell by 467,928 bytes for the empty file and 3,112,776 bytes
 for Billboard. The empty file still pays for parsing the imported AST.
 
 ### Why the checker builds exactly 26 imported signatures

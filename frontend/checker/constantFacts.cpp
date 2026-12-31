@@ -21,6 +21,7 @@
 #include "generated/keywords.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -29,10 +30,12 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/unaryExpression.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsAsExpression.h"
 #include "libarkbase/utils/small_vector.h"
 #include "parser/program/program.h"
+#include "varbinder/binder.h"
 #include "varbinder/earlyTypeLookup.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -543,6 +546,21 @@ void Checker::ValidateDependencyConstants(parser::Program *program)
     auto &checks = pending.mapped();
     DependencyConstants dependency(this);
     for (auto *expr : checks.expressions) {
+        // An imported constant can depend on an earlier local or a shadowed
+        // primitive. Only the enclosing method's lexical names are needed.
+        for (auto *node = expr->Parent(); node != nullptr; node = node->Parent()) {
+            if (!node->IsBlockStatement()) {
+                continue;
+            }
+            if (node->Scope() != nullptr) {
+                break;
+            }
+            auto *parent = node->Parent();
+            if (parent != nullptr && parent->IsScriptFunction() && parent->Scope() != nullptr) {
+                Binder()->InitMethodBodyScope(parent->AsScriptFunction());
+                break;
+            }
+        }
         dependency.Check(expr);
     }
 }

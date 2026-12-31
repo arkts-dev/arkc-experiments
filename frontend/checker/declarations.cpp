@@ -649,6 +649,9 @@ void ObjectMemberQuery::DeclareMembers(ObjectType const *owner)
 
     // Every name must be visible before a signature can recursively look up a sibling.
     bool const deferred = checker_->Binder()->CanDeferMembers(scope);
+    if (!scope->HasMemberScopes()) {
+        checker_->Binder()->BindImportedMembers(decl);
+    }
     std::vector<ir::MethodDefinition *> methods;
     auto declareMethods = [&](varbinder::LocalScope *members, PropertyType kind) {
         for (auto const &[_, variable] : members->Bindings()) {
@@ -664,7 +667,7 @@ void ObjectMemberQuery::DeclareMembers(ObjectType const *owner)
             if (!method->IsConstructor()) {
                 Insert(owner, kind, variable->AsLocalVariable());
             }
-            if (!deferred || method->Function()->HasBody()) {
+            if (!deferred) {
                 methods.push_back(method);
             }
         }

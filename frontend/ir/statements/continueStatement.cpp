@@ -18,7 +18,6 @@
 #include "ir/srcDump.h"
 #include "ir/statements/continueStatement.h"
 #include "ir/statements/labelledStatement.h"
-#include "ir/statements/loopStatement.h"
 #include "util/helpers.h"
 
 namespace ark::es2panda::ir {

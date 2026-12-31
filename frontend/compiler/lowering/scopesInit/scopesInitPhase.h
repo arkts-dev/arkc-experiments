@@ -76,7 +76,7 @@ protected:
         }
     }
 
-    void IterateNoTParams(ir::ClassDefinition *classDef);
+    void InitClassMembers(ir::ClassDefinition *classDef);
 
 protected:
     void LogDiagnostic(const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params,
@@ -168,7 +168,8 @@ protected:
 
 private:
     parser::Program *program_ {};
-    bool bindingImportedType_ {};
+    enum class Mode { DECLARATIONS, IMPORTED_TYPE, GENERATED };
+    Mode mode_ {Mode::DECLARATIONS};
 
 public:
     bool AllowInterfaceRedeclaration()
@@ -220,7 +221,10 @@ public:
      * Same as previous, just uses varbinder from ctx->Binder()
      */
     static void RunExternalNode(ir::AstNode *node, parser::Program *ctx);
+    static void InitClassDeclaration(ir::ClassDeclaration *declaration, parser::Program *program);
     static void InitImportedType(ir::AstNode *declaration, parser::Program *program);
+    static void InitImportedMembers(ir::AstNode *declaration, parser::Program *program);
+    static void InitMethodBody(ir::ScriptFunction *function, parser::Program *program);
 
     /**
      * Run scope initialization on program.

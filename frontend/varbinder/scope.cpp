@@ -425,30 +425,39 @@ Variable *LocalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVar
     return AddLocal(allocator, currentVariable, newDecl);
 }
 
+void ClassScope::InitMemberScopes(ArenaAllocator *allocator)
+{
+    ES2PANDA_ASSERT(!HasMemberScopes());
+    members_ = allocator->New<MemberScopes>(allocator, this);
+}
+
 Variable *ClassScope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const
 {
+    if (!HasMemberScopes()) {
+        return nullptr;
+    }
     auto find = [&](ResolveBindingOptions kind, const LocalScope *scope) {
         return (options & kind) != 0 ? scope->Scope::FindLocal(name, kind) : nullptr;
     };
-    if (auto *var = find(ResolveBindingOptions::TYPE_ALIASES, typeAliasScope_)) {
+    if (auto *var = find(ResolveBindingOptions::TYPE_ALIASES, TypeAliasScope())) {
         return var;
     }
-    if (auto *var = find(ResolveBindingOptions::VARIABLES, instanceFieldScope_)) {
+    if (auto *var = find(ResolveBindingOptions::VARIABLES, InstanceFieldScope())) {
         return var;
     }
-    if (auto *var = find(ResolveBindingOptions::STATIC_VARIABLES, staticFieldScope_)) {
+    if (auto *var = find(ResolveBindingOptions::STATIC_VARIABLES, StaticFieldScope())) {
         return var;
     }
-    if (auto *var = find(ResolveBindingOptions::DECLARATION, instanceDeclScope_)) {
+    if (auto *var = find(ResolveBindingOptions::DECLARATION, InstanceDeclScope())) {
         return var;
     }
-    if (auto *var = find(ResolveBindingOptions::STATIC_DECLARATION, staticDeclScope_)) {
+    if (auto *var = find(ResolveBindingOptions::STATIC_DECLARATION, StaticDeclScope())) {
         return var;
     }
-    if (auto *var = find(ResolveBindingOptions::METHODS, instanceMethodScope_)) {
+    if (auto *var = find(ResolveBindingOptions::METHODS, InstanceMethodScope())) {
         return var;
     }
-    return find(ResolveBindingOptions::STATIC_METHODS, staticMethodScope_);
+    return find(ResolveBindingOptions::STATIC_METHODS, StaticMethodScope());
 }
 
 void ClassScope::SetBindingProps(Decl *newDecl, BindingProps *props, bool isStatic)
@@ -465,13 +474,13 @@ void ClassScope::SetBindingProps(Decl *newDecl, BindingProps *props, bool isStat
         case DeclType::LET:
             if (newDecl->Node()->IsClassProperty()) {
                 props->SetBindingProps(VariableFlags::PROPERTY, newDecl->Node()->AsClassProperty()->Id(),
-                                       isStatic ? staticFieldScope_ : instanceFieldScope_);
+                                       isStatic ? StaticFieldScope() : InstanceFieldScope());
             }
             break;
 
         case DeclType::INTERFACE:
             props->SetBindingProps(VariableFlags::INTERFACE, newDecl->Node()->AsTSInterfaceDeclaration()->Id(),
-                                   isStatic ? staticDeclScope_ : instanceDeclScope_);
+                                   isStatic ? StaticDeclScope() : InstanceDeclScope());
             break;
 
         case DeclType::CLASS: {
@@ -480,29 +489,29 @@ void ClassScope::SetBindingProps(Decl *newDecl, BindingProps *props, bool isStat
                 flag = VariableFlags::NAMESPACE;
             }
             props->SetBindingProps(flag, newDecl->Node()->AsClassDefinition()->Ident(),
-                                   isStatic ? staticDeclScope_ : instanceDeclScope_);
+                                   isStatic ? StaticDeclScope() : InstanceDeclScope());
             break;
         }
 
         case DeclType::ENUM_LITERAL:
             props->SetBindingProps(VariableFlags::ENUM_LITERAL, newDecl->Node()->AsTSEnumDeclaration()->Key(),
-                                   isStatic ? staticDeclScope_ : instanceDeclScope_);
+                                   isStatic ? StaticDeclScope() : InstanceDeclScope());
             break;
 
         case DeclType::TYPE_ALIAS:
             props->SetBindingProps(VariableFlags::TYPE_ALIAS, newDecl->Node()->AsTSTypeAliasDeclaration()->Id(),
-                                   typeAliasScope_);
+                                   TypeAliasScope());
             break;
 
         case DeclType::ANNOTATIONDECL:
             props->SetBindingProps(VariableFlags::ANNOTATIONDECL,
                                    newDecl->Node()->AsAnnotationDeclaration()->GetBaseName(),
-                                   isStatic ? staticDeclScope_ : instanceDeclScope_);
+                                   isStatic ? StaticDeclScope() : InstanceDeclScope());
             break;
 
         case DeclType::ANNOTATIONUSAGE:
             props->SetBindingProps(VariableFlags::ANNOTATIONUSAGE, newDecl->Node()->AsAnnotationUsage()->GetBaseName(),
-                                   isStatic ? staticDeclScope_ : instanceDeclScope_);
+                                   isStatic ? StaticDeclScope() : InstanceDeclScope());
             break;
 
         default:

@@ -283,9 +283,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         return;
     }
 
-    if (scriptFunc->IsExternal()) {
-        checker->Binder()->ResolveReferencesForScopeWithContext(scriptFunc->Body(), scriptFunc->Scope());
-    }
+    checker->Binder()->BindMethodBody(scriptFunc);
     checker::ScopeContext scopeCtx(checker, scriptFunc->Scope());
     FlowScope flow(checker->Analyzer());
     if (node->IsExtensionMethod() && scriptFunc->Signature() != nullptr) {

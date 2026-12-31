@@ -995,10 +995,12 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     modules = {
         "graphics": """module graphics
 namespace geometry { namespace vectors { export class Hidden {} } }
+export namespace api { export namespace model { export class Item {} } }
 export function f(): int { return 1 }
 """,
         "graphics.geometry": "module graphics.geometry\nexport function g(): int { return 2 }",
         "graphics.geometry.vectors": "module graphics.geometry.vectors\nexport function h(): int { return 3 }",
+        "graphics.api.model.Item": "module graphics.api.model.Item\nexport function make(): int { return 4 }",
     }
     options = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
     for name, text in modules.items():
@@ -1033,7 +1035,7 @@ export function f(): int { return 1 }
         entry.write_text(f"module app\n{parent}\n{main}")
         run(*options, entry, f"--output={app}")
         execute(app, root / "graphics.abc", expected="1")
-        for child in ("graphics.geometry", "graphics.geometry.vectors"):
+        for child in ("graphics.geometry", "graphics.geometry.vectors", "graphics.api.model.Item"):
             alias = f"import * as V from {child}"
             for order in ([parent, alias], [alias, parent]):
                 entry.write_text("module app\n" + "\n".join(order) + "\n" + main)

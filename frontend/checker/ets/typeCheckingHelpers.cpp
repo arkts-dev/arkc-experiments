@@ -207,6 +207,7 @@ static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::
     }
     if (declNode->IsClassProperty() && declNode->AsClassProperty()->TypeAnnotation() != nullptr) {
         auto *field = declNode->AsClassProperty();
+        checker->Binder()->BindField(field);
         var->SetTsType(TypeResolver(checker).Resolve(field->TypeAnnotation()));
         return checker->FixOptionalVariableType(var, field->Modifiers());
     }

@@ -42,6 +42,12 @@ public:
         return implementations_.find(name) != implementations_.end();
     }
 
+    bool HasImplementationWithPrefix(std::string_view prefix) const
+    {
+        auto it = implementations_.lower_bound(prefix);
+        return it != implementations_.end() && std::string_view(it->first).substr(0, prefix.size()) == prefix;
+    }
+
     const Module *ModuleForFile(std::string_view path) const;
     bool IsPart(std::string_view path) const;
     std::vector<std::string> Implementations() const;

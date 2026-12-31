@@ -32,6 +32,7 @@
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/module/importSpecifier.h"
 #include "ir/statements/annotationDeclaration.h"
+#include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "parser/parser.h"
 #include "parser/program/program.h"
@@ -319,6 +320,7 @@ Variable *Binder::ExportLookup::PublicMember(LocalVariable *owner, util::StringV
         return nullptr;
     }
     auto *ns = owner->Declaration()->Node()->AsClassDefinition();
+    binder->BindNamespace(ns);
     auto *member = ns->Scope()->FindLocal(name, ResolveBindingOptions::ALL);
     return member != nullptr && ir::IsExported(member->Declaration()->Node()) ? member : nullptr;
 }
@@ -632,18 +634,40 @@ static void TraverseAST(Binder *binder)
 // Check all bound names before the emitter merges external dependencies.
 static void CheckModuleNames(Binder *binder)
 {
-    std::unordered_set<std::string_view> modules {binder->Program()->ModuleName()};
+    std::set<std::string_view> modules {binder->Program()->ModuleName()};
     // A project build emits every implementation, one compiler invocation
     // per output. A single input uses the same index only to find providers.
     auto *project = binder->GetContext()->project;
     auto *externalDecls = binder->Program()->GetExternalDecls();
     externalDecls->Visit([&modules](auto *program) { modules.insert(program->ModuleName()); });
+    // Even an unreferenced private record can clash with a separately built
+    // module. Only open namespaces that are prefixes of actual module names.
+    auto openPrefix = [&](auto &self, ir::ClassDefinition *ns) -> void {
+        if (ns->Scope() != nullptr || !ns->IsNamespaceTransformed()) {
+            return;
+        }
+        auto prefix = ns->InternalName().Mutf8() + ".";
+        auto next = modules.lower_bound(prefix);
+        if ((next == modules.end() || next->substr(0, prefix.size()) != prefix) &&
+            (project == nullptr || !project->HasImplementationWithPrefix(prefix))) {
+            return;
+        }
+        binder->BindNamespace(ns);
+        for (auto *member : ns->Body()) {
+            if (member->IsClassDeclaration()) {
+                self(self, member->AsClassDeclaration()->Definition());
+            }
+        }
+    };
     const auto check = [&](util::StringView name, const ir::Identifier *id) {
         if (modules.count(name.Utf8()) != 0 || (project != nullptr && project->HasImplementation(name.Utf8()))) {
             binder->ThrowError(id->Start(), diagnostic::IDENTIFIER_REDECLARED, {name});
         }
     };
     const auto checkTable = [&](const RecordTable &table) {
+        for (auto *cls : table.ClassDefinitions()) {
+            openPrefix(openPrefix, cls);
+        }
         for (auto *cls : table.ClassDefinitions()) {
             if (!cls->IsGlobal()) {
                 check(cls->InternalName(), cls->Ident());
@@ -678,6 +702,11 @@ GlobalScope *Binder::BuildPrelude()
                 return;
             }
             scope->InsertForeignBinding(compiler::ArkruntimeImportName(name, Allocator()), variable);
+            // The emitter names runtime annotations directly for module declarations,
+            // namespaces and function references, even without a source lookup.
+            if (name.Is("annotation")) {
+                BindNamespace(variable->Declaration()->Node()->AsClassDefinition());
+            }
         };
         add("stub");
         add("annotation");

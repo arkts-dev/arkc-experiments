@@ -1397,7 +1397,11 @@ TEST_F(GlobalObjectTypeTest, ExternalMethodLookupBindsOnlyTheRequestedOverloadGr
     InitializeChecker("_.ets", "type Strings = Array<string>;");
     auto *checker = Checker();
     auto *array = FindTypeAlias(checker, "Strings")->AsObjectType();
-    auto *scope = array->GetDeclNode()->AsClassDefinition()->Scope()->AsClassScope()->InstanceMethodScope();
+    auto *ownerScope = array->GetDeclNode()->AsClassDefinition()->Scope()->AsClassScope();
+    EXPECT_FALSE(ownerScope->HasMemberScopes());
+    EXPECT_EQ(array->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "absent"), nullptr);
+    ASSERT_TRUE(ownerScope->HasMemberScopes());
+    auto *scope = ownerScope->InstanceMethodScope();
     auto method = [&](util::StringView name) {
         return scope->Bindings().at(name)->Declaration()->Node()->AsMethodDefinition();
     };
@@ -1448,16 +1452,25 @@ TEST_F(GlobalObjectTypeTest, ImportedConstructorsAndFieldsAreIndependentOfMethod
     });
     ASSERT_NE(method, nullptr);
     auto *ctor = method->AsMethodDefinition()->Function();
-    auto *fields = decl->Scope()->AsClassScope()->InstanceFieldScope();
+    auto *ownerScope = decl->Scope()->AsClassScope();
+    EXPECT_FALSE(ownerScope->HasMemberScopes());
+    EXPECT_EQ(strings->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "absent"), nullptr);
+    ASSERT_TRUE(ownerScope->HasMemberScopes());
+    auto *fields = ownerScope->InstanceFieldScope();
     auto *field = fields->FindLocal("value", varbinder::ResolveBindingOptions::BINDINGS);
     ASSERT_NE(field, nullptr);
-
-    EXPECT_EQ(strings->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "absent"), nullptr);
+    auto *status = fields->FindLocal("status", varbinder::ResolveBindingOptions::BINDINGS);
+    ASSERT_NE(status, nullptr);
+    auto *type = field->Declaration()->Node()->AsClassProperty()->TypeAnnotation();
+    ASSERT_TRUE(type->IsTypeReference());
+    EXPECT_EQ(type->AsTypeReference()->BaseName()->Variable(), nullptr);
     EXPECT_EQ(ctor->Scope(), nullptr);
     EXPECT_EQ(field->TsType(), nullptr);
     auto *ints = numbers->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD, "value");
     ASSERT_NE(ints, nullptr);
     EXPECT_EQ(ints->Original(), field);
+    EXPECT_NE(type->AsTypeReference()->BaseName()->Variable(), nullptr);
+    EXPECT_TRUE(status->HasFlag(varbinder::VariableFlags::DEFERRED_FIELD));
     EXPECT_EQ(ctor->Scope(), nullptr);
     EXPECT_EQ(numbers->InstanceFields(checker).at("value"), ints);
     varbinder::LocalVariable *text = strings->InstanceFields(checker).at("value");
@@ -1765,6 +1778,7 @@ TEST_F(GlobalObjectTypeTest, MemberSpecializationLeavesBodiesUnchecked)
             ASSERT_TRUE(queried);
             EXPECT_TRUE(declaration->IsClassDefinitionChecked());
             EXPECT_TRUE(method->WasChecked());
+            EXPECT_EQ(method->Body()->AsBlockStatement()->Scope(), method->Scope());
             ASSERT_NE(label, nullptr);
             EXPECT_NE(label->TsType(), nullptr);
             EXPECT_NE(label->Value()->TsType(), nullptr);
@@ -1787,6 +1801,7 @@ TEST_F(GlobalObjectTypeTest, MemberSpecializationLeavesBodiesUnchecked)
             method = function->AsScriptFunction();
             ASSERT_FALSE(declaration->IsClassDefinitionChecked());
             ASSERT_FALSE(method->WasChecked());
+            ASSERT_EQ(method->Body()->AsBlockStatement()->Scope(), nullptr);
             auto *base = checker->BuildBasicClassProperties(declaration)->AsObjectType();
             ArenaVector<checker::Type *> arguments {Allocator()->Adapter()};
             arguments.push_back(checker->GlobalBuiltinStringType());
@@ -1804,12 +1819,15 @@ TEST_F(GlobalObjectTypeTest, MemberSpecializationLeavesBodiesUnchecked)
             auto *header = inferred->CallSignatures()[0];
             EXPECT_TRUE(header->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
             EXPECT_FALSE(header->Function()->WasChecked());
+            EXPECT_EQ(header->Function()->Body()->AsBlockStatement()->Scope(), nullptr);
             auto *completed = checker::ResolveInferredReturnType(checker, header);
             EXPECT_EQ(completed->ReturnType(), checker->GlobalBuiltinStringType());
             EXPECT_TRUE(header->Function()->WasChecked());
+            EXPECT_EQ(header->Function()->Body()->AsBlockStatement()->Scope(), header->Function()->Scope());
             EXPECT_FALSE(specialized->ConstructSignatures(checker).empty());
             EXPECT_FALSE(declaration->IsClassDefinitionChecked());
             EXPECT_FALSE(method->WasChecked());
+            EXPECT_EQ(method->Body()->AsBlockStatement()->Scope(), nullptr);
             queried = true;
         });
     EXPECT_TRUE(queried);
@@ -6127,6 +6145,28 @@ TEST_F(GlobalObjectTypeTest, UnusedImportedTypesPublishNamesWithoutBindingMember
         });
         EXPECT_GT(methods, 0U);
     }
+}
+
+TEST_F(GlobalObjectTypeTest, ImportedTypeAnnotationsDoNotRequestMembers)
+{
+    ASSERT_TRUE(CheckSource("buffer.ets", R"(
+        function identity(buf: ArrayBuffer): ArrayBuffer { return buf; }
+    )"));
+    auto *prelude = Checker()->Binder()->TopScope()->Prelude();
+    auto *process = prelude->FindLocal("StdProcess", varbinder::ResolveBindingOptions::ALL);
+    ASSERT_NE(process, nullptr);
+    auto *ns = process->Declaration()->Node()->AsClassDefinition();
+    ASSERT_TRUE(ns->IsNamespaceTransformed());
+    EXPECT_EQ(ns->Scope(), nullptr);
+    auto *buffer = prelude->FindLocal("ArrayBuffer", varbinder::ResolveBindingOptions::ALL);
+    ASSERT_NE(buffer, nullptr);
+    auto *cls = buffer->Declaration()->Node()->AsClassDefinition();
+    ASSERT_NE(cls->TsType(), nullptr);
+    auto *method = cls->FindChild([](auto *node) { return node->IsMethodDefinition(); });
+    ASSERT_NE(method, nullptr);
+    EXPECT_EQ(method->AsMethodDefinition()->Id()->Variable(), nullptr);
+    EXPECT_FALSE(cls->TsType()->AsObjectType()->ConstructSignatures(Checker()).empty());
+    EXPECT_NE(method->AsMethodDefinition()->Id()->Variable(), nullptr);
 }
 
 TEST_F(GlobalObjectTypeTest, FirstImportedTypeUsePreservesOverloadSyntax)

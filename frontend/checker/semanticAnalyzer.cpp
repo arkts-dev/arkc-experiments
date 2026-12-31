@@ -523,6 +523,7 @@ checker::Type *NodeChecker::Check(ir::ClassProperty *st)
 
     ES2PANDA_ASSERT(st->Id()->Variable() != nullptr);
 
+    checker->Binder()->BindField(st);
     checker->CheckAnnotations(st);
     if (st->TypeAnnotation() != nullptr) {
         checker->Analyzer().CheckNode(st->TypeAnnotation());
@@ -631,7 +632,12 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
     auto *scriptFunc = node->Function();
 
     // CC-OFFNXT(G.FMT.14-CPP) project code style
-    auto const returnErrorType = [checker, node]() -> checker::Type * {
+    auto const returnErrorType = [checker, node, scriptFunc]() -> checker::Type * {
+        // A bad signature prevents type checking the body. Local declaration
+        // conflicts and uses before initialization are still binding errors.
+        if (scriptFunc->HasBody() && !scriptFunc->IsExternal()) {
+            checker->Binder()->BindMethodBody(scriptFunc);
+        }
         node->SetTsType(checker->GlobalTypeError());
         return node->TsType();
     };
@@ -664,7 +670,7 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
     }
 
     if (checker::BuildMethodSignature(checker, node)->IsTypeError()) {
-        return node->TsType();
+        return returnErrorType();
     }
 
     CheckMethodModifiers(checker, node);

@@ -36,6 +36,7 @@
 #include "ir/expressions/objectExpression.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceBody.h"
@@ -307,6 +308,9 @@ void Binder::ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
         }
     }
 
+    if (CanDeferMembers(decl->Scope())) {
+        return;
+    }
     auto scopeCtx = LexicalScope<ClassScope>::Enter(this, decl->Scope()->AsClassScope());
 
     for (auto *stmt : decl->Body()->Body()) {
@@ -364,6 +368,19 @@ bool Binder::CanDeferMembers(const Scope *scope) const
            program->GetImportInfo().ReferencesABC() && !GetContext()->IsCompilationInput(program);
 }
 
+void Binder::BindNamespace(ir::ClassDefinition *ns)
+{
+    ES2PANDA_ASSERT(ns->IsNamespaceTransformed());
+    if (ns->Scope() != nullptr) {
+        return;
+    }
+    // Enum lowering can request a nested namespace before its parent is open.
+    if (ns->Ident()->Variable() == nullptr) {
+        BindNamespace(ns->Parent()->Parent()->AsClassDefinition());
+    }
+    BindImportedType(ns, ns->Ident()->Variable()->GetScope());
+}
+
 void Binder::BindImportedType(ir::AstNode *declaration, Scope *owner)
 {
     ES2PANDA_ASSERT(declaration->Scope() == nullptr && CanDeferMembers(owner));
@@ -371,7 +388,41 @@ void Binder::BindImportedType(ir::AstNode *declaration, Scope *owner)
     GlobalScopeContext global(this, program);
     auto lexical = LexicalScope<Scope>::Enter(this, owner);
     compiler::ScopesInitPhase::InitImportedType(declaration, program);
+    // Imports and enum lowering need names before the reference pass. That
+    // pass registers the namespace and resolves the children already present.
+    if (declaration->IsClassDefinition() && declaration->AsClassDefinition()->InternalName().Empty()) {
+        ES2PANDA_ASSERT(declaration->AsClassDefinition()->IsNamespaceTransformed());
+        return;
+    }
     ResolveObjectDeclaration(declaration);
+}
+
+void Binder::BindImportedMembers(ir::AstNode *declaration)
+{
+    auto *scope = declaration->Scope()->AsClassScope();
+    ES2PANDA_ASSERT(CanDeferMembers(scope));
+    scope->InitMemberScopes(Allocator());
+    auto *program = scope->DeclaringProgram();
+    GlobalScopeContext global(this, program);
+    auto lexical = LexicalScope<ClassScope>::Enter(this, scope);
+    compiler::ScopesInitPhase::InitImportedMembers(declaration, program);
+}
+
+void Binder::BindField(ir::ClassProperty *field)
+{
+    auto *variable = field->Id()->Variable();
+    if (!variable->HasFlag(VariableFlags::DEFERRED_FIELD)) {
+        return;
+    }
+    variable->RemoveFlag(VariableFlags::DEFERRED_FIELD);
+    auto *scope = variable->GetScope()->AsClassScope();
+    ES2PANDA_ASSERT(CanDeferMembers(scope));
+    auto *program = scope->DeclaringProgram();
+    GlobalScopeContext global(this, program);
+    auto lexical = LexicalScope<ClassScope>::Enter(this, scope);
+    // The field itself is already indexed in its owner's scope.
+    field->Iterate([program](auto *child) { compiler::ScopesInitPhase::RunExternalNode(child, program); });
+    ResolveReferences(field);
 }
 
 void Binder::BindMethod(ir::MethodDefinition *method)
@@ -383,7 +434,7 @@ void Binder::BindMethod(ir::MethodDefinition *method)
         return;
     }
     auto *owner = method->Id()->Variable()->GetScope()->AsClassScope();
-    ES2PANDA_ASSERT(CanDeferMembers(owner) && !method->Function()->HasBody());
+    ES2PANDA_ASSERT(CanDeferMembers(owner));
     auto *program = owner->DeclaringProgram();
     GlobalScopeContext global(this, program);
     auto lexical = LexicalScope<ClassScope>::Enter(this, owner);
@@ -392,6 +443,29 @@ void Binder::BindMethod(ir::MethodDefinition *method)
         compiler::ScopesInitPhase::RunExternalNode(overload->Function(), program);
     }
     BuildMethodDefinition(method);
+}
+
+void Binder::InitMethodBodyScope(ir::ScriptFunction *function)
+{
+    auto *scope = function->Scope();
+    auto *program = scope->DeclaringProgram();
+    GlobalScopeContext global(this, program);
+    auto lexical = LexicalScope<FunctionScope>::Enter(this, scope);
+    compiler::ScopesInitPhase::InitMethodBody(function, program);
+}
+
+void Binder::BindMethodBody(ir::ScriptFunction *function)
+{
+    auto *body = function->Body();
+    auto *scope = function->Scope();
+    if (body->IsBlockStatement() && body->Scope() == nullptr) {
+        InitMethodBodyScope(function);
+    } else if (!function->IsExternal()) {
+        return;
+    }
+    GlobalScopeContext global(this, scope->DeclaringProgram());
+    auto lexical = LexicalScope<FunctionScope>::Enter(this, scope);
+    ResolveReference(body);
 }
 
 void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
@@ -403,7 +477,7 @@ void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
         }
     }
     ES2PANDA_ASSERT(methodDef->Function() != nullptr);
-    if (!methodDef->Function()->HasBody() && CanDeferMembers(GetScope()) && methodDef->Function()->Scope() == nullptr) {
+    if (methodDef->Function()->Scope() == nullptr && CanDeferMembers(GetScope())) {
         return;
     }
     ES2PANDA_ASSERT(methodDef->Function()->Scope() != nullptr);
@@ -518,11 +592,17 @@ void Binder::ResolveClassDefinition(ir::ClassDefinition *classDef)
         }
     }
 
+    if (!classDef->IsModule() && CanDeferMembers(GetScope())) {
+        return;
+    }
     for (auto *stmt : classDef->Body()) {
         if (!stmt->IsClassProperty()) {
             continue;
         }
         auto *const prop = stmt->AsClassProperty();
+        if (auto *var = prop->Id()->Variable(); var != nullptr && var->HasFlag(VariableFlags::DEFERRED_FIELD)) {
+            continue;
+        }
 
         auto fieldScope = ResolvePropertyReference(prop, classDef->Scope()->AsClassScope());
         ES2PANDA_ASSERT(prop->Id() != nullptr);

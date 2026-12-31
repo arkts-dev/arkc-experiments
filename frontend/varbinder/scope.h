@@ -340,17 +340,22 @@ private:
 
 class ClassScope : public LocalScope {
 public:
-    explicit ClassScope(ArenaAllocator *allocator, Scope *parent)
-        : LocalScope(allocator, parent),
-          typeAliasScope_(allocator->New<LocalScope>(allocator, this)),
-          staticDeclScope_(allocator->New<LocalScope>(allocator, typeAliasScope_)),
-          staticFieldScope_(allocator->New<LocalScope>(allocator, staticDeclScope_)),
-          staticMethodScope_(allocator->New<LocalScope>(allocator, staticFieldScope_)),
-          instanceDeclScope_(allocator->New<LocalScope>(allocator, staticMethodScope_)),
-          instanceFieldScope_(allocator->New<LocalScope>(allocator, instanceDeclScope_)),
-          instanceMethodScope_(allocator->New<LocalScope>(allocator, instanceFieldScope_))
+    enum class Members { EAGER, DEFERRED };
+
+    explicit ClassScope(ArenaAllocator *allocator, Scope *parent, Members members = Members::EAGER)
+        : LocalScope(allocator, parent)
     {
+        if (members == Members::EAGER) {
+            InitMemberScopes(allocator);
+        }
     }
+
+    bool HasMemberScopes() const
+    {
+        return members_ != nullptr;
+    }
+
+    void InitMemberScopes(ArenaAllocator *allocator);
 
     ScopeType Type() const override
     {
@@ -359,72 +364,72 @@ public:
 
     LocalScope *TypeAliasScope()
     {
-        return typeAliasScope_;
+        return &members_->aliases;
     }
 
     const LocalScope *TypeAliasScope() const
     {
-        return typeAliasScope_;
+        return &members_->aliases;
     }
 
     LocalScope *StaticDeclScope()
     {
-        return staticDeclScope_;
+        return &members_->staticDecls;
     }
 
     const LocalScope *StaticDeclScope() const
     {
-        return staticDeclScope_;
+        return &members_->staticDecls;
     }
 
     LocalScope *StaticFieldScope()
     {
-        return staticFieldScope_;
+        return &members_->staticFields;
     }
 
     const LocalScope *StaticFieldScope() const
     {
-        return staticFieldScope_;
+        return &members_->staticFields;
     }
 
     LocalScope *StaticMethodScope()
     {
-        return staticMethodScope_;
+        return &members_->staticMethods;
     }
 
     const LocalScope *StaticMethodScope() const
     {
-        return staticMethodScope_;
+        return &members_->staticMethods;
     }
 
     LocalScope *InstanceFieldScope()
     {
-        return instanceFieldScope_;
+        return &members_->instanceFields;
     }
 
     const LocalScope *InstanceFieldScope() const
     {
-        return instanceFieldScope_;
+        return &members_->instanceFields;
     }
 
     LocalScope *InstanceMethodScope()
     {
-        return instanceMethodScope_;
+        return &members_->instanceMethods;
     }
 
     const LocalScope *InstanceMethodScope() const
     {
-        return instanceMethodScope_;
+        return &members_->instanceMethods;
     }
 
     LocalScope *InstanceDeclScope()
     {
-        return instanceDeclScope_;
+        return &members_->instanceDecls;
     }
 
     const LocalScope *InstanceDeclScope() const
     {
-        return instanceDeclScope_;
+        return &members_->instanceDecls;
     }
 
     Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const override;
@@ -467,13 +472,28 @@ public:
     void SetBindingProps(Decl *newDecl, BindingProps *props, bool isStatic);
 
 private:
-    EPtr<LocalScope> typeAliasScope_;
-    EPtr<LocalScope> staticDeclScope_;
-    EPtr<LocalScope> staticFieldScope_;
-    EPtr<LocalScope> staticMethodScope_;
-    EPtr<LocalScope> instanceDeclScope_;
-    EPtr<LocalScope> instanceFieldScope_;
-    EPtr<LocalScope> instanceMethodScope_;
+    // Keep the lexical parent chain in a single allocation. A type header
+    // can resolve bases and type parameters without allocating this chain.
+    struct MemberScopes {
+        MemberScopes(ArenaAllocator *arena, ClassScope *owner)
+            : aliases(arena, owner),
+              staticDecls(arena, &aliases),
+              staticFields(arena, &staticDecls),
+              staticMethods(arena, &staticFields),
+              instanceDecls(arena, &staticMethods),
+              instanceFields(arena, &instanceDecls),
+              instanceMethods(arena, &instanceFields)
+        {
+        }
+        LocalScope aliases;
+        LocalScope staticDecls;
+        LocalScope staticFields;
+        LocalScope staticMethods;
+        LocalScope instanceDecls;
+        LocalScope instanceFields;
+        LocalScope instanceMethods;
+    };
+    MemberScopes *members_ {};
 };
 
 class AnnotationScope final : public ClassScope {
