@@ -165,8 +165,10 @@ ir::ClassElement *Parser::ParseClassStaticBlock()
 void Parser::CreateImplicitConstructor(ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,
                                        ir::ModifierFlags flags, const lexer::SourcePosition &startLoc)
 {
-    // A declaration lists the constructors supplied by its implementation.
-    if ((flags & ir::ModifierFlags::DECLARE) != 0 || (modifiers & ir::ClassDefinitionModifiers::ANONYMOUS) != 0) {
+    // A literal declaration explicitly promises field construction.
+    bool const declared = (flags & ir::ModifierFlags::DECLARE) != 0;
+    if ((declared && (flags & ir::ModifierFlags::LITERAL) == 0) ||
+        (modifiers & ir::ClassDefinitionModifiers::ANONYMOUS) != 0) {
         return;
     }
     if (std::any_of(properties.begin(), properties.end(), [](const auto *prop) {
@@ -177,19 +179,22 @@ void Parser::CreateImplicitConstructor(ArenaVector<ir::AstNode *> &properties, i
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
-    auto *body = AllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
-    constexpr auto CTOR = ir::ModifierFlags::CONSTRUCTOR;
+    auto *body = declared ? nullptr : AllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
+    auto ctorFlags = ir::ModifierFlags::CONSTRUCTOR;
+    if (declared) {
+        ctorFlags |= ir::ModifierFlags::DECLARE;
+    }
     auto sfFlags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::SYNTHETIC;
     auto *func = AllocNode<ir::ScriptFunction>(
         Allocator(), ir::ScriptFunction::ScriptFunctionData {
-                         body, ir::FunctionSignature(nullptr, std::move(params), nullptr), sfFlags, CTOR});
+                         body, ir::FunctionSignature(nullptr, std::move(params), nullptr), sfFlags, ctorFlags});
 
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
     auto *key = AllocNode<ir::Identifier>("constructor", Allocator());
 
     func->SetIdent(key->Clone(Allocator(), nullptr));
 
-    auto *ctor = AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, key, funcExpr, CTOR,
+    auto *ctor = AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, key, funcExpr, ctorFlags,
                                                  Allocator(), false);
     ES2PANDA_ASSERT(ctor != nullptr);
 
@@ -230,6 +235,14 @@ Parser::ClassBody Parser::ParseClassBody(ir::ClassDefinitionModifiers modifiers,
         properties.push_back(property);
     }
 
+    if (InAmbientContext()) {
+        for (auto *member : properties) {
+            if (member->HasAnyModifier(ir::ModifierFlags::FIELD_DEFAULT) &&
+                ((flags & ir::ModifierFlags::LITERAL) == 0 || member->HasAnyModifier(ir::ModifierFlags::STATIC))) {
+                LogError(diagnostic::AMBIENT_FIELD_DEFAULT, {}, member->Start());
+            }
+        }
+    }
     CreateImplicitConstructor(properties, modifiers, flags, startOfInnerBody);
     const bool hasRightBrace = lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE;
     lexer::SourcePosition endLoc = lexer_->GetToken().End();

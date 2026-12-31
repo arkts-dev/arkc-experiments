@@ -28,6 +28,19 @@
 
 namespace ark::es2panda::ir {
 
+bool ClassProperty::IsRequiredLiteralField() const noexcept
+{
+    return !HasAnyModifier(ModifierFlags::STATIC | ModifierFlags::OPTIONAL) && !HasFieldDefault() &&
+           Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsLiteralClass();
+}
+
+bool ClassProperty::IsLiteralParameter() const noexcept
+{
+    return !HasAnyModifier(ModifierFlags::STATIC) && !HasFieldDefault() &&
+           (!HasAnyModifier(ModifierFlags::OPTIONAL) || HasAnyModifier(ModifierFlags::READONLY)) &&
+           Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsLiteralClass();
+}
+
 const Expression *ClassProperty::EnumInitializer() const
 {
     if (OriginEnumMember() == nullptr || Value() == nullptr) {
@@ -113,6 +126,7 @@ void ClassProperty::Dump(ir::AstDumper *dumper) const
                  {"static", HasAnyModifier(ir::ModifierFlags::STATIC)},
                  {"readonly", HasAnyModifier(ir::ModifierFlags::READONLY)},
                  {"declare", HasAnyModifier(ir::ModifierFlags::DECLARE)},
+                 {"declaredDefault", AstDumper::Optional(HasAnyModifier(ir::ModifierFlags::FIELD_DEFAULT))},
                  {"optional", HasAnyModifier(ir::ModifierFlags::OPTIONAL)},
                  {"computed", IsComputed()},
                  {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
@@ -275,11 +289,13 @@ void ClassProperty::ForceDump(ir::SrcDumper *dumper) const
         DumpCheckerTypeForDeclGen(dumper);
     }
 
-    if (value_ != nullptr) {
-        if (!dumper->IsDeclgen() || (Parent() != nullptr && Parent()->IsAnnotationDeclaration())) {
-            dumper->Add(" = ");
-            Value()->Dump(dumper);
-        }
+    if (HasAnyModifier(ModifierFlags::FIELD_DEFAULT) ||
+        (value_ != nullptr && dumper->IsDeclgen() && !HasAnyModifier(ModifierFlags::STATIC) &&
+         Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsLiteralClass())) {
+        dumper->Add(" = ...");
+    } else if (value_ != nullptr && (!dumper->IsDeclgen() || Parent()->IsAnnotationDeclaration())) {
+        dumper->Add(" = ");
+        Value()->Dump(dumper);
     }
 
     dumper->Add(";");

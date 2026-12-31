@@ -329,6 +329,9 @@ void Parser::ParseSource(Program *program)
 
 ir::Statement *Parser::ParseIdentKeyword()
 {
+    if (StartsLiteralClass()) {
+        return ParseTypeDeclaration(false);
+    }
     const auto token = Lexer()->GetToken();
     ES2PANDA_ASSERT(token.Type() == lexer::TokenType::LITERAL_IDENT);
     switch (token.KeywordType()) {
@@ -577,7 +580,7 @@ ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties
     return placeholder;
 }
 
-ir::Statement *Parser::ParseTypeDeclarationAbstractFinal(bool allowStatic, ir::ClassDefinitionModifiers modifiers)
+ir::Statement *Parser::ParseModifiedClass(bool allowStatic, ir::ClassDefinitionModifiers modifiers)
 {
     auto flags = ParseClassModifiers();
     if (allowStatic && (flags & ir::ModifierFlags::STATIC) == 0U) {
@@ -624,7 +627,7 @@ ir::Statement *Parser::ParseTypeDeclaration(bool allowStatic)
             [[fallthrough]];
         case lexer::TokenType::KEYW_ABSTRACT:
         case lexer::TokenType::KEYW_FINAL:
-            return ParseTypeDeclarationAbstractFinal(allowStatic, modifiers);
+            return ParseModifiedClass(allowStatic, modifiers);
         case lexer::TokenType::KEYW_ENUM:
             return ParseEnumDeclaration();
         case lexer::TokenType::KEYW_INTERFACE:
@@ -634,6 +637,9 @@ ir::Statement *Parser::ParseTypeDeclaration(bool allowStatic)
         case lexer::TokenType::KEYW_STRUCT:
             return ParseStructDeclaration(modifiers);
         case lexer::TokenType::LITERAL_IDENT:
+            if (StartsLiteralClass()) {
+                return ParseModifiedClass(allowStatic, modifiers);
+            }
             if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_STRUCT) {
                 return ParseStructDeclaration(modifiers);
             }

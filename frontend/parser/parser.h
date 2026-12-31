@@ -418,6 +418,7 @@ private:
 
     static bool CheckClassElementInterfaceBody(ir::AstNode *property, ArenaVector<ir::AstNode *> &properties);
     lexer::Token PeekToken(size_t distance = 1);
+    bool StartsLiteralClass();
     bool StartsNamedDeclaration(lexer::TokenType introducer);
     bool ConsumeReadonlyTypeModifier(TypeAnnotationParsingOptions options);
 
@@ -529,7 +530,7 @@ private:
     ir::AstNode *ParseInterfaceGetterSetterMethod();
     ir::Statement *ParseIdentKeyword();
     ir::Statement *ParseTypeDeclaration(bool allowStatic = false);
-    ir::Statement *ParseTypeDeclarationAbstractFinal(bool allowStatic, ir::ClassDefinitionModifiers modifiers);
+    ir::Statement *ParseModifiedClass(bool allowStatic, ir::ClassDefinitionModifiers modifiers);
     ir::ModifierFlags ParseClassModifiers();
     ir::ModifierFlags ParseInterfaceMethodModifiers();
     ir::AstNode *ParseInterfaceField(ir::Identifier *name);

@@ -168,6 +168,11 @@ public:
         ReplaceChild(superClass_, superClass);
     }
 
+    [[nodiscard]] bool IsLiteralClass() const noexcept
+    {
+        return HasAnyModifier(ModifierFlags::LITERAL);
+    }
+
     [[nodiscard]] bool IsGlobal() const noexcept
     {
         return (Modifiers() & ClassDefinitionModifiers::GLOBAL) != 0;

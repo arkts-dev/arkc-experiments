@@ -1429,6 +1429,98 @@ def literal_classes(abc):
     return sorted(line.split()[1] for line in classes)
 
 
+# The constructor ABI must survive a producer-only rebuild, with no generated
+# implementation in either client. A mutable option adds no constructor slot.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "api.ets", root / "app.ets"
+    config, decl, index = root / "config.json", root / "api.d.ets", root / "api.etsd"
+    args = [compiler, "--extension=ets", "--thread=0", "--opt-level=1", f"--arktsconfig={config}"]
+    config.write_text(json.dumps({"extends": str(base_config), "files": [source.name]}))
+    libraries = [root / "old.abc", root / "new.abc"]
+    for library in libraries:
+        fields = ["readonly left: int", "right: int"]
+        if library == libraries[1]:
+            fields = [fields[1], fields[0], "extra?: string"]
+        source.write_text(f"""module shapes
+export literal class Options<T> {{ readonly label?: T; enabled: boolean = true }}
+export literal class Row extends Options<string> {{ {"; ".join(fields)} }}
+export literal class Button extends Row {{ action: () => int; readonly id: int = 9 }}
+""")
+        publish = ["--emit-declaration", f"--declaration-output={index}", "--generate-decl:enabled",
+                   f"--generate-decl:path={decl}"] if library == libraries[0] else []
+        run(*args, *publish, source, f"--output={library}")
+        assert literal_classes(library) == []
+    source.unlink()
+    assert "literal class Options" in decl.read_text() and " = ..." in decl.read_text()
+    assert "constructor(" not in decl.read_text()
+    header = "module app\nimport { Button, Options, Row } from shapes\n"
+    for mode in ("plain", "embedded", "index"):
+        files, options = [entry.name], {}
+        if mode == "plain":
+            files.append(decl.name)
+        else:
+            provider = {"path": str(libraries[0])}
+            if mode == "index":
+                provider["declarations"] = str(index)
+            options["dependencies"] = {"shapes": provider}
+        config.write_text(json.dumps({"extends": str(base_config), "files": files, "compilerOptions": options}))
+        client = root / (mode + ".abc")
+        for bad, error in (
+            ("let b = new Button()", "ESE0204"),
+            ("let r = new Row(undefined, 1, 2)", "ESE0204"),
+            ('let o = new Options<string>("hidden")', "ESE0124"),
+            ("let b: Button = {action: (): int => 1, right: 3}", "ESE0401"),
+            ("let b: Button = {left: 2, right: 3}", "ESE0400"),
+            ("let b: Button = {action: (): int => 1, left: 2, right: 3, id: 8}", "ESE4002"),
+            ("class Child extends Row { constructor() { super() } }", "ESE0204"),
+        ):
+            entry.write_text(header + bad)
+            run(*args, entry, f"--output={client}", error=error)
+        entry.write_text(header + """literal class Child extends Button { checked: boolean }
+class Regular extends Options<string> {}
+function main() {
+    let v: Child = {right: 2, checked: false, action: (): int => 7, label: "ok", left: 1}
+    let o: Options<string> = {label: "other"}
+    let row: Row = {right: 4, left: 3, enabled: false}
+    console.log(v.left, v.right, v.action(), v.label, v.checked, v.id, v.enabled)
+    console.log(o.label, new Regular().label, row.enabled, row.label)
+}
+""")
+        run(*args, entry, f"--output={client}")
+        assert literal_classes(client) == []
+        for library in libraries:
+            execute(client, library, expected="1 2 7 ok false 9 true\nother undefined false undefined")
+
+
+# A declaration claiming literal construction must satisfy the same restrictions
+# even when normal checking of the imported class body is deferred.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, header, entry = root / "impl.ets", root / "api.d.ets", root / "app.ets"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}"]
+    consume = [*args, entry, f"--output={root / 'app.abc'}"]
+    entry.write_text('module app\nimport { Item } from "./api"\nlet item: Item = {}')
+    for api, error in (
+        ("literal class Item { constructor() }", "ESE0404"),
+        ("literal class Item extends Plain {}\nclass Plain { constructor() }", "ESE0403"),
+        ("class Item { x: int = ...; constructor() }", "ESY0409"),
+    ):
+        header.write_text("module shapes\nexport " + api)
+        run(*consume, error=error)
+    source.write_text("""module shapes
+export literal class Item { x: int = 1 }
+export function get(): int { return 7 }
+""")
+    run(*args, source, f"--output={root / 'lib.abc'}", "--generate-decl:enabled", f"--generate-decl:path={header}")
+    generated = header.read_text()
+    entry.write_text('module app\nimport { Item } from "./api"\nimport { get } from "./impl"\nlet item: Item = {}')
+    run(*consume)
+    for api in (generated.replace(" = ...", ""), generated.replace("literal ", "").replace(" = ...", "")):
+        header.write_text(api)
+        run(*consume, error="ESE1024133")
+
+
 # A client built once must keep the association between readonly arguments
 # and fields if the producer reorders two fields with identical descriptors.
 with tempfile.TemporaryDirectory(dir=work) as directory:

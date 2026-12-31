@@ -647,7 +647,7 @@ void AssignmentAnalysis::AnalyzeClassDef(const ir::ClassDefinition *classDef)
         if (it->IsClassProperty() && !it->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             const auto prop = it->AsClassProperty();
             NewVar(prop);
-            if (prop->Value() != nullptr) {
+            if (prop->Value() != nullptr || classDef->IsLiteralClass()) {
                 LetInit(prop);
             }
         }

@@ -75,6 +75,9 @@ ir::Statement *Parser::ParseIdentifierStatement(StatementParsingFlags flags)
     if (StartsNamedDeclaration(lexer::TokenType::KEYW_VAR)) {
         return ParseVarStatement();
     }
+    if (StartsLiteralClass()) {
+        return ParseClassStatement(flags, ir::ClassDefinitionModifiers::NONE);
+    }
     if (StartsNamedDeclaration(lexer::TokenType::KEYW_STRUCT)) {
         return ParseStructStatement(flags, ir::ClassDefinitionModifiers::NONE);
     }

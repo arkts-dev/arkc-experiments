@@ -309,7 +309,8 @@ public:
 
     void VisitClassProperty(ir::ClassProperty *node) override
     {
-        if (node->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+        if (node->HasAnyModifier(ir::ModifierFlags::DEFINITE) &&
+            !(node->Parent()->IsClassDefinition() && node->Parent()->AsClassDefinition()->IsLiteralClass())) {
             checker_->LogDiagnostic(diagnostic::LINT_LATE_INITIALIZATION, node->Key()->Start());
         }
         Iterate(node);

@@ -130,6 +130,8 @@ public:
         return *interfaces_;
     }
 
+    bool IsLiteralClass() const;
+
     ir::AstNode *GetDeclNode() const
     {
         return declNode_;

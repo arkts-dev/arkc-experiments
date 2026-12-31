@@ -700,6 +700,34 @@ semantic:
   id: 639433
   message: "The lambda must match the parameter count and rest parameter of '{}'."
 
+- name: LITERAL_ACCESSOR_INPUT
+  id: 409
+  message: "Cannot initialize accessor '{}' in a literal of type '{}'."
+
+- name: LITERAL_CLASS_BASE
+  id: 403
+  message: "Literal class '{}' can extend only 'Object' or another literal class."
+
+- name: LITERAL_CLASS_CONSTRUCTOR
+  id: 404
+  message: "Literal class '{}' cannot declare a constructor."
+
+- name: LITERAL_CLASS_KIND
+  id: 405
+  message: "Literal class '{}' cannot be abstract or require an enclosing instance."
+
+- name: LITERAL_FIELD_ACCESS
+  id: 406
+  message: "Instance field '{}' of a literal class must be public."
+
+- name: LITERAL_FIELD_DEFAULT
+  id: 407
+  message: "The initializer for literal class field '{}' must be a compile-time constant."
+
+- name: LITERAL_FIELD_LATE
+  id: 408
+  message: "Field '{}' of a literal class cannot use '!'. Omit '!' to require a value at construction."
+
 - name: LOCAL_CLASS_NATIVE_METHOD
   id: 278
   message: "Local class '{}' cannot declare native methods or constructors."

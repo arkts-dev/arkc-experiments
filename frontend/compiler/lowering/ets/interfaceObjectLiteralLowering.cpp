@@ -691,15 +691,15 @@ static checker::Type *LiteralImplementation(public_lib::Context *ctx, LiteralCla
 }
 
 struct LiteralLayout {
-    checker::ObjectType *type;
+    checker::ObjectType const *type;
     checker::Signature const *constructor;
     std::unordered_map<util::StringView, size_t> parameters;
 
-    LiteralLayout(checker::Checker *checker, checker::ObjectType *implementation) : type(implementation)
+    LiteralLayout(checker::Checker *checker, checker::ObjectType const *implementation) : type(implementation)
     {
         auto const &constructors = type->ConstructSignatures(checker);
-        ES2PANDA_ASSERT(constructors.size() == 1U);
-        constructor = constructors.front();
+        ES2PANDA_ASSERT(constructors.size() == 1U || (type->IsLiteralClass() && constructors.size() == 2U));
+        constructor = constructors.back();
         for (auto *parameter : constructor->Params()) {
             parameters.emplace(parameter->Declaration()->Name(), parameters.size());
         }
@@ -755,7 +755,7 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, LiteralClasses &cl
     }
 }
 
-static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value, checker::Type *type)
+static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value, checker::Type const *type)
 {
     auto const &literal = value->As<tir::ObjectLiteral>();
     if (type->IsTypeError()) {
@@ -775,19 +775,26 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value
         }
     }
 
-    // Readonly inputs occupy ABI slots in declaration order. Mutable stores
-    // follow the constructor. Save inputs once if that would reorder effects.
+    // Literal classes evaluate every input before construction. For interface
+    // implementations only a change in relative input order requires temporaries.
     auto position = [&](auto const &property) {
         auto it = layout.parameters.find(property.name);
         return it == layout.parameters.end() ? arguments.size() : it->second;
     };
     auto const &properties = literal.properties;
-    bool const ordered = std::is_sorted(properties.begin(), properties.end(),
-                                        [&](auto const &a, auto const &b) { return position(a) < position(b); });
+    bool const ordered =
+        std::is_sorted(properties.begin(), properties.end(),
+                       [&](auto const &a, auto const &b) { return position(a) < position(b); }) &&
+        (!layout.type->IsLiteralClass() || properties.empty() || position(properties.back()) < arguments.size());
     ArenaVector<tir::Value const *> saved(allocator->Adapter());
     if (!ordered) {
+        saved.reserve(properties.size());
         for (auto const &property : properties) {
-            saved.push_back(tir::ValueBuilder(ctx, property.origin).CreateTemporary(sequence.code, property.input));
+            // Complete the conversion to the field type at the written position.
+            auto *view = layout.type->IsLiteralClass() ? property.view : property.input->Type();
+            auto *slot = tir::NewLocal(ctx, literal.scope, view);
+            steps.emplace_back(tir::Evaluate {property.input, slot});
+            saved.push_back(tir::ValueBuilder(ctx, property.origin).CreateRead(slot));
         }
     }
     auto const construction = steps.size();
@@ -848,6 +855,10 @@ static void LowerPendingLiterals(public_lib::Context *ctx, LiteralClasses &class
     for (size_t i = 0; i < pending.size() && !checker->IsAnyError(); ++i) {
         auto *value = pending[i];
         auto const &literal = value->As<tir::ObjectLiteral>();
+        if (literal.type->IsLiteralClass()) {
+            LowerObjectLiteral(ctx, value, literal.type);
+            continue;
+        }
         if (literal.methods == nullptr) {
             auto *owner = literal.scope->DeclaringProgram();
             auto *type = LiteralImplementation(ctx, classes, owner, literal.type, value->origin);

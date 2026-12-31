@@ -276,6 +276,14 @@ void ObjectMemberQuery::Insert(ObjectType const *object, PropertyType kind,
     });
 }
 
+void ObjectMemberQuery::RefreshConstructors(ObjectType const *object)
+{
+    auto &entry = storage_.entries.at(object);
+    entry.constructors = DeclaredConstructors(checker_, object->GetDeclNode()->AsClassDefinition());
+    // Specializations must rebuild their applied signatures on the next query.
+    storage_.Edit(object, [](auto &) {});
+}
+
 void ObjectMemberQuery::ReplaceDeclarationSignature(Signature const *previous, Signature const *current)
 {
     if (previous == current || previous == nullptr || current == nullptr || previous->Owner() == nullptr) {

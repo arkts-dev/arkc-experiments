@@ -48,6 +48,7 @@ public:
     void Insert(ObjectType const *object, PropertyType kind, varbinder::LocalVariable *variable,
                 util::StringView name = util::StringView {});
     void Insert(ObjectType const *object, PropertyType kind, Span<varbinder::LocalVariable *const> variables);
+    void RefreshConstructors(ObjectType const *object);
     static void ReplaceDeclarationSignature(Signature const *previous, Signature const *current);
 
 private:

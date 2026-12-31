@@ -1465,7 +1465,7 @@ static std::optional<tir::Evaluate> BuildPropertyInitializer(BodyBuilder const &
     return call == nullptr ? std::nullopt : std::optional {tir::Evaluate {call}};
 }
 
-static tir::Value const *BuildAnonymousLiteral(BodyBuilder const &body, ir::ObjectExpression const *expr)
+static tir::Value const *BuildFieldLiteral(BodyBuilder const &body, ir::ObjectExpression const *expr)
 {
     auto *allocator = body.ctx->Allocator();
     ArenaVector<tir::ObjectLiteral::Property> properties(allocator->Adapter());
@@ -1585,7 +1585,10 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
             (expr->HasMethodDefinition() || type->HasObjectFlag(checker::ObjectFlags::ABSTRACT))) {
             return nullptr;
         }
-        return BuildAnonymousLiteral(body, expr);
+        return BuildFieldLiteral(body, expr);
+    }
+    if (type->IsLiteralClass()) {
+        return BuildFieldLiteral(body, expr);
     }
     auto *constructor = expr->ConstructorSignature();
     if (constructor == nullptr || constructor->HasRestParameter()) {
@@ -4467,7 +4470,8 @@ static tir::Value const *FieldParameter(public_lib::Context *ctx, ir::ScriptFunc
     if (binding == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(parameter->Type(), binding->TsType())) {
         return nullptr;
     }
-    return CopyAssignmentInput(ctx, parameter);
+    // The literal caller already copied the value at its source position.
+    return function->Signature()->Owner()->IsLiteralClass() ? parameter : CopyAssignmentInput(ctx, parameter);
 }
 
 static bool BuildInitializers(BodyBuilder const &builder, tir::Block &code, Span<ir::ClassProperty *const> parameters)
@@ -4496,11 +4500,66 @@ static bool BuildInitializers(BodyBuilder const &builder, tir::Block &code, Span
     return index == parameters.Size();
 }
 
+static bool BuildLiteralConstructor(BodyBuilder const &builder, tir::Block &code)
+{
+    auto *function = builder.function;
+    auto *signature = function->Signature();
+    auto *owner = signature->Owner();
+    auto const &constructors = owner->SuperType()->ConstructSignatures(builder.ctx->GetChecker());
+    if (constructors.empty()) {
+        return false;
+    }
+    auto *base = signature->ArgCount() == 0 ? constructors.front() : constructors.back();
+    auto *self = builder.Receiver(function);
+    if (self == nullptr || base->ArgCount() > signature->ArgCount()) {
+        return false;
+    }
+    ArenaVector<tir::Value const *> inputs(builder.ctx->Allocator()->Adapter());
+    inputs.push_back(self);
+    for (size_t i = 0; i < base->ArgCount(); ++i) {
+        if (base->Params()[i]->Name() != signature->Params()[i]->Name()) {
+            return false;
+        }
+        inputs.push_back(ReadParameter(builder.ctx, function, i));
+    }
+    tir::CallSite site {tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base};
+    code.statements.emplace_back(tir::Evaluate {builder.Values(function).CreateCall(site, std::move(inputs))});
+
+    auto const &params = signature->Params();
+    for (auto *node : owner->GetDeclNode()->AsClassDefinition()->Body()) {
+        if (!node->IsClassProperty() || node->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+            continue;
+        }
+        auto *field = node->AsClassProperty();
+        if (!field->IsLiteralParameter() || params.empty()) {
+            if (field->IsRequiredLiteralField() || !BuildInitializer(builder, code, field)) {
+                return false;
+            }
+            continue;
+        }
+        auto name = field->Id()->Name();
+        auto it = std::lower_bound(params.begin() + base->ArgCount(), params.end(), name,
+                                   [](auto *param, auto key) { return param->Name() < key; });
+        if (it == params.end() || (*it)->Name() != name) {
+            return false;
+        }
+        auto *input = FieldParameter(builder.ctx, function, OwnField(function, field), it - params.begin());
+        if (input == nullptr) {
+            return false;
+        }
+        code.statements.emplace_back(tir::InitializeField {field, input});
+    }
+    return true;
+}
+
 static bool BuildConstructor(BodyBuilder const &builder, tir::Block &code,
                              Span<ir::ClassProperty *const> parameters = {})
 {
     auto *function = builder.function;
     auto *body = function->Body()->AsBlockStatement();
+    if (function->Signature()->Owner()->IsLiteralClass()) {
+        return BuildLiteralConstructor(builder, code);
+    }
     auto plan = tir::PlanConstructor(builder.ctx->GetChecker(), function, body);
     if (auto *base = plan.implicitBase) {
         auto *self = builder.Receiver(function);

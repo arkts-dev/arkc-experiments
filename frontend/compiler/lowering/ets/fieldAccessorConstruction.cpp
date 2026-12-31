@@ -19,6 +19,8 @@
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/signature.h"
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
@@ -213,9 +215,85 @@ static void BuildFieldAccessors(Context *ctx, const checker::FieldImplementation
     }
 }
 
+static ir::ParameterExpression *LiteralParameter(Context *ctx, util::StringView name, checker::Type *type)
+{
+    auto *allocator = ctx->Allocator();
+    auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
+    auto *annotation = ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator);
+    return ctx->AllocNode<ir::ParameterExpression>(id, annotation, ir::ParameterExpression::Kind::REQUIRED, allocator);
+}
+
+static void AddReadonlyConstructor(Context *ctx, ir::ScriptFunction *empty)
+{
+    auto *checker = ctx->GetChecker();
+    auto *binder = checker->Binder();
+    auto *owner = empty->Signature()->Owner();
+    auto *definition = owner->GetDeclNode()->AsClassDefinition();
+    auto *scope = definition->Scope()->AsClassScope();
+    varbinder::GlobalScopeContext global(binder, scope->DeclaringProgram());
+    auto lexical = varbinder::LexicalScope<varbinder::ClassScope>::Enter(binder, scope);
+    checker::ScopeContext checking(checker, scope);
+    auto *allocator = ctx->Allocator();
+    ArenaVector<ir::Expression *> params(allocator->Adapter());
+    for (auto *field : checker::LiteralParameters(checker, owner)) {
+        params.push_back(LiteralParameter(ctx, field->Name(), checker->GetTypeOfVariable(field)));
+    }
+    auto flags = ir::ModifierFlags::CONSTRUCTOR | ir::ModifierFlags::PUBLIC;
+    if (empty->Body() == nullptr) {
+        flags |= ir::ModifierFlags::DECLARE;
+    }
+    auto *function = ctx->AllocNode<ir::ScriptFunction>(
+        allocator, ir::ScriptFunction::ScriptFunctionData {empty->Body() == nullptr ? nullptr : EmptyBody(ctx),
+                                                           ir::FunctionSignature(nullptr, std::move(params), nullptr),
+                                                           ir::ScriptFunctionFlags::CONSTRUCTOR, flags});
+    auto *id = ctx->AllocNode<ir::Identifier>(empty->Id()->Name(), allocator);
+    function->SetIdent(id->Clone(allocator, nullptr));
+    auto *method =
+        ctx->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, id,
+                                             ctx->AllocNode<ir::FunctionExpression>(function), flags, allocator, false);
+    SetSourceRangesRecursively(method, empty->Range());
+    method->SetParent(definition);
+    ScopesInitPhase::RunExternalNode(method, binder);
+    if (method->Parent() == definition) {
+        definition->EmplaceBody(method);
+    }
+    binder->ResolveReferencesForScopeWithContext(method, scope);
+    auto *binding = empty->Id()->Variable();
+    auto *root = binding->Declaration()->Node()->AsMethodDefinition();
+    root->SetTsType(nullptr);
+    binding->SetTsType(nullptr);
+    root->SetTsType(checker::BuildMethodSignature(checker, root));
+    checker::ObjectMemberQuery(checker).RefreshConstructors(owner);
+}
+
+static void MaterializeLiteralConstructor(Context *ctx, ir::ScriptFunction *function)
+{
+    if (function->Signature()->ArgCount() == 0) {
+        AddReadonlyConstructor(ctx, function);
+        return;
+    }
+    auto *scope = function->Scope()->ParamScope();
+    for (auto *slot : function->Signature()->Params()) {
+        auto *param = LiteralParameter(ctx, slot->Name(), slot->TsType());
+        auto *binding = checker::GetParameterBinding(slot);
+        binding->Declaration()->BindNode(param);
+        scope->Params().push_back(binding);
+        scope->InsertBinding(slot->Name(), binding);
+        param->SetVariable(binding);
+        param->SetTsType(slot->TsType());
+        param->Ident()->SetTsType(slot->TsType());
+        SetSourceRangesRecursively(param, function->Range());
+        param->SetParent(function);
+        function->EmplaceParams(param);
+    }
+}
+
 bool FieldAccessorPhase::Perform()
 {
     auto *checker = Context()->GetChecker();
+    for (auto *function : checker->TakeLiteralConstructors()) {
+        MaterializeLiteralConstructor(Context(), function);
+    }
     for (const auto &implementation : checker->TakeFieldImplementations()) {
         BuildFieldAccessors(Context(), implementation);
     }

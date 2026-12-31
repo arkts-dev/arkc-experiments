@@ -548,6 +548,12 @@ checker::Type *NodeChecker::Check(ir::ClassProperty *st)
     if (st->HasAnyModifier(ir::ModifierFlags::DEFINITE) && !checker->Relation()->IsDisjointFromNullish(propertyType)) {
         checker->LogError(diagnostic::NULLISH_LATE_FIELD, st->TypeAnnotation()->Start());
     }
+    if (auto *value = st->Value(); value != nullptr && !st->HasAnyModifier(ir::ModifierFlags::STATIC) &&
+                                   st->Parent()->IsClassDefinition() &&
+                                   st->Parent()->AsClassDefinition()->IsLiteralClass() &&
+                                   !propertyType->IsTypeError() && !checker->ConstantValue(value)) {
+        checker->LogError(diagnostic::LITERAL_FIELD_DEFAULT, {st->Id()->Name()}, value->Start());
+    }
     CheckFieldOverride(st, checker);
 
     return propertyType;

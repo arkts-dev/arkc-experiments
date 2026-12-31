@@ -28,6 +28,7 @@
 #include <vector>
 
 namespace ark::es2panda::varbinder {
+class LocalVariable;
 class Variable;
 }
 
@@ -71,6 +72,7 @@ plugin::CallableKind const *DeclaredCallableKind(Checker *checker, ir::AstNode c
 SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,
                                     ir::TSTypeParameterDeclaration *typeParams,
                                     ArenaVector<ir::Expression *> const &params);
+std::vector<varbinder::LocalVariable *> LiteralParameters(Checker *checker, ObjectType *owner);
 void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func,
                             Signature const *lambdaContext = nullptr);
 MethodType *BuildMethodType(Checker *checker, ir::ScriptFunction *func);

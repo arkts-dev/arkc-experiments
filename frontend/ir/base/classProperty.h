@@ -61,6 +61,14 @@ public:
     {
     }
 
+    [[nodiscard]] bool HasFieldDefault() const noexcept
+    {
+        return Value() != nullptr || HasAnyModifier(ModifierFlags::FIELD_DEFAULT);
+    }
+
+    [[nodiscard]] bool IsRequiredLiteralField() const noexcept;
+    [[nodiscard]] bool IsLiteralParameter() const noexcept;
+
     [[nodiscard]] bool IsDefaultAccessModifier() const noexcept
     {
         return AsMutable<ClassProperty>()->isDefault_;

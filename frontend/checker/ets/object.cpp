@@ -930,6 +930,36 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
     return interfaceType;
 }
 
+static void CheckLiteralClass(Checker *checker, ir::ClassDefinition *definition, ObjectType *type)
+{
+    auto name = definition->Ident()->Name();
+    if (definition->IsInner() || definition->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
+        checker->LogError(diagnostic::LITERAL_CLASS_KIND, {name}, definition->Start());
+    }
+    auto *base = type->SuperType();
+    if (base != nullptr && !base->IsGlobalObjectType() && !base->IsLiteralClass()) {
+        checker->LogError(diagnostic::LITERAL_CLASS_BASE, {name}, definition->Start());
+    }
+    for (auto *member : definition->Body()) {
+        if (member->IsMethodDefinition() && member->AsMethodDefinition()->IsConstructor() &&
+            !member->AsMethodDefinition()->Function()->IsSynthetic()) {
+            checker->LogError(diagnostic::LITERAL_CLASS_CONSTRUCTOR, {name}, member->Start());
+        }
+        if (!member->IsClassProperty() || member->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+            continue;
+        }
+        auto *field = member->AsClassProperty();
+        auto key = field->Id()->Name();
+        if (field->HasAnyModifier(ir::ModifierFlags::PRIVATE | ir::ModifierFlags::PROTECTED |
+                                  ir::ModifierFlags::INTERNAL)) {
+            checker->LogError(diagnostic::LITERAL_FIELD_ACCESS, {key}, field->Start());
+        }
+        if (field->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+            checker->LogError(diagnostic::LITERAL_FIELD_LATE, {key}, field->Start());
+        }
+    }
+}
+
 Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
 {
     if (classDef->HasAnyModifier(ir::ModifierFlags::FINAL) && classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
@@ -956,6 +986,9 @@ Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
     FlowScope flow(Analyzer());
 
     GetSuperType(classType);
+    if (classDef->IsLiteralClass()) {
+        CheckLiteralClass(this, classDef, classType);
+    }
     GetInterfaces(classType);
     CompleteObjectHeaderApplications(this, classType);
     ctScope.TryCheckConstraints();
@@ -1708,6 +1741,10 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig
         return;
     }
 
+    if (classType->IsLiteralClass()) {
+        // Field construction forwards the inherited slots directly.
+        return;
+    }
     auto candidates = classType->SuperType()->LookupConstructors(this, function);
     if (std::none_of(candidates.begin(), candidates.end(),
                      [](Signature const *signature) { return signature->MinArgCount() == 0; })) {

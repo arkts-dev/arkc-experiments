@@ -224,6 +224,7 @@ private:
     TypeCheckRootContext root_;
     MethodImplementations implementations_ {this};
     std::vector<FieldImplementation> fieldImplementations_;
+    std::vector<ir::ScriptFunction *> literalConstructors_;
     std::unordered_map<const ir::AstNode *, Type *> expectedTypes_;
     std::unordered_map<const ir::Expression *, constant::Value> constants_;
     std::unordered_map<parser::Program *, constant::Checks> constantChecks_;
@@ -493,6 +494,16 @@ public:
     MethodImplementations &Implementations()
     {
         return implementations_;
+    }
+
+    void RequireLiteralConstructor(ir::ScriptFunction *function)
+    {
+        literalConstructors_.push_back(function);
+    }
+
+    std::vector<ir::ScriptFunction *> TakeLiteralConstructors()
+    {
+        return std::exchange(literalConstructors_, {});
     }
 
     void RequireFieldAccessors(FieldImplementation implementation)

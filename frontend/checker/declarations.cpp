@@ -35,7 +35,6 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/typeReference.h"
@@ -362,6 +361,62 @@ static void CompleteLambdaParameters(Checker *checker, ir::ScriptFunction *func,
     }
 }
 
+std::vector<varbinder::LocalVariable *> LiteralParameters(Checker *checker, ObjectType *owner)
+{
+    // A base's parameters form a prefix. Reordering source fields must not
+    // change the constructor descriptor or the meaning of same-typed slots.
+    std::vector<varbinder::LocalVariable *> fields;
+    std::vector<ObjectType *> chain;
+    for (; owner != nullptr && owner->IsLiteralClass(); owner = owner->SuperType()) {
+        if (std::find(chain.begin(), chain.end(), owner) != chain.end()) {
+            return {};
+        }
+        chain.push_back(owner);
+    }
+    for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
+        size_t first = fields.size();
+        for (auto const &[name, binding] : (*it)->InstanceFields(checker)) {
+            auto *node = binding->Declaration()->Node();
+            if (node->IsClassProperty() && node->AsClassProperty()->IsLiteralParameter()) {
+                fields.push_back(binding);
+            }
+        }
+        std::sort(fields.begin() + first, fields.end(),
+                  [](auto *left, auto *right) { return left->Name() < right->Name(); });
+    }
+    return fields;
+}
+
+static void CompleteLiteralConstructor(Checker *checker, ir::ScriptFunction *func, SignatureInfo *info)
+{
+    auto *owner = util::Helpers::GetContainingObjectType(func);
+    if (owner == nullptr || !owner->IsLiteralClass()) {
+        return;
+    }
+    auto fields = LiteralParameters(checker, owner);
+    if (fields.empty()) {
+        return;
+    }
+    checker->RequireLiteralConstructor(func);
+    // Keep an ordinary zero-argument entry for all-optional classes. Lowering
+    // supplies a separate entry for their optional readonly inputs.
+    if (std::none_of(fields.begin(), fields.end(), [](auto *field) {
+            return field->Declaration()->Node()->AsClassProperty()->IsRequiredLiteralField();
+        })) {
+        return;
+    }
+    auto *allocator = checker->Allocator();
+    for (auto *field : fields) {
+        // The lowering binds the declaration to the parameter it materializes.
+        auto *declaration = allocator->New<varbinder::ParameterDecl>(field->Name());
+        auto *variable = allocator->New<varbinder::LocalVariable>(declaration, varbinder::VariableFlags::LOCAL);
+        variable->SetScope(func->Scope()->ParamScope());
+        variable->SetTsType(checker->GetTypeOfVariable(field));
+        info->params.push_back(allocator->New<SignatureParameter>(variable));
+        ++info->minArgCount;
+    }
+}
+
 void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, Signature const *lambdaContext)
 {
     ES2PANDA_ASSERT(func != nullptr);
@@ -379,6 +434,9 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, Signatur
         }
     }
     auto *signatureInfo = ComposeSignatureInfo(checker, func, func->TypeParams(), func->Params());
+    if (func->IsConstructor() && func->IsSynthetic() && signatureInfo != nullptr) {
+        CompleteLiteralConstructor(checker, func, signatureInfo);
+    }
 
     Type *returnType = func->GetPreferredReturnType() != nullptr
                            ? func->GetPreferredReturnType()

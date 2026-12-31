@@ -404,6 +404,11 @@ private:
             return first->InternalName() == second->InternalName() && MatchAnnotationFields(first, second) &&
                    MatchAnnotations(first, second);
         }
+        if (x->IsClassProperty() && x->Parent()->IsClassDefinition() &&
+            x->Parent()->AsClassDefinition()->IsLiteralClass() && !x->HasAnyModifier(Flags::STATIC) &&
+            x->AsClassProperty()->HasFieldDefault() != y->AsClassProperty()->HasFieldDefault()) {
+            return false;
+        }
         if (x->IsClassProperty() && !MatchAnnotations(x->AsClassProperty(), y->AsClassProperty())) {
             return false;
         }
@@ -416,7 +421,7 @@ private:
         // Method modifiers belong to each checked signature. The leading
         // method can even be a private overload absent from the declaration.
         constexpr auto VISIBLE = Flags::STATIC | Flags::READONLY | Flags::CONST | Flags::OPTIONAL | Flags::FINAL |
-                                 Flags::ABSTRACT | Flags::PROTECTED | Flags::INTERNAL;
+                                 Flags::ABSTRACT | Flags::PROTECTED | Flags::INTERNAL | Flags::LITERAL;
         if ((x->Modifiers() & VISIBLE) != (y->Modifiers() & VISIBLE)) {
             return false;
         }

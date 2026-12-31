@@ -194,6 +194,7 @@ void ClassDefinition::Dump(ir::AstDumper *dumper) const
                  {"typeParameters", AstDumper::Optional(TypeParams())},
                  {"superClass", AstDumper::Nullish(Super())},
                  {"superTypeParameters", AstDumper::Optional(SuperTypeParams())},
+                 {"literal", AstDumper::Optional(IsLiteralClass())},
                  {"implements", Implements()},
                  {"annotations", AstDumper::Optional(Annotations())},
                  {"constructor", AstDumper::Optional(ctor)},
@@ -274,10 +275,14 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
     dumper->Add(" {");
     if (!body.empty()) {
         dumper->IncrIndent();
-        dumper->Endl();
         bool dumpedConstructors = false;
         for (auto *elem : body) {
-            if (dumper->IsDeclgen() && elem->IsMethodDefinition() && elem->AsMethodDefinition()->IsConstructor()) {
+            bool const constructor = elem->IsMethodDefinition() && elem->AsMethodDefinition()->IsConstructor();
+            if (constructor && IsLiteralClass() && elem->AsMethodDefinition()->Function()->IsSynthetic()) {
+                continue;
+            }
+            dumper->Endl();
+            if (constructor && dumper->IsDeclgen()) {
                 if (!dumpedConstructors) {
                     for (auto *ctor : ConstructorsInOrder(this)) {
                         ctor->Dump(dumper);
@@ -287,11 +292,9 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
             } else {
                 elem->Dump(dumper);
             }
-            if (elem == body.back()) {
-                dumper->DecrIndent();
-            }
-            dumper->Endl();
         }
+        dumper->DecrIndent();
+        dumper->Endl();
     }
     dumper->Add("}");
 }
@@ -318,6 +321,9 @@ void ClassDefinition::DumpPrefix(ir::SrcDumper *dumper) const
     } else if (IsNamespaceTransformed()) {
         dumper->Add("namespace ");
     } else {
+        if (IsLiteralClass()) {
+            dumper->Add("literal ");
+        }
         dumper->Add("class ");
     }
 }

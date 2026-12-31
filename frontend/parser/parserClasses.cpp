@@ -92,6 +92,16 @@ static bool IsClassModifier(lexer::TokenType type)
            type == lexer::TokenType::KEYW_FINAL;
 }
 
+bool Parser::StartsLiteralClass()
+{
+    auto const &token = Lexer()->GetToken();
+    if (token.Type() != lexer::TokenType::LITERAL_IDENT || !token.Ident().Is("literal")) {
+        return false;
+    }
+    auto next = PeekToken();
+    return next.Type() == lexer::TokenType::KEYW_CLASS && !next.NewLine();
+}
+
 ir::ModifierFlags Parser::ParseClassModifiers()
 {
     ir::ModifierFlags flags = ir::ModifierFlags::NONE;
@@ -123,6 +133,11 @@ ir::ModifierFlags Parser::ParseClassModifiers()
 
         Lexer()->NextToken();
         flags |= currentFlag;
+    }
+
+    if (StartsLiteralClass()) {
+        Lexer()->NextToken();
+        flags |= ir::ModifierFlags::LITERAL;
     }
 
     return flags;
@@ -438,9 +453,16 @@ void Parser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::ModifierFl
 
     ir::Expression *initializer = nullptr;
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SUBSTITUTION)) {
-        initializer = ParseExpression();
-        if (InAmbientContext() && !fieldName->IsErrorPlaceHolder()) {
-            LogError(diagnostic::AMBIENT_INITIALIZER, {fieldName->Name()}, initializer->Start());
+        if (InAmbientContext() && typeAnnotation != nullptr &&
+            Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD) {
+            modifiers |= ir::ModifierFlags::FIELD_DEFAULT;
+            endLoc = Lexer()->GetToken().End();
+            Lexer()->NextToken();
+        } else {
+            initializer = ParseExpression();
+            if (InAmbientContext() && !fieldName->IsErrorPlaceHolder()) {
+                LogError(diagnostic::AMBIENT_INITIALIZER, {fieldName->Name()}, initializer->Start());
+            }
         }
     } else if (typeAnnotation == nullptr) {
         typeAnnotation = AllocNode<ir::BrokenTypeNode>(Allocator());
@@ -641,7 +663,7 @@ ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &propert
             result = ParseInnerTypeDeclaration(memberModifiers, savedPos, isStepToken, seenStatic);
             break;
         case lexer::TokenType::LITERAL_IDENT: {
-            if (StartsNamedDeclaration(lexer::TokenType::KEYW_STRUCT)) {
+            if (StartsLiteralClass() || StartsNamedDeclaration(lexer::TokenType::KEYW_STRUCT)) {
                 result = ParseInnerTypeDeclaration(memberModifiers, savedPos, isStepToken, seenStatic);
             } else if (StartsNamedDeclaration(lexer::TokenType::KEYW_NAMESPACE)) {
                 result = ParseNamespace(flags);

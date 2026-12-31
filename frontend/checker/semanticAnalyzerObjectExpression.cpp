@@ -58,6 +58,11 @@ static bool IsMap(Checker *checker, const ObjectType *type)
 
 static bool CheckLiteralConstructor(Checker *checker, ir::ObjectExpression *expr, ObjectType *type)
 {
+    if (type->IsLiteralClass()) {
+        // Resolve even a deferred declaration. The field layout determines
+        // the physical constructor during lowering.
+        return !type->ConstructSignatures(checker).empty();
+    }
     ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
     auto selected = checker->MatchOrderSignatures(type->LookupConstructors(checker, expr), arguments, expr, "construct");
     if (!selected || !CheckRestArrayClass(checker, selected->applied, expr)) {
@@ -231,7 +236,8 @@ static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpres
         return true;
     }
     // The candidate trial checks required properties and method implementations.
-    if (!potentialObjType->IsInterface() && !HasParameterlessConstructor(potentialObjType, checker, expr)) {
+    if (!potentialObjType->IsInterface() && !potentialObjType->IsLiteralClass() &&
+        !HasParameterlessConstructor(potentialObjType, checker, expr)) {
         return false;
     }
     return CheckObjectLiteralCompatibility(checker, expr, potentialObjType);
@@ -266,8 +272,7 @@ static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::Obje
         return objType;
     }
 
-    // If we reach here, objType is a class. It must have a parameterless constructor
-    if (!HasParameterlessConstructor(objType, checker, expr)) {
+    if (!objType->IsLiteralClass() && !HasParameterlessConstructor(objType, checker, expr)) {
         expr->SetTsType(
             checker->TypeError(expr, diagnostic::NO_OBJECT_LITERAL_CONSTRUCTOR, {objType->Name()}, expr->Start()));
         return expr->TsType();
@@ -276,10 +281,7 @@ static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::Obje
     if (!CheckLiteralConstructor(checker, expr, objType)) {
         return checker->GlobalTypeError();
     }
-    CheckObjectExprProps(checker, expr, objType,
-                         checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
-                             checker::PropertySearchFlags::SEARCH_IN_BASE |
-                             checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD);
+    CheckObjectExprProps(checker, expr, objType, DetermineSearchFlagsForLiteral(objType));
     return objType;
 }
 
@@ -405,13 +407,17 @@ static void CollectNonOptionalPropertyInterface(checker::Checker *checker, const
     }
 }
 
-static void CollectLateInitPropertyClass(Checker *checker, const ObjectType *objType, ir::ObjectExpression const *expr,
-                                         std::unordered_map<util::StringView, ObjectType *> &props)
+static void CollectRequiredClassFields(Checker *checker, const ObjectType *objType, ir::ObjectExpression const *expr,
+                                       std::unordered_map<util::StringView, ObjectType *> &props)
 {
     auto const &fields = objType->InstanceFields(checker);
     for (const auto &[propName, var] : fields) {
         auto *node = var->Declaration()->Node();
-        if (!node->IsClassProperty() || !node->AsClassProperty()->Storage()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+        if (!node->IsClassProperty()) {
+            continue;
+        }
+        auto *field = node->AsClassProperty()->Storage();
+        if (!field->HasAnyModifier(ir::ModifierFlags::DEFINITE) && !field->IsRequiredLiteralField()) {
             continue;
         }
         if (objType->GetProperty(checker, propName, PropertySearchFlags::SEARCH_INSTANCE_FIELD, expr) == nullptr) {
@@ -432,7 +438,7 @@ static void CollectNonOptionalProperty(Checker *checker, const ObjectType *objTy
     }
 
     if (objType->HasObjectFlag(ObjectFlags::CLASS)) {
-        CollectLateInitPropertyClass(checker, objType, expr, props);
+        CollectRequiredClassFields(checker, objType, expr, props);
         if (objType->SuperType() != nullptr) {
             CollectNonOptionalProperty(checker, objType->SuperType(), expr, props);
         }
@@ -532,7 +538,8 @@ static bool ReportReadonlyClassPropertyAssignmentIfNeeded(Checker *const checker
     }
 
     auto *const classProp = decl->Node()->AsClassProperty();
-    if (!classProp->HasAnyModifier(ir::ModifierFlags::READONLY)) {
+    if (!classProp->HasAnyModifier(ir::ModifierFlags::READONLY) ||
+        (objectType->IsLiteralClass() && classProp->IsLiteralParameter())) {
         return false;
     }
 
@@ -569,6 +576,11 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
     auto *propType = checker->GetTypeOfVariable(lv);
     ir::Property::Initializer target {lv};
     if (Checker::IsVariableGetterSetter(lv)) {
+        if (objectType->IsLiteralClass()) {
+            checker->LogError(diagnostic::LITERAL_ACCESSOR_INPUT, {pname, objectType}, propExpr->Start());
+            propExpr->SetTsType(checker->GlobalTypeError());
+            return false;
+        }
         auto *method = lv->TsType()->AsMethodType();
         if (!method->HasSetter() && !objectType->HasObjectFlag(ObjectFlags::INTERFACE)) {
             checker->LogError(diagnostic::ASSIGN_TO_READONLY_FIELD, {pname}, propExpr->Start());

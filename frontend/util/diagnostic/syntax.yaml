@@ -25,6 +25,10 @@ syntax:
   id: 183369
   message: "A declaration file cannot use destructuring."
 
+- name: AMBIENT_FIELD_DEFAULT
+  id: 409
+  message: "Only an instance field in a literal class declaration can use '= ...'."
+
 - name: AMBIENT_INITIALIZER
   id: 125125
   message: "Cannot initialize '{}' in a declaration file."

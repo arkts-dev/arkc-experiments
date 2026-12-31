@@ -20,11 +20,17 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
+#include "ir/base/classDefinition.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "objectType.h"
 #include "util/helpers.h"
 
 namespace ark::es2panda::checker {
+
+bool ObjectType::IsLiteralClass() const
+{
+    return declNode_ != nullptr && declNode_->IsClassDefinition() && declNode_->AsClassDefinition()->IsLiteralClass();
+}
 
 bool ObjectType::IsGlobalObjectType() const noexcept
 {
@@ -628,6 +634,11 @@ ArenaVector<Signature const *> const &ObjectType::ConstructSignatures(Checker *c
 Span<Signature const *const> ObjectType::LookupConstructors(Checker *checker, ir::AstNode const *use) const
 {
     auto const &all = ConstructSignatures(checker);
+    // Only the empty entry, when present, is a positional constructor.
+    if (IsLiteralClass()) {
+        return !all.empty() && all.front()->ArgCount() == 0 ? Span<Signature const *const>(all.data(), 1U)
+                                                            : Span<Signature const *const>();
+    }
     auto isPrivate = [](Signature const *sig) { return sig->HasSignatureFlag(SignatureFlags::PRIVATE); };
     auto const hidden = std::count_if(all.begin(), all.end(), isPrivate);
     if (hidden == 0 || util::Helpers::GetContainingTypeDeclaration(use) == GetDeclNode()) {
