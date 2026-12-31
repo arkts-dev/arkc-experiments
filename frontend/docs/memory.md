@@ -29,7 +29,10 @@
   shares ID strings across unlabelled single-ID instructions. The instructions
   keep the strings alive after the temporary index is gone. Changing an ID or
   adding a label first detaches shared storage. A label stays local to its
-  instruction.
+  instruction. A reference returned by `BackID()` is for immediate use
+  only. Interning can replace the storage or share it with another instruction.
+
+See the [memory audit](memory-audit.md) for measurements and experiments.
 
 ## Reading the counters
 
