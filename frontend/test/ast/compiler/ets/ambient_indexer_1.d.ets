@@ -19,7 +19,4 @@ class A {
     [index : number]: stringdd
 }
 
-// Extra empty line special for equal position like in file "ambient_indexer_2.ets"
-// #23399 Error almost has not ideal position, problem in generated code
-
-/* @@? 19:5 Error Semantic error ESE0371: Cannot find type 'stringdd'. */
+/* @@? 19:23 Error Semantic error ESE0371: Cannot find type 'stringdd'. */

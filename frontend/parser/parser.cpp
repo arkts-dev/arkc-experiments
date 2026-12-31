@@ -1812,7 +1812,8 @@ ir::AstNode *Parser::ParseAmbientSignature(const lexer::SourcePosition &startPos
     auto const indexName = ParseIndexName();
     auto [typeAnno, returnType] = ParseIndexTypeAndReturnType();
 
-    if (typeAnno == nullptr || returnType == nullptr || returnType->IsBrokenTypeNode()) {
+    if (typeAnno == nullptr || typeAnno->IsBrokenTypeNode() || returnType == nullptr ||
+        returnType->IsBrokenTypeNode()) {
         return AllocBrokenStatement({startPos, Lexer()->GetToken().End()});
     }
 
@@ -1854,19 +1855,8 @@ std::pair<ir::TypeNode *, ir::TypeNode *> Parser::ParseIndexTypeAndReturnType()
         LogError(diagnostic::MISSING_INDEX_TYPE_ANNOTATION);
     }
     if (token.Type() != TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
-        if (token.KeywordType() == TT::KEYW_NUMBER || token.KeywordType() == TT::KEYW_STRING ||
-            token.KeywordType() == TT::KEYW_INT) {
-            auto options = TypeAnnotationParsingOptions::NO_OPTS;
-            indexType = ParseTypeAnnotation(&options);
-        } else {
-            if (hasColon) {
-                LogError(diagnostic::INVALID_INDEX_SIGNATURE_KEY_TYPE, {token.ToString()});
-            }
-            if (token.Type() != TT::PUNCTUATOR_COLON && token.Type() != TT::PUNCTUATOR_RIGHT_BRACE &&
-                token.Type() != TT::EOS) {
-                lexer->NextToken();
-            }
-        }
+        auto options = TypeAnnotationParsingOptions::REPORT_ERROR;
+        indexType = ParseTypeAnnotation(&options);
     }
 
     if (!lexer->TryEatTokenType(TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET)) {

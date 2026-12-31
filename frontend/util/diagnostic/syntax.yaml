@@ -370,10 +370,6 @@ syntax:
   id: 263
   message: "Invalid character in identifier."
 
-- name: INVALID_INDEX_SIGNATURE_KEY_TYPE
-  id: 18
-  message: "Invalid index type '{}'. Expected 'number', 'int' or 'string'."
-
 - name: INVALID_INDEX_SIGNATURE_TYPE
   id: 21
   message: "Expected a valid type in the index signature."

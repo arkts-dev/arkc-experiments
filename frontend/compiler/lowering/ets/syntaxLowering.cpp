@@ -179,7 +179,8 @@ static ir::MethodDefinition *IndexMethod(public_lib::Context *ctx, ir::IndexSign
     auto *method = ctx->AllocNode<ir::MethodDefinition>(
         ir::MethodDefinitionKind::METHOD, ctx->AllocNode<ir::Identifier>(name, allocator),
         ctx->AllocNode<ir::FunctionExpression>(function), flags, allocator, false);
-    SetSourceRangesRecursively(method, index->Range());
+    method->SetRange(index->Range());
+    RefineSourceRanges(method);
     return method;
 }
 

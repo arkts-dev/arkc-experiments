@@ -184,12 +184,12 @@
                         "loc": {
                           "start": {
                             "line": 17,
-                            "column": 5,
+                            "column": 14,
                             "program": "ambient_indexer_6_api.d.ets"
                           },
                           "end": {
-                            "line": 18,
-                            "column": 16,
+                            "line": 17,
+                            "column": 20,
                             "program": "ambient_indexer_6_api.d.ets"
                           }
                         }
@@ -197,12 +197,12 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 5,
+                          "column": 14,
                           "program": "ambient_indexer_6_api.d.ets"
                         },
                         "end": {
-                          "line": 18,
-                          "column": 16,
+                          "line": 17,
+                          "column": 20,
                           "program": "ambient_indexer_6_api.d.ets"
                         }
                       }
@@ -229,12 +229,12 @@
                     "loc": {
                       "start": {
                         "line": 17,
-                        "column": 5,
+                        "column": 23,
                         "program": "ambient_indexer_6_api.d.ets"
                       },
                       "end": {
-                        "line": 18,
-                        "column": 16,
+                        "line": 17,
+                        "column": 29,
                         "program": "ambient_indexer_6_api.d.ets"
                       }
                     }
@@ -242,12 +242,12 @@
                   "loc": {
                     "start": {
                       "line": 17,
-                      "column": 5,
+                      "column": 23,
                       "program": "ambient_indexer_6_api.d.ets"
                     },
                     "end": {
-                      "line": 18,
-                      "column": 16,
+                      "line": 17,
+                      "column": 29,
                       "program": "ambient_indexer_6_api.d.ets"
                     }
                   }
@@ -366,12 +366,12 @@
                         "loc": {
                           "start": {
                             "line": 17,
-                            "column": 5,
+                            "column": 14,
                             "program": "ambient_indexer_6_api.d.ets"
                           },
                           "end": {
-                            "line": 18,
-                            "column": 16,
+                            "line": 17,
+                            "column": 20,
                             "program": "ambient_indexer_6_api.d.ets"
                           }
                         }
@@ -379,12 +379,12 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 5,
+                          "column": 14,
                           "program": "ambient_indexer_6_api.d.ets"
                         },
                         "end": {
-                          "line": 18,
-                          "column": 16,
+                          "line": 17,
+                          "column": 20,
                           "program": "ambient_indexer_6_api.d.ets"
                         }
                       }
@@ -428,12 +428,12 @@
                         "loc": {
                           "start": {
                             "line": 17,
-                            "column": 5,
+                            "column": 23,
                             "program": "ambient_indexer_6_api.d.ets"
                           },
                           "end": {
-                            "line": 18,
-                            "column": 16,
+                            "line": 17,
+                            "column": 29,
                             "program": "ambient_indexer_6_api.d.ets"
                           }
                         }
@@ -441,12 +441,12 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 5,
+                          "column": 23,
                           "program": "ambient_indexer_6_api.d.ets"
                         },
                         "end": {
-                          "line": 18,
-                          "column": 16,
+                          "line": 17,
+                          "column": 29,
                           "program": "ambient_indexer_6_api.d.ets"
                         }
                       }

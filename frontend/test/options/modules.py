@@ -40,6 +40,51 @@ def execute(entry, *libraries, expected="ready\n25 13"):
     assert output.strip() == expected, output
 
 
+# Ambient indexers describe the same methods as the implementation. Resolve
+# the key in the declaration's scope, even when it shadows a standard name.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, lib = root / "impl.ets", root / "lib.abc"
+    header, entry, app = root / "api.d.ets", root / "main.ets", root / "app.abc"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}"]
+    source.write_text("""module tables
+export class int {}
+export class Table<K> {
+    private item: string = ""
+    $_get(key: K): string { return this.item }
+    $_set(key: K, value: string): void { this.item = value }
+}
+""")
+    run(*args, source, f"--output={lib}")
+    entry.write_text("""module app
+import { Table, int as Key } from "./api"
+function main(): void {
+    let table = new Table<Key>()
+    let key = new Key()
+    table[key] = "class"
+    let flags = new Table<boolean>()
+    flags[true] = "boolean"
+    console.log(table[key], flags[true])
+}
+""")
+    for key in ["K", "int"]:
+        header.write_text(f"""module tables
+export class int {{ constructor() }}
+export class Table<{key}> {{
+    constructor()
+    [key: {key}]: string
+}}
+""")
+        run(*args, entry, f"--output={app}")
+        execute(app, lib, expected="class boolean")
+
+    entry.write_text("""module app
+import { Table, int as Key } from "./api"
+function read(table: Table<Key>): string { return table[42] }
+""")
+    run(*args, entry, f"--output={app}", error="ESE0046")
+
+
 # Only an import binding exposes a name. Loading a module as an implementation
 # dependency or explicitly initializing it does not bind its declared path.
 with tempfile.TemporaryDirectory(dir=work) as directory:

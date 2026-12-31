@@ -315,7 +315,17 @@ def check_index_and_fragment_syntax(root):
     compile_source(root / "index.d.ets", """
 interface I { [value: string]: int }
 class C { [value: number]: string }
+class Flags { [key: boolean]: string }
+type Key = boolean
+interface Lookup { [key: Key]: string }
+interface Named { [key: std.core.String]: string }
 """, succeeds=True)
+    compile_source(root / "shadowed_index.d.ets", """
+class void {}
+interface Values { [value: int]: void }
+""", succeeds=True)
+    output = compile_source(root / "missing_key.d.ets", "interface I { [k: Missing]: string }")
+    assert codes(output) == ["ESE0371"] and "[missing_key.d.ets:2:19]" in output, output
     output = compile_source(root / "duplicate.d.ets", """
 class C {
     [index: number]: string

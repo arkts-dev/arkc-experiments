@@ -20,4 +20,4 @@ interface A {
 }
 
 
-/* @@? 19:5 Error Semantic error ESE0371: Cannot find type 'stringdd'. */
+/* @@? 19:23 Error Semantic error ESE0371: Cannot find type 'stringdd'. */

@@ -19,6 +19,4 @@ class A {
     [index : number]: stringdd
 }
 
-// #23399 Error almost has not ideal position, problem in generated code
-
-/* @@? 19:5 Error Semantic error ESE0371: Cannot find type 'stringdd'. */
+/* @@? 19:23 Error Semantic error ESE0371: Cannot find type 'stringdd'. */

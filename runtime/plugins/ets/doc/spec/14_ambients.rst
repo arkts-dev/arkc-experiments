@@ -392,6 +392,11 @@ The syntax of *ambient indexer declaration* is presented below:
    syntax
    compatibility
 
+The index type follows the same name resolution and type rules as a
+parameter of the corresponding ``$_get`` and ``$_set`` methods. For
+example, ``[key: K]: string`` in a class with a type parameter ``K``
+uses the type argument supplied by the caller.
+
 The use of *ambient indexer declarations* is represented in the example below:
 
 .. code-block:: typescript

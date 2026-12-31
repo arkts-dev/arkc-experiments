@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
+function boolean(): string
 class A {
     [index: boolean]: string
 }
 
-/* @@? 17:13 Error Syntax error ESY0018: Invalid index type 'boolean'. Expected 'number', 'int' or 'string'. */
+/* @@? 18:13 Error Semantic error ESE936923: 'boolean' names a value and cannot be used as a type. */
