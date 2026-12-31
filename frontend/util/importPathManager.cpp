@@ -987,10 +987,19 @@ struct ImportPathManager::AbcFile {
             }
             previous = name;
             size_t end = 0;
+            std::string_view defaultName;
             for (auto *member : *module->members()) {
+                auto key = member->name()->string_view();
                 if (member->start() < end || member->start() >= member->end() ||
-                    member->end() > module->text()->size() || member->name()->size() == 0) {
+                    member->end() > module->text()->size() || key.empty() || key.back() == '.' ||
+                    key.find('\0') != std::string_view::npos) {
                     return;
+                }
+                if (member->default_export()) {
+                    if (member->exported() || (!defaultName.empty() && defaultName != key)) {
+                        return;
+                    }
+                    defaultName = key;
                 }
                 end = member->end();
             }
@@ -1000,7 +1009,10 @@ struct ImportPathManager::AbcFile {
             std::string_view last;
             for (auto *entry : *module->forwarded()) {
                 auto key = entry->name()->string_view();
-                if (key <= last || key.find('\0') != std::string_view::npos || entry->provider()->size() == 0 ||
+                auto provider = entry->provider()->string_view();
+                if (key <= last || key.find('\0') != std::string_view::npos || provider.empty() ||
+                    provider.find('\0') != std::string_view::npos ||
+                    entry->local()->string_view().find('\0') != std::string_view::npos ||
                     (entry->signatures() != nullptr && entry->signatures()->size() == 0)) {
                     return;
                 }

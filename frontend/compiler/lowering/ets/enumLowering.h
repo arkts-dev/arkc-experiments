@@ -63,6 +63,7 @@ public:
     }
 
     bool PerformForProgram(parser::Program *program) override;
+    static void LowerDeclarationUnit(parser::Program *program, ir::AstNode *owner);
 
 private:
     struct FunctionInfo final {

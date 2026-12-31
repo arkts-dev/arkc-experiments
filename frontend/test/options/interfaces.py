@@ -197,9 +197,56 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
         index.write_bytes(invalid)
         run(*client, error="ESE702151")
         assert (root / "app.abc").read_bytes() == expected
+    index.write_bytes(original.replace(b"module left", b"module peer"))
+    run(*client, error="ESE1024130")
+    assert (root / "app.abc").read_bytes() == expected
     index.write_bytes(original)
     run(*client)
     assert (root / "app.abc").read_bytes() == expected
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
+    client = "module app\nimport module api\nfunction main(): void { console.log(api.N.ready()) }"
+
+    def unused(nested="", top=""):
+        (root / "api.ets").write_text(f"""module api
+export namespace N {{
+    export function ready(): int {{ return 42 }}
+    {nested}
+}}
+{top}
+""")
+        run(*configure(["api.ets"]), "api.ets", "--output=api.abc", "--declaration-output=api.etsd")
+        (root / "api.ets").unlink()
+        (root / "app.ets").write_text(client)
+        report = run(*configure(["app.ets"], {"api": "api.etsd"}), "app.ets", "--output=app.abc", "--dump-perf-metrics")
+        counts = {}
+        for line in report.splitlines():
+            if line.startswith(("@memory/ast.", "@memory/parser.parsed_units ")):
+                key, count, *_ = line.split()
+                counts[key] = int(count.removeprefix("count="))
+        return counts
+
+    baseline = unused()
+    assert baseline["@memory/parser.parsed_units"] > 0
+    assert unused(top="export default (42)") == baseline
+    (root / "app.ets").write_text("module app\nimport answer from api\nfunction main(): void { console.log(answer) }")
+    run(*configure(["app.ets"], {"api": "api.etsd"}), "app.ets", "--output=app.abc")
+    execute("api.abc")
+    assert unused("export enum State { READY = 2 }", """export default class Default { x: int = 39 }
+export @interface Marker {}
+export enum Code { OK = 1 }
+""") == baseline
+    # Each requested declaration must still bind and execute against the same library.
+    (root / "app.ets").write_text("""module app
+import Default, { Marker, Code, N } from api
+@Marker class Tagged {}
+function main(): void { console.log(new Default().x + N.State.READY.valueOf() + Code.OK.valueOf()) }
+""")
+    run(*configure(["app.ets"], {"api": "api.etsd"}), "app.ets", "--output=app.abc")
+    execute("api.abc")
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:

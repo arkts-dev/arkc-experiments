@@ -515,7 +515,7 @@ static std::optional<lexer::Number> ImplicitValue(const checker::Checker *checke
 ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)
 {
     // Replacing a rejected declaration would erase the earlier binding.
-    if (DE()->IsAnyError()) {
+    if (context_->diagnosticEngine->IsAnyError()) {
         auto *binding = decl->Key()->Variable();
         if (binding == nullptr || binding->Declaration()->Node() != decl) {
             return decl;
@@ -655,6 +655,15 @@ void EnumLoweringPhase::LowerDeclarations(ir::AstNode *owner)
         }
         return member;
     });
+}
+
+void EnumLoweringPhase::LowerDeclarationUnit(parser::Program *program, ir::AstNode *owner)
+{
+    EnumLoweringPhase phase;
+    phase.program_ = program;
+    phase.varbinder_ = program->Binder();
+    phase.context_ = phase.varbinder_->GetContext();
+    phase.LowerDeclarations(owner);
 }
 
 bool EnumLoweringPhase::PerformForProgram(parser::Program *program)

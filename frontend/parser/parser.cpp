@@ -51,6 +51,7 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
+#include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
@@ -58,6 +59,7 @@
 #include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/indexSignature.h"
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
@@ -324,6 +326,7 @@ void Parser::ParseSource(Program *program)
     auto *compiled = program->GetImportInfo().Interface();
     if (compiled != nullptr && !Context()->IsCompilationInput(program)) {
         nextDeclaration_ = 0;
+        declarationPrefix_.clear();
         auto &declarations = program->InitDeclarations();
         declarations.pending.reserve(compiled->entry->members()->size());
     }
@@ -357,8 +360,14 @@ bool Parser::SkipIndexedDeclaration()
         return false;
     }
     ++nextDeclaration_;
-    declarations->pending.emplace(entry->name()->string_view(), CompiledDeclarations::Range {
-        entry->start(), entry->end(), entry->exported(), entry->record()});
+    auto key = entry->name()->string_view();
+    if (key.substr(0, declarationPrefix_.size()) != declarationPrefix_ ||
+        key.find('.', declarationPrefix_.size()) != std::string_view::npos) {
+        LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
+    } else {
+        declarations->pending.emplace(key, CompiledDeclarations::Range {
+            entry->start(), entry->end(), entry->exported(), entry->record(), entry->default_export()});
+    }
     Lexer()->Reset(entry->end());
     Lexer()->NextToken();
     return true;
@@ -2158,6 +2167,12 @@ private:
 
 static const ir::Identifier *DeclaredName(const ir::Statement *statement)
 {
+    if (statement->IsTSEnumDeclaration()) {
+        return statement->AsTSEnumDeclaration()->Key();
+    }
+    if (statement->IsAnnotationDeclaration()) {
+        return statement->AsAnnotationDeclaration()->GetBaseName();
+    }
     if (statement->IsClassDeclaration()) {
         return statement->AsClassDeclaration()->Definition()->Ident();
     }
@@ -2206,7 +2221,9 @@ ir::Module *Parser::ParseDeclarationUnit(Program *program, std::string_view name
             auto *statement = ParseTopLevelStatement();
             auto *id = statement == nullptr ? nullptr : DeclaredName(statement);
             if (id == nullptr || id->Name().Utf8() != local || ir::IsExported(statement) != range.exported ||
-                (statement->IsClassDeclaration() || statement->IsTSInterfaceDeclaration()) != range.record ||
+                ir::IsDefaultExported(statement) != range.defaultExport ||
+                (statement->IsClassDeclaration() || statement->IsTSInterfaceDeclaration() ||
+                 statement->IsTSEnumDeclaration() || statement->IsAnnotationDeclaration()) != range.record ||
                 statement->End().index > range.end) {
                 LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
                 return nullptr;

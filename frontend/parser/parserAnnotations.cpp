@@ -136,7 +136,8 @@ ir::AnnotationDeclaration *Parser::ParseAnnotationDeclaration(ir::ModifierFlags 
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE, false);
     auto properties = ParseAnnotationProperties(flags);
 
-    lexer::SourcePosition endLoc = Lexer()->GetToken().End();
+    const auto endLoc = Lexer()->GetToken().End();
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
 
     auto *annotationDecl = AllocNode<ir::AnnotationDeclaration>(expr, std::move(properties), Allocator());
     ES2PANDA_ASSERT(annotationDecl != nullptr);
@@ -192,7 +193,6 @@ ArenaVector<ir::AstNode *> Parser::ParseAnnotationProperties(ir::ModifierFlags m
         }
     }
 
-    Lexer()->NextToken();  // eat "}"
     return properties;
 }
 
@@ -418,6 +418,7 @@ ir::AnnotationUsage *Parser::ParseAnnotationUsage()
         Lexer()->NextToken();  // eat '('
         if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
             properties = ParseAnnotationProperties(flags);
+            ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
         } else if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
             // handle single field annotation
             auto *singleParamName = AllocNode<ir::Identifier>(compiler::Signatures::ANNOTATION_KEY_VALUE, Allocator());

@@ -461,9 +461,15 @@ lexer::TokenType EarlyTypeLookup::Builtin(const ir::TypeNode *type, const Scope 
         return TT::LITERAL_IDENT;
     }
     auto *id = type->AsTypeReference()->TargetName();
-    if (id->LookupOrigin() != ir::Identifier::Lookup::PRELUDE &&
-        (scope->FindLexical(id).variable != nullptr || imports_.count(id->Name().Utf8()) != 0)) {
-        return TT::LITERAL_IDENT;
+    if (id->LookupOrigin() != ir::Identifier::Lookup::PRELUDE) {
+        // A compiled enum can be requested after the prelude is installed.
+        if (auto *binding = scope->FindLexical(id).variable) {
+            auto *decl = binding->Declaration();
+            return decl->IsIntrinsicTypeDecl() ? decl->AsIntrinsicTypeDecl()->Builtin() : TT::LITERAL_IDENT;
+        }
+        if (imports_.count(id->Name().Utf8()) != 0) {
+            return TT::LITERAL_IDENT;
+        }
     }
     return lexer::ClassifyIdentifier(id->Name().Utf8()).keyword;
 }
@@ -777,11 +783,6 @@ GlobalScope *Binder::BuildPrelude()
                 return;
             }
             scope->InsertForeignBinding(compiler::ArkruntimeImportName(name, Allocator()), variable);
-            // The emitter names runtime annotations directly for module declarations,
-            // namespaces and function references, even without a source lookup.
-            if (name.Is("annotation")) {
-                BindNamespace(variable->Declaration()->Node()->AsClassDefinition());
-            }
         };
         add("stub");
         add("annotation");
@@ -856,11 +857,37 @@ void Binder::BuildProgram()
     ValidateExports();
 }
 
+static void LoadRuntimeAnnotations(parser::Program *program)
+{
+    auto *binding = FindModuleBinding(program, "annotation");
+    if (binding == nullptr || !binding->Declaration()->Node()->IsClassDefinition()) {
+        return;
+    }
+    // The emitter references these records even when the source has no annotations.
+    auto *owner = binding->Declaration()->Node()->AsClassDefinition();
+    if (!owner->IsNamespaceTransformed()) {
+        return;
+    }
+    program->Binder()->BindNamespace(owner);
+    auto *scope = owner->Scope()->AsClassScope();
+    if (program->Binder()->GetContext()->options->IsEmitDeclaration()) {
+        compiler::ScopesInitPhase::LoadDeclaration(scope, "ModuleDeclaration");
+    }
+    for (std::string_view record : {compiler::Signatures::ARKRUNTIME_ANNOTATION_MODULE,
+                                    compiler::Signatures::ARKRUNTIME_ANNOTATION_FUNCTIONAL_REFERENCE,
+                                    compiler::Signatures::ARKRUNTIME_ANNOTATION_ASYNC}) {
+        compiler::ScopesInitPhase::LoadDeclaration(scope, util::StringView(record.substr(record.rfind('.') + 1U)));
+    }
+}
+
 void Binder::BuildExternalProgram(parser::Program *extProgram)
 {
     GlobalScopeContext global(this, extProgram);
     if (!extProgram->IsASTLowered()) {
         TraverseAST(this);
+        if (extProgram->ModuleName() == "arkruntime" && extProgram->Declarations() != nullptr) {
+            LoadRuntimeAnnotations(extProgram);
+        }
     }
     if (!CanDeferMembers(TopScope())) {
         ValidateExports();

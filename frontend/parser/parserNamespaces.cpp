@@ -20,6 +20,8 @@
 #include "lexer/lexer.h"
 #include "ir/astNode.h"
 #include "ir/ets/module.h"
+#include "ir/expressions/identifier.h"
+#include "parser/program/program.h"
 #include "util/errorRecovery.h"
 #include "generated/diagnostic.h"
 
@@ -53,6 +55,11 @@ ir::Module *Parser::ParseNamespaceImp(ir::ModifierFlags flags)
                                          ExpectIdentifier(), ir::ModuleFlag::NAMESPACE, nullptr);
     ir::Module *parent = result;
     ir::Module *child = nullptr;
+    auto prefixSize = declarationPrefix_.size();
+    const bool indexed = GetProgram()->Declarations() != nullptr;
+    if (indexed) {
+        declarationPrefix_.append(result->Ident()->Name().Utf8()).push_back('.');
+    }
     while (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD) {
         Lexer()->NextToken();
         auto start = Lexer()->GetToken().Start();
@@ -66,8 +73,12 @@ ir::Module *Parser::ParseNamespaceImp(ir::ModifierFlags flags)
         }
         parent->AddStatement(child);
         parent = child;
+        if (indexed) {
+            declarationPrefix_.append(child->Ident()->Name().Utf8()).push_back('.');
+        }
     }
     auto statements = this->ParseNamespaceBlockStatements();
+    declarationPrefix_.resize(prefixSize);
     auto nsEnd = Lexer()->GetToken().End();
     Lexer()->NextToken();
     if (child != nullptr) {

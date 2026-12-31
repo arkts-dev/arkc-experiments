@@ -17,6 +17,7 @@
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
+#include "compiler/lowering/ets/enumLowering.h"
 #include "compiler/lowering/ets/syntaxLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include "parser/parser.h"
@@ -548,23 +549,31 @@ void ScopesInitPhase::LoadDeclaration(varbinder::ClassScope *scope, util::String
     ScopesInitPhase phase;
     phase.SetProgram(program);
     phase.mode_ = Mode::IMPORTED_TYPE;
-    auto install = [&](ir::AstNode *decl) {
-        phase.CallNode(decl);
-        if (owner->IsGlobal()) {
-            phase.AddGlobalDeclaration(decl);
+    auto install = [&](auto &members) {
+        bool hasEnum = false;
+        for (auto *decl : members) {
+            phase.CallNode(decl);
+            hasEnum |= decl->IsTSEnumDeclaration();
+            if (owner->IsGlobal()) {
+                phase.AddGlobalDeclaration(decl);
+            }
         }
-        if (decl->IsClassDeclaration() || decl->IsTSInterfaceDeclaration() || decl->IsTSTypeAliasDeclaration()) {
-            binder->ResolveReference(decl);
+        // The normal enum pass ran before this unit existed. It needs the
+        // enum's lexical scope and installs the generated class in its place.
+        if (hasEnum) {
+            EnumLoweringPhase::LowerDeclarationUnit(program, part != nullptr ? static_cast<ir::AstNode *>(part) : unit);
+        }
+        for (auto *decl : members) {
+            if (decl->IsClassDeclaration() || decl->IsTSInterfaceDeclaration() || decl->IsTSTypeAliasDeclaration() ||
+                decl->IsAnnotationDeclaration()) {
+                binder->ResolveReference(decl);
+            }
         }
     };
     if (part != nullptr) {
-        for (auto *member : part->Body()) {
-            install(member);
-        }
+        install(part->Body());
     } else {
-        for (auto *decl : unit->Statements()) {
-            install(decl);
-        }
+        install(unit->Statements());
     }
 }
 

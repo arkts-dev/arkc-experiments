@@ -174,6 +174,7 @@ struct CompiledDeclarations {
         uint32_t end;
         bool exported;
         bool record;
+        bool defaultExport;
     };
     std::unordered_multimap<std::string_view, Range> pending;
     std::vector<ir::Module *> units;

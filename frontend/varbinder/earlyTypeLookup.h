@@ -33,9 +33,8 @@ namespace ark::es2panda::varbinder {
 class Binder;
 class Scope;
 
-// Enum layout precedes import binding because it replaces each enum with its
-// runtime class. At this point any import of a name hides the standard type,
-// regardless of which declaration the provider eventually supplies.
+// Source enums need a base type before imports bind. Imported names shadow
+// built-ins even then. Compiled enums loaded later can use lexical bindings.
 class EarlyTypeLookup final {
 public:
     EarlyTypeLookup(Binder *binder, parser::Program *program);

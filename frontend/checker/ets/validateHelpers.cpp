@@ -199,12 +199,13 @@ static bool ValidateBinaryExpressionIdentifier(Checker *checker, ir::Identifier 
 
 void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type)
 {
-    if (type->IsTypeError()) {
-        return;
-    }
     varbinder::Variable *const resolved = ident->Variable();
+    // An annotation has no value type. Its use as a value needs its own diagnostic.
     if (resolved->Declaration()->IsAnnotationDecl() && !ident->IsAnnotationName()) {
         std::ignore = TypeError(ident, diagnostic::MISSING_ANNOTATION_AT, ident->Start());
+        return;
+    }
+    if (type->IsTypeError()) {
         return;
     }
 

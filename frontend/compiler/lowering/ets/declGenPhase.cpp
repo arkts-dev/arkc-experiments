@@ -82,7 +82,7 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
         for (const auto &member : declaration.members) {
             auto spelling = builder.CreateSharedString(member.name);
             members.push_back(Metadata::CreateMember(builder, spelling, member.start, member.end, member.exported,
-                                                     member.record));
+                                                     member.record, member.defaultExport));
         }
         auto index = builder.CreateVector(members);
         modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(declaration.text), entries, index));

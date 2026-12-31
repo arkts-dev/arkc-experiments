@@ -31,6 +31,7 @@
 #include "util/recursiveGuard.h"
 
 #include <optional>
+#include <string>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -393,6 +394,7 @@ private:
     Program *program_ {nullptr};
     ParserContext context_;
     size_t nextDeclaration_ {};
+    std::string declarationPrefix_;
     bool SkipIndexedDeclaration();
     uint32_t classId_ {};
     lexer::Lexer *lexer_ {};

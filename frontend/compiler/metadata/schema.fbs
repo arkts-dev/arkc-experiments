@@ -27,7 +27,7 @@ table Root {
 }
 
 // ETSD stores checked ArkTS declarations separately from runtime bytecode.
-enum InterfaceVersion:uint { UNKNOWN, CURRENT = 2 }
+enum InterfaceVersion:uint { UNKNOWN, CURRENT = 3 }
 
 // A re-export keeps the selected declaration and its ordered overload set.
 table ReExport {
@@ -46,6 +46,7 @@ table Member {
     end:uint;
     exported:bool;
     record:bool;
+    default_export:bool;
 }
 
 table Module {

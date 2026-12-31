@@ -45,6 +45,7 @@ struct DeclarationRange {
     uint32_t end;
     bool exported;
     bool record;
+    bool defaultExport;
 };
 
 class Declgen final {

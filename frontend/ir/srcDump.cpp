@@ -30,6 +30,7 @@
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/module/importDeclaration.h"
+#include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -270,10 +271,13 @@ static const ClassDefinition *EnclosingNamespace(const AstNode *decl)
 static const Identifier *DeclarationName(const AstNode *node)
 {
     if (node->IsClassDeclaration()) {
-        if (node->OriginalNode() != nullptr && node->OriginalNode()->IsTSEnumDeclaration()) {
-            return nullptr;
-        }
         node = node->AsClassDeclaration()->Definition();
+    }
+    if (node->IsTSEnumDeclaration()) {
+        return node->AsTSEnumDeclaration()->Key();
+    }
+    if (node->IsAnnotationDeclaration()) {
+        return node->AsAnnotationDeclaration()->GetBaseName();
     }
     if (node->IsClassDefinition()) {
         auto *definition = node->AsClassDefinition();
@@ -296,7 +300,7 @@ static const Identifier *DeclarationName(const AstNode *node)
 
 void SrcDumper::DumpDeclaration(const AstNode *node)
 {
-    auto *id = IsDeclgen() && !ir::IsDefaultExported(node) ? DeclarationName(node) : nullptr;
+    auto *id = IsDeclgen() ? DeclarationName(node) : nullptr;
     if (id == nullptr) {
         node->Dump(this);
         return;
@@ -311,9 +315,12 @@ void SrcDumper::DumpDeclaration(const AstNode *node)
     for (auto *owner = EnclosingNamespace(node); owner != nullptr; owner = EnclosingNamespace(owner)) {
         name.insert(0, ".").insert(0, owner->Ident()->Name().Utf8());
     }
-    bool record = node->IsClassDeclaration() || node->IsClassDefinition() || node->IsTSInterfaceDeclaration();
+    bool record = node->IsClassDeclaration() || node->IsClassDefinition() || node->IsTSInterfaceDeclaration() ||
+                  node->IsTSEnumDeclaration() || node->IsAnnotationDeclaration();
+    // The source clause owns the default modifier for an anonymous constant.
+    bool isDefault = ir::IsDefaultExported(node) || id->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
     declarations_.push_back({std::move(name), static_cast<uint32_t>(start), static_cast<uint32_t>(end),
-                             ir::IsExported(node), record});
+                             ir::IsExported(node), record, isDefault});
 }
 
 struct PostDumper final {

@@ -174,7 +174,12 @@ void ImportExportDecls::HandleGlobalStmts(parser::Program *program)
     if (auto *declarations = program->Declarations()) {
         auto &names = exports_.named.direct;
         for (auto [name, range] : declarations->pending) {
-            if (range.exported && name.find('.') == std::string_view::npos) {
+            if (name.find('.') != std::string_view::npos) {
+                continue;
+            }
+            if (range.defaultExport) {
+                exports_.defaultName = util::StringView(name);
+            } else if (range.exported) {
                 names.emplace_back(name);
             }
         }
