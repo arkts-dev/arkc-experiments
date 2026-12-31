@@ -249,47 +249,136 @@ above include only reachable nodes.
   still add parameters. Replacing the vector with a span requires first
   settling when that list becomes final.
 
-### Would a side table for origins help?
+### What does AstNode::Program() mean?
 
-Clang computed these layouts using temporary versions of the real node
-headers. Only the current column is implemented. For the last column
-the binding moves from `AstNode` into `Identifier` and `ThisExpression`.
-The identifier stores a data pointer and a 32-bit spelling length alongside
-the binding and accessor links. Its name view would return by value.
+[AstNode](../ir/astNode.h) returns the physical source stored in its
+[range](../ir/sourceRange.h). Attaching a child fills a missing source
+from its parent. A child with an existing range keeps that source.
+Every node reachable at emission led to a module root through its parents.
+A root identifies the module that owns the tree. It cannot identify the
+file behind every range.
 
-| Bytes | Current | Remove only origin | Also move binding and repack name |
+| Release input | Reachable nodes | Direct Program() calls | Start(), End() or Range() calls | Nodes with a source in another module |
+| --- | ---: | ---: | ---: | ---: |
+| Empty | 94,615 | 0 | 98,944 | 0 |
+| Billboard | 300,021 | 352 | 396,983 | 0 |
+| UI framework | 614,570 | 14,476 | 3,300,634 | 298 |
+
+The call counts come from a separate instrumented compilation. They
+exclude parent propagation. The UI framework's direct calls would walk
+56,449 parent links. Eight reads occurred before the tree was attached.
+All eight came from [initializer ranges](../compiler/lowering/ets/topLevelStmts/globalClassHandler.cpp).
+Walking up on every position read instead would cost over 25 million
+links and encounter detached fragments throughout parsing.
+
+The callers need different information.
+
+* [Access restrictions](../checker/ets/accessRestriction.cpp),
+  [type relations](../checker/types/typeRelationCompound.cpp), standard
+  library checks, annotation identity, export checks and declaration
+  printing need the declaring module or compilation input. Prefer the
+  binding's declaring scope or the enclosing module root. A file in a
+  multipart module can differ from the main input while belonging to it.
+* [Initialization order](../checker/ets/definiteAssignment.cpp) compares
+  part order before byte offsets. Initializer ranges can combine offsets
+  only within one physical file. Both operations need source coordinates.
+* Diagnostics, copied syntax and debug lines need the authored location.
+  [Interface literal lowering](../compiler/lowering/ets/interfaceObjectLiteralLowering.cpp)
+  copies the interface field's range into the generated implementation.
+  The UI framework had 162 nodes sourced from `arktsx.ui.theme.colors`
+  inside `arktsx.ui.theme.arkui`. A detached clone can also retain its
+  source. Keep a root walk for diagnostic context explicit and resolve the
+  file from the span. Remove the general node getter and setter together
+  with implicit propagation once these uses have been separated.
+
+### Can the common header fit in 32 bytes?
+
+The 40-byte header contains an eight-byte vtable pointer, a 12-byte
+range, eight bytes of flags and kind, and four bytes each for parent,
+binding and origin. Removing the source pointer alone leaves padding.
+Reordering the fields lets some subclasses reuse four bytes. The three
+most numerous kinds still occupy the same space.
+
+Clang computed these sizes using temporary variants of the real headers.
+Only the current column is implemented. Both proposed layouts retain the
+binding and origin links.
+
+| Bytes | Current | Eight-byte range, fields reordered | Six bytes of source data |
 | --- | ---: | ---: | ---: |
 | AstNode | 40 | 40 | 32 |
 | Identifier | 64 | 64 | 56 |
 | TypeReference | 56 | 56 | 48 |
 | ParameterExpression | 64 | 64 | 56 |
+| ScriptFunction | 112 | 112 | 104 |
 
-Removing the four-byte origin link alone leaves padding on all three.
-Some other subclasses reuse the gap. Weighting each concrete layout by
-its reachable count gives the gross savings below. For comparison, a
-counting allocator measured the final node and bucket requests of a
-single libstdc++ `unordered_map<AstNode *, AstNode *>` populated with the
-live links. This excludes the map header, malloc overhead and detached nodes.
+The last layout would use a 32-bit byte position in a compilation-wide source
+map and 16 bits of the existing flag word for length. Reserve an escape
+for long ranges, offsets that do not fit, unfinished syntax and generated
+positions with explicit coordinates. A distinct sentinel must preserve
+the absence of a source. Compute lines only when needed. A probe compared
+both stored line numbers against the file's line index at emission. All
+sourced nodes matched. Lengths of 65,535 bytes or more occurred 3, 8 and
+25 times respectively. This check covers the final trees only.
 
-| Input | Links | Origin alone saves | Hash table costs | Combined layout saves before origin storage |
-| --- | ---: | ---: | ---: | ---: |
-| Empty | 489 | 74,616 B | 16,064 B | 756,920 B |
-| Billboard | 3,504 | 300,504 B | 124,792 B | 2,400,168 B |
-| UI framework | 43,617 | 982,648 B | 1,728,640 B | 4,916,560 B |
+| Gross reduction in reachable node storage | Eight-byte range, reordered | Six bytes of source data |
+| --- | ---: | ---: |
+| Empty | 74,616 B | 756,920 B |
+| Billboard | 300,504 B | 2,400,168 B |
+| UI framework | 982,648 B | 4,916,560 B |
 
-In the empty build 466 of the 489 writes occurred before the receiving
-node had a program. Keep the table in the compilation or arena that owns
-the nodes. A program-keyed lookup would lose these links as nodes acquire
-parents. Origins affect [default arguments](../ir/ets/parameterExpression.cpp),
-readonly writes and generated accessors as well as diagnostics.
+These are layout projections. They exclude the source map, line indexes,
+exceptional ranges and detached nodes. Time and RSS remain unmeasured.
+[CompileJob](../compiler/core/compileJob.cpp) reads the line on each
+instruction with an origin. Measure that path before adopting the layout.
+The existing line index is lazy and also builds column data. Eagerly
+indexing every imported file could consume much of the saving.
 
-One experiment worth running is a compact index in the 21 unused high bits
-of the node flags, with zero for no origin, an overflow path and a
-compilation-owned array of four-byte links. The array payload alone would
-cost 1,956, 14,016 and 174,468 bytes. Copies must clear the index whenever
-they currently clear the link. Verify binding writes, lifetime, name-view
-callers and long-name handling before changing the layout. These figures
-predict storage, with no measured throughput or RSS for the proposed layout.
+### Would a side table for origins help?
+
+Origins preserve [default arguments](../ir/ets/parameterExpression.cpp),
+readonly write checks, generated accessors and the syntax printed in
+declarations. In the empty build, 466 of 489 writes targeted detached
+nodes. The original source field already reached a module root in all
+466 cases. Counting only the receiving node gave an incomplete picture.
+Probes in Billboard and the UI framework also observed writes where
+neither endpoint reached a module. A module-owned table would need the
+owner supplied during construction and a lookup rule for moved syntax.
+
+Removing the origin link alone gives the same gross savings as the
+reordered eight-byte range above. A counting allocator measured final
+node and bucket requests for libstdc++ hash tables populated with the
+reachable links. Per-source figures exclude the map headers, the outer
+index and allocator overhead.
+
+| Input | Links | One table | Tables grouped by physical source |
+| --- | ---: | ---: | ---: |
+| Empty | 489 | 16,064 B | 16,272 B |
+| Billboard | 3,504 | 124,792 B | 135,824 B |
+| UI framework | 43,617 | 1,728,640 B | 1,564,016 B |
+
+Both tables cost more on the framework than removing the link saves.
+Try the compact span first. It leaves origin lookup and copy semantics
+unchanged.
+
+### Further reductions to test separately
+
+* A four-byte spelling symbol could bring `Identifier` from 56 to 48
+  bytes after shrinking the header. Measure lookup by symbol through the
+  binder. The previous AST-only prototype slowed Billboard. Keep method
+  keys and function identifiers distinct until their binding roles are
+  explicit. Two pairs in the empty build had different non-null bindings
+  despite identical source ranges and spellings.
+* 2,860 empty-file and 4,483 Billboard references have arguments without
+  qualifiers. Storing the argument link directly in the existing optional
+  slot would avoid a 24-byte allocation each. The representation must
+  distinguish a qualifier list from arguments and preserve child ownership.
+* Parameter annotations or default expressions occur on 0 of 10,474
+  parameters in the empty build, 197 of 25,393 in Billboard and 170 of
+  33,390 in the UI framework. Keep the name and declared type inline.
+  One optional link for annotations and the default expression, with
+  two bits for the existing parameter kind, gives a 48-byte layout.
+  Count extra allocations and check clone and lowering paths before
+  adopting it.
 
 ### Scope tables and caches
 
