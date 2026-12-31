@@ -16,7 +16,6 @@
 #include "ir/astNode.h"
 #include "checkScopeDeclaration.h"
 #include "ir/expressions/identifier.h"
-#include "ir/base/classDefinition.h"
 #include "varbinder/scope.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
@@ -67,14 +66,8 @@ CheckResult CheckScopeDeclaration::CheckScope(varbinder::Scope const *const scop
         }
     }
 
-    // NOTE(kkonkuznetsov): cannot check with IsLoopScope
-    // Loop Scope has type Local, using flag instead
-    if (node->Scope()->HasFlag(varbinder::ScopeFlags::LOOP_SCOPE)) {
-        // NOTE(kkonkuznetsov): cannot use AsLoopScope here due to assert failure with IsLoopScope
-        auto *const loopScope = reinterpret_cast<varbinder::LoopScope *>(node->Scope());
-        if (loopScope->DeclScope() == scope) {
-            return {CheckDecision::CORRECT, CheckAction::CONTINUE};
-        }
+    if (node->Scope()->IsLoopScope() && node->Scope()->AsLoopScope()->DeclScope() == scope) {
+        return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
     if (node->Scope()->IsCatchScope()) {

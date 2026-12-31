@@ -40,6 +40,26 @@ def execute(entry, *libraries, expected="ready\n25 13"):
     assert output.strip() == expected, output
 
 
+# Enum layout sees the same imported names as a later type annotation.
+# Selective imports introduce only the local name. A qualified import also
+# introduces the first component when the ancestor module does not exist.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "items.ets", root / "app.ets"
+    source.write_text("module int.items\nexport class Key {}")
+    cfg = root / "arktsconfig.json"
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, source.name]}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}", entry, f"--output={root}/app.abc"]
+    for request in ["int.items", '"./items"']:
+        entry.write_text(f"module app\nimport {{ Key }} from {request}\nenum E: int {{ A = 0 }}")
+        run(*args)
+        for binding in [f"import module {request}", f"import {{ Key as int }} from {request}"]:
+            entry.write_text(f"module app\n{binding}\nenum E: int {{ A = 0 }}")
+            run(*args, error="ESE769229")
+    entry.write_text("module int.app\nenum E: int { A = 0 }")
+    run(*args, error="ESE769229")
+
+
 # Ambient indexers describe the same methods as the implementation. Resolve
 # the key in the declaration's scope, even when it shadows a standard name.
 with tempfile.TemporaryDirectory(dir=work) as directory:

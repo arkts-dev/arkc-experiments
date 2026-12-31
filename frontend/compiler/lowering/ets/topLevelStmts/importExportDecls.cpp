@@ -37,6 +37,7 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
+#include "parser/parser.h"
 
 #include <algorithm>
 

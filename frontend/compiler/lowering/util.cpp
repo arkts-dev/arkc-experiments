@@ -92,8 +92,7 @@ ir::MethodDefinition *CreateBoundMethod(public_lib::Context *ctx, util::StringVi
     if (!function->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         auto *binder = ctx->GetChecker()->Binder();
         auto *owner = binder->GetScope()->AsClassScope()->Node()->AsClassDefinition();
-        binder->AddFunctionThisParam(function);
-        scope->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable->SetTsType(owner->TsType());
+        binder->AddFunctionThisParam(function)->SetTsType(owner->TsType());
     }
 
     auto kind = function->IsConstructor() ? ir::MethodDefinitionKind::CONSTRUCTOR : ir::MethodDefinitionKind::METHOD;

@@ -20,7 +20,9 @@
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
+#include "ir/base/classDefinition.h"
 #include "ir/ets/newClassInstanceExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 

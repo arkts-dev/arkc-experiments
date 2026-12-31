@@ -62,7 +62,7 @@ LocalRegScope::LocalRegScope(CodeGen *cg, varbinder::Scope *scope) : RegScope(cg
 
     for (const auto &[_, var] : scope->CodegenOrderedBindings()) {
         (void)_;
-        if (!var->LexicalBound() && var->IsLocalVariable()) {
+        if (var->IsLocalVariable()) {
             cg_->AllocateLocal(var->AsLocalVariable());
         }
     }
@@ -98,19 +98,19 @@ FunctionRegScope::FunctionRegScope(CodeGen *cg) : RegScope(cg)
 
     VReg paramReg = VReg(VReg::PARAM_START);
     for (auto *param : funcScope->ParamScope()->Params()) {
-        ES2PANDA_ASSERT(!param->LexicalBound());
+        ES2PANDA_ASSERT(param != nullptr && param->Declaration()->IsParameterDecl());
         cg_->SetVRegType(paramReg, param->TsType());
         cg_->localRegs_.insert_or_assign(param, paramReg);
         paramReg++;
     }
 
-    for (const auto it : funcScope->CodegenOrderedBindings()) {
-        auto *const var = std::get<1>(it);
+    for (const auto &[_, var] : funcScope->CodegenOrderedBindings()) {
+        (void)_;
         if (var->Declaration()->IsParameterDecl() || var->Declaration()->IsTypeAliasDecl()) {
             continue;
         }
 
-        if (!var->LexicalBound() && var->IsLocalVariable()) {
+        if (var->IsLocalVariable()) {
             cg_->AllocateLocal(var->AsLocalVariable());
         }
     }

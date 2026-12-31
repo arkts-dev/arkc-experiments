@@ -22,8 +22,6 @@
 #include "util/ustring.h"
 
 #include <optional>
-#include <string_view>
-#include <unordered_set>
 #include <variant>
 #include <vector>
 
@@ -34,15 +32,6 @@ class DiagnosticKind;
 namespace ark::es2panda::ir {
 class AstNode;
 class Expression;
-class TypeNode;
-}
-
-namespace ark::es2panda::parser {
-class Program;
-}
-
-namespace ark::es2panda::varbinder {
-class Scope;
 }
 
 namespace ark::es2panda::checker::constant {
@@ -58,17 +47,6 @@ using Value = std::variant<Null, Undefined, bool, char16_t, lexer::Number, util:
 struct Evaluation {
     std::optional<Value> value {};
     const diagnostic::DiagnosticKind *error {};
-};
-
-// Enum layout is needed before imports are bound. Record the names that
-// imports introduce without resolving any providers or copying their scopes.
-class EnumBindings {
-public:
-    explicit EnumBindings(const parser::Program *program);
-    lexer::TokenType Builtin(const ir::TypeNode *type, const varbinder::Scope *scope) const;
-
-private:
-    std::unordered_set<std::string_view> imports_;
 };
 
 // Collected in source order while preparing syntax. Dropped after checking this program.

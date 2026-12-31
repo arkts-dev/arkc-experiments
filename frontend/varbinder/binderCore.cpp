@@ -19,7 +19,6 @@
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
-#include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
 #include "ir/expressions/blockExpression.h"
@@ -74,7 +73,7 @@ Variable *Binder::AddParamDecl(ir::Expression *param, bool throwRedeclaration)
 void Binder::ThrowRedeclaration(const lexer::SourcePosition &pos, const util::StringView &name, DeclType declType) const
 {
     bool const type = declType == DeclType::CLASS || declType == DeclType::INTERFACE ||
-                      declType == DeclType::ENUM || declType == DeclType::ENUM_LITERAL;
+                      declType == DeclType::ENUM_LITERAL;
     ThrowError(pos, type ? diagnostic::IDENTIFIER_REDECLARED : diagnostic::DUPLICATE_BINDING, {name});
 }
 
@@ -96,70 +95,6 @@ void Binder::ThrowTDZ(const lexer::SourcePosition &pos, const util::StringView &
 void Binder::ThrowInvalidCapture(const lexer::SourcePosition &pos, const util::StringView &name) const
 {
     ThrowError(pos, diagnostic::INVALID_CAPTURE, {name});
-}
-
-void Binder::LookupReference(const util::StringView &name)
-{
-    auto res = scope_->Find(name);
-    if (res.level == 0) {
-        return;
-    }
-
-    ES2PANDA_ASSERT(res.variable);
-    res.variable->SetLexical(res.scope);
-}
-
-bool Binder::InstantiateArgumentsImpl(Scope **scope, Scope *iter, const ir::AstNode *node)
-{
-    if (node->AsScriptFunction()->IsArrow()) {
-        return false;
-    }
-
-    auto [argumentsVariable, exists] =
-        (*scope)->AddDecl<ConstDecl, LocalVariable>(Allocator(), FUNCTION_ARGUMENTS, VariableFlags::INITIALIZED);
-    if (exists) {
-        ThrowRedeclaration(node->Start(), FUNCTION_ARGUMENTS, argumentsVariable->Declaration()->Type());
-    } else if (iter->IsFunctionParamScope()) {
-        *scope = iter->AsFunctionParamScope()->GetFunctionScope();
-        (*scope)->InsertBinding(argumentsVariable->Name(), argumentsVariable);
-    }
-
-    (*scope)->AddFlag(ScopeFlags::USE_ARGS);
-    return true;
-}
-
-void Binder::InstantiateArguments()
-{
-    auto *iter = scope_;
-    while (true) {
-        Scope *scope = iter->IsFunctionParamScope() ? iter : iter->EnclosingVariableScope();
-        ES2PANDA_ASSERT(scope != nullptr);
-        const auto *node = scope->Node();
-
-        if (scope->IsLoopScope()) {
-            iter = scope->Parent();
-            continue;
-        }
-
-        if (!node->IsScriptFunction()) {
-            break;
-        }
-
-        if (InstantiateArgumentsImpl(&scope, iter, node)) {
-            break;
-        }
-
-        iter = scope->Parent();
-    }
-}
-
-util::StringView Binder::BuildFunctionName(util::StringView name, uint32_t idx)
-{
-    std::stringstream ss;
-    ss << "func_" << name << "_" << std::to_string(idx);
-    util::UString internalName(ss.str(), Allocator());
-
-    return internalName.View();
 }
 
 void Binder::BuildVarDeclarator(ir::VariableDeclarator *varDecl)
@@ -187,23 +122,6 @@ void Binder::BuildVarDeclarator(ir::VariableDeclarator *varDecl)
     });
 }
 
-void Binder::InitializeClassBinding(ir::ClassDefinition *classDef)
-{
-    auto res = scope_->Find(classDef->Ident()->Name());
-
-    ES2PANDA_ASSERT(res.variable && res.variable->Declaration()->IsLetDecl());
-    res.variable->AddFlag(VariableFlags::INITIALIZED);
-}
-
-void Binder::InitializeClassIdent(ir::ClassDefinition *classDef)
-{
-    auto res = scope_->Find(classDef->Ident()->Name());
-
-    ES2PANDA_ASSERT(res.variable &&
-                    (res.variable->Declaration()->IsConstDecl() || res.variable->Declaration()->IsReadonlyDecl()));
-    res.variable->AddFlag(VariableFlags::INITIALIZED);
-}
-
 void Binder::BuildForUpdateLoop(ir::ForUpdateStatement *forUpdateStmt)
 {
     auto *loopScope = forUpdateStmt->Scope();
@@ -225,8 +143,6 @@ void Binder::BuildForUpdateLoop(ir::ForUpdateStatement *forUpdateStmt)
     }
 
     ResolveReference(forUpdateStmt->Body());
-
-    loopCtx.GetScope()->ConvertToVariableScope(Allocator());
 }
 
 void Binder::BuildForInOfLoop(varbinder::LoopScope *loopScope, ir::AstNode *left, ir::Expression *right,
@@ -240,7 +156,6 @@ void Binder::BuildForInOfLoop(varbinder::LoopScope *loopScope, ir::AstNode *left
     auto loopCtx = LexicalScope<LoopScope>::Enter(this, loopScope);
 
     ResolveReference(body);
-    loopCtx.GetScope()->ConvertToVariableScope(Allocator());
 }
 
 void Binder::BuildCatchClause(ir::CatchClause *catchClauseStmt)
@@ -331,10 +246,6 @@ void Binder::ResolveReference(ir::AstNode *childNode)
         case ir::AstNodeType::IDENTIFIER:
             LookupIdentReference(childNode->AsIdentifier());
             return ResolveReferences(childNode);
-        case ir::AstNodeType::SUPER_EXPRESSION:
-            ES2PANDA_ASSERT(scope_->EnclosingVariableScope() != nullptr);
-            scope_->EnclosingVariableScope()->AddFlag(ScopeFlags::USE_SUPER);
-            return ResolveReferences(childNode);
         case ir::AstNodeType::SCRIPT_FUNCTION: {
             return VisitScriptFunctionWithPotentialTypeParams(childNode->AsScriptFunction());
         }
@@ -391,72 +302,4 @@ void Binder::ResolveReferences(const ir::AstNode *parent)
     parent->Iterate([this](auto *childNode) { ResolveReference(childNode); });
 }
 
-LocalVariable *Binder::AddMandatoryParam(const std::string_view &name)
-{
-    ES2PANDA_ASSERT(scope_->IsFunctionParamScope());
-
-    auto *decl = Allocator()->New<ParameterDecl>(name);
-    auto *param = Allocator()->New<LocalVariable>(decl, VariableFlags::VAR);
-
-    auto &funcParams = scope_->AsFunctionParamScope()->Params();
-
-    funcParams.insert(funcParams.begin(), param);
-    param->SetScope(scope_);
-    scope_->InsertBinding(decl->Name(), param);
-
-    return param;
-}
-
-void Binder::LookUpMandatoryReferences(const FunctionScope *funcScope, bool needLexicalFuncObj)
-{
-    LookupReference(MANDATORY_PARAM_NEW_TARGET);
-    LookupReference(MANDATORY_PARAM_THIS);
-
-    if (funcScope->HasFlag(ScopeFlags::USE_ARGS)) {
-        LookupReference(FUNCTION_ARGUMENTS);
-    }
-
-    if (needLexicalFuncObj) {
-        LookupReference(MANDATORY_PARAM_FUNC);
-    }
-}
-
-void Binder::AddMandatoryParams()
-{
-    ES2PANDA_ASSERT(scope_ == topScope_);
-    ES2PANDA_ASSERT(!functionScopes_.empty());
-    auto iter = functionScopes_.begin();
-    [[maybe_unused]] auto *funcScope = *iter++;
-
-    ES2PANDA_ASSERT(funcScope->IsGlobalScope());
-
-    AddMandatoryParams(FUNCTION_MANDATORY_PARAMS);
-
-    for (; iter != functionScopes_.end(); iter++) {
-        funcScope = *iter;
-        const auto *scriptFunc = funcScope->Node()->AsScriptFunction();
-
-        auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);
-
-        if (!scriptFunc->IsArrow()) {
-            AddMandatoryParams(FUNCTION_MANDATORY_PARAMS);
-            continue;
-        }
-
-        const ir::ScriptFunction *ctor = util::Helpers::GetContainingConstructor(scriptFunc);
-        bool lexicalFunctionObject {};
-
-        if (ctor != nullptr && util::Helpers::GetClassDefinition(ctor)->Super() != nullptr &&
-            funcScope->HasFlag(ScopeFlags::USE_SUPER)) {
-            ES2PANDA_ASSERT(ctor->Scope()->HasFlag(ScopeFlags::INNER_ARROW));
-            ctor->Scope()->AddFlag(ScopeFlags::SET_LEXICAL_FUNCTION);
-            lexicalFunctionObject = true;
-            AddMandatoryParams(CTOR_ARROW_MANDATORY_PARAMS);
-        } else {
-            AddMandatoryParams(ARROW_MANDATORY_PARAMS);
-        }
-
-        LookUpMandatoryReferences(funcScope, lexicalFunctionObject);
-    }
-}
 }  // namespace ark::es2panda::varbinder

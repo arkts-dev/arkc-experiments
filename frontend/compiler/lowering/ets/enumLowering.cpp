@@ -523,7 +523,7 @@ ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)
     }
     auto *checker = context_->GetChecker();
     if (!bindings_) {
-        bindings_.emplace(program_);
+        bindings_.emplace(varbinder_, program_);
     }
     // The base is outside the enum member scope. Casts inside initializers
     // also see the enum members.

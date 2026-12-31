@@ -515,8 +515,6 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
 
     auto *objType = info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()->AsObjectType()
                                                  : info->calleeInterface->TsType()->AsObjectType();
-    auto *funcScope = func->Scope();
-    auto *paramScope = funcScope->ParamScope();
     auto isStatic = ((info->receiverType != nullptr || info->calleeInterface != nullptr) ? ir::ModifierFlags::NONE
                                                                                          : ir::ModifierFlags::STATIC);
     auto modifierFlags = ir::ModifierFlags::PUBLIC | isStatic | cmInfo->auxModifierFlags;
@@ -547,8 +545,7 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     ES2PANDA_ASSERT(method->Id());
     method->Id()->SetVariable(var);
     if (info->receiverType != nullptr) {
-        auto paramScopeCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(varBinder, paramScope);
-        varBinder->AddMandatoryParam(varbinder::Binder::MANDATORY_PARAM_THIS);
+        varBinder->AddFunctionThisParam(func);
         checker::ObjectMemberQuery(ctx->GetChecker())
             .Insert(objType, checker::PropertyType::INSTANCE_METHOD, var->AsLocalVariable());
     } else if (body == nullptr) {
@@ -1097,8 +1094,7 @@ static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::Expr
     auto *scope = enclosing->Scope();
     for (auto *capture : captures) {
         auto *declaration = capture->Declaration();
-        if (scope == nullptr || !capture->IsLocalVariable() || capture->TsType() == nullptr || declaration == nullptr ||
-            capture->LexicalBound()) {
+        if (scope == nullptr || !capture->IsLocalVariable() || capture->TsType() == nullptr || declaration == nullptr) {
             return false;
         }
         if (hasCell(capture)) {

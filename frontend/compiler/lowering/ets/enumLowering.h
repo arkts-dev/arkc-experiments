@@ -16,10 +16,12 @@
 #ifndef ES2PANDA_COMPILER_ENUM_PRE_CHECK_LOWERING_H
 #define ES2PANDA_COMPILER_ENUM_PRE_CHECK_LOWERING_H
 
-#include "checker/constantValue.h"
 #include "checker/types/ets/enumType.h"
 #include "compiler/lowering/phase.h"
 #include "generated/tokenType.h"
+#include "varbinder/earlyTypeLookup.h"
+
+#include <optional>
 
 namespace ark::es2panda::compiler {
 
@@ -117,7 +119,7 @@ private:
 private:
     public_lib::Context *context_ {nullptr};
     parser::Program *program_ {nullptr};
-    std::optional<checker::constant::EnumBindings> bindings_;
+    std::optional<varbinder::EarlyTypeLookup> bindings_;
     varbinder::Binder *varbinder_ {nullptr};
 };
 

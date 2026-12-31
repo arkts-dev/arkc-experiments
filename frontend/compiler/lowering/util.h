@@ -23,11 +23,15 @@
 #include <string_view>
 
 namespace ark::es2panda::checker {
+class Checker;
+class ObjectType;
 class Signature;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
 class AnnotationUsage;
+class CallExpression;
+class TypeNode;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::compiler {

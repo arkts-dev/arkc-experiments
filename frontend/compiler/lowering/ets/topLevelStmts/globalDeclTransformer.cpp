@@ -32,6 +32,7 @@
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
+#include "parser/parser.h"
 #include "util/helpers.h"
 
 namespace ark::es2panda::compiler {

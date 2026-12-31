@@ -41,6 +41,7 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/es2pandaMacros.h"

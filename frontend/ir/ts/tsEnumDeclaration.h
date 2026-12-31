@@ -21,10 +21,6 @@
 #include "ir/statements/annotationUsage.h"
 #include "varbinder/scope.h"
 
-namespace ark::es2panda::varbinder {
-class EnumVariable;
-}  // namespace ark::es2panda::varbinder
-
 namespace ark::es2panda::ir {
 class Identifier;
 class TSEnumMember;

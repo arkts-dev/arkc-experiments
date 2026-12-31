@@ -51,7 +51,7 @@ class AnnotationAllowed;
 namespace ark::es2panda::varbinder {
 class Binder;
 class Decl;
-class EnumVariable;
+class EarlyTypeLookup;
 class FunctionDecl;
 class LocalVariable;
 class Scope;
@@ -482,7 +482,7 @@ public:
     std::optional<constant::Value> AnnotationValue(const ir::Expression *expr) const;
     std::optional<lexer::Number> ConstantNumber(const ir::Expression *expr) const;
     bool CanNarrowConstant(const ir::Expression *expr, const Type *target) const;
-    bool PrepareEnumValue(const ir::Expression *expr, lexer::TokenType base, const constant::EnumBindings &bindings);
+    bool PrepareEnumValue(const ir::Expression *expr, lexer::TokenType base, const varbinder::EarlyTypeLookup &bindings);
     void CheckConstant(ir::Expression *expr);
     void ForgetConstant(const ir::Expression *expr);
     constant::Checks &ConstantChecks(parser::Program *program)

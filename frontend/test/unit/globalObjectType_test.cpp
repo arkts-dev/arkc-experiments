@@ -74,7 +74,7 @@
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "parser/parser.h"
 #include "public/public.h"
 #include "test/utils/checker_test.h"
 #include "test/utils/metadata_test.h"

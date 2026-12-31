@@ -116,35 +116,12 @@ private:
 
 class EnumLiteralDecl final : public Decl {
 public:
-    explicit EnumLiteralDecl(util::StringView name, bool isConst) : Decl(name), isConst_(isConst) {}
-    explicit EnumLiteralDecl(util::StringView name, ir::AstNode *declNode, bool isConst)
-        : Decl(name, declNode), isConst_(isConst)
-    {
-    }
+    EnumLiteralDecl(util::StringView name, ir::AstNode *node) : Decl(name, node) {}
 
     DeclType Type() const override
     {
         return DeclType::ENUM_LITERAL;
     }
-
-    bool IsConst() const
-    {
-        return isConst_;
-    }
-
-    void BindScope(LocalScope *scope)
-    {
-        scope_ = scope;
-    }
-
-    LocalScope *Scope()
-    {
-        return scope_;
-    }
-
-private:
-    LocalScope *scope_ {};
-    bool isConst_ {};
 };
 
 class InterfaceDecl final : public Decl {
@@ -185,16 +162,6 @@ public:
     DeclType Type() const override
     {
         return DeclType::TYPE_PARAMETER;
-    }
-};
-
-class EnumDecl final : public Decl {
-public:
-    explicit EnumDecl(util::StringView name) : Decl(name) {}
-
-    DeclType Type() const override
-    {
-        return DeclType::ENUM;
     }
 };
 

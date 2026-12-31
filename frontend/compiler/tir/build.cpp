@@ -17,7 +17,6 @@
 #include "checker/checker.h"
 #include "checker/constantValue.h"
 #include "checker/controlFlow.h"
-#include "checker/declarations.h"
 #include "checker/iteration.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
@@ -2379,7 +2378,7 @@ static varbinder::LocalVariable const *LocalSlot(ir::ScriptFunction const *funct
         return nullptr;
     }
     auto *variable = expr->Variable();
-    if (variable == nullptr || !variable->IsLocalVariable() || variable->LexicalBound()) {
+    if (variable == nullptr || !variable->IsLocalVariable()) {
         return nullptr;
     }
     auto *scope = function->Scope();
@@ -3920,11 +3919,8 @@ bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Express
 bool BodyBuilder::For(tir::Block &block, ir::ForUpdateStatement *statement) const
 {
     auto *decls = statement->Scope()->DeclScope();
-    if (decls->NeedLexEnv()) {
-        return false;
-    }
     auto *allocator = ctx->Allocator();
-    auto *region = allocator->New<tir::Block>(NewBlock(decls->InitScope()));
+    auto *region = allocator->New<tir::Block>(NewBlock(decls));
     auto *init = statement->Init();
     if (init != nullptr && init->IsVariableDeclaration()) {
         if (!Statement(*region, init->AsVariableDeclaration())) {
@@ -3955,7 +3951,7 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     auto *bound = checker->GetMemberLookupType(source->TsType());
     auto *protocol = statement->Iterator();
     auto *decls = statement->Scope()->DeclScope();
-    if (decls->NeedLexEnv() || (!bound->IsArrayType() && !bound->IsUnionType() && protocol == nullptr)) {
+    if (!bound->IsArrayType() && !bound->IsUnionType() && protocol == nullptr) {
         return false;
     }
     auto *input = Operand(source, bound);
@@ -3971,7 +3967,7 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
         return false;
     }
     auto *variable = lhs->Variable();
-    if (variable == nullptr || !variable->IsLocalVariable() || (declares && variable->LexicalBound())) {
+    if (variable == nullptr || !variable->IsLocalVariable()) {
         return false;
     }
 
@@ -4071,8 +4067,8 @@ bool BodyBuilder::Try(tir::Block &block, ir::TryStatement *statement) const
     }
     for (auto *clause : statement->CatchClauses()) {
         auto *binding = clause->Param()->Variable();
-        if (binding == nullptr || !binding->IsLocalVariable() || binding->LexicalBound() ||
-            clause->Scope() == nullptr || binding->GetScope() != clause->Scope()->ParamScope()) {
+        if (binding == nullptr || !binding->IsLocalVariable() || clause->Scope() == nullptr ||
+            binding->GetScope() != clause->Scope()->ParamScope()) {
             return false;
         }
         auto *source = binding->AsLocalVariable();
@@ -4399,7 +4395,7 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
             continue;
         }
         auto *slot = decl->Id()->Variable();
-        if (!decl->Id()->IsIdentifier() || slot == nullptr || !slot->IsLocalVariable() || slot->LexicalBound() ||
+        if (!decl->Id()->IsIdentifier() || slot == nullptr || !slot->IsLocalVariable() ||
             (adaptation == nullptr && slot->GetScope() != declarationScope)) {
             return false;
         }

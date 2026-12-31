@@ -20,16 +20,11 @@
 #include "compiler/base/literals.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/emitter.h"
-#include "compiler/core/regSpiller.h"
 #include "compiler/core/runtimeTypeEncoding.h"
-#include "es2panda.h"
 #include "generated/isa.h"
-#include "generated/signatures.h"
 #include "ir/irnode.h"
-#include "parser/program/program.h"
 #include "public/public.h"
 #include "util/es2pandaMacros.h"
-#include "util/helpers.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
@@ -218,8 +213,7 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
         (void)_;
         const auto *decl = variable->Declaration();
         // Type declarations have no runtime local-variable debug information.
-        if (!variable->IsLocalVariable() || variable->LexicalBound() || decl->IsTypeAliasDecl() ||
-            decl->IsClassDecl() || decl->IsInterfaceDecl()) {
+        if (!variable->IsLocalVariable() || decl->IsTypeAliasDecl() || decl->IsClassDecl() || decl->IsInterfaceDecl()) {
             continue;
         }
         if (decl->IsParameterDecl() && !scope->IsCatchParamScope()) {

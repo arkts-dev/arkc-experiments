@@ -29,12 +29,11 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/unaryExpression.h"
-#include "ir/module/importDeclaration.h"
-#include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsAsExpression.h"
 #include "libarkbase/utils/small_vector.h"
 #include "parser/program/program.h"
+#include "varbinder/earlyTypeLookup.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
@@ -290,47 +289,6 @@ static lexer::TokenType TypeSpelling(const ir::TypeNode *type)
     return lexer::ClassifyIdentifier(type->AsTypeReference()->TargetName()->Name().Utf8()).keyword;
 }
 
-constant::EnumBindings::EnumBindings(const parser::Program *program)
-{
-    auto addRoot = [this](const parser::Program *target) {
-        if (target != nullptr && target->HasModuleDeclaration()) {
-            auto path = target->ModuleName();
-            imports_.insert(path.substr(0, path.find('.')));
-        }
-    };
-    addRoot(program);
-    for (auto *stmt : program->Ast()->Statements()) {
-        if (!stmt->IsImportDeclaration()) {
-            continue;
-        }
-        auto *import = stmt->AsImportDeclaration();
-        if (import->IsModuleImport()) {
-            addRoot(import->Target());
-            continue;
-        }
-        for (auto *spec : import->Specifiers()) {
-            if (auto *local = ir::ImportBinding(spec)) {
-                imports_.insert(local->Name().Utf8());
-            }
-        }
-    }
-}
-
-lexer::TokenType constant::EnumBindings::Builtin(const ir::TypeNode *type, const varbinder::Scope *scope) const
-{
-    using TT = lexer::TokenType;
-    auto kind = TypeSpelling(type);
-    if (kind == TT::LITERAL_IDENT || scope == nullptr) {
-        return TT::LITERAL_IDENT;
-    }
-    auto *id = type->AsTypeReference()->TargetName();
-    if (id->LookupOrigin() == ir::Identifier::Lookup::PRELUDE) {
-        return kind;
-    }
-    return scope->FindLexical(id).variable == nullptr && imports_.count(id->Name().Utf8()) == 0 ? kind
-                                                                                               : TT::LITERAL_IDENT;
-}
-
 static lexer::TokenType DependencyBuiltin(const ir::TypeNode *type)
 {
     if (type == nullptr || !type->IsTypeReference() || type->AsTypeReference()->IsQualified() ||
@@ -432,7 +390,7 @@ static constant::Evaluation EvaluateSyntax(Checker *checker, const ir::Expressio
 
 // Enum signatures precede binding. A name read needs a real binding and stays in the constructor.
 static std::optional<constant::Value> ClosedValue(Checker *checker, const ir::Expression *expr, bool &invalid,
-                                                   const constant::EnumBindings &bindings)
+                                                   const varbinder::EarlyTypeLookup &bindings)
 {
     if (!IsOperation(expr) && !expr->IsTSAsExpression()) {
         return constant::FromLiteral(expr);
@@ -466,7 +424,7 @@ static std::optional<constant::Value> ClosedValue(Checker *checker, const ir::Ex
 }
 
 bool Checker::PrepareEnumValue(const ir::Expression *expr, lexer::TokenType base,
-                               const constant::EnumBindings &bindings)
+                               const varbinder::EarlyTypeLookup &bindings)
 {
     bool invalid = false;
     auto value = ClosedValue(this, expr, invalid, bindings);

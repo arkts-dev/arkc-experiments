@@ -15,19 +15,18 @@
 
 #include "variable.h"
 
-#include "checker/types/type.h"
-#include "varbinder/scope.h"
+#include "varbinder/declaration.h"
 
 namespace ark::es2panda::varbinder {
 
-LocalVariable::LocalVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags)
+LocalVariable::LocalVariable(Decl *decl, VariableFlags flags) : Variable(Kind::LOCAL, decl, flags)
 {
     if (decl->IsConstDecl() || decl->IsReadonlyDecl()) {
-        flags_ |= VariableFlags::READONLY;
+        AddFlag(VariableFlags::READONLY);
     }
 }
 
-LocalVariable::LocalVariable(VariableFlags flags) : Variable(flags) {}
+LocalVariable::LocalVariable(VariableFlags flags) : Variable(Kind::LOCAL, nullptr, flags) {}
 
 const util::StringView &Variable::Name() const
 {
@@ -37,22 +36,9 @@ const util::StringView &Variable::Name() const
 }
 
 LocalVariable::LocalVariable(LocalVariable *member)
-    : Variable(member->Declaration(), member->Flags()), original_(member->Original())
+    : Variable(Kind::LOCAL, member->Declaration(), member->Flags()), original_(member->Original())
 {
     SetScope(original_->GetScope());
 }
 
-void LocalVariable::SetLexical(Scope *scope)
-{
-    if (LexicalBound()) {
-        return;
-    }
-
-    VariableScope *varScope = scope->EnclosingVariableScope();
-    ES2PANDA_ASSERT(varScope != nullptr);
-    BindLexEnvSlot(varScope->NextSlot());
-}
-
-void GlobalVariable::SetLexical([[maybe_unused]] Scope *scope) {}
-void EnumVariable::SetLexical([[maybe_unused]] Scope *scope) {}
 }  // namespace ark::es2panda::varbinder

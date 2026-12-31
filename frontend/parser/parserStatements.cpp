@@ -297,7 +297,7 @@ ir::Statement *Parser::ParseDebuggerStatement()
     return AllocBrokenStatement(Lexer()->GetToken().Loc());
 }
 
-ir::Statement *Parser::ParseFunctionStatement(const StatementParsingFlags flags)
+ir::Statement *Parser::ParseFunctionStatement([[maybe_unused]] const StatementParsingFlags flags)
 {
     ES2PANDA_ASSERT((flags & StatementParsingFlags::GLOBAL) == 0);
     LogError(diagnostic::NESTED_FUNCTION_DECLARATION);

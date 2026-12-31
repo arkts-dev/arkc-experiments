@@ -16,74 +16,62 @@
 #ifndef ES2PANDA_VARBINDER_VARBINDER_H
 #define ES2PANDA_VARBINDER_VARBINDER_H
 
-#include "ir/ets/reExportDeclaration.h"
-#include "ir/expressions/identifier.h"
-#include "ir/module/importSpecifier.h"
-#include "ir/statements/annotationDeclaration.h"
 #include "lexer/token/sourceLocation.h"
-#include "parser/parser.h"
-#include "scope.h"
+#include "varbinder/scope.h"
 
 #include <map>
+#include <string_view>
+#include <tuple>
+#include <type_traits>
+#include <utility>
 
 namespace ark::es2panda::parser {
 class Program;
 }  // namespace ark::es2panda::parser
-
-namespace ark::es2panda::ir {
-class AstNode;
-class BlockStatement;
-class CatchClause;
-class ClassDefinition;
-class Expression;
-class ForUpdateStatement;
-class Identifier;
-class ScriptFunction;
-class Statement;
-class VariableDeclarator;
-class TSFunctionType;
-class ThisExpression;
-class MemberExpression;
-class ClassStaticBlock;
-class TSTypeAliasDeclaration;
-class ClassProperty;
-}  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::ir {
-class ImportDeclaration;
-class ObjectExpression;
-class TypeReference;
-class MethodDefinition;
+class AnnotationDeclaration;
 class AnnotationUsage;
-class StringLiteral;
-class ReExportDeclaration;
-class TSEnumDeclaration;
-class ClassElement;
+class AstNode;
+class CatchClause;
+class ClassDefinition;
+class ClassProperty;
+class Expression;
+class ForUpdateStatement;
+class Identifier;
+class ImportDeclaration;
+class ImportDefaultSpecifier;
 class ImportSpecifier;
+class MemberExpression;
+class MethodDefinition;
 class NewClassInstanceExpression;
-
+class ObjectExpression;
+class ScriptFunction;
+class Statement;
+class TSEnumDeclaration;
+class TSInterfaceDeclaration;
+class TSTypeAliasDeclaration;
+class TypeReference;
+class VariableDeclarator;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {
-class Binder;
-
 class Binder final {
 public:
     NO_COPY_SEMANTIC(Binder);
     NO_MOVE_SEMANTIC(Binder);
     ~Binder() = default;
 
+    explicit Binder(public_lib::Context *context);
+
     void InitTopScope();
 
     template <typename T, typename... Args>
     T *AddDecl(const lexer::SourcePosition &pos, Args &&...args);
-
-    template <typename T, typename... Args>
-    T *AddTsDecl(const lexer::SourcePosition &pos, Args &&...args);
 
     template <typename T, typename... Args>
     std::tuple<T *, varbinder::Variable *> NewVarDecl(const lexer::SourcePosition &pos, Args &&...args);
@@ -117,7 +105,7 @@ public:
         return scope_;
     }
 
-    void ResetAllScopes(GlobalScope *topScope, VariableScope *varScope, Scope *scope) noexcept
+    void ResetAllScopes(GlobalScope *topScope, FunctionScope *varScope, Scope *scope) noexcept
     {
         topScope_ = topScope;
         varScope_ = varScope;
@@ -137,7 +125,7 @@ public:
         return topScope_;
     }
 
-    [[nodiscard]] VariableScope *VarScope() const noexcept
+    [[nodiscard]] FunctionScope *VarScope() const noexcept
     {
         return varScope_;
     }
@@ -165,125 +153,29 @@ public:
         return allocator_;
     }
 
-    // NOTE(mshimenkov): Used during code gen phase and stores function scopes that serves as the primary scope context
-    // to be compiled during code gen. The scope determines whether the current compilation target is:
-    // 1. A regular function → compiled with function semantics (parameters, return handling)
-    // 2. A global block → compiled as module-level code (static properties, top-level statements)
     [[nodiscard]] ArenaVector<FunctionScope *> &FunctionScopes() noexcept
     {
         return functionScopes_;
     }
 
-    LocalVariable *AddMandatoryParam(const std::string_view &name);
+    static constexpr std::string_view MANDATORY_PARAM_THIS = "=t";
 
-    inline static constexpr std::string_view const FUNCTION_ARGUMENTS = "arguments";
-    inline static constexpr std::string_view const MANDATORY_PARAM_FUNC = "=f";
-    inline static constexpr std::string_view const MANDATORY_PARAM_NEW_TARGET = "=nt";
-    inline static constexpr std::string_view const MANDATORY_PARAM_THIS = "=t";
-
-    inline static constexpr std::uint32_t const MANDATORY_PARAM_FUNC_REG = 0U;
-    inline static constexpr std::uint32_t const MANDATORY_PARAMS_NUMBER = 3U;
-
-    inline static constexpr std::string_view const LEXICAL_MANDATORY_PARAM_FUNC = "!f";
-    inline static constexpr std::string_view const LEXICAL_MANDATORY_PARAM_NEW_TARGET = "!nt";
-    inline static constexpr std::string_view const LEXICAL_MANDATORY_PARAM_THIS = "!t";
-
-    inline static constexpr std::string_view const MAIN = "main";
-
-    void ResolveReferenceDoWhileHelper(ir::AstNode *childNode);
-    void ResolveReferenceWhileHelper(ir::AstNode *childNode);
     void ResolveReference(ir::AstNode *childNode);
 
-private:
-    template <size_t N>
-    using MandatoryParams = std::array<std::string_view, N>;
-
-    static constexpr MandatoryParams<MANDATORY_PARAMS_NUMBER> FUNCTION_MANDATORY_PARAMS = {
-        MANDATORY_PARAM_FUNC, MANDATORY_PARAM_NEW_TARGET, MANDATORY_PARAM_THIS};
-
-    static constexpr MandatoryParams<MANDATORY_PARAMS_NUMBER> ARROW_MANDATORY_PARAMS = {
-        MANDATORY_PARAM_FUNC, LEXICAL_MANDATORY_PARAM_NEW_TARGET, LEXICAL_MANDATORY_PARAM_THIS};
-
-    static constexpr MandatoryParams<MANDATORY_PARAMS_NUMBER> CTOR_ARROW_MANDATORY_PARAMS = {
-        LEXICAL_MANDATORY_PARAM_FUNC, LEXICAL_MANDATORY_PARAM_NEW_TARGET, LEXICAL_MANDATORY_PARAM_THIS};
-
-    void LookUpMandatoryReferences(const FunctionScope *funcScope, bool needLexicalFuncObj);
-    template <size_t N>
-    void AddMandatoryParams(const MandatoryParams<N> &params);
-    void AddMandatoryParams();
-    void LookupReference(const util::StringView &name);
-    void InstantiateArguments();
-    [[nodiscard]] bool InstantiateArgumentsImpl(Scope **scope, Scope *iter, const ir::AstNode *node);
-    void BuildVarDeclarator(ir::VariableDeclarator *varDecl);
-    void BuildForUpdateLoop(ir::ForUpdateStatement *forUpdateStmt);
-    void BuildForInOfLoop(varbinder::LoopScope *loopScope, ir::AstNode *left, ir::Expression *right,
-                          ir::Statement *body);
-    void BuildCatchClause(ir::CatchClause *catchClauseStmt);
-    void BuildTypeAliasDeclaration(ir::TSTypeAliasDeclaration *const typeAliasDecl);
-    void ResolveReferences(const ir::AstNode *parent);
-    void VisitScriptFunctionWithPotentialTypeParams(ir::ScriptFunction *func);
-    void VisitScriptFunction(ir::ScriptFunction *func);
-    [[nodiscard]] util::StringView BuildFunctionName(util::StringView name, uint32_t idx);
-
-    void InitializeClassBinding(ir::ClassDefinition *classDef);
-    void InitializeClassIdent(ir::ClassDefinition *classDef);
-
-private:
-    public_lib::Context *context_ {};
-    parser::Program *program_ {};
-    ArenaAllocator *allocator_ {};
-    GlobalScope *topScope_ {};
-    Scope *scope_ {};
-    VariableScope *varScope_ {};
-    ArenaVector<FunctionScope *> functionScopes_;
-
-public:
-    explicit Binder(public_lib::Context *context);
-
-    Binder() = delete;
-
-    [[nodiscard]] ResolveBindingOptions BindingOptions() const noexcept
-    {
-        return ResolveBindingOptions::BINDINGS;
-    }
-
-    void HandleCustomNodes(ir::AstNode *childNode);
-
     void IdentifierAnalysis();
-    void BuildClassDefinition(ir::ClassDefinition *classDef);
-    void BuildObjectExpression(ir::ObjectExpression *obj);
-    void BuildTypeReference(ir::TypeReference *typeRef);
-    void BuildClassProperty(const ir::ClassProperty *prop);
-    void LookupIdentReference(ir::Identifier *ident);
-
-    // Record the owner and emission scope. Return whether source binding
-    // should visit the body. Lifted lambdas already have bound bodies.
-    bool RegisterFunction(ir::ScriptFunction *function);
-
     void LookupTypeReference(ir::Identifier *ident);
-    void LookupTypeArgumentReferences(ir::TypeReference *typeRef);
-    void BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
-    void BuildMemberExpression(ir::MemberExpression *memberExpr);
     bool CanDeferMembers(const Scope *scope) const;
     void BindMethod(ir::MethodDefinition *method);
-    void BuildAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl);
-    void BuildAnnotationUsage(ir::AnnotationUsage *annoUsage);
-    void BuildNewClassInstanceExpression(ir::NewClassInstanceExpression *classInstance);
-    [[nodiscard]] bool DetectNameConflict(const util::StringView localName, Variable *const var,
-                                          Variable *const otherVar, ir::Identifier const *local);
-    parser::Program *GetExternalProgram(const ir::ImportDeclaration *import);
 
+    // Lifted lambdas already have bound bodies.
+    bool RegisterFunction(ir::ScriptFunction *function);
+    void BuildFunctionName(const ir::ScriptFunction *func) const;
+    LocalVariable *AddFunctionThisParam(ir::ScriptFunction *func);
+
+    parser::Program *GetExternalProgram(const ir::ImportDeclaration *import);
     Variable *FindNamedExport(parser::Program *program, util::StringView name);
     std::map<util::StringView, Variable *> GetNamedExports(parser::Program *program);
     static Variable *FindDefaultExport(parser::Program *program);
-
-    void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
-    LocalScope *ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope);
-    void ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl);
-    void InitializeInterfaceIdent(ir::TSInterfaceDeclaration *decl);
-
-    void BuildFunctionName(const ir::ScriptFunction *func) const;
-    void AddFunctionThisParam(ir::ScriptFunction *func);
 
     void ThrowError(const lexer::SourcePosition &pos, const diagnostic::DiagnosticKind &kind) const
     {
@@ -295,6 +187,35 @@ public:
     void ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scope);
 
 private:
+    void ResolveReferenceDoWhileHelper(ir::AstNode *childNode);
+    void ResolveReferenceWhileHelper(ir::AstNode *childNode);
+    void BuildVarDeclarator(ir::VariableDeclarator *varDecl);
+    void BuildForUpdateLoop(ir::ForUpdateStatement *forUpdateStmt);
+    void BuildForInOfLoop(varbinder::LoopScope *loopScope, ir::AstNode *left, ir::Expression *right,
+                          ir::Statement *body);
+    void BuildCatchClause(ir::CatchClause *catchClauseStmt);
+    void BuildTypeAliasDeclaration(ir::TSTypeAliasDeclaration *const typeAliasDecl);
+    void ResolveReferences(const ir::AstNode *parent);
+    void VisitScriptFunctionWithPotentialTypeParams(ir::ScriptFunction *func);
+    void VisitScriptFunction(ir::ScriptFunction *func);
+    void HandleCustomNodes(ir::AstNode *childNode);
+    void BuildClassDefinition(ir::ClassDefinition *classDef);
+    void BuildObjectExpression(ir::ObjectExpression *obj);
+    void BuildTypeReference(ir::TypeReference *typeRef);
+    void BuildClassProperty(const ir::ClassProperty *prop);
+    void LookupIdentReference(ir::Identifier *ident);
+    void LookupTypeArgumentReferences(ir::TypeReference *typeRef);
+    void BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
+    void BuildMemberExpression(ir::MemberExpression *memberExpr);
+    void BuildAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl);
+    void BuildAnnotationUsage(ir::AnnotationUsage *annoUsage);
+    void BuildNewClassInstanceExpression(ir::NewClassInstanceExpression *classInstance);
+    void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
+    LocalScope *ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope);
+    void ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl);
+    void InitializeInterfaceIdent(ir::TSInterfaceDeclaration *decl);
+    [[nodiscard]] bool DetectNameConflict(util::StringView localName, Variable *var, Variable *otherVar,
+                                          const ir::Identifier *local);
     void RegisterRecord(ir::ClassDefinition *definition);
     void RegisterRecord(ir::TSInterfaceDeclaration *declaration);
     void RegisterRecord(ir::AnnotationDeclaration *declaration);
@@ -317,6 +238,13 @@ private:
     void ThrowRedeclarationError(const lexer::SourcePosition &pos, const Variable *const var,
                                  const Variable *const variable, util::StringView localName);
 
+    public_lib::Context *context_ {};
+    parser::Program *program_ {};
+    ArenaAllocator *allocator_ {};
+    GlobalScope *topScope_ {};
+    Scope *scope_ {};
+    FunctionScope *varScope_ {};
+    ArenaVector<FunctionScope *> functionScopes_;
     ir::Identifier *thisParam_ {};
 };
 
@@ -350,22 +278,10 @@ public:
             return lexScope;
         }
 
-        // NOLINTNEXTLINE(readability-braces-around-statements)
         if constexpr (std::is_same_v<T, FunctionParamScope>) {
             varbinder->varScope_ = scope->GetFunctionScope();
-            // NOLINTNEXTLINE(readability-braces-around-statements,readability-misleading-indentation)
         } else if constexpr (std::is_same_v<T, FunctionScope>) {
             varbinder->varScope_ = scope;
-            // NOLINTNEXTLINE(readability-braces-around-statements,readability-misleading-indentation)
-        } else if constexpr (std::is_same_v<T, LoopScope>) {
-            if (scope->IsLoopScope()) {
-                varbinder->varScope_ = scope;
-            }
-            // NOLINTNEXTLINE(readability-braces-around-statements,readability-misleading-indentation)
-        } else if constexpr (std::is_same_v<T, LoopDeclarationScope>) {
-            if (scope->IsLoopDeclarationScope()) {
-                varbinder->varScope_ = scope;
-            }
         }
 
         return lexScope;
@@ -385,32 +301,8 @@ private:
     Binder *varbinder_ {};
     T *scope_ {};
     Scope *prevScope_ {};
-    VariableScope *prevVarScope_ {};
+    FunctionScope *prevVarScope_ {};
 };
-
-template <size_t N>
-void Binder::AddMandatoryParams(const MandatoryParams<N> &params)
-{
-    ES2PANDA_ASSERT(scope_->IsFunctionVariableScope());
-
-    auto scopeCtx = LexicalScope<FunctionParamScope>::Enter(this, scope_->AsFunctionVariableScope()->ParamScope());
-
-    for (auto iter = params.rbegin(); iter != params.rend(); ++iter) {
-        AddMandatoryParam(*iter);
-    }
-}
-
-template <typename T, typename... Args>
-T *Binder::AddTsDecl(const lexer::SourcePosition &pos, Args &&...args)
-{
-    T *decl = Allocator()->New<T>(std::forward<Args>(args)...);
-
-    if (scope_->AddTsDecl(Allocator(), decl) == nullptr) {
-        ThrowRedeclaration(pos, decl->Name(), decl->Type());
-    }
-
-    return decl;
-}
 
 template <typename T, typename... Args>
 T *Binder::AddDecl(const lexer::SourcePosition &pos, Args &&...args)
@@ -455,7 +347,7 @@ private:
     parser::Program *const program_;
     GlobalScope *const top_;
     Scope *const scope_;
-    VariableScope *const varScope_;
+    FunctionScope *const varScope_;
 };
 
 }  // namespace ark::es2panda::varbinder

@@ -17,7 +17,6 @@
 #define ES2PANDA_COMPILER_SCOPES_VARIABLE_H
 
 #include "ir/irnode.h"
-#include "varbinder/enumMemberResult.h"
 #include "varbinder/variableFlags.h"
 
 namespace ark::es2panda::checker {
@@ -32,45 +31,25 @@ bool ContainsTypeError(Type const *type);
 namespace ark::es2panda::varbinder {
 class Decl;
 class Scope;
-class VariableScope;
-
-// CC-OFFNXT(G.PRE.09) code gen
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARE_CLASSES(type, className) class className;  // CC-OFF(G.PRE.02) name part
-VARIABLE_TYPES(DECLARE_CLASSES)
-#undef DECLARE_CLASSES
+class LocalVariable;
 
 class Variable {
 public:
-    virtual ~Variable() = default;
     NO_COPY_SEMANTIC(Variable);
     NO_MOVE_SEMANTIC(Variable);
 
-    VariableType virtual Type() const = 0;
-
-/* CC-OFFNXT(G.PRE.06) solid logic */
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARE_CHECKS_CASTS(variableType, className)                                       \
-    bool Is##className() const                                                              \
-    {                                                                                       \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return Type() == VariableType::variableType; /* CC-OFF(G.PRE.02) name part */       \
-    }                                                                                       \
-    /* CC-OFFNXT(G.PRE.02) name part */                                                     \
-    className *As##className()                                                              \
-    {                                                                                       \
-        ES2PANDA_ASSERT(Is##className());                                                   \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return reinterpret_cast<className *>(this); /* CC-OFF(G.PRE.02) name part */        \
-    }                                                                                       \
-    const className *As##className() const                                                  \
-    {                                                                                       \
-        ES2PANDA_ASSERT(Is##className());                                                   \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return reinterpret_cast<const className *>(this);                                   \
+    [[nodiscard]] bool IsLocalVariable() const noexcept
+    {
+        return kind_ == Kind::LOCAL;
     }
-    VARIABLE_TYPES(DECLARE_CHECKS_CASTS)
-#undef DECLARE_CHECKS_CASTS
+
+    [[nodiscard]] bool IsGlobalVariable() const noexcept
+    {
+        return kind_ == Kind::GLOBAL;
+    }
+
+    LocalVariable *AsLocalVariable();
+    const LocalVariable *AsLocalVariable() const;
 
     [[nodiscard]] const Decl *Declaration() const noexcept
     {
@@ -127,24 +106,17 @@ public:
         flags_ &= ~flag;
     }
 
-    [[nodiscard]] bool LexicalBound() const noexcept
-    {
-        return HasFlag(VariableFlags::LEXICAL_BOUND);
-    }
-
     [[nodiscard]] const util::StringView &Name() const;
-    virtual void SetLexical(Scope *scope) = 0;
 
 protected:
-    explicit Variable(Decl *decl, VariableFlags flags) : decl_(decl), flags_(flags) {}
-    explicit Variable(VariableFlags flags) : flags_(flags) {}
-
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    const EPtr<Decl> decl_ {};
-    VariableFlags flags_ {};
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
+    enum class Kind : uint8_t { LOCAL, GLOBAL };
+    Variable(Kind kind, Decl *decl, VariableFlags flags) : decl_(decl), flags_(flags), kind_(kind) {}
+    ~Variable() = default;
 
 private:
+    const EPtr<Decl> decl_;
+    VariableFlags flags_;
+    const Kind kind_;
     EPtr<checker::Type> tsType_ {};
     EPtr<Scope> scope_ {};
 };
@@ -153,26 +125,6 @@ class LocalVariable final : public Variable {
 public:
     explicit LocalVariable(Decl *decl, VariableFlags flags);
     explicit LocalVariable(const VariableFlags flags);
-
-    VariableType Type() const override
-    {
-        return VariableType::LOCAL;
-    }
-
-    void BindLexEnvSlot(uint32_t slot)
-    {
-        ES2PANDA_ASSERT(!LexicalBound());
-        AddFlag(VariableFlags::LEXICAL_BOUND);
-        lexIdx_ = slot;
-    }
-
-    uint32_t LexIdx() const
-    {
-        ES2PANDA_ASSERT(LexicalBound());
-        return lexIdx_;
-    }
-
-    void SetLexical([[maybe_unused]] Scope *scope) override;
 
     // An applied member has its own type, but resolves in the original declaration's scope.
     explicit LocalVariable(LocalVariable *member);
@@ -184,58 +136,23 @@ public:
 
 private:
     LocalVariable *const original_ {this};
-    uint32_t lexIdx_ {};
 };
 
 class GlobalVariable final : public Variable {
 public:
-    explicit GlobalVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags) {}
-
-    VariableType Type() const override
-    {
-        return VariableType::GLOBAL;
-    }
-
-    void SetLexical([[maybe_unused]] Scope *scope) override;
+    GlobalVariable(Decl *decl, VariableFlags flags) : Variable(Kind::GLOBAL, decl, flags) {}
 };
 
-class EnumVariable final : public Variable {
-public:
-    explicit EnumVariable(Decl *decl, bool backReference = false)
-        : Variable(decl, VariableFlags::NONE), backReference_(backReference)
-    {
-    }
+inline LocalVariable *Variable::AsLocalVariable()
+{
+    ES2PANDA_ASSERT(IsLocalVariable());
+    return static_cast<LocalVariable *>(this);
+}
 
-    VariableType Type() const override
-    {
-        return VariableType::ENUM;
-    }
-
-    void SetValue(EnumMemberResult value)
-    {
-        value_ = value;
-    }
-
-    const EnumMemberResult &Value() const
-    {
-        return value_;
-    }
-
-    bool BackReference() const
-    {
-        return backReference_;
-    }
-
-    void SetBackReference()
-    {
-        backReference_ = true;
-    }
-
-    void SetLexical([[maybe_unused]] Scope *scope) override;
-
-private:
-    EnumMemberResult value_ {};
-    bool backReference_ {};
-};
+inline const LocalVariable *Variable::AsLocalVariable() const
+{
+    ES2PANDA_ASSERT(IsLocalVariable());
+    return static_cast<const LocalVariable *>(this);
+}
 }  // namespace ark::es2panda::varbinder
 #endif

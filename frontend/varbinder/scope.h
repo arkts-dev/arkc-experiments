@@ -21,6 +21,7 @@
 #include "varbinder/variable.h"
 
 #include <functional>
+#include <vector>
 
 namespace ark::es2panda::parser {
 class Program;
@@ -47,30 +48,10 @@ namespace ark::es2panda::varbinder {
 SCOPE_TYPES(DECLARE_CLASSES)
 #undef DECLARE_CLASSES
 
-template <typename ScopeT,
-          std::enable_if_t<std::is_pointer_v<ScopeT> && std::is_base_of_v<Scope, std::remove_pointer_t<ScopeT>>, bool> =
-              true>
-class ScopeFindResultT final {
-public:
-    ScopeFindResultT() = default;
-    ScopeFindResultT(util::StringView n, ScopeT s, uint32_t l, Variable *v) : ScopeFindResultT(n, s, l, l, v) {}
-    ScopeFindResultT(ScopeT s, uint32_t l, uint32_t ll, Variable *v) : scope(s), level(l), lexLevel(ll), variable(v) {}
-    ScopeFindResultT(util::StringView n, ScopeT s, uint32_t l, uint32_t ll, Variable *v)
-        : name(n), scope(s), level(l), lexLevel(ll), variable(v)
-    {
-    }
-
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    util::StringView name {};
-    ScopeT scope {};
-    uint32_t level {};
-    uint32_t lexLevel {};
+struct LexicalBinding {
     Variable *variable {};
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
+    uint32_t functionDepth {};
 };
-
-using ConstScopeFindResult = ScopeFindResultT<const Scope *>;
-using ScopeFindResult = ScopeFindResultT<Scope *>;
 
 class Scope {
 public:
@@ -108,14 +89,10 @@ public:
     SCOPE_TYPES(DECLARE_CHECKS_CASTS)
 #undef DECLARE_CHECKS_CASTS
 
-    [[nodiscard]] bool IsVariableScope() const noexcept
-    {
-        return Type() > ScopeType::LOCAL;
-    }
-
     [[nodiscard]] bool IsFunctionVariableScope() const noexcept
     {
-        return Type() >= ScopeType::FUNCTION;
+        const auto kind = Type();
+        return kind == ScopeType::FUNCTION || kind == ScopeType::GLOBAL;
     }
 
     [[nodiscard]] FunctionScope *AsFunctionVariableScope()
@@ -130,35 +107,7 @@ public:
         return reinterpret_cast<const FunctionScope *>(this);
     }
 
-    [[nodiscard]] VariableScope *AsVariableScope()
-    {
-        ES2PANDA_ASSERT(IsVariableScope());
-        return reinterpret_cast<VariableScope *>(this);
-    }
-
-    [[nodiscard]] const VariableScope *AsVariableScope() const
-    {
-        ES2PANDA_ASSERT(IsVariableScope());
-        return reinterpret_cast<const VariableScope *>(this);
-    }
-
-    [[nodiscard]] VariableScope *EnclosingVariableScope() noexcept;
-    [[nodiscard]] const VariableScope *EnclosingVariableScope() const noexcept;
-
-    void AddFlag(ScopeFlags flag) noexcept
-    {
-        flags_ |= flag;
-    }
-
-    void ClearFlag(ScopeFlags flag) noexcept
-    {
-        flags_ &= ~flag;
-    }
-
-    [[nodiscard]] bool HasFlag(ScopeFlags flag) const noexcept
-    {
-        return (flags_ & flag) != 0;
-    }
+    [[nodiscard]] const FunctionScope *EnclosingVariableScope() const noexcept;
 
     [[nodiscard]] parser::Program *DeclaringProgram() const noexcept;
 
@@ -198,34 +147,15 @@ public:
         return AddBinding(allocator, FindLocal(decl->Name(), ResolveBindingOptions::BINDINGS), decl);
     }
 
-    Variable *AddTsDecl(ArenaAllocator *allocator, Decl *decl)
-    {
-        return AddBinding(allocator, FindLocal(decl->Name(), ResolveBindingOptions::ALL), decl);
-    }
-
-    template <typename DeclType, typename VariableType>
-    std::pair<varbinder::Variable *, bool> AddDecl(ArenaAllocator *allocator, util::StringView name,
-                                                   VariableFlags flags);
-
-    template <typename DeclType = varbinder::LetDecl, typename VariableType = varbinder::LocalVariable>
-    static VariableType *CreateVar(ArenaAllocator *allocator, util::StringView name, VariableFlags flags,
-                                   ir::AstNode *node);
-
     InsertResult InsertBinding(const util::StringView &name, Variable *var);
     InsertResult InsertOrAssignBinding(const util::StringView &name, Variable *const var);
-    virtual void MergeBindings(VariableMap const &bindings);
     virtual VariableMap::size_type EraseBinding(const util::StringView &name);
     [[nodiscard]] const VariableMap &Bindings() const noexcept
     {
         return bindings_;
     }
 
-    [[nodiscard]] std::map<util::StringView, Variable *> CodegenOrderedBindings() const noexcept
-    {
-        std::map<util::StringView, Variable *> result;
-        result.insert(bindings_.begin(), bindings_.end());
-        return result;
-    }
+    [[nodiscard]] std::vector<std::pair<util::StringView, Variable *>> CodegenOrderedBindings() const;
 
     virtual Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) = 0;
 
@@ -233,22 +163,15 @@ public:
 
     [[nodiscard]] bool IsSuperscopeOf(const varbinder::Scope *subscope) const noexcept;
 
-    ConstScopeFindResult Find(const util::StringView &name,
-                              ResolveBindingOptions options = ResolveBindingOptions::BINDINGS) const;
+    [[nodiscard]] Variable *Find(const util::StringView &name,
+                                 ResolveBindingOptions options = ResolveBindingOptions::BINDINGS) const;
 
-    ScopeFindResult Find(const util::StringView &name, ResolveBindingOptions options = ResolveBindingOptions::BINDINGS);
-
-    [[nodiscard]] ConstScopeFindResult FindLexical(const ir::Identifier *use) const;
-    [[nodiscard]] ConstScopeFindResult FindLexical(util::StringView name, const ir::AstNode *site) const;
+    [[nodiscard]] LexicalBinding FindLexical(const ir::Identifier *use) const;
+    [[nodiscard]] LexicalBinding FindLexical(util::StringView name, const ir::AstNode *site) const;
 
 protected:
     explicit Scope(ArenaAllocator *allocator, Scope *parent)
         : parent_(parent), bindings_(allocator->Adapter())
-    {
-    }
-
-    explicit Scope(ArenaAllocator *allocator, Scope *parent, ScopeFlags flags)
-        : parent_(parent), bindings_(allocator->Adapter()), flags_(flags)
     {
     }
 
@@ -278,48 +201,6 @@ private:
     Scope *const root_ {parent_ == nullptr ? this : parent_->root_};
     VariableMap bindings_;
     ir::AstNode *node_ {};
-    ScopeFlags flags_ {};
-};
-
-class VariableScope : public Scope {
-public:
-    ~VariableScope() override = default;
-    NO_COPY_SEMANTIC(VariableScope);
-    NO_MOVE_SEMANTIC(VariableScope);
-
-    uint32_t NextSlot()
-    {
-        return slotIndex_++;
-    }
-
-    uint32_t LexicalSlots() const
-    {
-        return slotIndex_;
-    }
-
-    bool NeedLexEnv() const
-    {
-        return slotIndex_ != 0;
-    }
-
-protected:
-    explicit VariableScope(ArenaAllocator *allocator, Scope *parent) : Scope(allocator, parent) {}
-
-    template <typename T>
-    Variable *AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
-
-    template <typename T>
-    Variable *AddFunction(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
-
-    template <typename T>
-    Variable *AddTSBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl, VariableFlags flags);
-
-    template <typename T>
-    Variable *AddLexical(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
-
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    uint32_t slotIndex_ {};
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
 class ParamScope : public Scope {
@@ -370,13 +251,6 @@ public:
         functionScope_ = funcScope;
     }
 
-    [[nodiscard]] LocalVariable *NameVar() const noexcept
-    {
-        return nameVar_;
-    }
-
-    void BindName(ArenaAllocator *allocator, util::StringView name);
-
     ScopeType Type() const override
     {
         return ScopeType::FUNCTION_PARAM;
@@ -390,7 +264,6 @@ public:
 
 private:
     FunctionScope *functionScope_ {};
-    LocalVariable *nameVar_ {};
 };
 
 template <typename E, typename T>
@@ -432,7 +305,6 @@ protected:
 class LocalScope : public Scope {
 public:
     explicit LocalScope(ArenaAllocator *allocator, Scope *parent) : Scope(allocator, parent) {}
-    explicit LocalScope(ArenaAllocator *allocator, Scope *parent, ScopeFlags flags) : Scope(allocator, parent, flags) {}
 
     ScopeType Type() const override
     {
@@ -442,7 +314,7 @@ public:
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 };
 
-class FunctionScope : public ScopeWithParamScope<VariableScope, FunctionParamScope> {
+class FunctionScope : public ScopeWithParamScope<Scope, FunctionParamScope> {
 public:
     explicit FunctionScope(ArenaAllocator *allocator, Scope *parent) : ScopeWithParamScope(allocator, parent) {}
 
@@ -472,8 +344,13 @@ public:
     }
 
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
-    Variable *InsertBindingIfAbsentInScope(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                           VariableFlags flag);
+
+protected:
+    template <typename T>
+    Variable *AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
+
+    template <typename T>
+    Variable *AddUnique(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl, VariableFlags flags);
 
 private:
     util::StringView name_ {};
@@ -484,13 +361,13 @@ class ClassScope : public LocalScope {
 public:
     explicit ClassScope(ArenaAllocator *allocator, Scope *parent)
         : LocalScope(allocator, parent),
-          typeAliasScope_(allocator->New<LocalScope>(allocator, this, ScopeFlags::TYPE_ALIAS)),
-          staticDeclScope_(allocator->New<LocalScope>(allocator, typeAliasScope_, ScopeFlags::STATIC_DECL_SCOPE)),
-          staticFieldScope_(allocator->New<LocalScope>(allocator, staticDeclScope_, ScopeFlags::STATIC_FIELD_SCOPE)),
-          staticMethodScope_(allocator->New<LocalScope>(allocator, staticFieldScope_, ScopeFlags::STATIC_METHOD_SCOPE)),
-          instanceDeclScope_(allocator->New<LocalScope>(allocator, staticMethodScope_, ScopeFlags::DECL_SCOPE)),
-          instanceFieldScope_(allocator->New<LocalScope>(allocator, instanceDeclScope_, ScopeFlags::FIELD_SCOPE)),
-          instanceMethodScope_(allocator->New<LocalScope>(allocator, instanceFieldScope_, ScopeFlags::METHOD_SCOPE))
+          typeAliasScope_(allocator->New<LocalScope>(allocator, this)),
+          staticDeclScope_(allocator->New<LocalScope>(allocator, typeAliasScope_)),
+          staticFieldScope_(allocator->New<LocalScope>(allocator, staticDeclScope_)),
+          staticMethodScope_(allocator->New<LocalScope>(allocator, staticFieldScope_)),
+          instanceDeclScope_(allocator->New<LocalScope>(allocator, staticMethodScope_)),
+          instanceFieldScope_(allocator->New<LocalScope>(allocator, instanceDeclScope_)),
+          instanceMethodScope_(allocator->New<LocalScope>(allocator, instanceFieldScope_))
     {
     }
 
@@ -672,51 +549,21 @@ public:
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 };
 
-class LoopScope;
-
-class LoopDeclarationScope final : public VariableScope {
+class LoopDeclarationScope final : public LocalScope {
 public:
-    explicit LoopDeclarationScope(ArenaAllocator *allocator, Scope *parent) : VariableScope(allocator, parent) {}
+    using LocalScope::LocalScope;
 
     ScopeType Type() const override
     {
-        return loopType_;
+        return ScopeType::LOOP_DECL;
     }
-
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override
-    {
-        return AddLocal(allocator, currentVariable, newDecl);
-    }
-
-    Scope *InitScope()
-    {
-        if (NeedLexEnv()) {
-            return initScope_;
-        }
-
-        return this;
-    }
-
-    void ConvertToVariableScope(ArenaAllocator *allocator);
-
-private:
-    friend class LoopScope;
-    LoopScope *loopScope_ {};
-    LocalScope *initScope_ {};
-    ScopeType loopType_ {ScopeType::LOCAL};
 };
 
-class LoopScope final : public VariableScope {
+class LoopScope final : public LocalScope {
 public:
-    explicit LoopScope(ArenaAllocator *allocator, Scope *parent) : VariableScope(allocator, parent)
-    {
-        // NOTE(kkonkuznetsov): currently LoopScope type has ScopeType::LOCAL
-        // therefore it does not respond to IsLoopScope() because it checks for type.
-        // This LOOP_SCOPE flag can be used to check that scope is actually a loop scope.
-        AddFlag(ScopeFlags::LOOP_SCOPE);
-    }
+    using LocalScope::LocalScope;
 
-    LoopDeclarationScope *DeclScope()
+    LoopDeclarationScope *DeclScope() const
     {
         return declScope_;
     }
@@ -724,26 +571,15 @@ public:
     void BindDecls(LoopDeclarationScope *declScope)
     {
         declScope_ = declScope;
-        declScope_->loopScope_ = this;
     }
 
     ScopeType Type() const override
     {
-        return loopType_;
+        return ScopeType::LOOP;
     }
 
-    void ConvertToVariableScope(ArenaAllocator *allocator);
-
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override
-    {
-        return AddLocal(allocator, currentVariable, newDecl);
-    }
-
-protected:
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+private:
     LoopDeclarationScope *declScope_ {};
-    ScopeType loopType_ {ScopeType::LOCAL};
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
 class GlobalScope final : public FunctionScope {
@@ -764,7 +600,6 @@ public:
 
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 
-    void MergeBindings(VariableMap const &bindings) override;
     VariableMap::size_type EraseBinding(const util::StringView &name) override;
 
     InsertResult InsertForeignBinding(const util::StringView &name, Variable *var);
@@ -788,33 +623,6 @@ private:
     const GlobalScope *prelude_ {};
     ArenaUnorderedSet<util::StringView> foreignBindings_;
 };
-
-template <typename DeclType, typename VariableType>
-std::pair<varbinder::Variable *, bool> Scope::AddDecl(ArenaAllocator *allocator, util::StringView name,
-                                                      VariableFlags flags)
-{
-    varbinder::Variable *variable = FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
-    if (variable != nullptr) {
-        return std::make_pair(variable, true);
-    }
-
-    auto *decl = allocator->New<DeclType>(name);
-    variable = allocator->New<VariableType>(decl, flags);
-    ES2PANDA_ASSERT(variable != nullptr);
-    bindings_.insert({decl->Name(), variable});
-    variable->SetScope(this);
-
-    return std::make_pair(variable, false);
-}
-
-template <typename DeclType, typename VariableType>
-VariableType *Scope::CreateVar(ArenaAllocator *allocator, util::StringView name, VariableFlags flags, ir::AstNode *node)
-{
-    auto *decl = allocator->New<DeclType>(name);
-    auto *variable = allocator->New<VariableType>(decl, flags);
-    decl->BindNode(node);
-    return variable;
-}
 
 Scope const *EnclosingCaptureScope(Scope const *scope);
 ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root,

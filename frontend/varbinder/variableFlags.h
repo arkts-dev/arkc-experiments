@@ -39,8 +39,7 @@ namespace ark::es2panda::varbinder {
     _(INTERFACE, InterfaceDecl)              \
     _(ENUM_LITERAL, EnumLiteralDecl)         \
     _(TYPE_PARAMETER, TypeParameterDecl)     \
-    _(CLASS, ClassDecl)                      \
-    _(ENUM, EnumDecl)
+    _(CLASS, ClassDecl)
 
 enum class DeclType {
     NONE,
@@ -62,7 +61,6 @@ enum class DeclType {
     _(ANNOTATION, AnnotationScope)                \
     _(ANNOTATIONPARAMSCOPE, AnnotationParamScope) \
     _(LOCAL, LocalScope)                          \
-    /* Variable Scopes */                         \
     _(LOOP, LoopScope)                            \
     _(LOOP_DECL, LoopDeclarationScope)            \
     _(FUNCTION, FunctionScope)                    \
@@ -96,94 +94,36 @@ enum class ResolveBindingOptions : uint32_t {
     ALL = (LAST << 1U) - 1U,
 };
 
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define VARIABLE_TYPES(_)     \
-    _(LOCAL, LocalVariable)   \
-    _(GLOBAL, GlobalVariable) \
-    _(ENUM, EnumVariable)
-
-enum class VariableType {
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define GEN_VARIABLE_TYPES(type, class_name) type,
-    VARIABLE_TYPES(GEN_VARIABLE_TYPES)
-#undef GEN_VARIABLE_TYPES
-};
-
-enum class VariableKind {
-    NONE,
-    VAR,
-    LEXICAL,
-    FUNCTION,
-};
-
-enum class VariableFlags : uint64_t {
+enum class VariableFlags : uint32_t {
     NONE = 0U,
-    OPTIONAL = 1U << 0U,
-    PROPERTY = 1U << 1U,
-    METHOD = 1U << 2U,
-    TYPE_ALIAS = 1U << 3U,
-    INTERFACE = 1U << 4U,
-    ENUM_LITERAL = 1U << 5U,
-    READONLY = 1U << 6U,
-    COMPUTED = 1U << 7U,
-    COMPUTED_IDENT = 1U << 8U,  // Remove
-    INFERRED_IN_PATTERN = 1U << 9U,
-    REST_ARG = 1U << 10U,
-    NUMERIC_NAME = 1U << 11U,
-    TYPE = 1U << 12U,
-    TYPE_PARAMETER = 1U << 14U,
-    STATIC = 1U << 15U,
-    CLASS = 1U << 16U,
-    PUBLIC = 1U << 18U,
-    PROTECTED = 1U << 19U,
-    PRIVATE = 1U << 20U,
-    SYNTHETIC = 1U << 21U,
-    LOCAL = 1U << 22U,
+    PROPERTY = 1U << 0U,
+    METHOD = 1U << 1U,
+    TYPE_ALIAS = 1U << 2U,
+    INTERFACE = 1U << 3U,
+    ENUM_LITERAL = 1U << 4U,
+    READONLY = 1U << 5U,
+    TYPE = 1U << 6U,
+    TYPE_PARAMETER = 1U << 7U,
+    STATIC = 1U << 8U,
+    CLASS = 1U << 9U,
+    PUBLIC = 1U << 10U,
+    PROTECTED = 1U << 11U,
+    PRIVATE = 1U << 12U,
+    SYNTHETIC = 1U << 13U,
+    LOCAL = 1U << 14U,
+    PER_ITERATION = 1U << 15U,
+    LEXICAL_VAR = 1U << 16U,
+    VAR = 1U << 17U,
+    INITIALIZED = 1U << 18U,
+    BUILTIN_TYPE = 1U << 19U,
+    CAPTURED_MODIFIED = 1U << 20U,
+    ANNOTATIONDECL = 1U << 21U,
+    ANNOTATIONUSAGE = 1U << 22U,
+    NAMESPACE = 1U << 23U,
+    INIT_IN_STATIC_BLOCK = 1U << 24U,
 
-    LEXICAL = 1U << 23U,
-    LOOP_DECL = 1U << 24U,
-    PER_ITERATION = 1U << 25U,
-    LEXICAL_VAR = 1U << 26U,
-    HOIST = 1U << 27U,
-    VAR = 1U << 28U,
-    INITIALIZED = 1U << 29U,
-    LEXICAL_BOUND = 1U << 30U,
-
-    BUILTIN_TYPE = 1ULL << 31ULL,
-    CAPTURED_MODIFIED = 1ULL << 32ULL,
-    ANNOTATIONDECL = 1ULL << 33ULL,
-    ANNOTATIONUSAGE = 1ULL << 34ULL,
-    NAMESPACE = 1ULL << 35ULL,
-    INIT_IN_STATIC_BLOCK = 1ULL << 36ULL,
-    // Bit 37 is retired.
-
-    HOIST_VAR = HOIST | VAR,
     CLASS_OR_INTERFACE = CLASS | INTERFACE,
     CLASS_OR_INTERFACE_OR_ENUM = CLASS_OR_INTERFACE | ENUM_LITERAL,
-};
-
-enum class LetOrConstStatus {
-    INITIALIZED,
-    UNINITIALIZED,
-};
-
-enum class ScopeFlags : uint32_t {
-    NONE = 0U,
-    SET_LEXICAL_FUNCTION = 1U << 0U,
-    USE_ARGS = 1U << 2U,
-    USE_SUPER = 1U << 3U,
-    INNER_ARROW = 1U << 4U,
-    NO_REG_STORE = 1U << 5U,  // Reserved: retired direct-eval storage.
-    DECL_SCOPE = 1U << 6U,
-    FIELD_SCOPE = 1U << 7U,
-    METHOD_SCOPE = 1U << 8U,
-    STATIC = 1U << 9U,
-    TYPE_ALIAS = 1U << 10U,
-    LOOP_SCOPE = 1U << 11U,
-
-    STATIC_DECL_SCOPE = DECL_SCOPE | STATIC,
-    STATIC_FIELD_SCOPE = FIELD_SCOPE | STATIC,
-    STATIC_METHOD_SCOPE = METHOD_SCOPE | STATIC,
 };
 
 }  // namespace ark::es2panda::varbinder
@@ -195,9 +135,6 @@ struct IsAllowedType<ark::es2panda::varbinder::ResolveBindingOptions> final : st
 
 template <>
 struct IsAllowedType<ark::es2panda::varbinder::VariableFlags> final : std::true_type {};
-
-template <>
-struct IsAllowedType<ark::es2panda::varbinder::ScopeFlags> final : std::true_type {};
 
 }  // namespace enumbitops
 

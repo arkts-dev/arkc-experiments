@@ -14,7 +14,6 @@
  */
 
 #include "compiler/lowering/util.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
@@ -23,12 +22,14 @@
 #include "ir/ets/module.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/statements/classDeclaration.h"
+#include "ir/statements/annotationDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "util/helpers.h"
 #include "varbinder/scope.h"
+
+#include <algorithm>
 
 namespace ark::es2panda::varbinder {
 parser::Program *Scope::DeclaringProgram() const noexcept
@@ -37,23 +38,13 @@ parser::Program *Scope::DeclaringProgram() const noexcept
     return node != nullptr && node->IsModule() ? node->AsModule()->Program() : nullptr;
 }
 
-VariableScope *Scope::EnclosingVariableScope() noexcept
+const FunctionScope *Scope::EnclosingVariableScope() const noexcept
 {
-    return const_cast<VariableScope *>(const_cast<Scope const *>(this)->EnclosingVariableScope());
-}
-
-const VariableScope *Scope::EnclosingVariableScope() const noexcept
-{
-    const auto *iter = this;
-
-    while (iter != nullptr) {
-        if (iter->IsVariableScope()) {
-            return iter->AsVariableScope();
+    for (auto *scope = this; scope != nullptr; scope = scope->Parent()) {
+        if (scope->IsFunctionVariableScope()) {
+            return scope->AsFunctionVariableScope();
         }
-
-        iter = iter->Parent();
     }
-
     return nullptr;
 }
 
@@ -90,13 +81,6 @@ Scope::InsertResult Scope::InsertOrAssignBinding(const util::StringView &name, V
     return bindings_.insert_or_assign(name, var);
 }
 
-void Scope::MergeBindings(VariableMap const &bindings)
-{
-    for (auto &[k, v] : bindings) {
-        bindings_.try_emplace(k, v);
-    }
-}
-
 Scope::VariableMap::size_type Scope::EraseBinding(const util::StringView &name)
 {
     if (auto toBeErased = bindings_.find(name);
@@ -109,44 +93,24 @@ Scope::VariableMap::size_type Scope::EraseBinding(const util::StringView &name)
     return bindings_.erase(name);
 }
 
-template <typename ScopeT, typename Lookup>
-static ScopeFindResultT<ScopeT *> FindImpl(ScopeT *start, const util::StringView &name, Lookup lookup)
+std::vector<std::pair<util::StringView, Variable *>> Scope::CodegenOrderedBindings() const
 {
-    uint32_t level = 0;
-    uint32_t lexLevel = 0;
-    for (auto *scope = start; scope != nullptr; scope = scope->Parent()) {
-        if (auto *variable = lookup(scope); variable != nullptr) {
-            return {name, scope, level, lexLevel, variable};
-        }
+    std::vector<std::pair<util::StringView, Variable *>> result(bindings_.begin(), bindings_.end());
+    std::sort(result.begin(), result.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+    return result;
+}
 
-        if (scope->IsVariableScope()) {
-            level++;
-            if (scope->AsVariableScope()->NeedLexEnv()) {
-                lexLevel++;
-            }
-        } else if (scope == start && scope->IsFunctionParamScope()) {
-            // A default expression starts outside the body's function scope.
-            level++;
-            auto *function = scope->AsFunctionParamScope()->GetFunctionScope();
-            if (function != nullptr && function->NeedLexEnv()) {
-                lexLevel++;
-            }
+Variable *Scope::Find(const util::StringView &name, ResolveBindingOptions options) const
+{
+    for (auto *scope = this; scope != nullptr; scope = scope->Parent()) {
+        if (auto *variable = scope->FindLocal(name, options)) {
+            return variable;
         }
     }
-    return {name, nullptr, 0, 0, nullptr};
+    return nullptr;
 }
 
-ScopeFindResult Scope::Find(const util::StringView &name, ResolveBindingOptions options)
-{
-    return FindImpl(this, name, [&](Scope *scope) { return scope->FindLocal(name, options); });
-}
-
-ConstScopeFindResult Scope::Find(const util::StringView &name, ResolveBindingOptions options) const
-{
-    return FindImpl(this, name, [&](const Scope *scope) { return scope->FindLocal(name, options); });
-}
-
-ConstScopeFindResult Scope::FindLexical(const ir::Identifier *use) const
+LexicalBinding Scope::FindLexical(const ir::Identifier *use) const
 {
     auto name = use->Name();
     if (use->LookupOrigin() == ir::Identifier::Lookup::PRELUDE) {
@@ -155,44 +119,61 @@ ConstScopeFindResult Scope::FindLexical(const ir::Identifier *use) const
             scope = scope->Parent();
         }
         auto *prelude = scope->AsGlobalScope()->Prelude();
-        return {name, prelude, 0, 0, prelude->FindLocal(name, ResolveBindingOptions::ALL)};
+        return {prelude->FindLocal(name, ResolveBindingOptions::ALL), 0};
     }
     return FindLexical(name, use);
 }
 
-ConstScopeFindResult Scope::FindLexical(util::StringView name, const ir::AstNode *use) const
+static Variable *FindInClass(const Scope *scope, util::StringView name, const ir::AstNode *use)
 {
-    return FindImpl(this, name, [&](const Scope *scope) -> Variable * {
-        if (!scope->IsClassScope()) {
-            return scope->FindLocal(name, ResolveBindingOptions::ALL);
-        }
+    auto *owner = scope->Node();
+    if (owner == nullptr || !owner->IsClassDefinition()) {
+        return nullptr;
+    }
+    // A module body introduces lexical names. An ordinary class member needs a receiver.
+    if (owner->AsClassDefinition()->IsModule()) {
+        return scope->FindLocal(name, ResolveBindingOptions::ALL);
+    }
+    if (!owner->AsClassDefinition()->IsEnumTransformed()) {
+        // Recover nested declarations even when the class syntax was rejected.
+        return scope->FindLocal(name, ResolveBindingOptions::ALL_DECLARATION | ResolveBindingOptions::TYPE_ALIASES);
+    }
 
-        // Module and namespace bodies are lexical. Ordinary class members need a receiver.
-        auto *owner = scope->Node();
-        if (owner == nullptr || !owner->IsClassDefinition()) {
-            return nullptr;
-        }
-        if (owner->AsClassDefinition()->IsModule()) {
-            return scope->FindLocal(name, ResolveBindingOptions::ALL);
-        }
-        if (!owner->AsClassDefinition()->IsEnumTransformed()) {
-            // Recover nested declarations even when the class syntax was rejected.
-            return scope->FindLocal(name, ResolveBindingOptions::ALL_DECLARATION | ResolveBindingOptions::TYPE_ALIASES);
-        }
+    auto *field = scope->FindLocal(name, ResolveBindingOptions::STATIC_VARIABLES);
+    if (field == nullptr || !field->Declaration()->Node()->IsClassProperty() ||
+        field->Declaration()->Node()->AsClassProperty()->OriginEnumMember() == nullptr) {
+        return nullptr;
+    }
+    auto *property = util::Helpers::FindAncestorGivenByType(use, ir::AstNodeType::CLASS_PROPERTY);
+    if (property == nullptr || property->Parent() != owner) {
+        return nullptr;
+    }
+    auto *initializer = property->AsClassProperty()->EnumInitializer();
+    return initializer != nullptr && ir::IsInSubtree(use, initializer) ? field : nullptr;
+}
 
-        // An enum initializer may refer to another member of the same enum.
-        auto *field = scope->FindLocal(name, ResolveBindingOptions::STATIC_VARIABLES);
-        if (field == nullptr || !field->Declaration()->Node()->IsClassProperty() ||
-            field->Declaration()->Node()->AsClassProperty()->OriginEnumMember() == nullptr) {
-            return nullptr;
+LexicalBinding Scope::FindLexical(util::StringView name, const ir::AstNode *use) const
+{
+    uint32_t depth = 0;
+    for (auto *scope = this; scope != nullptr; scope = scope->Parent()) {
+        auto kind = scope->Type();
+        auto *variable = kind == ScopeType::CLASS ? FindInClass(scope, name, use)
+                                                  : scope->FindLocal(name, ResolveBindingOptions::ALL);
+        if (variable != nullptr) {
+            return {variable, depth};
         }
-        auto *property = util::Helpers::FindAncestorGivenByType(use, ir::AstNodeType::CLASS_PROPERTY);
-        if (property == nullptr || property->Parent() != owner) {
-            return nullptr;
+        if (kind == ScopeType::FUNCTION) {
+            ++depth;
+            // FindLocal also searched the parameters. Do not probe them twice.
+            if (scope->Parent() == scope->AsFunctionScope()->ParamScope() && scope->Parent() != nullptr) {
+                scope = scope->Parent();
+            }
+        } else if (scope == this && kind == ScopeType::FUNCTION_PARAM) {
+            // A default expression starts outside the function body.
+            ++depth;
         }
-        auto *initializer = property->AsClassProperty()->EnumInitializer();
-        return initializer != nullptr && ir::IsInSubtree(use, initializer) ? field : nullptr;
-    });
+    }
+    return {};
 }
 
 std::tuple<Scope *, bool> Scope::IterateShadowedVariables(const util::StringView &name, const VariableVisitor &visitor)
@@ -225,7 +206,7 @@ Variable *Scope::AddLocalVar(ArenaAllocator *allocator, Decl *newDecl)
         return nullptr;
     }
 
-    VariableFlags varFlags = VariableFlags::HOIST_VAR | VariableFlags::LEXICAL_VAR;
+    VariableFlags varFlags = VariableFlags::VAR | VariableFlags::LEXICAL_VAR;
     if (scope->IsGlobalScope()) {
         return scope->InsertBinding(newDecl->Name(), allocator->New<GlobalVariable>(newDecl, varFlags)).first->second;
     }
@@ -275,13 +256,9 @@ Variable *Scope::AddLocalClassVariable(ArenaAllocator *allocator, Decl *newDecl)
 
 Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
-    VariableFlags flags = VariableFlags::LEXICAL;
     switch (newDecl->Type()) {
         case DeclType::VAR: {
             return AddLocalVar(allocator, newDecl);
-        }
-        case DeclType::ENUM: {
-            return bindings_.insert({newDecl->Name(), allocator->New<EnumVariable>(newDecl, false)}).first->second;
         }
         case DeclType::ENUM_LITERAL: {
             auto *var =
@@ -304,10 +281,6 @@ Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, 
                 .insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::TYPE_PARAMETER)})
                 .first->second;
         }
-        case DeclType::FUNC: {
-            flags = VariableFlags::HOIST;
-            [[fallthrough]];
-        }
         default: {
             if (currentVariable != nullptr) {
                 return nullptr;
@@ -321,16 +294,16 @@ Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, 
                 return nullptr;
             }
 
-            return bindings_.insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, flags)}).first->second;
+            return InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::NONE)).first->second;
         }
     }
 }
 
 template <typename T>
-Variable *VariableScope::AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
+Variable *FunctionScope::AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     if (!currentVariable) {
-        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::HOIST_VAR)).first->second;
+        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::VAR)).first->second;
     }
 
     switch (currentVariable->Declaration()->Type()) {
@@ -347,33 +320,13 @@ Variable *VariableScope::AddVar(ArenaAllocator *allocator, Variable *currentVari
 }
 
 template <typename T>
-Variable *VariableScope::AddFunction(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
+Variable *FunctionScope::AddUnique(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
+                                   VariableFlags flags)
 {
-    VariableFlags flags = VariableFlags::HOIST;
-
-    if (!currentVariable) {
-        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
-    }
-
-    return nullptr;
-}
-
-template <typename T>
-Variable *VariableScope::AddTSBinding(ArenaAllocator *allocator, [[maybe_unused]] Variable *currentVariable,
-                                      Decl *newDecl, VariableFlags flags)
-{
-    ES2PANDA_ASSERT(!currentVariable);
-    return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
-}
-
-template <typename T>
-Variable *VariableScope::AddLexical(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
-{
-    if (currentVariable) {
+    if (currentVariable != nullptr) {
         return nullptr;
     }
-
-    return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::NONE)).first->second;
+    return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
 }
 
 Variable *ParamScope::AddParameter(ArenaAllocator *allocator, Decl *newDecl, VariableFlags flags)
@@ -428,12 +381,6 @@ std::tuple<Variable *, ir::Expression *> ParamScope::AddParamDecl(ArenaAllocator
     return std::make_tuple(variable, nullptr);
 }
 
-void FunctionParamScope::BindName(ArenaAllocator *allocator, util::StringView name)
-{
-    auto [variable, _] = AddDecl<ConstDecl, LocalVariable>(allocator, name, VariableFlags::INITIALIZED);
-    nameVar_ = functionScope_->InsertBinding(name, variable).second ? variable->AsLocalVariable() : nullptr;
-}
-
 Variable *FunctionParamScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     // The local holding a defaulted parameter belongs to the parameter scope.
@@ -456,15 +403,6 @@ Variable *AnnotationParamScope::AddBinding([[maybe_unused]] ArenaAllocator *allo
     return var;
 }
 
-Variable *FunctionScope::InsertBindingIfAbsentInScope(ArenaAllocator *allocator, Variable *currentVariable,
-                                                      Decl *newDecl, VariableFlags flag)
-{
-    if (currentVariable != nullptr) {
-        return nullptr;
-    }
-    return InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, flag)).first->second;
-}
-
 Variable *FunctionScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     ir::Identifier *ident {};
@@ -473,37 +411,30 @@ Variable *FunctionScope::AddBinding(ArenaAllocator *allocator, Variable *current
         case DeclType::VAR: {
             return AddVar<LocalVariable>(allocator, currentVariable, newDecl);
         }
-        case DeclType::FUNC: {
-            return AddFunction<LocalVariable>(allocator, currentVariable, newDecl);
-        }
-        case DeclType::ENUM: {
-            return InsertBinding(newDecl->Name(), allocator->New<EnumVariable>(newDecl, false)).first->second;
-        }
         case DeclType::ENUM_LITERAL: {
-            var = AddTSBinding<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::ENUM_LITERAL);
+            var = AddUnique<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::ENUM_LITERAL);
             ident = newDecl->Node()->AsTSEnumDeclaration()->Key();
             break;
         }
-        // NOTE(psiket):Duplication
         case DeclType::INTERFACE: {
             ident = newDecl->Node()->AsTSInterfaceDeclaration()->Id();
-            var = InsertBindingIfAbsentInScope(allocator, currentVariable, newDecl, VariableFlags::INTERFACE);
+            var = AddUnique<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::INTERFACE);
             break;
         }
         case DeclType::CLASS: {
             auto isNamespaceTransformed = newDecl->Node()->AsClassDefinition()->IsNamespaceTransformed();
             VariableFlags flag = isNamespaceTransformed ? VariableFlags::NAMESPACE : VariableFlags::CLASS;
             ident = newDecl->Node()->AsClassDefinition()->Ident();
-            var = InsertBindingIfAbsentInScope(allocator, currentVariable, newDecl, flag);
+            var = AddUnique<LocalVariable>(allocator, currentVariable, newDecl, flag);
             break;
         }
         case DeclType::TYPE_ALIAS: {
             ident = newDecl->Node()->AsTSTypeAliasDeclaration()->Id();
-            var = InsertBindingIfAbsentInScope(allocator, currentVariable, newDecl, VariableFlags::TYPE_ALIAS);
+            var = AddUnique<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::TYPE_ALIAS);
             break;
         }
         default: {
-            return AddLexical<LocalVariable>(allocator, currentVariable, newDecl);
+            return AddUnique<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::NONE);
         }
     }
     if (var != nullptr) {
@@ -522,26 +453,18 @@ Variable *GlobalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVa
             return AddVar<GlobalVariable>(allocator, currentVariable, newDecl);
         }
         case DeclType::FUNC: {
-            return AddFunction<GlobalVariable>(allocator, currentVariable, newDecl);
-        }
-        case DeclType::ENUM: {
-            return InsertBinding(newDecl->Name(), allocator->New<EnumVariable>(newDecl, false)).first->second;
+            return AddUnique<GlobalVariable>(allocator, currentVariable, newDecl, VariableFlags::NONE);
         }
         case DeclType::ENUM_LITERAL: {
-            return AddTSBinding<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::ENUM_LITERAL);
+            return AddUnique<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::ENUM_LITERAL);
         }
         case DeclType::INTERFACE: {
-            return AddTSBinding<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::INTERFACE);
+            return AddUnique<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::INTERFACE);
         }
         default: {
-            return AddLexical<LocalVariable>(allocator, currentVariable, newDecl);
+            return AddUnique<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::NONE);
         }
     }
-}
-
-void GlobalScope::MergeBindings([[maybe_unused]] const VariableMap &bindings)
-{
-    ES2PANDA_UNREACHABLE();
 }
 
 Scope::VariableMap::size_type GlobalScope::EraseBinding(const util::StringView &name)
@@ -771,63 +694,6 @@ Variable *ClassScope::AddBinding(ArenaAllocator *allocator, [[maybe_unused]] Var
     }
 
     return var;
-}
-
-void LoopDeclarationScope::ConvertToVariableScope(ArenaAllocator *allocator)
-{
-    if (NeedLexEnv()) {
-        return;
-    }
-
-    const auto &bindings = Bindings();
-    for (auto &[name, var] : bindings) {
-        if (!var->LexicalBound() || !var->Declaration()->IsLetOrConstDecl()) {
-            continue;
-        }
-
-        slotIndex_++;
-        loopType_ = ScopeType::LOOP_DECL;
-        auto flags = var->Flags();
-        flags &= ~VariableFlags::LEXICAL_BOUND;
-        auto *copiedVar = allocator->New<LocalVariable>(var->Declaration(), flags);
-        copiedVar->SetScope(loopScope_);
-        copiedVar->BindLexEnvSlot(var->AsLocalVariable()->LexIdx());
-        copiedVar->AddFlag(VariableFlags::INITIALIZED | VariableFlags::PER_ITERATION);
-        var->AddFlag(VariableFlags::LOOP_DECL);
-        loopScope_->InsertBinding(name, copiedVar);
-    }
-
-    if (loopType_ == ScopeType::LOOP_DECL) {
-        auto *parentVarScope = Parent()->EnclosingVariableScope();
-        ES2PANDA_ASSERT(parentVarScope != nullptr);
-        slotIndex_ = std::max(slotIndex_, parentVarScope->LexicalSlots());
-        initScope_ = allocator->New<LocalScope>(allocator, Parent());
-        ES2PANDA_ASSERT(initScope_ != nullptr);
-        initScope_->BindNode(Node());
-        initScope_->MergeBindings(bindings);
-    }
-}
-
-void LoopScope::ConvertToVariableScope(ArenaAllocator *allocator)
-{
-    declScope_->ConvertToVariableScope(allocator);
-
-    if (loopType_ != ScopeType::LOCAL) {
-        return;
-    }
-
-    for (const auto &[_, var] : Bindings()) {
-        (void)_;
-        if (var->LexicalBound() && var->Declaration()->IsLetDecl()) {
-            ES2PANDA_ASSERT(declScope_->NeedLexEnv());
-            loopType_ = ScopeType::LOOP;
-            break;
-        }
-    }
-
-    if (loopType_ == ScopeType::LOOP) {
-        slotIndex_ = std::max(slotIndex_, declScope_->LexicalSlots());
-    }
 }
 
 Variable *CatchParamScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)

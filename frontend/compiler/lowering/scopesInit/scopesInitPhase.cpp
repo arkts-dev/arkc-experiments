@@ -109,11 +109,12 @@ void ScopesInitPhase::VisitScriptFunction(ir::ScriptFunction *scriptFunction)
     if (auto *const id = scriptFunction->Id(); id != nullptr && id->Variable() == nullptr) {
         auto const *const curScope = Binder()->GetScope();
         auto const &functionName = id->Name();
-        auto const res =
-            curScope->Find(functionName, scriptFunction->HasAnyModifier(ir::ModifierFlags::STATIC) ? varbinder::ResolveBindingOptions::STATIC_METHODS
-                                                                    : varbinder::ResolveBindingOptions::METHODS);
-        if (res.variable != nullptr && res.variable->Declaration()->IsFunctionDecl()) {
-            id->SetVariable(res.variable);
+        auto methods = scriptFunction->HasAnyModifier(ir::ModifierFlags::STATIC)
+                           ? varbinder::ResolveBindingOptions::STATIC_METHODS
+                           : varbinder::ResolveBindingOptions::METHODS;
+        auto *variable = curScope->Find(functionName, methods);
+        if (variable != nullptr && variable->Declaration()->IsFunctionDecl()) {
+            id->SetVariable(variable);
         }
     }
 
@@ -710,7 +711,7 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
             var = std::get<1>(
                 Binder()->NewVarDecl<varbinder::FunctionDecl>(methodName->Start(), methodName->Name(), method));
             var->SetScope(clsScope);
-            if (targetScope->HasFlag(varbinder::ScopeFlags::STATIC)) {
+            if (targetScope == clsScope->StaticMethodScope()) {
                 var->AddFlag(varbinder::VariableFlags::STATIC);
             }
             var->AddFlag(varbinder::VariableFlags::METHOD);
@@ -894,11 +895,7 @@ void ScopesInitPhase::VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
         Iterate(enumDecl);
     }
     auto name = enumDecl->Key()->Name();
-    if (auto *decl = AddOrGetDecl<varbinder::EnumLiteralDecl>(Binder(), name, enumDecl, enumDecl->Key()->Start(), name,
-                                                              enumDecl, enumDecl->IsConst());
-        decl != nullptr) {
-        decl->BindScope(enumDecl->Scope());
-    }
+    AddOrGetDecl<varbinder::EnumLiteralDecl>(Binder(), name, enumDecl, enumDecl->Key()->Start(), name, enumDecl);
 }
 
 void ScopesInitPhase::VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *typeAlias)

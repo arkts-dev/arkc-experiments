@@ -252,6 +252,7 @@ set(ES2PANDA_LIB_SRC
   es2panda.cpp
   varbinder/binder.cpp
   varbinder/binderCore.cpp
+  varbinder/moduleBindings.cpp
   varbinder/recordTable.cpp
   varbinder/scope.cpp
   varbinder/variable.cpp
