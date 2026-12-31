@@ -69,6 +69,8 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/unaryExpression.h"
+#include "ir/module/importDeclaration.h"
+#include "ir/module/importSpecifier.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
@@ -6152,6 +6154,46 @@ TEST_F(GlobalObjectTypeTest, UnusedImportedTypesPublishNamesWithoutBindingMember
         });
         EXPECT_GT(methods, 0U);
     }
+}
+
+TEST_F(GlobalObjectTypeTest, CheckedImportsBindOnlyTheRequestedSpelling)
+{
+    ASSERT_TRUE(CheckSource("empty.ets", "module empty"));
+    auto *binder = Checker()->Binder();
+    auto *caller = binder->TopScope();
+    auto *array = caller->Prelude()->FindLocal("ArrayBuffer", varbinder::ResolveBindingOptions::ALL);
+    ASSERT_NE(array, nullptr);
+    auto *core = array->GetScope()->DeclaringProgram();
+    auto *scope = core->GlobalScope();
+    for (auto *statement : core->Ast()->Statements()) {
+        if (!statement->IsImportDeclaration()) {
+            continue;
+        }
+        auto *import = statement->AsImportDeclaration();
+        std::vector<ir::ImportSpecifier *> unused;
+        for (auto *spec : import->Specifiers()) {
+            if (spec->IsImportSpecifier() && spec->AsImportSpecifier()->Local()->Variable() == nullptr) {
+                unused.push_back(spec->AsImportSpecifier());
+            }
+        }
+        if (unused.size() < 2) {
+            continue;
+        }
+        auto *first = unused.front();
+        auto name = first->Local()->Name();
+        EXPECT_EQ(scope->Bindings().count(name), 0U);
+        auto *binding = scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
+        ASSERT_NE(binding, nullptr);
+        EXPECT_EQ(binding, binder->FindNamedExport(binder->GetExternalProgram(import), first->Imported()->Name()));
+        EXPECT_EQ(binding, first->Imported()->Variable());
+        EXPECT_EQ(binding, first->Local()->Variable());
+        EXPECT_EQ(binding, scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL));
+        EXPECT_EQ(unused.back()->Local()->Variable(), nullptr);
+        EXPECT_EQ(binder->TopScope(), caller);
+        EXPECT_EQ(binder->Program(), Program());
+        return;
+    }
+    FAIL() << "Expected two unrequested names in a std.core import";
 }
 
 TEST_F(GlobalObjectTypeTest, ImportedTypeAnnotationsDoNotRequestMembers)

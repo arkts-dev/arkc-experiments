@@ -1,7 +1,8 @@
 # Where the memory goes when compiling an empty ArkTS file
 
-See [binding imported types on first use](#binding-imported-types-on-first-use)
-for the latest scope counts, [compact AST measurements](#compact-ast-measurements)
+See [parsing and binding checked dependencies](#parsing-and-binding-checked-dependencies)
+for the latest import counts, [binding imported types on first use](#binding-imported-types-on-first-use)
+for scope counts, [compact AST measurements](#compact-ast-measurements)
 for node sizes and the [Release comparison](#release-comparison) for the
 effect of compact nodes on time and peak RSS. The original measurements
 below describe revision `2bd08b2ec`.
@@ -176,8 +177,8 @@ Source inputs still require checking and emission. Identifier resolution
 entered none of the 11 method blocks in Billboard or the 5,018 in the UI
 framework. Checking entered all of them. A source dependency can require
 an earlier local scope for a constant check. Source and handwritten
-declaration files retain export diagnostics. Parsing and enum lowering
-still process imported syntax.
+declaration files retain export diagnostics. At this revision parsing
+and enum lowering still processed imported syntax eagerly.
 
 Release with BCO O1 and `--thread=0`, one warm-up pair and ten measured
 pairs per input, alternating which compiler ran first. Times are median
@@ -215,7 +216,67 @@ The last row is the median of per-run sums.
 | Combined | 3.20 → 1.74 | 29.29 → 18.87 |
 
 Arena use fell by 467,928 bytes for the empty file and 3,112,776 bytes
-for Billboard. The empty file still pays for parsing the imported AST.
+for Billboard. At this point the empty file still paid for parsing the
+entire imported AST.
+
+### Parsing and binding checked dependencies
+
+The [parser](../parser/parser.cpp) still reads the module header, imports,
+exports and top-level names of every selected dependency. For declarations
+from an ABC it records source ranges for namespace contents, class and
+interface bodies, and ordinary module function signatures. The first
+request parses that range with the original grammar. A signature can
+therefore be parsed during checking. The parser still scans tokens to
+find the boundaries.
+
+The [binder](../varbinder/moduleBindings.cpp) reserves a checked import's
+local name before lookup can reach the prelude. It checks that the provider
+publishes the name, then binds it in the importing module on first use.
+Renames, type-only imports, name conflicts and module paths need earlier
+checks. Source and handwritten declaration files still bind all imports.
+
+Two wildcard re-exports can publish the same spelling through different
+paths. Only those shared names need an identity comparison. Two paths to
+one declaration are valid. Two different declarations require an explicit
+choice, even if the client never reads that name. A direct named re-export
+in a checked dependency can also be validated by name alone. Lookup follows
+the forwarding edge when a client needs the binding.
+
+A separate probe counted named and default import specifiers with a
+variable attached in dependencies from ABCs. The last column counts
+named re-export specifiers with a variable attached. A client can use
+a re-export without creating that intermediate link.
+
+| Input | Bound after identifier resolution | Bound at final diagnostics | Linked re-exports |
+| --- | ---: | ---: | ---: |
+| Empty file | 0 / 37 | 0 / 37 | 0 / 0 |
+| ArkUI3 Billboard demo | 30 / 2,162 | 132 / 2,162 | 44 / 366 |
+| ArkUI3 Media demo | 24 / 1,544 | 128 / 1,544 | 5 / 264 |
+
+The two changes were measured separately. Each comparison used seven
+alternating Release pairs after warm-up, BCO O1 and `--thread=0`. Entries
+are median process wall time in ms and peak RSS in MiB. The parser in
+`a3b267141` is the result of the first comparison and the baseline of the
+second. Each pair of columns uses its own runs.
+
+| Input | Before parsing change (`3c3020d31`) | After parsing change | Before import change | After import change |
+| --- | ---: | ---: | ---: | ---: |
+| Empty file | 20.24 / 21.03 | 11.33 / 17.32 | 11.15 / 17.39 | 11.07 / 17.39 |
+| ArkUI3 Billboard demo | 90.52 / 47.66 | 64.47 / 34.59 | 65.17 / 34.59 | 60.04 / 34.63 |
+| ArkUI3 Media demo | 80.52 / 42.35 | 59.61 / 31.38 | 60.01 / 31.40 | 56.10 / 31.51 |
+
+The empty file gained from parsing fewer declarations. Deferring its
+37 imports barely changed the time. Billboard and Media were faster in
+all seven pairs after the import change. Nine separate runs with phase
+timers put identifier resolution at 9.39 → 4.18 ms for Billboard and
+7.23 → 3.09 ms for Media. Checking rose from 5.56 to 6.08 ms and from
+6.73 to 7.16 ms respectively.
+
+The other six ArkUI3 targets had mixed timing results. The import change
+alone saved no consistent amount of memory. Median peak RSS increased
+by 0.25 MiB on the QR library. All nine ABCs and eight declaration indexes
+matched byte for byte. All eight ArkUI3 outputs also matched with
+`--thread=3`.
 
 ### Why the checker builds exactly 26 imported signatures
 
@@ -595,6 +656,20 @@ objects. Adding them to the resident page totals would double-count
 their storage.
 
 ## Verification
+
+With lazy parsing and import binding, FastVerify passed 431 frontend C++
+tests in 21 executables, the module, ABI and plugin checks and 505
+interpreter targets. The frontend suites and CTS 7.0 reported zero new
+failures, with the same 5,094 known failures and 395 exclusions as below.
+All 185 clean ArkUI3 checks passed across 54 packages.
+
+The [module tests](../test/options/modules.py) replace a dependency after
+building its client. The compiler diagnoses missing named imports, missing
+default imports, broken re-exports and wildcard conflicts even when a
+downstream consumer calls only an unrelated function. Each case runs
+with declarations embedded in the ABC and with a separate `.etsd` index.
+
+### Lazy member binding verification
 
 The lazy binding change passed 429 FastVerify frontend C++ tests in
 21 executables, the module, ABI and plugin checks, and 505 interpreter

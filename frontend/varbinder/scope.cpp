@@ -393,7 +393,7 @@ Scope::InsertResult GlobalScope::InsertForeignBinding(const util::StringView &na
     }
     auto result = InsertBinding(name, var);
     if (result.second) {
-        foreignBindings_.insert(name);
+        foreignBindings_.insert_or_assign(name, nullptr);
     }
     return result;
 }
@@ -403,13 +403,13 @@ Scope::InsertResult GlobalScope::InsertOrAssignForeignBinding(const util::String
     if (!IsImportable(var)) {
         return {Bindings().end(), false};
     }
-    foreignBindings_.insert(name);
+    foreignBindings_.insert_or_assign(name, nullptr);
     return InsertOrAssignBinding(name, var);
 }
 
 Variable *GlobalScope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const
 {
-    auto *local = Scope::FindLocal(name, options);
+    auto *local = FindExplicit(name, options);
     return local != nullptr || prelude_ == nullptr ? local : prelude_->Scope::FindLocal(name, options);
 }
 

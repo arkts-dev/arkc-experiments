@@ -140,6 +140,7 @@ public:
     template <typename T>
     friend class LexicalScope;
     friend class GlobalScopeContext;
+    friend class GlobalScope;
 
     [[nodiscard]] ArenaAllocator *Allocator() const noexcept
     {
@@ -225,6 +226,7 @@ private:
     void BuildExternalProgram(parser::Program *extProgram);
     void BindImports(GlobalScope *prelude);
     void BuildImportDeclaration(ir::ImportDeclaration *decl, ExportLookup &lookup);
+    void BindImportSpecifier(parser::Program *target, ir::AstNode *specifier, ExportLookup &lookup);
     void BindNamedImport(ir::ImportSpecifier *specifier, const ir::ImportDeclaration *import, Variable *variable,
                          const ir::AstNode *exportNode);
     void BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *specifier,

@@ -315,12 +315,18 @@ static bool HasDirectExport(const ir::AstNode *node)
 
 void ImportExportDecls::MarkExports()
 {
-    // Capture written modifiers before an export list adds visibility.
-    for (auto &[name, entry] : exports_.aliases) {
-        auto field = fieldMap_.find(name);
-        if (field != fieldMap_.end() && HasDirectExport(field->second)) {
+    // Keep declaration spellings in fieldMap_ order, before export lists
+    // add visibility. An alias must never publish its original spelling.
+    auto const count = std::count_if(fieldMap_.begin(), fieldMap_.end(),
+                                     [](auto const &field) { return HasDirectExport(field.second); });
+    exports_.named.direct.reserve(count);
+    for (auto const &[name, field] : fieldMap_) {
+        if (HasDirectExport(field)) {
             exports_.named.direct.push_back(name);
         }
+    }
+    for (auto &alias : exports_.aliases) {
+        auto &entry = alias.second;
         if (entry.declaration->IsExportNamedDeclaration()) {
             auto imported = imports_.find(entry.local);
             if (imported != imports_.end()) {

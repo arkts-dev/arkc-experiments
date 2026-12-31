@@ -600,6 +600,8 @@ public:
     InsertResult InsertForeignBinding(const util::StringView &name, Variable *var);
     InsertResult InsertOrAssignForeignBinding(const util::StringView &name, Variable *var);
     [[nodiscard]] bool IsForeignBinding(const util::StringView &name) const;
+    void DeferImport(util::StringView name, ir::AstNode *specifier);
+    [[nodiscard]] Variable *FindExplicit(util::StringView name, ResolveBindingOptions options) const;
 
     // Implicit imports participate in lookup but are not module declarations or exports.
     Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const override;
@@ -616,7 +618,8 @@ public:
 
 private:
     const GlobalScope *prelude_ {};
-    ArenaUnorderedSet<util::StringView> foreignBindings_;
+    // A non-null specifier reserves the spelling until the first lexical use.
+    mutable ArenaUnorderedMap<util::StringView, ir::AstNode *> foreignBindings_;
 };
 
 Scope const *EnclosingCaptureScope(Scope const *scope);

@@ -108,6 +108,66 @@ export function skip(): void {}
         assert functions["@memory/parser.deferred_namespaces"] > types["@memory/parser.deferred_namespaces"], deferred
 
 
+# A checked import shadows the prelude on first use. Replacing a provider
+# must still diagnose a missing name in a signature the client never uses.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    cfg, entry, app = root / "config.json", root / "entry.ets", root / "app.abc"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
+    dates = "export class Date { value: int = 41 }\n"
+    other = "export class Other {}\n"
+    default = "export default class Step { n: int = 1 }\n"
+    count = "export function count(): int { return 1 }\n"
+    sources = {
+        "storage": dates + other + default + count,
+        "options": "export class Options {}\n",
+        "facade": """import Step, { Date, Other } from storage
+export { Date as Moment }
+export { count } from storage
+export * from storage
+export * from options
+export function read(x: Date, inc: Step): int { return x.value + inc.n }
+export function cold(x: Other): Other { return x }
+export function ready(): int { return 7 }
+""",
+    }
+
+    def produce(name, body):
+        source = root / f"{name}.ets"
+        source.write_text(f"module {name}\n" + body)
+        files = [f"{n}.ets" for n in sources] if name == "facade" else [source.name]
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": files}))
+        run(*args, source, f"--output={root / (name + '.abc')}", "--emit-declaration",
+            f"--declaration-output={root / (name + '.etsd')}")
+
+    for name, body in sources.items():
+        produce(name, body)
+    for replacement, error in [(None, None), (dates + default + count, "ESE0356"),
+                               (dates + other + count, "ESE0358"), (dates + other + default, "ESE0361"),
+                               (sources["storage"] + sources["options"], "ESE685267")]:
+        if replacement:
+            produce("storage", replacement)
+        for indexed in (False, True):
+            deps = {name: {"path": str(root / f"{name}.abc")} for name in sources}
+            if indexed:
+                for name in deps:
+                    deps[name]["declarations"] = str(root / f"{name}.etsd")
+            cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name],
+                                       "compilerOptions": {"dependencies": deps}}))
+            if error:
+                entry.write_text("module app\nimport { ready } from facade\nfunction main() { ready() }")
+                errors = run(*args, entry, f"--output={app}", error=error)
+                assert errors.count("error E") == 1, errors
+            else:
+                entry.write_text("""module app
+import { Moment, read, count } from facade
+import Step from storage
+function main(): void { console.log(read(new Moment(), new Step()) + count()) }
+""")
+                run(*args, entry, f"--output={app}", "--ast-verifier:phases=each")
+                execute(app, *(root / f"{n}.abc" for n in sources), expected="43")
+
+
 # An identifier in a part uses that file's line starts, even when the root is shorter.
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)

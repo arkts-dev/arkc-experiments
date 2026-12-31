@@ -173,8 +173,8 @@ struct ModuleExports {
     using Aliases = ArenaMap<util::StringView, Alias>;
 
     struct Named {
-        // Keep clause order for diagnostics. Direct names are needed only
-        // where a clause also claims a name exported at its declaration.
+        // Clauses retain diagnostic order. Direct names are sorted for lookup
+        // without resolving the variables behind the exports.
         ArenaVector<ir::Statement *> clauses;
         ArenaVector<util::StringView> direct;
     };
