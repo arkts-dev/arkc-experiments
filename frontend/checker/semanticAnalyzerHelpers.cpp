@@ -512,8 +512,7 @@ static void DiscardCalleeSelection(ir::Identifier *id)
     auto *decl = variable == nullptr ? nullptr : variable->Declaration();
     // A selected overload depends on the argument types. A lexical value
     // binding still denotes the same parameter or local after a failed trial.
-    if (decl == nullptr || !variable->HasFlag(varbinder::VariableFlags::LOCAL) ||
-        (!decl->IsParameterDecl() && !decl->IsVarDecl() && !decl->IsLetOrConstDecl() && !decl->IsReadonlyDecl())) {
+    if (decl == nullptr || !decl->IsValueBinding() || !variable->HasFlag(varbinder::VariableFlags::LOCAL)) {
         id->SetVariable(nullptr);
     }
 }

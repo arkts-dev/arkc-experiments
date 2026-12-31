@@ -405,8 +405,6 @@ set(ES2PANDA_LIB_SRC
   ir/ts/indexSignature.cpp
   ir/ts/tsInterfaceDeclaration.cpp
   ir/ts/tsInterfaceHeritage.cpp
-  ir/ts/tsModuleBlock.cpp
-  ir/ts/tsModuleDeclaration.cpp
   ir/ts/tsNonNullExpression.cpp
   ir/ts/tsThisType.cpp
   ir/ts/tsTypeAliasDeclaration.cpp

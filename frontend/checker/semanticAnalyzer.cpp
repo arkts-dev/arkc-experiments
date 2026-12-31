@@ -303,8 +303,6 @@ DEFINE_UNREACHABLE_CHECK(TSClassImplements)
 DEFINE_UNREACHABLE_CHECK(TSEnumMember)
 DEFINE_UNREACHABLE_CHECK(TSInterfaceBody)
 DEFINE_UNREACHABLE_CHECK(TSInterfaceHeritage)
-DEFINE_UNREACHABLE_CHECK(TSModuleBlock)
-DEFINE_UNREACHABLE_CHECK(TSModuleDeclaration)
 DEFINE_UNREACHABLE_CHECK(TSTypeAssertion)
 DEFINE_UNREACHABLE_CHECK(TSTypeParameter)
 DEFINE_UNREACHABLE_CHECK(TSTypeParameterDeclaration)
@@ -1671,9 +1669,8 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
         }
         auto *call = DirectSynchronousCall(expr->Function());
         auto localSlot = [&](varbinder::Variable const *binding) {
-            auto *declaration = binding->Declaration();
-            auto *source = declaration->Node();
-            return caller != nullptr && source != nullptr && !declaration->IsVarDecl() &&
+            auto *source = binding->Declaration()->Node();
+            return caller != nullptr && source != nullptr &&
                    !binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) &&
                    util::Helpers::GetContainingFunction(source) == enclosing;
         };

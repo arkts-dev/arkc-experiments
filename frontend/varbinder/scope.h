@@ -21,6 +21,7 @@
 #include "varbinder/variable.h"
 
 #include <functional>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::parser {
@@ -163,9 +164,6 @@ public:
 
     [[nodiscard]] bool IsSuperscopeOf(const varbinder::Scope *subscope) const noexcept;
 
-    [[nodiscard]] Variable *Find(const util::StringView &name,
-                                 ResolveBindingOptions options = ResolveBindingOptions::BINDINGS) const;
-
     [[nodiscard]] LexicalBinding FindLexical(const ir::Identifier *use) const;
     [[nodiscard]] LexicalBinding FindLexical(util::StringView name, const ir::AstNode *site) const;
 
@@ -175,21 +173,8 @@ protected:
     {
     }
 
-    /**
-     * @return true - if the variable is shadowed
-     *         false - otherwise
-     */
-    using VariableVisitor = std::function<bool(const Variable *)>;
-
-    /**
-     * @return true - if the variable is shadowed
-     *         false - otherwise
-     */
-    std::tuple<Scope *, bool> IterateShadowedVariables(const util::StringView &name, const VariableVisitor &visitor);
-
     Variable *AddLocal(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
 
-    Variable *AddLocalVar(ArenaAllocator *allocator, Decl *newDecl);
     Variable *AddLocalInterfaceVariable(ArenaAllocator *allocator, Decl *newDecl);
     Variable *AddLocalTypeAliasVariable(ArenaAllocator *allocator, Decl *newDecl);
     Variable *AddLocalClassVariable(ArenaAllocator *allocator, Decl *newDecl);
@@ -220,8 +205,7 @@ public:
         return params_;
     }
 
-    std::tuple<Variable *, ir::Expression *> AddParamDecl(ArenaAllocator *allocator, varbinder::Binder *vb,
-                                                          ir::Expression *parameter);
+    std::pair<Variable *, bool> TryAddParameter(Binder *binder, ir::Expression *parameter);
 
 protected:
     explicit ParamScope(ArenaAllocator *allocator, Scope *parent)
@@ -347,9 +331,6 @@ public:
 
 protected:
     template <typename T>
-    Variable *AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
-
-    template <typename T>
     Variable *AddUnique(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl, VariableFlags flags);
 
 private:
@@ -446,11 +427,6 @@ public:
         return instanceDeclScope_;
     }
 
-    uint32_t GetAndIncrementAnonymousClassIdx() const
-    {
-        return anonymousClassIdx_++;
-    }
-
     Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const override;
 
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
@@ -498,7 +474,6 @@ private:
     LocalScope *instanceDeclScope_;
     LocalScope *instanceFieldScope_;
     LocalScope *instanceMethodScope_;
-    mutable uint32_t anonymousClassIdx_ {1};
 };
 
 class AnnotationScope final : public ClassScope {

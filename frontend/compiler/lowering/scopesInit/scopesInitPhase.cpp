@@ -58,8 +58,6 @@
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsInterfaceHeritage.h"
-#include "ir/ts/tsModuleBlock.h"
-#include "ir/ts/tsModuleDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
@@ -104,16 +102,22 @@ static void BindLabelContinuation(ir::AstNode *node, ir::LoopStatement const *ta
     }
 }
 
+static varbinder::Variable *FindMethodBinding(const varbinder::Scope *scope, const ir::ScriptFunction *function)
+{
+    using Options = varbinder::ResolveBindingOptions;
+    auto methods = function->HasAnyModifier(ir::ModifierFlags::STATIC) ? Options::STATIC_METHODS : Options::METHODS;
+    for (; scope != nullptr; scope = scope->Parent()) {
+        if (auto *variable = scope->FindLocal(function->Id()->Name(), methods)) {
+            return variable->Declaration()->IsFunctionDecl() ? variable : nullptr;
+        }
+    }
+    return nullptr;
+}
+
 void ScopesInitPhase::VisitScriptFunction(ir::ScriptFunction *scriptFunction)
 {
-    if (auto *const id = scriptFunction->Id(); id != nullptr && id->Variable() == nullptr) {
-        auto const *const curScope = Binder()->GetScope();
-        auto const &functionName = id->Name();
-        auto methods = scriptFunction->HasAnyModifier(ir::ModifierFlags::STATIC)
-                           ? varbinder::ResolveBindingOptions::STATIC_METHODS
-                           : varbinder::ResolveBindingOptions::METHODS;
-        auto *variable = curScope->Find(functionName, methods);
-        if (variable != nullptr && variable->Declaration()->IsFunctionDecl()) {
+    if (auto *id = scriptFunction->Id(); id != nullptr && id->Variable() == nullptr) {
+        if (auto *variable = FindMethodBinding(Binder()->GetScope(), scriptFunction)) {
             id->SetVariable(variable);
         }
     }
@@ -185,7 +189,9 @@ varbinder::FunctionParamScope *ScopesInitPhase::HandleFunctionSig(ir::TSTypePara
 
     CallNode(returnType);
     auto lexicalScope = varbinder::LexicalScope<varbinder::FunctionParamScope>(Binder());
-    CallFuncParams(params);
+    // Only ParameterExpression declares a binding. Invalid arrow parameters
+    // remain in the tree so the checker can diagnose their original syntax.
+    CallNode(params);
 
     return lexicalScope.GetScope();
 }
@@ -295,10 +301,7 @@ void ScopesInitPhase::VisitCatchClause(ir::CatchClause *catchClause)
     CallNode(param);
 
     if (param != nullptr) {
-        auto *const var = Binder()->AddParamDecl(param, false);
-        if (param->IsIdentifier()) {
-            param->AsIdentifier()->SetVariable(var);
-        }
+        param->AsIdentifier()->SetVariable(Binder()->AddParamDecl(param));
     }
 
     // Catch Clause is scope bearer
@@ -416,17 +419,6 @@ void ScopesInitPhase::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl
     Iterate(funcDecl);
 }
 
-void ScopesInitPhase::CallFuncParams(const ArenaVector<ir::Expression *> &params)
-{
-    // NOTE: extract params to separate class
-    for (auto *param : params) {
-        if (!param->IsParameterExpression()) {
-            Binder()->AddParamDecl(param);
-        }
-    }
-    CallNode(params);
-}
-
 void ScopesInitPhase::IterateNoTParams(ir::ClassDefinition *classDef)
 {
     CallNode(classDef->Super());
@@ -504,26 +496,6 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
         default:
             ES2PANDA_UNREACHABLE();
     }
-}
-
-void ScopesInitPhase::VisitTSModuleDeclaration(ir::TSModuleDeclaration *moduleDecl)
-{
-    if (!moduleDecl->IsExternalOrAmbient()) {
-        auto name = moduleDecl->Name()->AsIdentifier()->Name();
-        auto *decl = AddOrGetDecl<varbinder::VarDecl>(Binder(), name, moduleDecl, moduleDecl->Name()->Start(), name);
-        ES2PANDA_ASSERT(decl != nullptr);
-        decl->BindNode(moduleDecl);
-    }
-    auto localCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), moduleDecl);
-    BindScopeNode(localCtx.GetScope(), moduleDecl);
-    Iterate(moduleDecl);
-}
-
-void ScopesInitPhase::VisitTSModuleBlock(ir::TSModuleBlock *block)
-{
-    auto localCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), block);
-    Iterate(block);
-    BindScopeNode(localCtx.GetScope(), block);
 }
 
 void ScopesInitPhase::VisitTSTypeParameterDeclaration(ir::TSTypeParameterDeclaration *paramDecl)

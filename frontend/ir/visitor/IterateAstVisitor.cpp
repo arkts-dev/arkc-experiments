@@ -104,8 +104,6 @@
 #include "ir/ts/indexSignature.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsInterfaceHeritage.h"
-#include "ir/ts/tsModuleBlock.h"
-#include "ir/ts/tsModuleDeclaration.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/ts/tsThisType.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"

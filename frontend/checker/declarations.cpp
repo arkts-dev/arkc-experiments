@@ -348,8 +348,7 @@ static void CompleteLambdaParameters(Checker *checker, ir::ScriptFunction *func,
         auto *allocator = checker->Allocator();
         auto *declaration = allocator->New<varbinder::ParameterDecl>(varbinder::Binder::MANDATORY_PARAM_THIS);
         declaration->BindNode(func);
-        auto *variable = allocator->New<varbinder::LocalVariable>(
-            declaration, varbinder::VariableFlags::LOCAL | varbinder::VariableFlags::VAR);
+        auto *variable = allocator->New<varbinder::LocalVariable>(declaration, varbinder::VariableFlags::LOCAL);
         variable->SetScope(func->Scope()->ParamScope());
         variable->SetTsType(context->Params().front()->TsType());
         info->params.push_back(allocator->New<SignatureParameter>(variable));

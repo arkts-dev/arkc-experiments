@@ -17,7 +17,6 @@
 
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "checker/types/signature.h"
 #include "compiler/lowering/util.h"
 #include "deserialization.h"
 #include "flatbuffers/flatbuffers.h"
@@ -156,8 +155,7 @@ ValueParamsInfo MetadataDeserializationPhase::CreateValueParams(
         auto *type = CreateType(fbValueParam->type(), fbValueParam->type_type(), paramScope);
         auto *valueParam =
             ctx->AllocNode<ir::ParameterExpression>(id, type, fbValueParam->rest() ? Kind::REST : kind, allocator);
-        auto [variable, unused] = paramScope->AddParamDecl(allocator, checker->Binder(), valueParam);
-        valueParam->SetVariable(variable);
+        valueParam->SetVariable(paramScope->TryAddParameter(checker->Binder(), valueParam).first);
         valueParams.emplace_back(valueParam);
     }
 

@@ -238,9 +238,7 @@ static Type *GetTypeFromVariableDeclaration(Checker *checker, varbinder::Variabl
             [[fallthrough]];
         case varbinder::DeclType::READONLY:
             [[fallthrough]];
-        case varbinder::DeclType::LET:
-            [[fallthrough]];
-        case varbinder::DeclType::VAR: {
+        case varbinder::DeclType::LET: {
             variableType = GetTypeFromVarLikeVariableDeclaration(checker, var);
             break;
         }

@@ -671,8 +671,7 @@ bool CheckedOperations::MayBeReplaced(Checker *checker, varbinder::Variable cons
     if (!CanRefineVariable(variable) || variable->Declaration()->Node() == nullptr) {
         return true;
     }
-    auto *declaration = variable->Declaration();
-    auto *source = declaration->Node();
+    auto *source = variable->Declaration()->Node();
     auto *declaringFunction =
         source->IsScriptFunction() ? source->AsScriptFunction() : util::Helpers::GetContainingFunction(source);
     // Each activation owns its locals, including lexical slots in a field
@@ -694,7 +693,7 @@ bool CheckedOperations::MayBeReplaced(Checker *checker, varbinder::Variable cons
     if (graph == nullptr) {
         graph = &detached.emplace(declaringFunction->Body());
     }
-    if (!declaration->IsVarDecl() && !graph->Assigns(variable)) {
+    if (!graph->Assigns(variable)) {
         return false;
     }
     return graph->MayWriteAfterCapture(function, variable);

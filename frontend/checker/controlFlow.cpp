@@ -1471,7 +1471,6 @@ std::optional<std::unordered_set<varbinder::Variable const *>> ControlFlowGraph:
 bool ControlFlowGraph::MayWriteAfterCapture(ir::ScriptFunction const *function,
                                             varbinder::Variable const *variable) const
 {
-    bool const fresh = !variable->Declaration()->IsVarDecl();
     // The nearest enclosing creation in this graph can hold the slot and
     // later pass it to a nested closure. A named function's declaration
     // alone does not establish when the callable captures the slot.
@@ -1501,8 +1500,7 @@ bool ControlFlowGraph::MayWriteAfterCapture(ir::ScriptFunction const *function,
         auto const &node = nodes_[point];
         if (node.MayWrite(variable)) {
             // A new execution of a lexical declaration creates another slot.
-            // An assignment or a var initialization replaces the current slot.
-            if (fresh && node.operation == FlowOperation::DECLARATION) {
+            if (node.operation == FlowOperation::DECLARATION) {
                 continue;
             }
             return true;

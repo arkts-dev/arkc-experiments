@@ -217,10 +217,8 @@ bool FlowConditions::ContradictsLocalTest(Checker *checker, FlowPoint point, ir:
 bool HasLocalStorage(varbinder::Variable const *variable)
 {
     auto *declaration = variable == nullptr ? nullptr : variable->Declaration();
-    if (declaration == nullptr ||
-        (!declaration->IsParameterDecl() && !declaration->IsVarDecl() && !declaration->IsLetOrConstDecl() &&
-         !declaration->IsReadonlyDecl()) ||
-        variable->IsGlobalVariable() || variable->HasFlag(varbinder::VariableFlags::PROPERTY)) {
+    if (declaration == nullptr || !declaration->IsValueBinding() || variable->IsGlobalVariable() ||
+        variable->HasFlag(varbinder::VariableFlags::PROPERTY)) {
         return false;
     }
     // Test the binding's storage, not an arbitrary number of parent scopes.
@@ -793,7 +791,7 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
     if (CheckedOperations::MayBeReplaced(checker, binding, function)) {
         return true;
     }
-    if (graph != nullptr && !binding->Declaration()->IsVarDecl() && !graph->Assigns(binding)) {
+    if (graph != nullptr && !graph->Assigns(binding)) {
         return false;
     }
     auto evaluation = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;

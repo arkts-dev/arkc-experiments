@@ -135,7 +135,7 @@
     RETIRED(TS_IMPORT_TYPE, TSImportType)                                          \
     RETIRED(TS_INTERSECTION_TYPE, TSIntersectionType)                              \
     RETIRED(TS_MAPPED_TYPE, TSMappedType)                                          \
-    _(TS_MODULE_BLOCK, TSModuleBlock)                                              \
+    RETIRED(TS_MODULE_BLOCK, TSModuleBlock)                                        \
     _(TS_THIS_TYPE, TSThisType)                                                    \
     RETIRED(TS_TYPE_OPERATOR, TSTypeOperator)                                      \
     _(TS_TYPE_PARAMETER, TSTypeParameter)                                          \
@@ -143,7 +143,7 @@
     _(TS_TYPE_PARAMETER_INSTANTIATION, TSTypeParameterInstantiation)               \
     RETIRED(TS_TYPE_PREDICATE, TSTypePredicate)                                    \
     RETIRED(TS_PARAMETER_PROPERTY, TSParameterProperty)                            \
-    _(TS_MODULE_DECLARATION, TSModuleDeclaration)                                  \
+    RETIRED(TS_MODULE_DECLARATION, TSModuleDeclaration)                            \
     RETIRED(TS_IMPORT_EQUALS_DECLARATION, TSImportEqualsDeclaration)               \
     RETIRED(TS_FUNCTION_TYPE, TSFunctionType)                                      \
     RETIRED(TS_CONSTRUCTOR_TYPE, TSConstructorType)                                \

@@ -20,13 +20,14 @@
 #include "ir/base/classElement.h"
 #include "ir/base/classProperty.h"
 #include "ir/ets/module.h"
-#include "ir/expression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "util/helpers.h"
+#include "varbinder/binder.h"
 #include "varbinder/scope.h"
 
 #include <algorithm>
@@ -100,16 +101,6 @@ std::vector<std::pair<util::StringView, Variable *>> Scope::CodegenOrderedBindin
     return result;
 }
 
-Variable *Scope::Find(const util::StringView &name, ResolveBindingOptions options) const
-{
-    for (auto *scope = this; scope != nullptr; scope = scope->Parent()) {
-        if (auto *variable = scope->FindLocal(name, options)) {
-            return variable;
-        }
-    }
-    return nullptr;
-}
-
 LexicalBinding Scope::FindLexical(const ir::Identifier *use) const
 {
     auto name = use->Name();
@@ -176,44 +167,6 @@ LexicalBinding Scope::FindLexical(util::StringView name, const ir::AstNode *use)
     return {};
 }
 
-std::tuple<Scope *, bool> Scope::IterateShadowedVariables(const util::StringView &name, const VariableVisitor &visitor)
-{
-    auto *iter = this;
-
-    while (iter != nullptr) {
-        auto *v = iter->FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
-
-        if (v != nullptr && visitor(v)) {
-            return {iter, true};
-        }
-
-        if (iter->IsFunctionVariableScope()) {
-            break;
-        }
-
-        iter = iter->Parent();
-    }
-
-    return {iter, false};
-}
-
-Variable *Scope::AddLocalVar(ArenaAllocator *allocator, Decl *newDecl)
-{
-    auto [scope, shadowed] =
-        IterateShadowedVariables(newDecl->Name(), [](const Variable *v) { return !v->HasFlag(VariableFlags::VAR); });
-
-    if (shadowed) {
-        return nullptr;
-    }
-
-    VariableFlags varFlags = VariableFlags::VAR | VariableFlags::LEXICAL_VAR;
-    if (scope->IsGlobalScope()) {
-        return scope->InsertBinding(newDecl->Name(), allocator->New<GlobalVariable>(newDecl, varFlags)).first->second;
-    }
-
-    return InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, varFlags)).first->second;
-}
-
 Variable *Scope::AddLocalInterfaceVariable(ArenaAllocator *allocator, Decl *newDecl)
 {
     auto [iter, inserted] =
@@ -257,9 +210,6 @@ Variable *Scope::AddLocalClassVariable(ArenaAllocator *allocator, Decl *newDecl)
 Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     switch (newDecl->Type()) {
-        case DeclType::VAR: {
-            return AddLocalVar(allocator, newDecl);
-        }
         case DeclType::ENUM_LITERAL: {
             auto *var =
                 bindings_.insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::ENUM_LITERAL)})
@@ -286,35 +236,7 @@ Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, 
                 return nullptr;
             }
 
-            auto [_, shadowed] = IterateShadowedVariables(
-                newDecl->Name(), [](const Variable *v) { return v->HasFlag(VariableFlags::LEXICAL_VAR); });
-            (void)_;
-
-            if (shadowed) {
-                return nullptr;
-            }
-
             return InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::NONE)).first->second;
-        }
-    }
-}
-
-template <typename T>
-Variable *FunctionScope::AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
-{
-    if (!currentVariable) {
-        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::VAR)).first->second;
-    }
-
-    switch (currentVariable->Declaration()->Type()) {
-        case DeclType::VAR:
-        case DeclType::PARAM:
-        case DeclType::FUNC: {
-            return currentVariable;
-        }
-        default: {
-            ES2PANDA_ASSERT(false);
-            return nullptr;
         }
     }
 }
@@ -343,42 +265,19 @@ Variable *ParamScope::AddParameter(ArenaAllocator *allocator, Decl *newDecl, Var
     return param;
 }
 
-std::tuple<Variable *, ir::Expression *> ParamScope::AddParamDecl(ArenaAllocator *allocator, varbinder::Binder *vb,
-                                                                  ir::Expression *parameter)
+std::pair<Variable *, bool> ParamScope::TryAddParameter(Binder *binder, ir::Expression *parameter)
 {
-    auto [name, pattern] = util::Helpers::ParamName(allocator, parameter, params_.size());
+    auto name =
+        parameter->IsIdentifier() ? parameter->AsIdentifier()->Name() : parameter->AsParameterExpression()->Name();
     if (name.Is(ERROR_LITERAL)) {
-        name = compiler::GenName(vb->GetContext()).View();
+        name = compiler::GenName(binder->GetContext()).View();
     }
-
-    auto *variable = FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
-    if (variable != nullptr) {
-        return std::make_tuple(variable, parameter);
+    if (auto *existing = FindLocal(name, ResolveBindingOptions::BINDINGS)) {
+        return {existing, false};
     }
-
-    if (pattern) {
-        std::vector<ir::Identifier *> bindings = util::Helpers::CollectBindingNames(parameter);
-
-        for (auto *binding : bindings) {
-            auto *varDecl = allocator->New<VarDecl>(binding->Name());
-            varDecl->BindNode(binding);
-
-            if (variable = FindLocal(varDecl->Name(), varbinder::ResolveBindingOptions::BINDINGS);
-                variable != nullptr) {
-                return std::make_tuple(variable, binding);
-            }
-
-            auto *paramVar = allocator->New<LocalVariable>(varDecl, VariableFlags::VAR | VariableFlags::LOCAL);
-            paramVar->SetScope(this);
-            InsertBinding(varDecl->Name(), paramVar);
-        }
-    }
-
-    auto *const decl = allocator->New<ParameterDecl>(name);
-    variable = AddParameter(allocator, decl, VariableFlags::VAR | VariableFlags::LOCAL);
+    auto *decl = binder->Allocator()->New<ParameterDecl>(name);
     decl->BindNode(parameter);
-
-    return std::make_tuple(variable, nullptr);
+    return {AddParameter(binder->Allocator(), decl, VariableFlags::LOCAL), true};
 }
 
 Variable *FunctionParamScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
@@ -408,9 +307,6 @@ Variable *FunctionScope::AddBinding(ArenaAllocator *allocator, Variable *current
     ir::Identifier *ident {};
     Variable *var {};
     switch (newDecl->Type()) {
-        case DeclType::VAR: {
-            return AddVar<LocalVariable>(allocator, currentVariable, newDecl);
-        }
         case DeclType::ENUM_LITERAL: {
             var = AddUnique<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::ENUM_LITERAL);
             ident = newDecl->Node()->AsTSEnumDeclaration()->Key();
@@ -449,9 +345,6 @@ Variable *FunctionScope::AddBinding(ArenaAllocator *allocator, Variable *current
 Variable *GlobalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
     switch (newDecl->Type()) {
-        case DeclType::VAR: {
-            return AddVar<GlobalVariable>(allocator, currentVariable, newDecl);
-        }
         case DeclType::FUNC: {
             return AddUnique<GlobalVariable>(allocator, currentVariable, newDecl, VariableFlags::NONE);
         }
@@ -703,8 +596,7 @@ Variable *CatchParamScope::AddBinding(ArenaAllocator *allocator, Variable *curre
 
 Variable *CatchScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
-    if (!newDecl->IsVarDecl() &&
-        (paramScope_->FindLocal(newDecl->Name(), varbinder::ResolveBindingOptions::BINDINGS) != nullptr)) {
+    if (paramScope_->FindLocal(newDecl->Name(), ResolveBindingOptions::BINDINGS) != nullptr) {
         return nullptr;
     }
 

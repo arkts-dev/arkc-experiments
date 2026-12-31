@@ -286,14 +286,6 @@ void Binder::BuildObjectExpression(ir::ObjectExpression *obj)
     }
 }
 
-void Binder::InitializeInterfaceIdent(ir::TSInterfaceDeclaration *decl)
-{
-    auto *variable = GetScope()->Find(decl->Id()->Name());
-    ES2PANDA_ASSERT(variable != nullptr && variable->Declaration()->IsInterfaceDecl());
-    variable->AddFlag(VariableFlags::INITIALIZED);
-    decl->Id()->SetVariable(variable);
-}
-
 void Binder::ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
 {
     auto enumScopeCtx = LexicalScope<LocalScope>::Enter(this, enumDecl->Scope());
@@ -555,7 +547,7 @@ LocalVariable *Binder::AddFunctionThisParam(ir::ScriptFunction *func)
     auto *scope = func->Scope()->ParamScope();
     auto *decl = Allocator()->New<ParameterDecl>(MANDATORY_PARAM_THIS);
     decl->BindNode(thisParam_);
-    auto *receiver = Allocator()->New<LocalVariable>(decl, VariableFlags::VAR);
+    auto *receiver = Allocator()->New<LocalVariable>(decl, VariableFlags::NONE);
     receiver->SetScope(scope);
     scope->Params().insert(scope->Params().begin(), receiver);
     scope->InsertBinding(decl->Name(), receiver);

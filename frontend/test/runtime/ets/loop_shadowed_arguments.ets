@@ -27,7 +27,17 @@ function collect(arguments: int): (() => int)[] {
     return reads
 }
 
+function readError(...string: String[]): () => String {
+    try {
+        throw new Error(string[0])
+    } catch (string) {
+        return () => string.message
+    }
+}
+
 function main(): void {
+    const message: string = readError("caught")()
+    arktest.assertEQ(message, "caught")
     const reads = collect(10)
     arktest.assertEQ(reads[0](), 10)
     arktest.assertEQ(reads[1](), 11)

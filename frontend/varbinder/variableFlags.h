@@ -24,7 +24,6 @@ namespace ark::es2panda::varbinder {
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARATION_KINDS(_)                 \
-    _(VAR, VarDecl)                          \
     _(LET, LetDecl)                          \
     _(CONST, ConstDecl)                      \
     _(READONLY, ReadonlyDecl)                \
@@ -112,15 +111,13 @@ enum class VariableFlags : uint32_t {
     SYNTHETIC = 1U << 13U,
     LOCAL = 1U << 14U,
     PER_ITERATION = 1U << 15U,
-    LEXICAL_VAR = 1U << 16U,
-    VAR = 1U << 17U,
-    INITIALIZED = 1U << 18U,
-    BUILTIN_TYPE = 1U << 19U,
-    CAPTURED_MODIFIED = 1U << 20U,
-    ANNOTATIONDECL = 1U << 21U,
-    ANNOTATIONUSAGE = 1U << 22U,
-    NAMESPACE = 1U << 23U,
-    INIT_IN_STATIC_BLOCK = 1U << 24U,
+    INITIALIZED = 1U << 16U,
+    BUILTIN_TYPE = 1U << 17U,
+    CAPTURED_MODIFIED = 1U << 18U,
+    ANNOTATIONDECL = 1U << 19U,
+    ANNOTATIONUSAGE = 1U << 20U,
+    NAMESPACE = 1U << 21U,
+    INIT_IN_STATIC_BLOCK = 1U << 22U,
 
     CLASS_OR_INTERFACE = CLASS | INTERFACE,
     CLASS_OR_INTERFACE_OR_ENUM = CLASS_OR_INTERFACE | ENUM_LITERAL,

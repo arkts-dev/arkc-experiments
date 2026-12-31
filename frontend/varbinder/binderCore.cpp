@@ -56,18 +56,14 @@ void Binder::InitTopScope()
     varScope_ = topScope_;
 }
 
-Variable *Binder::AddParamDecl(ir::Expression *param, bool throwRedeclaration)
+Variable *Binder::AddParamDecl(ir::Expression *param)
 {
     ES2PANDA_ASSERT(scope_->IsFunctionParamScope() || scope_->IsCatchParamScope());
-
-    auto [var, node] = static_cast<ParamScope *>(scope_)->AddParamDecl(Allocator(), this, param);
-    ES2PANDA_ASSERT(var != nullptr);
-
-    if ((node != nullptr) && throwRedeclaration) {
-        ThrowRedeclaration(node->Start(), var->Name(), var->Declaration()->Type());
+    auto [variable, inserted] = static_cast<ParamScope *>(scope_)->TryAddParameter(this, param);
+    if (!inserted && scope_->IsFunctionParamScope()) {
+        ThrowRedeclaration(param->Start(), variable->Name(), variable->Declaration()->Type());
     }
-
-    return var;
+    return variable;
 }
 
 void Binder::ThrowRedeclaration(const lexer::SourcePosition &pos, const util::StringView &name, DeclType declType) const

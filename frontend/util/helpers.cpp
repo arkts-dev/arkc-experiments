@@ -16,8 +16,6 @@
 #include "checker/checker.h"
 #include "checker/typeCreation.h"
 #include "checker/types/ets/tupleType.h"
-#include "generated/signatures.h"
-#include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
@@ -26,18 +24,12 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
-#include "ir/ets/destructuring.h"
-#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
-#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
-#include "ir/expressions/objectExpression.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -411,55 +403,6 @@ bool Helpers::IsPattern(const ir::AstNode *node)
     return node->IsArrayPattern() || node->IsObjectPattern() || node->IsAssignmentPattern();
 }
 
-static void CollectBindingName(ir::AstNode *node, std::vector<ir::Identifier *> *bindings)
-{
-    switch (node->Type()) {
-        case ir::AstNodeType::IDENTIFIER: {
-            bindings->push_back(node->AsIdentifier());
-            break;
-        }
-        case ir::AstNodeType::OBJECT_PATTERN: {
-            for (auto *prop : node->AsObjectPattern()->Properties()) {
-                CollectBindingName(prop, bindings);
-            }
-            break;
-        }
-        case ir::AstNodeType::ARRAY_PATTERN: {
-            for (auto *element : node->AsArrayPattern()->Elements()) {
-                CollectBindingName(element, bindings);
-            }
-            break;
-        }
-        case ir::AstNodeType::DESTRUCTURING: {
-            for (auto *element : node->AsDestructuring()->Elements()) {
-                CollectBindingName(element, bindings);
-            }
-            break;
-        }
-        case ir::AstNodeType::ASSIGNMENT_PATTERN: {
-            CollectBindingName(node->AsAssignmentPattern()->Left(), bindings);
-            break;
-        }
-        case ir::AstNodeType::PROPERTY: {
-            CollectBindingName(node->AsProperty()->Value(), bindings);
-            break;
-        }
-        case ir::AstNodeType::REST_ELEMENT: {
-            CollectBindingName(node->AsRestElement()->Argument(), bindings);
-            break;
-        }
-        default:
-            break;
-    }
-}
-
-std::vector<ir::Identifier *> Helpers::CollectBindingNames(ir::Expression *node)
-{
-    std::vector<ir::Identifier *> bindings;
-    CollectBindingName(node, &bindings);
-    return bindings;
-}
-
 static util::StringView FunctionNameFromParent(const ir::AstNode *parent)
 {
     switch (parent->Type()) {
@@ -541,36 +484,6 @@ util::StringView Helpers::FunctionName(const ir::ScriptFunction *func)
     }
 
     return FunctionNameFromParent(parent);
-}
-
-std::tuple<util::StringView, bool> Helpers::ParamName(ArenaAllocator *allocator, const ir::Expression *param,
-                                                      std::uint32_t index)
-{
-    switch (param->Type()) {
-        case ir::AstNodeType::IDENTIFIER: {
-            return {param->AsIdentifier()->Name(), false};
-        }
-        case ir::AstNodeType::ASSIGNMENT_PATTERN: {
-            const auto *lhs = param->AsAssignmentPattern()->Left();
-            if (lhs->IsIdentifier()) {
-                return {param->AsAssignmentPattern()->Left()->AsIdentifier()->Name(), false};
-            }
-            break;
-        }
-        case ir::AstNodeType::REST_ELEMENT: {
-            if (param->AsRestElement()->Argument()->IsIdentifier()) {
-                return {param->AsRestElement()->Argument()->AsIdentifier()->Name(), false};
-            }
-            break;
-        }
-        case ir::AstNodeType::PARAMETER_EXPRESSION: {
-            return {param->AsParameterExpression()->Name(), false};
-        }
-        default:
-            break;
-    }
-
-    return {UString(ToString(index), allocator).View(), true};
 }
 
 static std::string GetEscapedCharacter(const unsigned char c)

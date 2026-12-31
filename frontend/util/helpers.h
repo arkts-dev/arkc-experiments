@@ -120,10 +120,7 @@ public:
     [[nodiscard]] static bool IsMethodType(checker::Type const *type) noexcept;
     static bool IsBindingPattern(const ir::AstNode *node);
     static bool IsPattern(const ir::AstNode *node);
-    static std::vector<ir::Identifier *> CollectBindingNames(ir::Expression *node);
     static util::StringView FunctionName(const ir::ScriptFunction *func);
-    static std::tuple<util::StringView, bool> ParamName(ArenaAllocator *allocator, const ir::Expression *param,
-                                                        std::uint32_t index);
     static bool IsExported(ir::AstNode const *node) noexcept;
     static bool IsArrayType(checker::Type *type);
     static checker::Type *CreateUnionOfTupleConstituentTypes(checker::Checker *checker, const checker::TupleType *type);

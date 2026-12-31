@@ -102,7 +102,7 @@ public:
 
     bool IsValueBinding() const
     {
-        return IsLetOrConstDecl() || IsReadonlyDecl() || IsVarDecl() || IsParameterDecl();
+        return IsLetOrConstDecl() || IsReadonlyDecl() || IsParameterDecl();
     }
 
 protected:
@@ -241,16 +241,6 @@ private:
     parser::Program *target_;
     Children children_;
     LocalVariable *namespace_;
-};
-
-class VarDecl final : public Decl {
-public:
-    explicit VarDecl(util::StringView name) : Decl(name) {}
-
-    DeclType Type() const override
-    {
-        return DeclType::VAR;
-    }
 };
 
 class LetDecl final : public Decl {

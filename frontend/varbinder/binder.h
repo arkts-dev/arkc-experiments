@@ -76,7 +76,7 @@ public:
     template <typename T, typename... Args>
     std::tuple<T *, varbinder::Variable *> NewVarDecl(const lexer::SourcePosition &pos, Args &&...args);
 
-    Variable *AddParamDecl(ir::Expression *param, bool throwRedeclaration = true);
+    Variable *AddParamDecl(ir::Expression *param);
 
     void SetProgram(parser::Program *program) noexcept
     {
@@ -103,13 +103,6 @@ public:
     [[nodiscard]] Scope *GetScope() const noexcept
     {
         return scope_;
-    }
-
-    void ResetAllScopes(GlobalScope *topScope, FunctionScope *varScope, Scope *scope) noexcept
-    {
-        topScope_ = topScope;
-        varScope_ = varScope;
-        scope_ = scope;
     }
 
     void ResetTopScope(GlobalScope *topScope)
@@ -213,7 +206,6 @@ private:
     void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
     LocalScope *ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope);
     void ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl);
-    void InitializeInterfaceIdent(ir::TSInterfaceDeclaration *decl);
     [[nodiscard]] bool DetectNameConflict(util::StringView localName, Variable *var, Variable *otherVar,
                                           const ir::Identifier *local);
     void RegisterRecord(ir::ClassDefinition *definition);

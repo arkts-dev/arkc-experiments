@@ -76,7 +76,6 @@ protected:
         }
     }
 
-    void CallFuncParams(const ArenaVector<ir::Expression *> &params);
     void IterateNoTParams(ir::ClassDefinition *classDef);
 
 protected:
@@ -172,10 +171,6 @@ private:
     parser::Program *program_ {};
 
 public:
-    void VisitTSModuleDeclaration(ir::TSModuleDeclaration *moduleDecl) override;
-
-    void VisitTSModuleBlock(ir::TSModuleBlock *block) override;
-
     bool AllowInterfaceRedeclaration()
     {
         return false;

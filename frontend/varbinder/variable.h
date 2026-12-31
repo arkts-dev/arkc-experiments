@@ -135,7 +135,7 @@ public:
     }
 
 private:
-    LocalVariable *const original_ {this};
+    const EPtr<LocalVariable> original_ {this};
 };
 
 class GlobalVariable final : public Variable {

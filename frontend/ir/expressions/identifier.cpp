@@ -123,7 +123,6 @@ IdentifierRole Identifier::Role() const noexcept
             case AstNodeType::STRUCT_DECLARATION:
             case AstNodeType::TS_ENUM_DECLARATION:
             case AstNodeType::TS_INTERFACE_DECLARATION:
-            case AstNodeType::TS_MODULE_DECLARATION:
             case AstNodeType::TS_TYPE_ALIAS_DECLARATION:
             case AstNodeType::TS_TYPE_PARAMETER:
                 return IdentifierRole::BINDING;
