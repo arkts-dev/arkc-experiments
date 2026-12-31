@@ -134,8 +134,13 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     expected = (root / "app.abc").read_bytes()
     # Truncated tables, corrupt root offsets and wrong file identifiers must
     # fail cleanly and leave the last successfully compiled client intact.
+    # Keep offsets and string lengths valid while breaking the lookup order.
+    key = b"\x04\x00\x00\x00left\x00"
+    assert original.count(key) == 1
     for invalid in [b"", original[:7], original[:len(original) // 2], b"\xff" * 4 + original[4:],
-                    original[:4] + b"ABCD" + original[8:]]:
+                    original[:4] + b"ABCD" + original[8:],
+                    original.replace(key, key.replace(b"left", b"zzzz")),
+                    original.replace(key, key.replace(b"left", b"a\x00bc"))]:
         index.write_bytes(invalid)
         run(*client, error="ESE702151")
         assert (root / "app.abc").read_bytes() == expected

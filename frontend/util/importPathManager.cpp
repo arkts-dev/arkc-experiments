@@ -958,21 +958,36 @@ struct ImportPathManager::AbcFile {
         if (size <= 0 || size >= FLATBUFFERS_MAX_BUFFER_SIZE) {
             return;
         }
-        buffer.resize(size);
+        auto bytes = std::make_shared<std::string>(size, '\0');
         input.seekg(0);
-        if (!input.read(reinterpret_cast<char *>(buffer.data()), size)) {
+        if (!input.read(bytes->data(), size)) {
             return;
         }
-        flatbuffers::Verifier verifier(buffer.data(), buffer.size());
-        if (verifier.VerifyBuffer<Metadata::DeclarationIndex>("ETSD")) {
-            index = flatbuffers::GetRoot<Metadata::DeclarationIndex>(buffer.data())->modules();
+        flatbuffers::Verifier verifier(reinterpret_cast<const uint8_t *>(bytes->data()), bytes->size());
+        if (!verifier.VerifyBuffer<Metadata::DeclarationIndex>("ETSD")) {
+            return;
         }
+        auto *root = flatbuffers::GetRoot<Metadata::DeclarationIndex>(bytes->data());
+        if (root->version() != Metadata::InterfaceVersion_CURRENT || root->modules()->size() == 0) {
+            return;
+        }
+        // FlatBuffers verifies offsets, but LookupByKey also assumes sorted, unique C strings.
+        std::string_view previous;
+        for (auto *module : *root->modules()) {
+            const auto name = module->name()->string_view();
+            if (name <= previous || name.find('\0') != std::string_view::npos || module->text()->size() == 0) {
+                return;
+            }
+            previous = name;
+        }
+        buffer = std::move(bytes);
+        index = root->modules();
     }
 
     std::unique_ptr<const panda_file::File> file;
     std::unordered_map<std::string, uint32_t> modules;
     std::string declarationsPath;
-    std::vector<uint8_t> buffer;
+    std::shared_ptr<const std::string> buffer;
     const flatbuffers::Vector<flatbuffers::Offset<Metadata::Module>> *index {};
 };
 
@@ -988,7 +1003,7 @@ void ImportPathManager::ReleaseDeclarationIndexes()
     }
     for (auto &[path, abc] : abcFiles_) {
         abc->index = nullptr;
-        decltype(abc->buffer) {}.swap(abc->buffer);
+        abc->buffer.reset();
         decltype(abc->modules) {}.swap(abc->modules);
     }
 }
@@ -1128,16 +1143,12 @@ parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
         return nullptr;
     }
 
-    const flatbuffers::Vector<uint8_t> *declaration = nullptr;
+    const Metadata::Module *declaration = nullptr;
     auto module = abc->modules.end();
     auto lookup = [&](std::string name) {
         if (abc->index != nullptr) {
-            auto *entry = abc->index->LookupByKey(name.c_str());
-            if (entry == nullptr) {
-                return false;
-            }
-            declaration = entry->data();
-            return true;
+            declaration = abc->index->LookupByKey(name.c_str());
+            return declaration != nullptr;
         }
         // Only a legacy class descriptor loses the slash in @scope/pkg.
         std::replace(name.begin(), name.end(), '/', '.');
@@ -1161,7 +1172,7 @@ parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
             if (abc->index != nullptr && abc->index->size() == 1U) {
                 auto *only = abc->index->Get(0);
                 info->moduleName_ = only->name()->string_view();
-                declaration = only->data();
+                declaration = only;
             } else if (abc->modules.size() == 1U) {
                 module = abc->modules.begin();
                 info->moduleName_ = module->first;
@@ -1178,14 +1189,18 @@ parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
         }
     }
 
-    auto text = declaration != nullptr ? std::string(declaration->begin(), declaration->end())
-                                       : ReadDeclaration(*abc->file, module->second);
+    auto source = FormEtscacheFilePath(std::string(info->ModuleName()), path);
+    if (declaration != nullptr) {
+        info->buffer_ = ctx_.KeepImport(
+            std::make_shared<parser::ImportBuffer>(std::move(source), parser::CompiledModule {abc->buffer, declaration}));
+        return nullptr;
+    }
+    auto text = ReadDeclaration(*abc->file, module->second);
     if (text.empty()) {
         DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE_NAME, DiagnosticMessageParams {info->ResolvedSource()},
                             srcPos_);
         return nullptr;
     }
-    auto source = FormEtscacheFilePath(std::string(info->ModuleName()), path);
     info->buffer_ = ctx_.KeepImport(
         std::make_shared<parser::ImportBuffer>(ModuleKind::CACHE_DECL, std::move(source), std::move(text)));
     return nullptr;

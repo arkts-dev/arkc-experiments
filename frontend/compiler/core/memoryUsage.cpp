@@ -100,10 +100,23 @@ void DumpMemoryUsage(public_lib::Context *context,
     lines.Print(out, "source.lines");
     context->importCache->SourceUsage().Print(out, "imports.session_text");
     util::MemoryUsage inputs;
+    util::MemoryUsage interfaces;
+    std::unordered_set<const std::string *> files;
     for (auto const &buffer : context->importBuffers) {
-        std::visit([&inputs](auto const &data) { inputs.Add(1, data.size(), data.capacity()); }, buffer->contents);
+        if (auto *module = std::get_if<parser::CompiledModule>(&buffer->contents)) {
+            const auto &file = *module->storage;
+            if (files.insert(&file).second) {
+                interfaces.Add(1, file.size(), file.capacity());
+            }
+        } else if (auto *text = std::get_if<std::string>(&buffer->contents)) {
+            inputs.Add(1, text->size(), text->capacity());
+        } else {
+            const auto &data = std::get<std::vector<uint8_t>>(buffer->contents);
+            inputs.Add(1, data.size(), data.capacity());
+        }
     }
     inputs.Print(out, "imports.input_buffers");
+    interfaces.Print(out, "imports.interfaces");
     context->parser->DumpDeferredSyntax(out);
     context->GetChecker()->Relation()->DumpMemoryUsage(out);
     context->allocatedValues.Print(out, "tir.allocated_values");

@@ -27,13 +27,16 @@ table Root {
 }
 
 // ETSD stores checked ArkTS declarations separately from runtime bytecode.
+enum InterfaceVersion:uint { UNKNOWN, CURRENT }
+
 table Module {
     name:string (key);
-    data:[ubyte] (required);
+    text:string (required);
 }
 
 table DeclarationIndex {
     modules:[Module] (required);
+    version:InterfaceVersion;
 }
 
 // Common entities

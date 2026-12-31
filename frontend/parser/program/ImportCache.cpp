@@ -16,6 +16,7 @@
 #include "ImportCache.h"
 #include "util/es2pandaMacros.h"
 #include "util/memoryUsage.h"
+#include "schemaMetadataGenerated.h"
 
 #include <utility>
 
@@ -25,6 +26,19 @@ ImportBuffer::ImportBuffer(util::ModuleKind sourceKind, std::string sourcePath, 
     : kind(sourceKind), path(std::move(sourcePath)), contents(std::move(text))
 {
     ES2PANDA_ASSERT(kind != util::ModuleKind::METADATA_DECL && kind != util::ModuleKind::UNKNOWN);
+}
+
+ImportBuffer::ImportBuffer(std::string sourcePath, CompiledModule module)
+    : kind(util::ModuleKind::CACHE_DECL), path(std::move(sourcePath)), contents(std::move(module))
+{
+}
+
+std::string_view ImportBuffer::Source() const
+{
+    if (const auto *module = std::get_if<CompiledModule>(&contents)) {
+        return module->entry->text()->string_view();
+    }
+    return std::get<std::string>(contents);
 }
 
 ImportBuffer::ImportBuffer(std::string abcPath, std::vector<uint8_t> metadata)

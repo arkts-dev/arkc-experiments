@@ -25,6 +25,10 @@
 #include <variant>
 #include <vector>
 
+namespace Metadata {
+struct Module;
+}
+
 namespace ark::es2panda::util {
 struct MemoryUsage;
 
@@ -44,15 +48,23 @@ enum class ModuleKind : uint8_t {
 
 namespace ark::es2panda::parser {
 
+// All modules selected from the same ETSD borrow slices of one immutable file.
+struct CompiledModule {
+    std::shared_ptr<const std::string> storage;
+    const Metadata::Module *entry;
+};
+
 // Programs in the arena borrow these buffers. The compilation owns every buffer
 // it reads, even if a later publication replaces the entry in the source cache.
 struct ImportBuffer final {
     ImportBuffer(util::ModuleKind sourceKind, std::string sourcePath, std::string text);
+    ImportBuffer(std::string sourcePath, CompiledModule module);
     ImportBuffer(std::string abcPath, std::vector<uint8_t> metadata);
+    std::string_view Source() const;
 
     util::ModuleKind const kind;
     std::string const path;
-    std::variant<std::string, std::vector<uint8_t>> const contents;
+    std::variant<std::string, CompiledModule, std::vector<uint8_t>> const contents;
 };
 
 using ImportBufferPtr = std::shared_ptr<ImportBuffer const>;

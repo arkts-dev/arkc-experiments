@@ -6609,6 +6609,9 @@ TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetains
 TEST_F(GlobalObjectTypeTest, StandardDeclarationsAreAvailableWithoutOpeningBytecode)
 {
     bool sawBinary = false;
+    std::shared_ptr<const std::string> storage;
+    std::string_view borrowed;
+    size_t moduleCount = 0;
     auto beforeCheck = [&](public_lib::Context *ctx) {
         auto *imports = ctx->parser->GetImportPathManager();
         for (auto const &program : ctx->programs) {
@@ -6618,11 +6621,24 @@ TEST_F(GlobalObjectTypeTest, StandardDeclarationsAreAvailableWithoutOpeningBytec
                 EXPECT_TRUE(util::Helpers::EndsWith(info.LibraryPath(), ".etsd"));
                 EXPECT_EQ(imports->GetAbcFile(info), nullptr);
                 EXPECT_FALSE(program->SourceCode().empty());
+                const auto *module = info.Interface();
+                ASSERT_NE(module, nullptr);
+                if (!storage) {
+                    storage = module->storage;
+                    borrowed = program->SourceCode();
+                }
+                EXPECT_EQ(storage, module->storage);
+                const auto offset = storage->find(program->SourceCode());
+                ASSERT_NE(offset, std::string::npos);
+                EXPECT_EQ(program->SourceCode().data(), storage->data() + offset);
+                ++moduleCount;
             }
         }
     };
     ASSERT_TRUE(CheckSource("imports.ets", "function size(s: string): int { return s.length; }", beforeCheck));
     EXPECT_TRUE(sawBinary);
+    EXPECT_GT(moduleCount, 1U);
+    EXPECT_NE(borrowed.find("module "), std::string_view::npos);
     EXPECT_FALSE(Checker()->IsAnyError());
 }
 

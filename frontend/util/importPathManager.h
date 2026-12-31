@@ -144,7 +144,12 @@ public:
 
     std::string_view Source() const
     {
-        return std::get<std::string>(buffer_->contents);
+        return buffer_->Source();
+    }
+
+    const parser::CompiledModule *Interface() const
+    {
+        return buffer_ != nullptr ? std::get_if<parser::CompiledModule>(&buffer_->contents) : nullptr;
     }
 
     const std::vector<uint8_t> &Metadata() const

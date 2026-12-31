@@ -31,10 +31,11 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
     std::vector<flatbuffers::Offset<Metadata::Module>> modules;
     for (const auto &[name, text] : declarations) {
         auto key = builder.CreateString(name);
-        auto data = builder.CreateVector(reinterpret_cast<const uint8_t *>(text.data()), text.size());
-        modules.push_back(Metadata::CreateModule(builder, key, data));
+        modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(text)));
     }
-    builder.Finish(Metadata::CreateDeclarationIndex(builder, builder.CreateVector(modules)), "ETSD");
+    auto index = Metadata::CreateDeclarationIndex(builder, builder.CreateVector(modules),
+                                                   Metadata::InterfaceVersion_CURRENT);
+    builder.Finish(index, "ETSD");
     auto bytes = builder.GetBufferSpan();
     return outputs.Write(path, {reinterpret_cast<const char *>(bytes.data()), bytes.size()});
 }
