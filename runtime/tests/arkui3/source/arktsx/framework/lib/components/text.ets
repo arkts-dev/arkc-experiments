@@ -490,54 +490,30 @@ Text("Hello", {
 
 See also: [Text], [ButtonOptions.textStyle], [FontStyle], [FontFamily], [Color]
 */
-export interface TextStyle extends Style {
-    // @SuppressWarnings("optional-interface-property")
+export class TextStyle extends Style {
     textShadow?: Shadow
-    // @SuppressWarnings("optional-interface-property")
     fontSize?: number
-    // @SuppressWarnings("optional-interface-property")
     fontStyle?: FontStyle
-    // @SuppressWarnings("optional-interface-property")
     fontFamily?: FontFamily
-    // @SuppressWarnings("optional-interface-property")
     oneline?: boolean
-    // @SuppressWarnings("optional-interface-property")
     layouter?: TextLayouterType
-    // @SuppressWarnings("optional-interface-property")
     strikeThrough?: boolean
-    // @SuppressWarnings("optional-interface-property")
     underline?: boolean
-    // @SuppressWarnings("optional-interface-property")
     thicknessMultiplier?: number
-    // @SuppressWarnings("optional-interface-property")
     textOverflow?: TextOverflow
-    // @SuppressWarnings("optional-interface-property")
     lineSpacing?: number
-    // @SuppressWarnings("optional-interface-property")
     letterSpacing?: number
-    // @SuppressWarnings("optional-interface-property")
     textAlign?: TextAlignment
-    // @SuppressWarnings("optional-interface-property")
     maxLines?: number
-    // @SuppressWarnings("optional-interface-property")
     selectable?: boolean
-    // @SuppressWarnings("optional-interface-property")
     selectionBackground?: Color
-    // @SuppressWarnings("optional-interface-property")
     typeface?: Typeface
-    // @SuppressWarnings("optional-interface-property")
     textStroke?: Color
-    // @SuppressWarnings("optional-interface-property")
     textStrokeWidth?: number
-    // @SuppressWarnings("optional-interface-property")
     minFontSize?: number
-    // @SuppressWarnings("optional-interface-property")
     maxFontSize?: number
-    // @SuppressWarnings("optional-interface-property")
     fontScaleMode?: FontScaleMode
-    // @SuppressWarnings("optional-interface-property")
     minFontScale?: number
-    // @SuppressWarnings("optional-interface-property")
     maxFontScale?: number
 }
 

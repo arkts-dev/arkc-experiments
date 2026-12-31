@@ -397,7 +397,7 @@ function TextFieldCore(
         UseStyle({ gradient: textStyle?.textForegroundGradient })
         UseStyle(textStyle)
 
-        // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (textStyle) UseTextOptions(textStyle!)
 
         node.text = text
@@ -621,7 +621,6 @@ export function TextField(
                     }
                 }
             }
-            // @SuppressWarnings("implicit-truthiness")
             const mergedStyle: TextFieldStyle = style ? MergeTextFieldStyles(style, diffStyle) : diffStyle
             TextFieldCore(ResolveText(state.text, focused.value, style),
                 state.selection,

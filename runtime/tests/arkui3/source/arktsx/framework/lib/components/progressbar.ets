@@ -24,51 +24,36 @@ import { CanvasCore } from './canvas'
 import { UseStyle, UseComponentInfo } from './component'
 import { Style } from './style'
 import { Color } from '../graphics/color'
-import { RoundedCorners, roundedCorners } from '../graphics/corners'
+import { roundedCorners } from '../graphics/corners'
 import { SizePolicy } from '../layout/policy'
 
 /**
- * Extended style for configuring a linear progress bar.
+ * The track defaults to a height of 4 dp and a corner radius of half its height.
  */
-export interface ProgressBarStyle extends Style {
+export class ProgressBarStyle extends Style {
     /** Color of the track background. */
-    // @SuppressWarnings("optional-interface-property")
     trackColor?: Color
     /** Color of the progress fill. */
-    // @SuppressWarnings("optional-interface-property")
     progressColor?: Color
-    /** Height of the progress bar in dp. Default 4. */
-    // @SuppressWarnings("optional-interface-property")
-    height?: number
-    /** Rounded corners for the track. Defaults to fully rounded (height/2). */
-    // @SuppressWarnings("optional-interface-property")
-    corners?: RoundedCorners
     /** If true, shows an animated indeterminate (marching stripe) progress bar. */
-    // @SuppressWarnings("optional-interface-property")
     indeterminate?: boolean
     /** Duration of the value change animation in milliseconds. Default 200. */
-    // @SuppressWarnings("optional-interface-property")
     animationDuration?: int
 }
 
 /**
  * Extended style for configuring a circular progress indicator.
  */
-export interface CircularProgressStyle extends Style {
+export class CircularProgressStyle extends Style {
     /** Width of the stroke in dp. Default 4. */
-    // @SuppressWarnings("optional-interface-property")
     strokeWidth?: number
     /** Color of the track circle. */
-    // @SuppressWarnings("optional-interface-property")
     trackColor?: Color
     /** Color of the progress arc. */
-    // @SuppressWarnings("optional-interface-property")
     progressColor?: Color
     /** Size (width and height) of the circular indicator in dp. Default 32. */
-    // @SuppressWarnings("optional-interface-property")
     indicatorSize?: number
     /** Duration of the value change animation in milliseconds. Default 200. */
-    // @SuppressWarnings("optional-interface-property")
     animationDuration?: int
 }
 
@@ -130,7 +115,6 @@ export function ProgressBar(value: number, style?: ProgressBarStyle): void {
             }
         }) {
             UseComponentInfo({ name: "ProgressBar" })
-            // @SuppressWarnings("implicit-truthiness")
             if (style) UseStyle(style)
         }
     }
@@ -187,7 +171,6 @@ export function CircularProgress(value: number | undefined, style?: CircularProg
             }
         }) {
             UseComponentInfo({ name: "CircularProgress" })
-            // @SuppressWarnings("implicit-truthiness")
             if (style) UseStyle(style)
         }
     }

@@ -15,10 +15,12 @@
 
 import { memo } from 'arkui.incremental.runtime.annotations'
 import { memoize, rememberMutableState } from "arkui.incremental.runtime"
-import { Rectangle } from "arktsx.graphics"
+import { MouseEventButton, Rectangle } from "arktsx.graphics"
 import { Orientation, SizePolicy } from "../layout/policy"
 import { Layer, LayerStyle } from "../layer/layer"
-import { OverlayOptions, UseOverlayDismiss, PopupPositionParams, UseOverlayPosition, Placement } from "../layer/overlay"
+import {
+    DismissMode, OverlayOptions, UseOverlayDismiss, PopupPositionParams, UseOverlayPosition, Placement
+} from "../layer/overlay"
 import { OnBoundsChange, UseComponentInfo, UseOpacity } from "./component"
 import { ComponentBoundsChangedEvent } from "./style"
 import { ScrollableFlowStyle, Scrollable } from "../layout/scrollable"
@@ -33,15 +35,16 @@ import { ScrollBarStyle } from "./scrollbar"
 /**
  * An extended style to configure {@link Dropdown}.
  */
-export interface DropdownStyle extends ScrollableFlowStyle, OverlayOptions {
+export class DropdownStyle extends ScrollableFlowStyle implements OverlayOptions {
+    modal?: boolean
+    onClose?: () => void
+    dismissMode?: DismissMode
+    dismissButton?: MouseEventButton
     /** Styling for the scrollbar. Only relevant when content exceeds maxHeight/maxWidth. */
-    // @SuppressWarnings("optional-interface-property")
     scrollBarStyle?: ScrollBarStyle
     /** Preferred placement relative to the anchor. Default is {@link Placement.BottomStart}. */
-    // @SuppressWarnings("optional-interface-property")
     placement?: Placement
     /** If true, automatically flip placement when there is not enough space on the preferred side. */
-    // @SuppressWarnings("optional-interface-property")
     flipEnabled?: boolean
 }
 

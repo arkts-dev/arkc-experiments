@@ -137,87 +137,60 @@ export interface GraphMarker {
  * Style options for `Graph` / `GraphWidget`. Inherits geometry and look fields from `Style`
  * (e.g. `width`, `height`, `backgroundColor`). All fields below are optional.
  */
-export interface GraphStyle extends Style {
+export class GraphStyle extends Style {
     /** Draw horizontal + vertical grid lines across the plot area. */
-    // @SuppressWarnings("optional-interface-property")
     showGrid?: boolean
     /** Draw a dot at every data point. */
-    // @SuppressWarnings("optional-interface-property")
     showDots?: boolean
     /** Render the legend row (color swatch + series name per series). */
-    // @SuppressWarnings("optional-interface-property")
     showLegend?: boolean
     /** Plot-area insets for compact (sparkline) mode. */
-    // @SuppressWarnings("optional-interface-property")
     compactIndents?: Indents
     /** TODO: implement!! Plot-area insets for full mode; `start` also reserves the Y-label rail width. */
-    // @SuppressWarnings("optional-interface-property")
     viewIndents?: Indents
     /** Stroke width of the series line. */
-    // @SuppressWarnings("optional-interface-property")
     lineStrokeWidth?: float
     /** Alpha (0–255) of the area fill drawn under the line in compact mode. */
-    // @SuppressWarnings("optional-interface-property")
     areaFillAlpha?: int
     /** Color of grid lines and the chart border. */
-    // @SuppressWarnings("optional-interface-property")
     gridColor?: Color
     /** Stroke width of grid lines. */
-    // @SuppressWarnings("optional-interface-property")
     gridStrokeWidth?: float
     /** Component text style for the axis tick labels and titles. */
-    // @SuppressWarnings("optional-interface-property")
     textStyle?: ArkTextStyle
     /** Stroke width of the chart border (left + bottom axis lines). */
-    // @SuppressWarnings("optional-interface-property")
     borderStrokeWidth?: float
     /** Outer radius of data point dots. */
-    // @SuppressWarnings("optional-interface-property")
     dotRadius?: float
     /** Inner (background-colored) radius of data point dots. */
-    // @SuppressWarnings("optional-interface-property")
     dotCenterRadius?: float
     /** When set, render a single compact sparkline for `seriesData[showParticularIdx]`. */
-    // @SuppressWarnings("optional-interface-property")
     showParticularIdx?: int
     /** Show numeric tick labels along both axes. Styled via `textStyle`, defaulting to gray 11px. */
-    // @SuppressWarnings("optional-interface-property")
     showAxisLabels?: boolean
     /** Formatter for X-axis tick values (defaults to a plain number). */
-    // @SuppressWarnings("optional-interface-property")
     xAxisFormatter?: (value: number) => string
     /** Formatter for Y-axis tick values (defaults to a plain number). */
-    // @SuppressWarnings("optional-interface-property")
     yAxisFormatter?: (value: number) => string
     /** Axis title drawn under the X axis. */
-    // @SuppressWarnings("optional-interface-property")
     xAxisLabel?: string
     /** Axis title for the Y axis, drawn horizontally above the chart (rotation deferred). */
-    // @SuppressWarnings("optional-interface-property")
     yAxisLabel?: string
     /** Lower bound of the X range; defaults to the data minimum. */
-    // @SuppressWarnings("optional-interface-property")
     xMin?: number
     /** Upper bound of the X range; defaults to the data maximum. */
-    // @SuppressWarnings("optional-interface-property")
     xMax?: number
     /** Lower bound of the Y range; defaults to the (10%-padded) data minimum. */
-    // @SuppressWarnings("optional-interface-property")
     yMin?: number
     /** Upper bound of the Y range; defaults to the (10%-padded) data maximum. */
-    // @SuppressWarnings("optional-interface-property")
     yMax?: number
     /** Points to emphasize with a bold dot + label pill (see `GraphMarker`). */
-    // @SuppressWarnings("optional-interface-property")
     markers?: GraphMarker[]
     /** Render bars (one category per point index) instead of line/area. */
-    // @SuppressWarnings("optional-interface-property")
     bar?: boolean
     /** Bar mode: draw a value label pill centered above each bar top. */
-    // @SuppressWarnings("optional-interface-property")
     showBarValues?: boolean
     /** Bar mode: formats the per-bar value label (caller formats). */
-    // @SuppressWarnings("optional-interface-property")
     barValueFormatter?: (value: number) => string
 }
 

@@ -37,7 +37,6 @@ varbinder::Variable *FindLexicalBinding(const ir::Identifier *use);
 Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *literal, Type *expected);
 Signature const *BindMethodResult(Signature const *signature, Type *receiver);
 Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);
-bool CanImplementWithFields(Checker *checker, ObjectType *type);
 Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpression *expr, ObjectType *calleeObj);
 bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *expr);
 PropertySearchFlags GetInitialSearchFlags(const ir::Expression *expr);

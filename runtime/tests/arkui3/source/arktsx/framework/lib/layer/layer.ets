@@ -15,7 +15,7 @@
 
 import { memo } from 'arkui.incremental.runtime.annotations'
 import { NodeAttach, rememberMutableState } from "arkui.incremental.runtime"
-import { PointerEvent, Rectangle } from "arktsx.graphics"
+import { MouseEventButton, PointerEvent, Rectangle } from "arktsx.graphics"
 import { Style } from "../components/style"
 import { ComponentNode, OnClick, UseLayout, UseStyle, UseOpacity } from "../components/component"
 import { Layouts } from "../layout/layout"
@@ -46,10 +46,12 @@ export enum OrderType {
  * orderType - sets ordering constraints. See OrderType for more info. Default is Auto.
  * order - sets explicit order index for the layer. It's actual only for orderType equal to Fixed.
  */
-export interface LayerStyle extends Style, OverlayOptions {
-    // @SuppressWarnings("optional-interface-property")
+export class LayerStyle extends Style implements OverlayOptions {
+    modal?: boolean
+    onClose?: () => void
+    dismissMode?: DismissMode
+    dismissButton?: MouseEventButton
     order?: int
-    // @SuppressWarnings("optional-interface-property")
     orderType?: OrderType
 }
 

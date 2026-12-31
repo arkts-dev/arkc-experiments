@@ -17,7 +17,6 @@
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/scopeContext.h"
-#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
@@ -36,14 +35,12 @@
 #include "interfaceObjectLiteralLowering.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/module.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/functionExpression.h"
@@ -75,8 +72,6 @@
 #include <vector>
 
 namespace ark::es2panda::compiler {
-
-static constexpr std::string_view OBJECT_LITERAL_SUFFIX = "$ObjectLiteral";
 
 using ReadonlyFields = std::vector<ir::ClassProperty *>;
 using LiteralTypeParameters = std::vector<std::pair<ir::TSTypeParameter *, checker::Type *>>;
@@ -127,9 +122,7 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
     SetSourceRangesRecursively(field, ifaceMethod->Range());
 
     classBody.emplace_back(CreateFieldAccessor(ctx, field, fieldType, isSetter));
-    // LEGACY a single field cannot implement overloaded setters. The
-    // generated class check diagnoses missing implementations even for
-    // exported interfaces that never appear in an object literal.
+    // A getter and its matching setter share one backing field.
     if (ifaceMethod->Overloads().size() == 1U) {
         classBody.emplace_back(CreateFieldAccessor(ctx, field, fieldType, !isSetter));
     }
@@ -170,15 +163,27 @@ static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode 
     visit(visit, interfaceType);
 }
 
-static std::string GenerateAnonClassName(public_lib::Context *ctx, std::string_view const originalName, bool const addUniqueID)
+static std::string LiteralClassName(public_lib::Context *ctx, std::string_view original, bool hasMethods)
 {
-    auto anonClassName = std::string {originalName};
-    std::replace(anonClassName.begin(), anonClassName.end(), '.', '$');
-    anonClassName.append(OBJECT_LITERAL_SUFFIX);
-    if (addUniqueID) {
-        anonClassName.append(GenNameString(ctx));
+    if (hasMethods) {
+        auto name = std::string {original};
+        std::replace(name.begin(), name.end(), '.', '$');
+        return name + "$ObjectLiteral" + GenNameString(ctx);
     }
-    return anonClassName;
+
+    // One identifier inside the consuming module. Keep package separators
+    // distinct from characters in user names, including '$'.
+    std::string name = "%%literal-";
+    for (char ch : original) {
+        if (ch == '.') {
+            name += "%2E";
+        } else if (ch == '%') {
+            name += "%25";
+        } else {
+            name += ch;
+        }
+    }
+    return name;
 }
 
 static ir::AstNode *TransformThisExpression(public_lib::Context *ctx, ir::ThisExpression *thisExpression,
@@ -522,33 +527,55 @@ static void BuildImplementationMember(public_lib::Context *ctx, ir::MethodDefini
     }
 }
 
-static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir::AstNode *decl,
+static ir::TSTypeParameterDeclaration *LiteralTypeParams(public_lib::Context *ctx, checker::ObjectType *source)
+{
+    // All arguments, including defaults, are known at the use. Only the
+    // checked bounds cross modules. Their source names may mean something
+    // entirely different in the consumer.
+    auto *allocator = ctx->Allocator();
+    auto const &arguments = source->TypeArguments();
+    ArenaVector<ir::TSTypeParameter *> parameters(allocator->Adapter());
+    parameters.reserve(arguments.size());
+    for (auto *argument : arguments) {
+        auto *type = argument->AsTypeParameter();
+        auto *param = type->GetDeclNode();
+        auto *name = ctx->AllocNode<ir::Identifier>(param->Name()->Name(), allocator);
+        auto *bound = param->Constraint() == nullptr
+                          ? nullptr
+                          : ctx->AllocNode<ir::OpaqueTypeNode>(type->GetConstraintType(), allocator);
+        auto *node = ctx->AllocNode<ir::TSTypeParameter>(name, bound, nullptr, param->Modifiers(), allocator);
+        name->SetParent(node);
+        if (bound != nullptr) {
+            bound->SetParent(node);
+        }
+        parameters.push_back(node);
+    }
+    auto *result = ctx->AllocNode<ir::TSTypeParameterDeclaration>(std::move(parameters), arguments.size());
+    for (auto *parameter : result->Params()) {
+        parameter->SetParent(result);
+    }
+    return result;
+}
+
+static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, checker::ObjectType *source,
+                                                    lexer::SourceRange const &range,
                                                     ir::ObjectExpression *literal = nullptr,
                                                     tir::ObjectLiteral const *inputs = nullptr)
 {
-    bool const isInterface = decl->IsTSInterfaceDeclaration();
-    auto *origin = literal != nullptr ? static_cast<ir::AstNode *>(literal) : decl;
-    auto *scope = inputs == nullptr ? NearestScope(origin) : inputs->methods->scope;
     auto *checker = ctx->GetChecker();
+    varbinder::Scope *scope = checker->Binder()->Program()->GlobalClassScope();
+    if (literal != nullptr) {
+        scope = inputs == nullptr ? NearestScope(literal) : inputs->methods->scope;
+    }
     checker::ScopeContext checking(checker, scope);
     auto lexical = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
-
-    auto const &range = origin->Range();
-    // An imported interface can have an applied literal view before its
-    // declaration is materialized in this compilation.
-    checker::ObjectType *source;
-    if (!isInterface || literal == nullptr) {
-        source = decl->AsTyped()->TsType()->AsObjectType();
-    } else if (inputs != nullptr) {
-        source = const_cast<checker::ObjectType *>(inputs->type);
-    } else {
-        source = literal->TsType()->AsObjectType();
-    }
+    auto *decl = source->GetDeclNode();
+    bool const isInterface = decl->IsTSInterfaceDeclaration();
     auto *templateSource = source == source->GetOriginalBaseType() ? source : nullptr;
     auto *allocator = checker->Allocator();
     auto const original = isInterface ? decl->AsTSInterfaceDeclaration()->InternalName()
                                       : decl->AsClassDefinition()->InternalName();
-    util::UString name(GenerateAnonClassName(ctx, original.Utf8(), literal != nullptr), allocator);
+    util::UString name(LiteralClassName(ctx, original.Utf8(), literal != nullptr), allocator);
     auto *classId = ctx->AllocNode<ir::Identifier>(name.View(), allocator);
 
     auto *classDef = ctx->AllocNode<ir::ClassDefinition>(
@@ -556,8 +583,8 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
 
     classDef->SetAnonymousModifier();
     if (templateSource != nullptr && templateSource->GetTypeParams() != nullptr) {
-        auto *parameters = templateSource->GetTypeParams()->Clone(allocator, classDef);
-        ClearTypesVariablesAndScopes(parameters);
+        auto *parameters = LiteralTypeParams(ctx, templateSource);
+        SetSourceRangesRecursively(parameters, range);
         classDef->SetTypeParams(parameters);
     }
     auto *base = ctx->AllocNode<ir::OpaqueTypeNode>(source, allocator);
@@ -567,7 +594,8 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
         auto *implements = ctx->AllocNode<ir::TSClassImplements>(base);
         classDef->EmplaceImplements(implements);
 
-        auto *id = ctx->AllocNode<ir::Identifier>(Signatures::INTERFACE_OBJ_LITERAL, allocator);
+        auto *id = ctx->AllocNode<ir::Identifier>(Signatures::INTERFACE_OBJ_LITERAL, allocator,
+                                                  ir::Identifier::Lookup::PRELUDE);
         auto *annotation = ctx->AllocNode<ir::AnnotationUsage>(id, allocator);
         annotation->AddModifiers(ir::ModifierFlags::ANNOTATION_USAGE);
         annotation->SetParent(classDef);
@@ -638,23 +666,23 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     return classDecl;
 }
 
-static checker::Type *SharedImplementation(checker::Checker *checker, checker::ObjectType const *target,
-                                           ir::AstNode const *origin)
-{
-    auto *decl = target->GetDeclNode();
-    auto *implementation = decl->IsTSInterfaceDeclaration() ? decl->AsTSInterfaceDeclaration()->GetAnonClass()
-                                                            : decl->AsClassDefinition()->GetAnonClass();
-    if (implementation == nullptr) {
-        checker->LogError(diagnostic::POSTCONDITION_FAILED, {"object literal implementation"}, origin->Start());
-        return checker->GlobalTypeError();
-    }
-    return implementation->Definition()->TsType();
-}
+// The same declaration can be consumed by several modules in one invocation.
+// Never attach the implementation to the declaration or its applied type.
+using LiteralClasses = std::unordered_map<parser::Program *, std::unordered_map<ir::AstNode *, checker::Type *>>;
 
-static checker::Type *LiteralImplementation(checker::Checker *checker, checker::ObjectType const *target,
-                                            ir::AstNode const *origin)
+static checker::Type *LiteralImplementation(public_lib::Context *ctx, LiteralClasses &classes, parser::Program *owner,
+                                            checker::ObjectType const *target, ir::AstNode const *origin)
 {
-    auto *type = SharedImplementation(checker, target, origin);
+    auto *checker = ctx->GetChecker();
+    auto *&type = classes[owner][target->GetDeclNode()];
+    if (type == nullptr) {
+        varbinder::GlobalScopeContext global(checker->Binder(), owner);
+        auto *decl = GenerateImplementation(ctx, target->GetOriginalBaseType(), origin->Range());
+        if (checker->IsAnyError()) {
+            return checker->GlobalTypeError();
+        }
+        type = decl->Definition()->TsType();
+    }
     if (type->IsTypeError() || type->AsObjectType()->TypeArguments().empty()) {
         return type;
     }
@@ -689,13 +717,13 @@ struct LiteralLayout {
     }
 };
 
-static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpression *objExpr)
+static void HandleInterfaceLowering(public_lib::Context *ctx, LiteralClasses &classes, ir::ObjectExpression *objExpr)
 {
     auto *checker = ctx->GetChecker();
     auto *target = objExpr->TsType()->AsObjectType();
     auto *resultType = objExpr->HasMethodDefinition()
-                           ? GenerateImplementation(ctx, target->GetDeclNode(), objExpr)->Definition()->TsType()
-                           : LiteralImplementation(checker, target, objExpr);
+                           ? GenerateImplementation(ctx, target, objExpr->Range(), objExpr)->Definition()->TsType()
+                           : LiteralImplementation(ctx, classes, checker->Binder()->Program(), target, objExpr);
     objExpr->SetTsType(resultType);
     if (resultType->IsTypeError()) {
         return;
@@ -811,100 +839,55 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value
     tir::ResolveAllocation(ctx, *value, values.CreateSequence(std::move(sequence)));
 }
 
-static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
+static void LowerPendingLiterals(public_lib::Context *ctx, LiteralClasses &classes)
 {
-    // Exports need a class for clients compiled separately. For imported types the
-    // checked literal already identifies its declaration, including through aliases.
-    std::unordered_set<ir::AstNode *> seen;
-    std::vector<ir::AstNode *> declarations;
-    auto requireClass = [&](ir::AstNode *declaration) {
-        if (seen.insert(declaration).second) {
-            declarations.push_back(declaration);
-        }
-    };
-    ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
-        program->Ast()->IterateRecursivelyPostorder([&](ir::AstNode *node) {
-            if (!ctx->options->IsStacklessCoros() && NeedsObjectLiteralClass(node)) {
-                requireClass(node->AsObjectExpression()->TsType()->AsObjectType()->GetDeclNode());
-            } else if (node->IsTSInterfaceDeclaration() ||
-                       (node->IsClassDefinition() && node->HasAnyModifier(ir::ModifierFlags::ABSTRACT))) {
-                if (ir::IsExported(node) || ir::IsDefaultExported(node)) {
-                    requireClass(node);
-                }
-            }
-        });
-    });
-
-    std::vector<tir::Value const *> literals;
     // Building a literal method can append more literals, including ones
     // inside its nested closures. Keep no iterators across that call.
     auto &pending = ctx->pendingLiterals;
-    for (size_t i = 0; i < pending.size(); ++i) {
+    auto *checker = ctx->GetChecker();
+    for (size_t i = 0; i < pending.size() && !checker->IsAnyError(); ++i) {
         auto *value = pending[i];
         auto const &literal = value->As<tir::ObjectLiteral>();
         if (literal.methods == nullptr) {
-            requireClass(literal.type->GetDeclNode());
-            literals.push_back(value);
+            auto *owner = literal.scope->DeclaringProgram();
+            auto *type = LiteralImplementation(ctx, classes, owner, literal.type, value->origin);
+            LowerObjectLiteral(ctx, value, type);
             continue;
         }
-        varbinder::GlobalScopeContext global(ctx->GetChecker()->Binder(), literal.methods->scope->DeclaringProgram());
-        auto *decl = GenerateImplementation(ctx, literal.type->GetDeclNode(),
-                                            const_cast<ir::ObjectExpression *>(literal.methods->syntax), &literal);
-        if (!ctx->GetChecker()->IsAnyError()) {
+        varbinder::GlobalScopeContext global(checker->Binder(), literal.methods->scope->DeclaringProgram());
+        auto *syntax = const_cast<ir::ObjectExpression *>(literal.methods->syntax);
+        auto *decl = GenerateImplementation(ctx, const_cast<checker::ObjectType *>(literal.type), syntax->Range(),
+                                            syntax, &literal);
+        if (!checker->IsAnyError()) {
             LowerObjectLiteral(ctx, value, decl->Definition()->TsType());
         }
     }
     pending.clear();
-
-    auto *checker = ctx->GetChecker();
-    auto *binder = checker->Binder();
-    for (auto *node : declarations) {
-        auto *root = ir::TopStatement(node);
-        if (!root->IsModule()) {
-            continue;
-        }
-        auto *owner = root->AsModule()->Program();
-        if (owner->IsASTLowered()) {
-            continue;
-        }
-        varbinder::GlobalScopeContext global(binder, owner);
-        // The literal can retain an applied type while a lazy dependency's
-        // declaration still needs checking. Complete it in its own scope.
-        auto *type = node->IsTSInterfaceDeclaration() ? checker->Analyzer().CheckNode(node) : node->AsTyped()->TsType();
-        if (type == nullptr || !type->IsObjectType() || !checker::CanImplementWithFields(checker, type->AsObjectType())) {
-            continue;
-        }
-        auto *implementation = GenerateImplementation(ctx, node);
-        if (node->IsTSInterfaceDeclaration()) {
-            node->AsTSInterfaceDeclaration()->SetAnonClass(implementation);
-        } else {
-            node->AsClassDefinition()->SetAnonClass(implementation);
-        }
-    }
-    for (auto *literal : literals) {
-        auto *type = literal->As<tir::ObjectLiteral>().type;
-        LowerObjectLiteral(ctx, literal, LiteralImplementation(checker, type, literal->origin));
-    }
 }
 
 bool InterfaceObjectLiteralLowering::Perform()
 {
     auto *ctx = Context();
+    LiteralClasses classes;
     if (!methodOnly_) {
-        PrepareObjectLiteralClasses(ctx);
+        LowerPendingLiterals(ctx, classes);
         if (Options()->IsStacklessCoros()) {
             return !ctx->GetChecker()->IsAnyError();
         }
     }
 
-    return ProgramsToBeEmittedSelector::Apply(ctx, [ctx, this](parser::Program *program) {
+    return ProgramsToBeEmittedSelector::Apply(ctx, [ctx, this, &classes](parser::Program *program) {
         auto *binder = ctx->GetChecker()->Binder();
         varbinder::GlobalScopeContext global(binder, program);
-        program->Ast()->IterateRecursivelyPostorder([ctx, this](ir::AstNode *node) {
+        std::vector<ir::ObjectExpression *> literals;
+        program->Ast()->IterateRecursivelyPostorder([&](ir::AstNode *node) {
             if (NeedsObjectLiteralClass(node) && (!methodOnly_ || node->AsObjectExpression()->HasMethodDefinition())) {
-                HandleInterfaceLowering(ctx, node->AsObjectExpression());
+                literals.push_back(node->AsObjectExpression());
             }
         });
+        for (auto *literal : literals) {
+            HandleInterfaceLowering(ctx, classes, literal);
+        }
     });
 }
 

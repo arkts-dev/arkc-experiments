@@ -44,7 +44,8 @@ static ir::BlockStatement *DefaultBody(public_lib::Context *ctx, bool setter)
     auto *allocator = ctx->Allocator();
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
     if (setter) {
-        auto *name = ctx->AllocNode<ir::Identifier>(Signatures::INVALID_STOREACCESS_ERROR, allocator);
+        auto *name = ctx->AllocNode<ir::Identifier>(Signatures::INVALID_STOREACCESS_ERROR, allocator,
+                                                   ir::Identifier::Lookup::PRELUDE);
         ArenaVector<ir::Expression *> arguments(allocator->Adapter());
         auto *error = ctx->AllocNode<ir::NewClassInstanceExpression>(name, std::move(arguments));
         statements.push_back(ctx->AllocNode<ir::ThrowStatement>(error));

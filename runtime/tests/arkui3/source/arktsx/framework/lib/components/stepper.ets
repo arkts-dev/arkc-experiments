@@ -77,34 +77,20 @@ export interface StepperIcons {
 }
 
 // StepperStyle class
-export interface StepperStyle extends Style {
-    // @SuppressWarnings("optional-interface-property")
+export class StepperStyle extends Style {
     orientation?: Orientation
-    // @SuppressWarnings("optional-interface-property")
     viewType?: StepperViewType
-    // @SuppressWarnings("optional-interface-property")
     counterViewType?: StepperCounterViewType
-    // @SuppressWarnings("optional-interface-property")
     buttonPosition?: StepperButtonPosition
-    // @SuppressWarnings("optional-interface-property")
     buttonIcon?: StepperButtonIcon
-    // @SuppressWarnings("optional-interface-property")
     buttonFill?: StepperButtonFill
-    // @SuppressWarnings("optional-interface-property")
     value?: int
-    // @SuppressWarnings("optional-interface-property")
     minValue?: int
-    // @SuppressWarnings("optional-interface-property")
     maxValue?: int
-    // @SuppressWarnings("optional-interface-property")
     step?: int
-    // @SuppressWarnings("optional-interface-property")
     state?: StepperState
-    // @SuppressWarnings("optional-interface-property")
     icons?: StepperIcons
-    // @SuppressWarnings("optional-interface-property")
     onDecrement?: (value: int) => void
-    // @SuppressWarnings("optional-interface-property")
     onIncrement?: (value: int) => void
 }
 

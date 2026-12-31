@@ -97,40 +97,43 @@ export interface AnimatedOptions {
     onProgress?: ProgressListener
 }
 
-export interface AnimatedStyle extends AnimatedOptions, Style {
+export class AnimatedStyle extends Style implements AnimatedOptions {
+    duration?: int
+    delay?: int
+    easing?: EasingCurve
+    fadeTo?: number
+    slide?: Alignment
+    translate?: TransformTranslateOptions
+    rotate?: TransformRotateOptions
+    scale?: TransformScaleOptions
+    onProgress?: ProgressListener
     /**
      * It overrides some options of transition from a hidden state to a visible state.
      */
-    // @SuppressWarnings("optional-interface-property")
     onShow?: AnimatedOptions
     /**
      * It overrides some options of transition from a visible state to a hidden state.
      */
-    // @SuppressWarnings("optional-interface-property")
     onHide?: AnimatedOptions
     /**
      * It specifies whether the content should be resized horizontally during transition or not.
      * The default value is false, if this option is not defined.
      */
-    // @SuppressWarnings("optional-interface-property")
     animateWidth?: boolean
     /**
      * It specifies whether the content should be resized vertically during transition or not.
      * The default value is false, if this option is not defined.
      */
-    // @SuppressWarnings("optional-interface-property")
     animateHeight?: boolean
     /**
      * It specifies whether the content should be visible or not when added to a composition.
      * If this option is not defined, the component visibility is automatically determined.
      */
-    // @SuppressWarnings("optional-interface-property")
     visibleOnAppear?: boolean
     /**
      * It specifies whether the content should be disposed when hidden or not.
      * The default value is false, if this option is not defined.
      */
-    // @SuppressWarnings("optional-interface-property")
     disposeOnHide?: boolean
 }
 

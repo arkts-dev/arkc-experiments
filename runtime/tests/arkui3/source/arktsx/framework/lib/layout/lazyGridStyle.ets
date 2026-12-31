@@ -21,45 +21,27 @@ import { Color } from "../graphics/color"
 import { GridStyle } from "./grid"
 import { LazyScrollAdapter } from "./LazyScrollAdapter"
 
-export interface LazyScrollableGridStyle extends LazyOrientedFlowStyle {
-    // @SuppressWarnings("optional-interface-property")
+export class LazyScrollableGridStyle extends LazyOrientedFlowStyle {
     columns?: number
-    // @SuppressWarnings("optional-interface-property")
     columnsTemplate?: string
-    // @SuppressWarnings("optional-interface-property")
     columnsGap?: number
-    // @SuppressWarnings("optional-interface-property")
     rows?: number
-    // @SuppressWarnings("optional-interface-property")
     rowsTemplate?: string
-    // @SuppressWarnings("optional-interface-property")
     rowsGap?: number
-    // @SuppressWarnings("optional-interface-property")
     direction?: GridDirection
-    // @SuppressWarnings("optional-interface-property")
     columnsAdaptive?: number
-    // @SuppressWarnings("optional-interface-property")
     rowsAdaptive?: number
 }
 
-export interface LazyGridStyle extends LazyOrientedFlowStyle {
-    // @SuppressWarnings("optional-interface-property")
+export class LazyGridStyle extends LazyOrientedFlowStyle {
     columns?: number
-    // @SuppressWarnings("optional-interface-property")
     columnsTemplate?: string
-    // @SuppressWarnings("optional-interface-property")
     columnsGap?: number
-    // @SuppressWarnings("optional-interface-property")
     rows?: number
-    // @SuppressWarnings("optional-interface-property")
     rowsTemplate?: string
-    // @SuppressWarnings("optional-interface-property")
     rowsGap?: number
-    // @SuppressWarnings("optional-interface-property")
     direction?: GridDirection
-    // @SuppressWarnings("optional-interface-property")
     columnsAdaptive?: number
-    // @SuppressWarnings("optional-interface-property")
     rowsAdaptive?: number
 }
 

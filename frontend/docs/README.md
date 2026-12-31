@@ -8,6 +8,7 @@
 - [Mutable state in semantic types](type-mutability.md): complete writable-field inventory, construction lifetimes, and const-state cleanup.
 - [Frontend phases](lowering-phases.md) describes desugaring, binding, constant evaluation and typed bodies.
 - [Lowering verification](lowering-verification.md) compares interpreter results, compiler work and paired measurements.
+- [Object literal implementations](literal-implementations.md) covers ownership, binary compatibility and ArkUI3 code size.
 - [Declaration builds and static O1 emission](declaration-compilation.md) covers ArkUI3 rebuilds, bytecode optimization and measured results.
 - `docs/import_export.md`: import/export and module handling design notes.
 - `AGENTS.md`: repository-wide frontend guardrails for spec alignment and review gates.

@@ -188,31 +188,24 @@ control. Set [contentGap] for spacing between children.
 
 See also: [OrientedFlowStyle], [Row], [Column]
 */
-export interface FlowStyle extends Style {
+export class FlowStyle extends Style {
     /** Combined horizontal+vertical alignment of all content within the container. */
-    // @SuppressWarnings("optional-interface-property")
     contentAlignment?: Alignment
     /** Horizontal alignment of content. Overrides [contentAlignment]'s horizontal part. */
-    // @SuppressWarnings("optional-interface-property")
     contentHorizontalAlignment?: HorizontalAlignment
     /** Vertical alignment of content. Overrides [contentAlignment]'s vertical part. */
-    // @SuppressWarnings("optional-interface-property")
     contentVerticalAlignment?: VerticalAlignment
     /** Minimum gap between children in device-independent pixels.
         Horizontal for [Row], vertical for [Column]. Must be >= 0. */
-    // @SuppressWarnings("optional-interface-property")
     contentGap?: number
     /** When true, gaps expand to fill available space.
         [SizePolicy.Stretched] children take priority over gap expansion. */
-    // @SuppressWarnings("optional-interface-property")
     contentGapStretched?: boolean
     /** When true, wrapped children share the width/height of the widest/tallest child. */
-    // @SuppressWarnings("optional-interface-property")
     contentStretched?: boolean
     /** When true, caches render resources from children into one to optimize draw calls
      * Attention: Experimental
     */
-    // @SuppressWarnings("optional-interface-property")
     cacheable?: boolean
 }
 
@@ -226,10 +219,9 @@ Use [Flow] directly if you need control over orientation.
 
 See also: [FlowStyle], [Row], [Column], [Flow]
 */
-export interface OrientedFlowStyle extends FlowStyle {
+export class OrientedFlowStyle extends FlowStyle {
     /** Layout direction. [Row] forces [Orientation.Horizontal],
         [Column] forces [Orientation.Vertical]. */
-    // @SuppressWarnings("optional-interface-property")
     orientation?: Orientation
 }
 
@@ -276,7 +268,6 @@ export function UseFlowLayout(style?: OrientedFlowStyle, adapter?: ScrollAdapter
         const activeAdapter: ScrollAdapter = adapter!
         UseScrollAdapter(activeAdapter, orientation)
     }
-    // @SuppressWarnings("implicit-truthiness")
     if (style) UseStyle(style)
 }
 

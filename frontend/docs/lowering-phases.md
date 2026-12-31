@@ -123,9 +123,8 @@ Explicitly written accessors remain visible.
 The checker matches each object literal method against the applied target
 signature. Missing overloads are diagnosed at the literal, including
 inherited abstract methods. A field-only implementation can use a unique
-inherited default. The same rule decides whether to emit a shared class
-for clients of an exported type. A method can have a body, an inline arrow
-or a compatible function value. The last form evaluates the expression once
+inherited default. A method can have a body, an inline arrow or a
+compatible function value. The last form evaluates the expression once
 in literal order and stores the result in a readonly field. The generated
 method calls that value, preserving its bound receiver and rest arguments.
 
@@ -139,6 +138,10 @@ For `interface I { name?: string }` a class can omit the field. If it
 supplies the field, its type must match `string | undefined`.
 `interface J { name: string | undefined }` requires an implementation.
 The question mark controls omission. The resolved type controls matching.
+The default getter returns `undefined`. The default setter throws the
+standard `InvalidStoreAccessError`, even if the module shadows that name.
+A literal has real storage for omitted mutable properties and accepts
+subsequent writes.
 
 The [constant evaluator](../checker/constantValue.cpp) computes values for
 known operands. The [checker](../checker/constantFacts.cpp) supplies the
@@ -228,9 +231,20 @@ body contributes its closure plans and interface literals to the two
 lowerings below. An unsuccessful build publishes neither.
 
 * [InterfaceObjectLiteralLowering](../compiler/lowering/ets/interfaceObjectLiteralLowering.cpp)
-  supplies implementation classes for interface and abstract class
-  literals. It sees literals inside closures before their methods exist.
-  Building a literal method can add further literals and closures.
+  creates a class when a module constructs a field-only literal of an
+  interface or abstract class. Each module uses one class per nominal
+  declaration across all parts, aliases and type arguments. This also
+  applies when several modules share an ABC. The generated class uses
+  the checked bounds of the original type parameters. The client owns
+  both the readonly constructor and the mapping from field names to slots,
+  so reordering fields in a replacement library cannot swap their values.
+  Initializers still run once in source order.
+
+  Exporting a type alone adds no [implementation class](literal-implementations.md).
+  Generated names are absent from declarations. Clients that referenced an older library's
+  synthetic constructor must be rebuilt before that class is removed.
+  Literals with method bodies keep individual classes for their methods
+  and captures. Building those bodies can add more literals and closures.
 * [ClosureLowering](../compiler/lowering/ets/lambdaLowering.cpp) installs
   the prepared bodies, generates closure classes and invocation adapters,
   and resolves allocations to constructor calls. Method references reuse

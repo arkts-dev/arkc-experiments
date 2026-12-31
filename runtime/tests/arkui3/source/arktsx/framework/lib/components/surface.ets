@@ -146,7 +146,6 @@ export function Surface(
         UseComponentInfo({ name: "Surface" })
         UseStyle({ clippable: true })
         UseStyle(ThemeStyle("Container"))
-        // @SuppressWarnings("implicit-truthiness")
         if (style) UseStyle(style)
         content?.()
     })

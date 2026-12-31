@@ -362,11 +362,6 @@ public:
         return AsMutable<ClassDefinition>()->origEnumDecl_;
     }
 
-    ClassDeclaration *GetAnonClass() noexcept
-    {
-        return AsMutable<ClassDefinition>()->anonClass_;
-    }
-
     const FunctionExpression *Ctor() const;
     bool HasNativeMethod() const;
 
@@ -408,7 +403,6 @@ public:
 
     void SetTypeParams(TSTypeParameterDeclaration *typeParams);
     void SetOrigEnumDecl(TSEnumDeclaration *origEnumDecl);
-    void SetAnonClass(ClassDeclaration *anonClass);
     void SetInternalName(util::StringView internalName);
 
 protected:
@@ -444,7 +438,6 @@ private:
     ArenaVector<AstNode *> body_;
     ClassDefinitionModifiers modifiers_;
     EPtr<TSEnumDeclaration> origEnumDecl_ {};
-    EPtr<ClassDeclaration> anonClass_ {nullptr};
     static std::atomic<int> classCounter_;
     const int localIndex_ {classCounter_++};
     MethodReference reference_;

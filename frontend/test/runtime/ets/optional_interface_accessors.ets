@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+import { InvalidStoreAccessError as StandardStoreError } from "std/core"
+
+// The generated default setter must still throw the standard exception.
+class InvalidStoreAccessError extends Error {}
+
 interface Explicit {
     name: string | undefined;
 }
@@ -58,7 +63,7 @@ function checkExplicit(x: Explicit): void {
 
 function checkOptional(x: Optional): void {
     arktest.assertEQ(x.name, undefined);
-    arktest.expectThrow(() => { x.name = "new"; }, (e) => e instanceof InvalidStoreAccessError);
+    arktest.expectThrow(() => { x.name = "new"; }, (e) => e instanceof StandardStoreError);
 }
 
 function main(): void {

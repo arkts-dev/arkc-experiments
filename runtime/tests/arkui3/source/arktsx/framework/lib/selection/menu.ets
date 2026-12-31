@@ -43,7 +43,25 @@ export interface SelectionMenuOptions {
     onClose?: () => void
 }
 
-export interface MenuStyle extends SelectionMenuOptions, PopupStyle {}
+export class MenuStyle extends PopupStyle implements SelectionMenuOptions {
+    // @SuppressWarnings("late-initialization")
+    showPaste!: boolean
+    // @SuppressWarnings("late-initialization")
+    showCopy!: boolean
+    // @SuppressWarnings("late-initialization")
+    showCut!: boolean
+    // @SuppressWarnings("late-initialization")
+    showSelectAll!: boolean
+    hidden?: boolean
+    // @SuppressWarnings("late-initialization")
+    onPaste!: () => void
+    // @SuppressWarnings("late-initialization")
+    onCopy!: () => void
+    // @SuppressWarnings("late-initialization")
+    onCut!: () => void
+    // @SuppressWarnings("late-initialization")
+    onSelectAll!: () => void
+}
 
 /**
  * Non modal menu for selection related clipboard actions.

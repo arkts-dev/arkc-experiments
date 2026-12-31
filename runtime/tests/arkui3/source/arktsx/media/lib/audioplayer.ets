@@ -70,7 +70,16 @@ export interface PlayerStyle {
     // @SuppressWarnings("optional-interface-property")
     onPlaybackStarted?: (stopFn: () => void) => void
 }
-export interface AudioPlayerStyle extends Style, PlayerStyle { }
+export class AudioPlayerStyle extends Style implements PlayerStyle {
+    autoPlay?: boolean
+    avatar?: boolean
+    avatarSize?: number
+    onPlayTriggered?: () => void
+    onPlay?: () => void
+    onCompletion?: () => void
+    onError?: () => void
+    onPlaybackStarted?: (stopFn: () => void) => void
+}
 
 @memo
 export function ArkAudioPlayer(

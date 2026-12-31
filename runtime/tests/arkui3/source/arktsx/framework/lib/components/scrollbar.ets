@@ -81,18 +81,14 @@ export class ScrollBarOptions {
 /**
  * Style for ScrollBar component.
  */
-export interface ScrollBarStyle extends Style {
+export class ScrollBarStyle extends Style {
     /** Orientation for scrollBar */
-    // @SuppressWarnings("optional-interface-property")
     orientation?: Orientation
     /** ScrollBar display parameter */
-    // @SuppressWarnings("optional-interface-property")
     displayMode?: ScrollBarDisplayMode
     /** Style for default scrollBar thumb */
-    // @SuppressWarnings("optional-interface-property")
     thumbStyle?: Style
     /** Pointer interact only with thumb or both with scrollBar and thumb */
-    // @SuppressWarnings("optional-interface-property")
     onlyThumbInteraction?: boolean
 }
 

@@ -76,7 +76,6 @@ import { similar } from '../utils'
 
 @memo
 export function UseStyle(style?: Style): void {
-    // @SuppressWarnings("implicit-truthiness")
     if (style) {
         const parent = ComponentNode.byContext('UseStyle')
         // @SuppressWarnings("redundant-non-null-assertion")
@@ -178,7 +177,7 @@ export function Component(
     content?: () => void
 ): void {
     NodeAttach(() => new ComponentNode(), () => {
-        // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (style) UseStyle(style!)
         content?.()
     })
@@ -729,11 +728,8 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
             for (let child = this.firstChild; child; child = child?.nextSibling) {
                 // @SuppressWarnings("redundant-non-null-assertion")
                 const partial = DataNode.extract<Style>(ComponentType.PartialStyleNode, child!)
-                // @SuppressWarnings("implicit-truthiness")
                 if (partial) {
-                    // @SuppressWarnings("implicit-truthiness")
                     if (last) {
-                        // @SuppressWarnings("implicit-truthiness")
                         if (!all) {
                             all = {}
                             appendDefinedStyle(all, last)
@@ -938,7 +934,6 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
  * should NOT trigger a full layout pass.
  */
 function hasLayoutChange(style?: Style): boolean {
-    // @SuppressWarnings("implicit-truthiness")
     if (!style) return false
     return style.width !== undefined || style.height !== undefined
         || style.size !== undefined

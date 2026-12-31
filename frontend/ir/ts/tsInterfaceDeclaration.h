@@ -142,18 +142,6 @@ public:
 
     void TransformChildren(const NodeTransformer &cb) override;
 
-    ClassDeclaration *GetAnonClass() noexcept
-    {
-        return AsMutable<TSInterfaceDeclaration>()->anonClass_;
-    }
-
-    ClassDeclaration *GetAnonClass() const noexcept
-    {
-        return AsMutable<TSInterfaceDeclaration>()->anonClass_;
-    }
-
-    void SetAnonClass(ClassDeclaration *anonClass);
-
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
@@ -179,7 +167,6 @@ private:
     util::StringView internalName_ {};
     bool isStatic_;
     bool isExternal_;
-    ClassDeclaration *anonClass_ {nullptr};
 };
 }  // namespace ark::es2panda::ir
 

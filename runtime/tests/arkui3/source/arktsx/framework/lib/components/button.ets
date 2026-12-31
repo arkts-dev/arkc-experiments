@@ -164,26 +164,24 @@ and hold-to-repeat action.
 
 See also: [Style], [ButtonOptions], [Button]
 */
-export interface ButtonStyle extends Style, ButtonOptions {
+export class ButtonStyle extends Style implements ButtonOptions {
+    text?: string
+    textStyle?: TextStyle
+    disabled?: boolean
     /** Visual variant: [ButtonViewType.Filled], [ButtonViewType.Outlined],
         or [ButtonViewType.Empty]. Defaults to [ButtonViewType.Filled]. */
-    // @SuppressWarnings("optional-interface-property")
     buttonView?: ButtonViewType
     /** Aspect ratio: [ButtonShapeType.Rectangle] or [ButtonShapeType.Equal].
         Defaults to [ButtonShapeType.Rectangle]. */
-    // @SuppressWarnings("optional-interface-property")
     buttonShape?: ButtonShapeType
     /** Corner rounding: [ButtonCornersType.Full] (pill) or
         [ButtonCornersType.Rounded]. Defaults to [ButtonCornersType.Full]. */
-    // @SuppressWarnings("optional-interface-property")
     buttonCorners?: ButtonCornersType
     /** Preset size: [ButtonSizeType.Small] or [ButtonSizeType.Large].
         Defaults to [ButtonSizeType.Small]. */
-    // @SuppressWarnings("optional-interface-property")
     buttonSize?: ButtonSizeType
     /** Action that repeats while the button is held down. First call after
         500ms delay, then every 50ms. Counter increments each call. */
-    // @SuppressWarnings("optional-interface-property")
     repeatableAction?: (count: long) => void
 }
 
@@ -405,7 +403,6 @@ export function Button(
                     }
                 }
                 const textStyle = style.textStyle
-                // @SuppressWarnings("implicit-truthiness")
                 if (textStyle) {
                     UseStyle(textStyle)
                     UseTextOptions(textStyle)

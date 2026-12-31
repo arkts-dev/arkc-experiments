@@ -47,14 +47,12 @@ import {
     ThemeStyle
 } from "../theme"
 
-export interface ClockStyle extends OrientedFlowStyle {
+export class ClockStyle extends OrientedFlowStyle {
     /**
      * Specifies a style of a text component if the text property is defined here.
      */
-    // @SuppressWarnings("optional-interface-property")
     textStyle?: TextStyle
 
-    // @SuppressWarnings("optional-interface-property")
     comboboxStyle?: ComboBoxStyle
 }
 

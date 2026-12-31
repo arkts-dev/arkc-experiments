@@ -144,7 +144,22 @@ export interface SliderOptions {
     onValueChanged?: (value: number) => void
 }
 
-export interface SliderStyle extends Style, SliderOptions { }
+export class SliderStyle extends Style implements SliderOptions {
+    orientation?: Orientation
+    reversed?: boolean
+    start?: number
+    end?: number
+    step?: number
+    showSteps?: boolean
+    showTips?: boolean
+    scrollEnabled?: boolean
+    trackThickness?: number
+    trackColor?: Color
+    thumbRadius?: number
+    thumbColor?: Color
+    progressColor?: Color
+    onValueChanged?: (value: number) => void
+}
 
 @memo
 function updatePosition(state: SliderState, style: SliderStyle | undefined, size: number, offset: number): number {

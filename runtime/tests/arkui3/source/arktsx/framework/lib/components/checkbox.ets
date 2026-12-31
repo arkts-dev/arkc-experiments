@@ -59,7 +59,7 @@ import {
     stroke
 } from "../graphics/stroke"
 import {
-    Text,
+    Text, TextStyle,
 } from "./text"
 import {
     ButtonOptions,
@@ -101,40 +101,36 @@ export enum CheckBoxShape {
 /**
  * An extended style to configure checkboxes or radio buttons.
  */
-export interface CheckedButtonStyle extends ButtonOptions, OrientedFlowStyle {
+export class CheckedButtonStyle extends OrientedFlowStyle implements ButtonOptions {
+    text?: string
+    textStyle?: TextStyle
+    disabled?: boolean
     /**
      * The size of the checked button itself.
      * It must be a finite non-negative number that represents device-independent pixels.
      * By default, the button size must be specified in the current theme.
      */
-    // @SuppressWarnings("optional-interface-property")
     buttonSize?: number
     /**
      * The color of the checked button when it is checked.
      */
-    // @SuppressWarnings("optional-interface-property")
     buttonChecked?: Color
     /**
      * The color of the checked button when it is unchecked.
      */
-    // @SuppressWarnings("optional-interface-property")
     buttonUnchecked?: Color
-    // @SuppressWarnings("optional-interface-property")
     animationDuration?: int
     /**
      * Unchecked icon svg path
      */
-    // @SuppressWarnings("optional-interface-property")
     uncheckedIconSvg?: string
     /**
      * Checked icon svg path
      */
-    // @SuppressWarnings("optional-interface-property")
     checkedIconSvg?: string
     /**
      * Indeterminate icon svg path
      */
-    // @SuppressWarnings("optional-interface-property")
     indeterminateIconSvg?: string
 }
 

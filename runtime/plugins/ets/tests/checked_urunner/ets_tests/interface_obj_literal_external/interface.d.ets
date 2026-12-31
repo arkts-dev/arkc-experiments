@@ -15,12 +15,12 @@
 
 'use static'
 namespace MyNamespace {
-    enum DecodingDynamicRange {
+    export enum DecodingDynamicRange {
         SDR = 0,
         HDR = 1,
     }
 
-    interface Data {
+    export interface Data {
         dynamicRange?: DecodingDynamicRange;
     }
 }

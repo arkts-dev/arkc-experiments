@@ -47,24 +47,19 @@ import { UseBoxLayout, UseFlowLayout } from "../layout"
 import { Orientation } from "../layout/policy"
 import { Alignment, HorizontalAlignment, VerticalAlignment } from "../layout/alignment"
 
-export interface VBoxStyle extends Style {
+export class VBoxStyle extends Style {
     /**
      * Layout direction:
      *   undefined / "none"  → single-child box (like Container)
      *   "vertical" / "column" / "v" → vertical flow (like Column)
      *   "horizontal" / "row" / "h"  → horizontal flow (like Row)
      */
-    // @SuppressWarnings("optional-interface-property")
     direction?: string
     /** Gap between children (only applies when direction is set). */
-    // @SuppressWarnings("optional-interface-property")
     gap?: number
     /** Content alignment for flow layouts (like contentAlignment on Column/Row). */
-    // @SuppressWarnings("optional-interface-property")
     contentAlignment?: Alignment
-    // @SuppressWarnings("optional-interface-property")
     contentHorizontalAlignment?: HorizontalAlignment
-    // @SuppressWarnings("optional-interface-property")
     contentVerticalAlignment?: VerticalAlignment
 }
 

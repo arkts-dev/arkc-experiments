@@ -41,12 +41,9 @@ export enum ToastPosition {
     Top, Center, Bottom,
 }
 
-export interface ToastStyle extends Style {
-    // @SuppressWarnings("optional-interface-property")
+export class ToastStyle extends Style {
     duration?: int
-    // @SuppressWarnings("optional-interface-property")
     toastPosition?: ToastPosition
-    // @SuppressWarnings("optional-interface-property")
     animation?: AnimatedOptions
 }
 

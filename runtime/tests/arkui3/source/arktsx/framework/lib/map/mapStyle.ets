@@ -134,5 +134,24 @@ export interface MapOptions {
     onTileError?: (z: number, x: number, y: number, error: string) => void
 }
 
-/** Map component style interface combining base Style with MapOptions */
-export interface MapStyle extends Style, MapOptions { }
+/** Map options and component style. */
+export class MapStyle extends Style implements MapOptions {
+    tileServer?: string
+    maxZoom?: number
+    minZoom?: number
+    panEnabled?: boolean
+    zoomEnabled?: boolean
+    rotationEnabled?: boolean
+    keyboardNavigation?: boolean
+    keyboardPanStep?: number
+    cacheSizeMB?: number
+    diskCacheMB?: number
+    diskCacheDir?: string
+    debugTiles?: boolean
+    points?: MapPoint[]
+    routes?: MapRoute[]
+    onCenterChanged?: (centerX: number, centerY: number) => void
+    onZoomChanged?: (zoom: number) => void
+    onRotationChanged?: (rotation: number) => void
+    onTileError?: (z: number, x: number, y: number, error: string) => void
+}

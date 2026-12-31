@@ -1419,6 +1419,181 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     assert "[app.ets:5:15]" in diagnostic, diagnostic
 
 
+def literal_classes(abc):
+    listing = abc.with_suffix(".pa")
+    run(runtime.with_name("ark_disasm"), abc, listing)
+    records = [line for line in listing.read_text().splitlines() if line.startswith(".record ")]
+    assert not any("$ObjectLiteral" in line for line in records), records
+    classes = [line for line in records if ".%%literal-" in line]
+    assert all("<external>" not in line for line in classes), classes
+    return sorted(line.split()[1] for line in classes)
+
+
+# A client built once must keep the association between readonly arguments
+# and fields if the producer reorders two fields with identical descriptors.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "api.ets", root / "app.ets"
+    config, decl, index = root / "config.json", root / "api.d.ets", root / "api.etsd"
+    args = [compiler, "--extension=ets", "--thread=0", "--opt-level=1", f"--arktsconfig={config}"]
+    config.write_text(json.dumps({"extends": str(base_config), "files": [source.name]}))
+    libraries = [root / "old.abc", root / "new.abc"]
+    for names, library in zip((("left", "right"), ("right", "left")), libraries):
+        source.write_text(f"""module shapes
+export interface Pair {{ readonly {names[0]}: int; readonly {names[1]}: int }}
+export abstract class Base {{ value: int = 5; read(): int {{ return this.value }} }}
+export interface Unused {{ x: int }}
+export abstract class PrivateBase {{ private constructor() {{}} }}
+export abstract class Incomplete {{ abstract read(): int }}
+export abstract class NeedsArgument {{ constructor(n: int) {{}} }}
+export class Style {{ width!: int }}
+export class TextStyle extends Style {{ color?: int }}
+""")
+        publish = ["--emit-declaration", f"--declaration-output={index}", "--generate-decl:enabled",
+                   f"--generate-decl:path={decl}"] if library == libraries[0] else []
+        run(*args, *publish, source, f"--output={library}")
+        assert literal_classes(library) == []
+    source.unlink()
+    client_source = """module app
+import { Pair, Base, TextStyle } from shapes
+import { reflect } from "arkruntime"
+class InterfaceObjectLiteral {}
+let calls: int = 0
+function next(): int { return ++calls }
+export function make(): Pair { return { right: next(), left: next() } }
+function main(): void {
+    let pair = make()
+    let base: Base = { value: 17 }
+    let style: TextStyle = { width: 23 }
+    console.log(pair.left, pair.right, calls, base.read(), reflect.isLiteralInitializedInterface(pair), style.width)
+}
+"""
+    for mode in ("plain", "embedded", "index"):
+        files = [entry.name]
+        options = {}
+        if mode == "plain":
+            files.append(decl.name)
+        else:
+            provider = {"path": str(libraries[0])}
+            if mode == "index":
+                provider["declarations"] = str(index)
+            options["dependencies"] = {"shapes": provider}
+        config.write_text(json.dumps({"extends": str(base_config), "files": files, "compilerOptions": options}))
+        client = root / (mode + ".abc")
+        # A concrete class literal still requires inherited late-initialized fields.
+        entry.write_text('module app\nimport { TextStyle } from shapes\nlet bad: TextStyle = {}')
+        run(*args, entry, f"--output={client}", error="ESE0401")
+        entry.write_text(client_source)
+        api = client.with_suffix(".etsd")
+        plain = client.with_suffix(".d.ets")
+        run(*args, entry, f"--output={client}", "--emit-declaration", f"--declaration-output={api}",
+            "--generate-decl:enabled", f"--generate-decl:path={plain}")
+        assert "%%literal-" not in plain.read_text()
+        assert literal_classes(client) == ["app.%%literal-shapes%2EBase", "app.%%literal-shapes%2EPair"]
+        assert b"%%literal-" not in api.read_bytes()
+        for library in libraries:
+            execute(client, library, expected="2 1 2 17 true 23")
+
+    for name, error in (("Incomplete", "ESE381904"), ("NeedsArgument", "ESE0291"), ("PrivateBase", "ESE0291")):
+        entry.write_text(f"module app\nimport {{ {name} }} from shapes\nlet bad: {name} = {{}}")
+        run(*args, entry, f"--output={root / 'bad.abc'}", error=error)
+
+
+# The owner is a logical module even for a part, a closure, an alias,
+# different type arguments or one ABC containing several consumers.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry, peer = root / "api.ets", root / "app.ets", root / "peer.ets"
+    config = root / "config.json"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
+    source.write_text("""module api
+export class Bound { value: int = 7 }
+export class Child extends Bound {}
+export interface Root<T> { readonly item: T }
+export interface Left<T> extends Root<T> {}
+export interface Right<T> extends Root<T> {}
+export interface Box<T extends Bound = Bound> extends Left<T>, Right<T> {
+    n: int
+    read(): int { return this.item.value + this.n }
+}
+""")
+    peer.write_text("""module peer
+import { Box, Bound } from api
+export function other(): Box { return { n: 1, item: new Bound() } }
+""")
+    entry.write_text("""module app with "./part.ets"
+import { Box as Container, Bound as Actual, Child } from api
+import { other } from peer
+import { Type } from "arkruntime"
+class Bound {}
+type Alias = Container<Child>
+function first(): Container { return { item: new Actual(), n: 2 } }
+function main(): void {
+    let one = first()
+    let two = second()
+    let three = other()
+    two.n++
+    console.log(one.read(), two.read(), three.read(), Type.of(one) === Type.of(two), Type.of(one) === Type.of(three))
+}
+""")
+    (root / "part.ets").write_text("""module app part
+function second(): Alias {
+    let make = (): Alias => { return { n: 3, item: new Child() } }
+    return make()
+}
+""")
+    files = [entry.name, peer.name, source.name]
+    config.write_text(json.dumps({"extends": str(base_config), "files": files, "compilerOptions": {"outDir": "out"}}))
+    single = root / "single"
+    single.mkdir()
+    for path in (source, peer, entry):
+        run(*args, path, f"--output={single / path.with_suffix('.abc').name}")
+    run(*args)
+    config.write_text(json.dumps({"extends": str(base_config), "files": files[::-1]}))
+    combined, incremental = root / "combined.abc", root / "incremental"
+    incremental.mkdir()
+    run(*args, "--simultaneous", f"--output={combined}")
+    run(*args, "--simultaneous", "--incremental", f"--output={incremental}")
+    expected = "9 11 8 true false"
+    for folder in (single, root / "out", incremental):
+        assert literal_classes(folder / "api.abc") == []
+        for name in ("app", "peer"):
+            assert literal_classes(folder / (name + ".abc")) == [name + ".%%literal-api%2EBox"]
+        execute(folder / "app.abc", folder / "peer.abc", folder / "api.abc", expected=expected)
+    assert literal_classes(combined) == ["app.%%literal-api%2EBox", "peer.%%literal-api%2EBox"]
+    execute(combined, expected=expected)
+
+    # The producer's bound and default must not rebind to app.Bound when
+    # only a declaration is available.
+    index = single / "api.etsd"
+    run(*args, source, f"--output={single / 'api.abc'}", "--emit-declaration", f"--declaration-output={index}")
+    config.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, peer.name],
+                                  "compilerOptions": {"dependencies": {"api": {
+                                      "path": str(single / "api.abc"), "declarations": str(index)}}}}))
+    run(*args, "--simultaneous", f"--output={combined}")
+    assert literal_classes(combined) == ["app.%%literal-api%2EBox", "peer.%%literal-api%2EBox"]
+    execute(combined, single / "api.abc", expected=expected)
+
+
+# Flattening dots to '$' used to identify these two unrelated interfaces
+# with the same class name. Both can occur in one module.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, abc = root / "app.ets", root / "app.abc"
+    source.write_text("""module app
+namespace A { export interface B { readonly value: int } }
+interface A$B { readonly value: string }
+function main(): void {
+    let a: A.B = { value: 42 }
+    let b: A$B = { value: "answer" }
+    console.log(b.value, a.value)
+}
+""")
+    run(compiler, "--extension=ets", f"--arktsconfig={base_config}", source, f"--output={abc}")
+    assert literal_classes(abc) == ["app.%%literal-app%2EA$B", "app.%%literal-app%2EA%2EB"]
+    execute(abc, expected="answer 42")
+
+
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     entry, app, listing = root / "app.ets", root / "app.abc", root / "app.pa"
@@ -1441,13 +1616,13 @@ function main(): void {
         execute(app, expected="app.Item.value 43")
         image = app.read_bytes()
         assert b"app.Item.value\0" in image
-        assert b"app.app$State$ObjectLiteral.item\0" not in image
+        assert b"app.%%literal-app%2EState.item\0" not in image
         assert b"app.reader:app.Item;" not in image
         run(runtime.with_name("ark_disasm"), app, listing)
         # A capture and a readonly field each get their value directly from a parameter.
         stores = [line for line in listing.read_text().splitlines() if line.strip().startswith("stobj")]
         assert sum(".%%lambda-" in line for line in stores) == 1, stores
-        assert sum(line.endswith("$ObjectLiteral.item") for line in stores) == 1, stores
+        assert sum(line.endswith("app.%%literal-app%2EState.item") for line in stores) == 1, stores
 
     # O1 workers share signatures, but each method owns its frame, instruction
     # operands and debug information. Scheduling must not affect the ABC.

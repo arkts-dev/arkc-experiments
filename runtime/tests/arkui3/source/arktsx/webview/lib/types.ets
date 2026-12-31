@@ -13,26 +13,19 @@
  * limitations under the License.
  */
 
-import { Color, Style } from "arktsx.ui"
+import { Style } from "arktsx.ui"
 
 /**
  * Style for the `WebView` component. On desktop the browser is rendered into
  * an `ImageCore` fed by `VideoTexture`; on mobile the component reserves layout
  * space for a native browser overlay placed by the platform backend.
  */
-export interface WebViewStyle extends Style {
-  // @SuppressWarnings("optional-interface-property")
+export class WebViewStyle extends Style {
   initialUrl?: string
-  // @SuppressWarnings("optional-interface-property")
   html?: string
-  // @SuppressWarnings("optional-interface-property")
   baseUrl?: string
-  // @SuppressWarnings("optional-interface-property")
   javascriptEnabled?: boolean
-  // @SuppressWarnings("optional-interface-property")
   userAgent?: string
-  // @SuppressWarnings("optional-interface-property")
-  backgroundColor?: Color
 }
 
 /** A single message delivered from the page via a registered script handler. */

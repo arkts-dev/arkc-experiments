@@ -27,7 +27,6 @@ export function ItemWrapper(
     content?: () => void
 ): void {
     NodeAttach(() => new ItemWrapperNode(), () => {
-        // @SuppressWarnings("implicit-truthiness")
         if (style) UseStyle(style)
         UseBoxLayout()
         content?.()

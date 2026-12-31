@@ -115,21 +115,16 @@ export interface UnderlineOptions {
  *
  * {@link ComboBoxEditableStyle} extends this with editable-specific callbacks.
  */
-export interface ComboBoxStyle extends Style {
+export class ComboBoxStyle extends Style {
     /** Icon appearance (visibility, style). Dropdown arrow by default. */
-    // @SuppressWarnings("optional-interface-property")
     iconOptions?: IconOptions
     /** Underline color and dimensions below the text field. */
-    // @SuppressWarnings("optional-interface-property")
     underlineOptions?: UnderlineOptions
     /** Dropdown overlay configuration — placement, flip, dismiss mode, size, etc. */
-    // @SuppressWarnings("optional-interface-property")
     dropdownStyle?: DropdownStyle
     /** Called when the dropdown opens. */
-    // @SuppressWarnings("optional-interface-property")
     onOpen?: () => void
     /** Called when the dropdown closes. */
-    // @SuppressWarnings("optional-interface-property")
     onClose?: () => void
 }
 
@@ -205,7 +200,6 @@ function ComboBoxArrowIcon(
         // @SuppressWarnings("implicit-truthiness")
         if (iconBase) appendDefinedStyle(s, iconBase)
         const iconStyle = iconOptions?.style
-        // @SuppressWarnings("implicit-truthiness")
         if (iconStyle) appendDefinedStyle(s, iconStyle)
         // TODO: transforms property not available in current framework
         // s.transforms = rotateAt(-180 * rotation.value)
@@ -241,7 +235,6 @@ function DropdownStyled(
         const s: DropdownStyle = {}
         s.heightPolicy = SizePolicy.Wrapped
         s.contentAlignment = Alignment.StartCenter
-        // @SuppressWarnings("implicit-truthiness")
         if (dropdownStyle) {
             // @SuppressWarnings("redundant-non-null-assertion")
             appendDefinedFlowStyle(s, dropdownStyle!)
@@ -356,10 +349,8 @@ export function ComboBox(
 /**
  * An extended style to configure {@link ComboBoxEditable}.
  */
-export interface ComboBoxEditableStyle extends ComboBoxStyle {
-    // @SuppressWarnings("optional-interface-property")
+export class ComboBoxEditableStyle extends ComboBoxStyle {
     onValueChanged?: (value: string) => void
-    // @SuppressWarnings("optional-interface-property")
     onSubmit?: (value: string) => void
 }
 
@@ -442,7 +433,6 @@ export function ComboBoxEditable(
         if (baseStyle) {
             appendDefinedStyle(s, baseStyle)
         }
-        // @SuppressWarnings("implicit-truthiness")
         if (style) {
             // @SuppressWarnings("redundant-non-null-assertion")
             appendDefinedStyle(s, style!)
@@ -533,9 +523,11 @@ export function ComboBoxEditable(
     })
 }
 
-export interface SelectStyle extends Style {
-    items: string[]
-    selectedIndex: MutableState<int>
+export class SelectStyle extends Style {
+    // @SuppressWarnings("late-initialization")
+    items!: string[]
+    // @SuppressWarnings("late-initialization")
+    selectedIndex!: MutableState<int>
 }
 
 @memo

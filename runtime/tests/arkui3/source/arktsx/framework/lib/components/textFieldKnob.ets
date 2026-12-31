@@ -246,7 +246,12 @@ export interface KnobOptions {
     onDragScroll: (dx: float, dy: float) => void
 }
 
-export interface KnobStyle extends KnobOptions, Style { }
+export class KnobStyle extends Style implements KnobOptions {
+    // @SuppressWarnings("late-initialization")
+    visibilityMargins!: Indents
+    // @SuppressWarnings("late-initialization")
+    onDragScroll!: (dx: float, dy: float) => void
+}
 
 @memo
 export function Knob(knobController: KnobController,

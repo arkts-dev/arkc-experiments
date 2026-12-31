@@ -27,7 +27,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/classDeclaration.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsEnumDeclaration.h"
@@ -46,11 +45,6 @@ void ClassDefinition::SetTypeParams(TSTypeParameterDeclaration *typeParams)
 void ClassDefinition::SetOrigEnumDecl(TSEnumDeclaration *origEnumDecl)
 {
     this->AsMutable<ClassDefinition>()->origEnumDecl_ = origEnumDecl;
-}
-
-void ClassDefinition::SetAnonClass(ClassDeclaration *anonClass)
-{
-    this->AsMutable<ClassDefinition>()->anonClass_ = anonClass;
 }
 
 void ClassDefinition::SetScope(varbinder::LocalScope *scope)

@@ -45,7 +45,7 @@ public:
 
     void CheckClassAnnotations(pandasm::Program *program)
     {
-        const std::string recordName = "dummy.dummy$Iface$ObjectLiteral";
+        const std::string recordName = "dummy.%%literal-dummy%2EIface";
         const AnnotationMap expectedClassAnnotations = {
             {"std.annotations.InterfaceObjectLiteral", {}},
         };

@@ -26,18 +26,14 @@ import { ThemeStyle } from '../theme/theme'
  * It extends {@link Style} with divider-specific properties
  * for animation settins.
  */
-export interface ToggleButtonStyle extends Style {
+export class ToggleButtonStyle extends Style {
     /** Duration of the toggle marker transition from one state to another one. */
-    // @SuppressWarnings("optional-interface-property")
     duration?: int
     /** A way in which a toggle marker motion tween proceeds. */
-    // @SuppressWarnings("optional-interface-property")
     easing?: EasingCurve
     /** Color of the toggle track when unchecked (OFF state). Overrides theme. */
-    // @SuppressWarnings("optional-interface-property")
     uncheckedColor?: Color
     /** Color of the toggle marker/knob. Overrides theme. */
-    // @SuppressWarnings("optional-interface-property")
     markerColor?: Color
 }
 

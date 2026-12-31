@@ -36,7 +36,10 @@ export interface TextCursorOptions {
     alwaysShow: boolean
 }
 
-export interface TextCursorStyle extends TextCursorOptions, Style { }
+export class TextCursorStyle extends Style implements TextCursorOptions {
+    // @SuppressWarnings("late-initialization")
+    alwaysShow!: boolean
+}
 
 export enum TextCommitReason {
     OnEnter,
@@ -89,8 +92,27 @@ export interface PlaceholderOptions {
     placeholderTextStyle?: TextStyle
 }
 
-export interface TextFieldStyle extends TextFieldOptions, PlaceholderOptions, TextStyle {
-    // @SuppressWarnings("optional-interface-property")
+export class TextFieldStyle extends TextStyle implements TextFieldOptions, PlaceholderOptions {
+    blinkPeriod?: int
+    pagination?: boolean
+    copyable?: boolean
+    pasteable?: boolean
+    multiline?: boolean
+    showScreenKeyboard?: boolean
+    scrollTapWidth?: number
+    cursorStyle?: TextCursorStyle
+    onSelectionRectsChanged?: (rects: TextBox[]) => void
+    onParagraphUpdated?: (paragraph: Paragraph) => void
+    password?: boolean
+    textTransform?: (text: string) => string
+    onValueCommitted?: (value: string, reason: TextCommitReason) => void
+    onValueChanged?: (value: string) => void
+    onCopy?: (value: string) => void
+    onPaste?: (value: string) => void
+    onCut?: (value: string) => void
+    placeholderText?: string
+    placeholderCloseOnFocus?: boolean
+    placeholderTextStyle?: TextStyle
     textForegroundGradient?: Gradient
 }
 
@@ -100,11 +122,9 @@ export const PASSWORD_TRANSFORM: (text: string) => string = (text: string) => "\
 @memo
 export function MergeTextFieldStyles(baseStyle: TextFieldStyle | undefined, diffStyle: TextFieldStyle | undefined): TextFieldStyle {
     // Handle undefined cases
-    // @SuppressWarnings("implicit-truthiness")
     if (!baseStyle) {
         return diffStyle ?? {} as TextFieldStyle
     }
-    // @SuppressWarnings("implicit-truthiness")
     if (!diffStyle) {
         return baseStyle
     }

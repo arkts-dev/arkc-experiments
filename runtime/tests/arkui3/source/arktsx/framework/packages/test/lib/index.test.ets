@@ -22,6 +22,7 @@ import { testMapStateCoordinateTransformations } from "./map-state.test"
 import { testGestureRecognizers } from "./gesture-recognizer.test"
 import { testTileLoaderPriority } from "./tile-loader.test"
 import { testColor } from "./graphics/color.test"
+import { testStyleLiterals } from "./style.test"
 import { testLayout } from "./layout/index.test"
 import { testLazyScroll } from "./lazy-scroll.test"
 import { testLazyScrollE2E } from "./lazy-scroll-e2e.test"
@@ -67,6 +68,7 @@ export function main(): void {
         // await testLoader()
 
         testColor()
+        testStyleLiterals()
         testLayout()
         await testLazyScroll()
         await testLazyScrollE2E()

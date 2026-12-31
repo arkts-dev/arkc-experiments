@@ -26,16 +26,10 @@ import { alignX, alignY } from "./utils"
 /**
  * Style options for [ZStack].
  *
- * `alignment` positions every child within the ZStack's bounds; all other fields
- * (size, padding, background, etc.) apply to the container itself.
+ * `alignment` positions each child and defaults to [Alignment.Center].
+ * The remaining fields apply to the container.
  */
-export interface ZStackStyle extends Style {
-    /**
-     * The alignment of every child within this container. Defaults to [Alignment.Center].
-     */
-    // @SuppressWarnings("optional-interface-property")
-    alignment?: Alignment
-}
+export class ZStackStyle extends Style {}
 
 /**
  * A [BoxLayout] that places each child against the same container rect using a single

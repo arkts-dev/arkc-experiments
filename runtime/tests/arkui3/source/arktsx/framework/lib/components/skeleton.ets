@@ -30,42 +30,32 @@ import { roundedCorners } from '../graphics/corners'
 /**
  * Style for the shimmer overlay pattern, extends Style.
  */
-export interface ShimmerStyle extends Style {
+export class ShimmerStyle extends Style {
     /** Color of the shimmer highlight travelling across the placeholder */
-    // @SuppressWarnings("optional-interface-property")
     shimmerColor?: Color
 }
 
 /**
  * Style for the Skeleton loading placeholder component, extends Style.
  */
-export interface SkeletonStyle extends ShimmerStyle {
+export class SkeletonStyle extends ShimmerStyle {
     /** Number of text lines to simulate (default 3) */
-    // @SuppressWarnings("optional-interface-property")
     lines?: int
     /** Height of each line in pixels (default 14) */
-    // @SuppressWarnings("optional-interface-property")
     lineHeight?: int
     /** Gap between lines in pixels (default 8) */
-    // @SuppressWarnings("optional-interface-property")
     lineSpacing?: int
     /** Percentage width of the last line (default 60, for realistic text) */
-    // @SuppressWarnings("optional-interface-property")
     lastLineWidth?: number
     /** Show a circular avatar placeholder */
-    // @SuppressWarnings("optional-interface-property")
     avatar?: boolean
     /** Avatar size in pixels (default 40) */
-    // @SuppressWarnings("optional-interface-property")
     avatarSize?: int
     /** Rectangular block placeholder */
-    // @SuppressWarnings("optional-interface-property")
     card?: boolean
     /** Card height in pixels (default 120) */
-    // @SuppressWarnings("optional-interface-property")
     cardHeight?: int
     /** Enable shimmer animation (default true) */
-    // @SuppressWarnings("optional-interface-property")
     animated?: boolean
 }
 

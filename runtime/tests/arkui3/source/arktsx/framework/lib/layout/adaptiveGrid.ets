@@ -50,27 +50,21 @@ export function AdaptiveGrid(
     })
 }
 
-export interface AdaptiveGridStyle extends Style {
+export class AdaptiveGridStyle extends Style {
     /** Minimum cell width in pixels; required for vertical directions,
         drives how many columns fit. */
-    // @SuppressWarnings("optional-interface-property")
     minCellWidth?: number
     /** Minimum cell height in pixels; required for horizontal directions,
         drives how many rows fit. */
-    // @SuppressWarnings("optional-interface-property")
     minCellHeight?: number
     /** Horizontal gap between columns. Default: 0. */
-    // @SuppressWarnings("optional-interface-property")
     columnsGap?: number
     /** Vertical gap between rows. Default: 0. */
-    // @SuppressWarnings("optional-interface-property")
     rowsGap?: number
     /** Flow direction. Default: [GridDirection.Row] (a vertical grid). */
-    // @SuppressWarnings("optional-interface-property")
     direction?: GridDirection
     /** Optional scroll adapter: the grid turns into a scrollable viewport
         along its flow axis. */
-    // @SuppressWarnings("optional-interface-property")
     adapter?: ScrollAdapter
 }
 

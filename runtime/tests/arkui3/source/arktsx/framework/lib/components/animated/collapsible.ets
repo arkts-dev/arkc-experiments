@@ -24,51 +24,43 @@ import { Color, ImagePainter, pathPainterSVG, rotateAt } from '../../graphics'
 import { Alignment, Column, indents, Row, SizePolicy, UseBoxLayout } from '../../layout'
 import { AmbientTheme, Shapes } from '../../theme'
 
-export interface CollapsibleStyle extends CustomCollapsibleStyle {
+export class CollapsibleStyle extends CustomCollapsibleStyle {
     /**
      * It specifies whether the content of the `Collapsible` component should initially be expanded or not.
      */
-    // @SuppressWarnings("optional-interface-property")
     initiallyExpanded?: boolean
 }
 
-export interface CustomCollapsibleStyle extends Style {
+export class CustomCollapsibleStyle extends Style {
     /**
      * The duration of the expand/collapse animation.
      * By default, the animation will last 300 ms.
      */
-    // @SuppressWarnings("optional-interface-property")
     duration?: int
     /**
      * The color of the separator between header and content.
      * If it is not specified, the separator will not be created.
      */
-    // @SuppressWarnings("optional-interface-property")
     separatorColor?: Color
     /**
      * The height of the separator between header and content in device-independent pixels (1 by default).
      */
-    // @SuppressWarnings("optional-interface-property")
     separatorHeight?: number
     /**
      * A custom painter for the expand/collapse icon.
      */
-    // @SuppressWarnings("optional-interface-property")
     iconPainter?: ImagePainter
     /**
      * The width and the height of the rotating icon in device-independent pixels (9 by default).
      */
-    // @SuppressWarnings("optional-interface-property")
     iconSize?: number
     /**
      * The amount of device-independent pixels between the icon and the text (9 by default).
      */
-    // @SuppressWarnings("optional-interface-property")
     iconTextGap?: number
     /**
      * This property specifies that the icon should be placed after the text (false by default).
      */
-    // @SuppressWarnings("optional-interface-property")
     iconAfterText?: boolean
 }
 

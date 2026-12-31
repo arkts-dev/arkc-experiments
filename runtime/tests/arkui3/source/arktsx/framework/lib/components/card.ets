@@ -33,12 +33,10 @@ export enum CardKind {
     Outlined,
 }
 
-export interface CardStyle extends Style {
+export class CardStyle extends Style {
     /** Elevation level (1..5); derives an M3 shadow when [shadow] is unset. */
-    // @SuppressWarnings("optional-interface-property")
     elevation?: int
     /** Card kind; consulted only where style and theme leave a field unset. */
-    // @SuppressWarnings("optional-interface-property")
     kind?: CardKind
 }
 
@@ -105,7 +103,6 @@ export function Card(
     }) {
         UseComponentInfo({ name: "Card" })
         UseStyle(themeCard)
-        // @SuppressWarnings("implicit-truthiness")
         if (style) UseStyle(style)
         content?.()
     }

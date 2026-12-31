@@ -15,19 +15,15 @@
 
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/statements/classDeclaration.h"
 #include "tsInterfaceDeclaration.h"
 
 #include "util/es2pandaMacros.h"
-#include "varbinder/declaration.h"
-#include "varbinder/variable.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
 #include "ir/expressions/identifier.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceHeritage.h"
-#include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 
 namespace ark::es2panda::ir {
@@ -35,11 +31,6 @@ namespace ark::es2panda::ir {
 void TSInterfaceDeclaration::SetInternalName(util::StringView internalName)
 {
     this->AsMutable<TSInterfaceDeclaration>()->internalName_ = internalName;
-}
-
-void TSInterfaceDeclaration::SetAnonClass(ClassDeclaration *anonClass)
-{
-    this->AsMutable<TSInterfaceDeclaration>()->anonClass_ = anonClass;
 }
 
 void TSInterfaceDeclaration::SetId(Identifier *id)

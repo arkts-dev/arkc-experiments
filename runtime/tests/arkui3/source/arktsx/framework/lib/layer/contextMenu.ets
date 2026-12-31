@@ -74,10 +74,14 @@ export enum IconPosition {
     Right
 }
 
-export interface ContextMenuPopupStyle extends ContextMenuOptions, OverlayOptions, FlowStyle {
-    // @SuppressWarnings("optional-interface-property")
+export class ContextMenuPopupStyle extends FlowStyle implements ContextMenuOptions, OverlayOptions {
+    positioning?: Positioning
+    onShow?: () => void
+    modal?: boolean
+    onClose?: () => void
+    dismissMode?: DismissMode
+    dismissButton?: MouseEventButton
     iconPosition?: IconPosition
-    // @SuppressWarnings("optional-interface-property")
     placement?: Placement
 }
 

@@ -29,9 +29,7 @@
 #include "checker/types/ets/unionType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
-#include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
@@ -678,17 +676,6 @@ static Signature const *MissingLiteralMethod(Checker *checker, ObjectType *type,
         }
     }
     return nullptr;
-}
-
-bool CanImplementWithFields(Checker *checker, ObjectType *type)
-{
-    if (!type->IsInterface()) {
-        auto const &constructors = type->ConstructSignatures(checker);
-        if (std::none_of(constructors.begin(), constructors.end(), [](auto *sig) { return sig->MinArgCount() == 0; })) {
-            return false;
-        }
-    }
-    return MissingLiteralMethod(checker, type, {}) == nullptr;
 }
 
 static void CheckObjectExprPropsHelper(Checker *checker, ir::ObjectExpression const *expr, ObjectType *objType,

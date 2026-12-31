@@ -405,13 +405,24 @@ export interface ImageOptions {
     overlay?: boolean
 }
 
-export interface ImageStyle extends ImageOptions, Style {
+export class ImageStyle extends Style implements ImageOptions {
+    imageAlignment?: Alignment
+    imageFit?: ImageFit
+    imageRepeat?: ImageRepeat
+    imageRtl?: boolean
+    imageSampling?: ImageSampling
+    imageScaleFactor?: number
+    imageShadow?: Shadow
+    tileShiftX?: number
+    tileShiftY?: number
+    imageSize?: Size
+    imageOffset?: Position
+    overlay?: boolean
     /**
      * This option is for backward compatibility and it makes sense only if `imageFit` is not specified.
      * You can specify `keepAspectRatio: false` to fill the whole display area with the image.
      * @see ImageFit.Fill
      */
-    // @SuppressWarnings("optional-interface-property")
     keepAspectRatio?: boolean
 
     /**
@@ -419,7 +430,6 @@ export interface ImageStyle extends ImageOptions, Style {
      * You can specify `tiling: true` to draw the image repeatedly within the whole display area.
      * @see ImageRepeat.Both
      */
-    // @SuppressWarnings("optional-interface-property")
     tiling?: boolean
 }
 
