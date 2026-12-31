@@ -999,6 +999,14 @@ void ObjectMemberQuery::ResolveBinding(ObjectType const *object, varbinder::Loca
         return;
     }
     auto *declared = binding->Original();
+    // A module is never a generic application. Its published method may
+    // expose only part of the overload set declared by the provider.
+    auto *owner = object->Variable();
+    if (binding != declared && owner != nullptr && owner->Declaration() != nullptr &&
+        owner->Declaration()->IsModuleNamespaceDecl()) {
+        binding->SetTsType(checker_->GetTypeOfVariable(binding));
+        return;
+    }
     auto *node = declared->Declaration()->Node();
     if (binding == declared && !node->IsMethodDefinition() &&
         !(node->IsClassProperty() && checker_->Binder()->CanDeferMembers(declared->GetScope()))) {

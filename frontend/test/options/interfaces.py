@@ -196,6 +196,72 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     client("Item", "new Item().n")
     assert (root / "app.abc").read_bytes() == original
 
+    # A stable name on an intermediate edge is not sufficient. Both
+    # providers still export Item after the intermediate alias is retargeted.
+    build("bridge", "export { Item as Public } from beta")
+    build("facade", "export { Public as Item } from bridge")
+    build("bridge", "export { Item as Public } from alpha")
+    client("Item", "new Item().n", error="ESE0356")
+    build("bridge", "export { Item as Public } from beta")
+    (root / "app.ets").write_text("""module app
+import { Item } from facade
+function main(): void { console.log(new Item().n) }
+""")
+    run(*configure(["app.ets"], deps), "app.ets", "--output=app.abc")
+    execute("facade.abc", "bridge.abc", "beta.abc")
+
+    first = "export function read(x: string): int { return 40 }"
+    second = "export function read(x: Object): int { return 2 }"
+    build("alpha", first)
+    build("facade", "export * from alpha\nexport function ready(): int { return 42 }")
+    build("alpha", second + "\n" + first)
+
+    def call(imports, body, error=None):
+        (root / "app.ets").write_text(f"module app\n{imports}\nfunction main(): void {{ {body} }}")
+        run(*configure(["app.ets"], deps), "app.ets", "--output=app.abc", error=error)
+        if error is None:
+            execute("facade.abc", "alpha.abc")
+
+    direct = "import { read as current } from alpha"
+    old = "import { read } from facade"
+    for imports in (direct + "\n" + old, old + "\n" + direct):
+        call(imports, 'console.log(read("x") + current("x"))')
+    call(old, 'let ref: (x: string) => int = read; console.log(ref("x") + 2)')
+    call("import * as api from facade", 'console.log(api.read("x") + 2)')
+    build("bridge", "export * from facade")
+    (root / "app.ets").write_text("""module app
+import { read } from bridge
+function main(): void { console.log(read("x") + 2) }
+""")
+    run(*configure(["app.ets"], deps), "app.ets", "--output=app.abc")
+    execute("bridge.abc", "facade.abc", "alpha.abc")
+    build("alpha", second)
+    client("ready", "ready()")
+    call(old, 'console.log(read("x"))', error="ESE1024136")
+    build("alpha", first.replace("x: string", "renamed: string"))
+    call(old, 'console.log(read("x") + 2)')
+
+    # A facade that published two overloads retains their order and requires
+    # both, even if a remaining overload would also accept this expression.
+    build("alpha", first + "\n" + second)
+    build("facade", "export { read as old } from alpha")
+    build("alpha", second + "\n" + first)
+    call(direct + "\nimport { old } from facade", 'console.log(old("x") + current("x"))')
+    build("alpha", second)
+    call("import { old } from facade", 'console.log(old("x"))', error="ESE1024136")
+
+    # Type parameter names are immaterial. Two applications of the same
+    # generic class have one erased descriptor but different source types.
+    build("alpha", "export function read<T>(x: T): T { return x }")
+    build("facade", "import { read } from alpha\nexport { read as default }")
+    build("alpha", "export function read<N>(x: N): N { return x }")
+    call("import read from facade", "console.log(read<int>(42))")
+    build("alpha", "export function read(x: Array<string>): int { return 42 }")
+    build("facade", "export { read as foo } from alpha")
+    call("import { foo } from facade", 'console.log(foo(["x"]))')
+    build("alpha", "export function read(x: Array<int>): int { return 42 }")
+    call("import { foo } from facade", "console.log(foo([32]))", error="ESE1024136")
+
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()

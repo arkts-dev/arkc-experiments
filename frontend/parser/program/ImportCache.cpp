@@ -22,6 +22,12 @@
 
 namespace ark::es2panda::parser {
 
+const Metadata::ReExport *CompiledModule::FindReExport(std::string_view name) const
+{
+    const auto *entries = entry->forwarded();
+    return entries == nullptr ? nullptr : entries->LookupByKey(std::string(name).c_str());
+}
+
 ImportBuffer::ImportBuffer(util::ModuleKind sourceKind, std::string sourcePath, std::string text)
     : kind(sourceKind), path(std::move(sourcePath)), contents(std::move(text))
 {

@@ -14,24 +14,64 @@
  */
 
 #include "compiler/lowering/ets/declGenPhase.h"
+#include "checker/publishedBinding.h"
+#include "generated/signatures.h"
 #include "ir/srcDump.h"
 #include "parser/program/program.h"
 #include "schemaMetadataGenerated.h"
 #include "util/outputFiles.h"
+#include "varbinder/binder.h"
 
 #include <map>
 
 namespace ark::es2panda::compiler {
 
+struct Declaration {
+    parser::Program *program;
+    std::string text;
+};
+
+static auto WriteReExports(flatbuffers::FlatBufferBuilder &builder, parser::Program *program)
+{
+    using Entries = std::vector<flatbuffers::Offset<Metadata::ReExport>>;
+    Entries entries;
+    const auto &exports = program->Exports();
+    if (!exports.wildcards.empty() || !exports.aliases.empty()) {
+        auto *binder = program->Binder();
+        auto *checker = binder->GetContext()->GetChecker();
+        auto bindings = binder->GetNamedExports(program);
+        auto defaultName = Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
+        if (exports.aliases.count(defaultName) != 0) {
+            if (auto *binding = binder->FindNamedExport(program, defaultName)) {
+                bindings.emplace(defaultName, binding);
+            }
+        }
+        for (auto [name, binding] : bindings) {
+            const auto origin = checker::OriginOf(binding);
+            if (origin.module == program->ModuleName()) {
+                continue;
+            }
+            auto key = builder.CreateString(name.Utf8());
+            auto provider = builder.CreateSharedString(origin.module);
+            auto local = builder.CreateString(origin.local);
+            auto signatures = checker::PublishedSignatures(checker, binding);
+            auto keys = signatures.empty() ? 0 : builder.CreateVectorOfStrings(signatures);
+            entries.push_back(Metadata::CreateReExport(builder, key, provider, local, origin.kind, keys));
+        }
+    }
+    return entries.empty() ? 0 : builder.CreateVector(entries);
+}
+
 static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &path,
-                              const std::map<std::string, std::string> &declarations)
+                              const std::map<std::string, Declaration> &declarations)
 {
     // Build in key order so a change in source enumeration cannot invalidate clients.
     flatbuffers::FlatBufferBuilder builder;
     std::vector<flatbuffers::Offset<Metadata::Module>> modules;
-    for (const auto &[name, text] : declarations) {
+    for (const auto &[name, declaration] : declarations) {
         auto key = builder.CreateString(name);
-        modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(text)));
+        auto entries = WriteReExports(builder, declaration.program);
+        modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(declaration.text), entries));
     }
     auto index = Metadata::CreateDeclarationIndex(builder, builder.CreateVector(modules),
                                                    Metadata::InterfaceVersion_CURRENT);
@@ -50,7 +90,7 @@ bool DeclGenPhase::Perform()
         return true;
     }
 
-    std::map<std::string, std::string> declarations;
+    std::map<std::string, Declaration> declarations;
     ProgramsToBeEmittedSelector::Apply(context, [&](parser::Program *program) {
         if (!program->Is<util::ModuleKind::SIMULT_MAIN>() &&
             (program != context->parserProgram || !context->options->IsGenStdlib())) {
@@ -61,7 +101,7 @@ bool DeclGenPhase::Perform()
             dg.Run();
             auto text = dg.Header(*program) + dumper.Str();
             if (!path.empty()) {
-                declarations.emplace(program->ModuleName(), text);
+                declarations.emplace(program->ModuleName(), Declaration {program, text});
             }
             if (embed) {
                 context->moduleDeclarations.emplace(program->GlobalClass(), std::move(text));

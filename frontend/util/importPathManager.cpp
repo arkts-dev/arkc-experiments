@@ -979,6 +979,18 @@ struct ImportPathManager::AbcFile {
                 return;
             }
             previous = name;
+            if (module->forwarded() == nullptr) {
+                continue;
+            }
+            std::string_view last;
+            for (auto *entry : *module->forwarded()) {
+                auto key = entry->name()->string_view();
+                if (key <= last || key.find('\0') != std::string_view::npos || entry->provider()->size() == 0 ||
+                    (entry->signatures() != nullptr && entry->signatures()->size() == 0)) {
+                    return;
+                }
+                last = key;
+            }
         }
         buffer = std::move(bytes);
         index = root->modules();

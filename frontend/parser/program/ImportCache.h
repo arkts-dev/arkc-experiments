@@ -27,6 +27,7 @@
 
 namespace Metadata {
 struct Module;
+struct ReExport;
 }
 
 namespace ark::es2panda::util {
@@ -52,6 +53,7 @@ namespace ark::es2panda::parser {
 struct CompiledModule {
     std::shared_ptr<const std::string> storage;
     const Metadata::Module *entry;
+    const Metadata::ReExport *FindReExport(std::string_view name) const;
 };
 
 // Programs in the arena borrow these buffers. The compilation owns every buffer

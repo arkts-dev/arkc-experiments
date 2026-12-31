@@ -248,6 +248,9 @@ static Type *GetTypeFromVariableDeclaration(Checker *checker, varbinder::Variabl
             auto *node = var->Declaration()->Node();
             variableType = node->IsMethodDefinition() ? checker::BuildMethodSignature(checker, node->AsMethodDefinition())
                                                       : checker->Analyzer().CheckNode(node);
+            if (var->IsLocalVariable() && var->AsLocalVariable()->Original() != var) {
+                variableType = checker->PublishedMethodType(var, variableType);
+            }
             break;
         }
         case varbinder::DeclType::NAMESPACE: {

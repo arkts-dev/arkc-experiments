@@ -179,10 +179,15 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
         util::StringView imported;
         const ir::AstNode *specifier;
         size_t first;
+        const Metadata::ReExport *published;
     };
     std::vector<Request> pending;
     size_t next = 0;
     size_t first = 0;
+    const Metadata::ReExport *published = nullptr;
+    auto apply = [&](Variable *variable) {
+        return published == nullptr ? variable : binder->GetContext()->GetChecker()->PublishedBinding(published, variable);
+    };
     std::set<std::pair<parser::Program *, util::StringView>> visited;
     Wildcards *root = nullptr;
     // A private or default declaration is useful for a missing import diagnostic,
@@ -195,10 +200,15 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
         const auto *alias = found == aliases.end() ? nullptr : found->second.declaration;
         if (alias != nullptr) {
             root = nullptr;
+            // A newly built facade inherits the first published overload
+            // set on this route, even through an intervening source alias.
+            if (auto *module = program->GetImportInfo().Interface(); module != nullptr && published == nullptr) {
+                published = module->FindReExport(name.Utf8());
+            }
         }
         if (alias != nullptr && alias->IsImportNamespaceSpecifier()) {
             auto *binding = alias->AsImportNamespaceSpecifier()->Local()->Variable();
-            return {binding, reexport != nullptr ? reexport : alias};
+            return {apply(binding), reexport != nullptr ? reexport : alias};
         }
         bool forwarded = alias != nullptr && alias->IsImportDeclaration();
         auto local = alias == nullptr ? name : found->second.local;
@@ -217,7 +227,7 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
                 if (root != nullptr) {
                     root->resolved.emplace(name, variable);
                 }
-                return {variable, reexport != nullptr ? reexport : alias};
+                return {apply(variable), reexport != nullptr ? reexport : alias};
             }
             if (visited.empty()) {
                 hidden = variable;
@@ -233,16 +243,17 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
                 }
             }
             for (size_t i = 0; i < stars.targets.size(); ++i) {
-                pending.push_back({stars.targets[i], name, reexport, visited.size() == 1 ? i : first});
+                pending.push_back({stars.targets[i], name, reexport, visited.size() == 1 ? i : first, published});
             }
         } else if (alias != nullptr && visited.emplace(program, name).second) {
             if (forwarded) {
-                pending.push_back({binder->GetExternalProgram(alias->AsImportDeclaration()), local, alias, first});
+                auto *target = binder->GetExternalProgram(alias->AsImportDeclaration());
+                pending.push_back({target, local, alias, first, published});
             } else if (imported) {
                 auto source = spec->IsImportDefaultSpecifier() ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
                                                                : spec->AsImportSpecifier()->Imported()->Name();
                 auto *target = binder->GetExternalProgram(spec->Parent()->AsImportDeclaration());
-                pending.push_back({target, source, alias, first});
+                pending.push_back({target, source, alias, first, published});
             }
         }
         if (next == pending.size()) {
@@ -253,6 +264,7 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
         name = request.imported;
         reexport = request.specifier;
         first = request.first;
+        published = request.published;
         if (firstEdge != nullptr) {
             *firstEdge = first;
         }

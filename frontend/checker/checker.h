@@ -63,6 +63,10 @@ namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
 
+namespace Metadata {
+struct ReExport;
+}
+
 namespace ark::es2panda::checker {
 
 // A field satisfies a property contract. An inherited field needs the
@@ -228,10 +232,18 @@ private:
     std::unordered_map<const ir::AstNode *, Type *> expectedTypes_;
     std::unordered_map<const ir::Expression *, constant::Value> constants_;
     std::unordered_map<parser::Program *, constant::Checks> constantChecks_;
+    struct PublishedMethod {
+        const Metadata::ReExport *record;
+        varbinder::LocalVariable *view;
+    };
+    std::unordered_multimap<const varbinder::LocalVariable *, PublishedMethod> publishedMethods_;
     varbinder::Binder *varbinder_ {};
     util::DiagnosticEngine &diagnosticEngine_;
 
 public:
+    varbinder::Variable *PublishedBinding(const Metadata::ReExport *published, varbinder::Variable *target);
+    Type *PublishedMethodType(varbinder::Variable *binding, Type *group);
+
     [[nodiscard]] static TypeFlag TypeKind(const Type *const type) noexcept;
 
     Type *GlobalByteType() const;

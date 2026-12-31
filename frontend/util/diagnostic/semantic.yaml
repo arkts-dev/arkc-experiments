@@ -810,6 +810,10 @@ semantic:
   id: 62
   message: "An object literal requires a target type."
 
+- name: MISSING_REEXPORTED_OVERLOAD
+  id: 1024136
+  message: "Module '{}' no longer provides an overload of '{}' required by re-export '{}'. Recompile the exporting module."
+
 - name: MISSING_REEXPORT_TARGET
   id: 361
   message: "The source module has no export named '{}'."
