@@ -798,7 +798,8 @@ ir::TSInterfaceDeclaration *Parser::ParseInterfaceBody(ir::Identifier *name, boo
     }
 
     lexer::SourcePosition bodyStart = Lexer()->GetToken().Start();
-    auto members = ParseTypeLiteralOrInterface();
+    const bool deferred = SkipDeclarationBody();
+    auto members = deferred ? ArenaVector<ir::AstNode *>(Allocator()->Adapter()) : ParseTypeLiteralOrInterface();
     auto *body = AllocNode<ir::TSInterfaceBody>(std::move(members));
     ES2PANDA_ASSERT(body != nullptr);
     body->SetRange({bodyStart, Lexer()->GetToken().End()});
@@ -807,6 +808,9 @@ ir::TSInterfaceDeclaration *Parser::ParseInterfaceBody(ir::Identifier *name, boo
     auto *interfaceDecl = AllocNode<ir::TSInterfaceDeclaration>(
         Allocator(), std::move(extends),
         ir::TSInterfaceDeclaration::ConstructorData {name, typeParamDecl, body, isStatic, isExternal});
+    if (deferred) {
+        regions_.emplace(interfaceDecl, Region {bodyStart.index, GetContext().Status()});
+    }
 
     Lexer()->NextToken();
     GetContext().Status() &= ~ParserStatus::ALLOW_THIS_TYPE;
@@ -862,8 +866,13 @@ ir::ClassDefinition *Parser::ParseClassDefinition(ir::ClassDefinitionModifiers m
     ArenaVector<ir::AstNode *> properties(Allocator()->Adapter());
     ir::MethodDefinition *ctor = nullptr;
     lexer::SourceRange bodyRange;
+    const auto bodyStart = Lexer()->GetToken().Start();
+    const bool deferred = SkipDeclarationBody();
 
-    if ((flags & ir::ModifierFlags::DECLARE) != 0U &&
+    if (deferred) {
+        bodyRange = {bodyStart, Lexer()->GetToken().End()};
+        Lexer()->NextToken();
+    } else if ((flags & ir::ModifierFlags::DECLARE) != 0U &&
         Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
         // without ClassBody
         bodyRange = lexer::SourceRange {Lexer()->GetToken().Start(), Lexer()->GetToken().Start()};
@@ -884,6 +893,9 @@ ir::ClassDefinition *Parser::ParseClassDefinition(ir::ClassDefinitionModifiers m
     ES2PANDA_ASSERT(classDefinition != nullptr);
 
     classDefinition->SetRange({identNode->Start(), bodyRange.end});
+    if (deferred) {
+        regions_.emplace(classDefinition, Region {bodyStart.index, GetContext().Status()});
+    }
 
     GetContext().Status() &= ~ParserStatus::ALLOW_SUPER;
 

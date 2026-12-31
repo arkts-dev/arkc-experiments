@@ -14,6 +14,8 @@
  */
 
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/ets/syntaxLowering.h"
+#include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -62,6 +64,7 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
+#include "parser/parser.h"
 #include "util/helpers.h"
 #include "varbinder/variableFlags.h"
 
@@ -514,6 +517,12 @@ void ScopesInitPhase::InitImportedType(ir::AstNode *declaration, parser::Program
     ScopesInitPhase phase;
     phase.SetProgram(program);
     phase.mode_ = Mode::IMPORTED_TYPE;
+    if (declaration->IsClassDefinition() && declaration->AsClassDefinition()->IsNamespaceTransformed()) {
+        auto *ctx = program->Binder()->GetContext();
+        if (auto *ns = ctx->parser->ParseNamespaceContents(program, declaration->AsClassDefinition())) {
+            GlobalClassHandler(ctx, program).CompleteNamespace(ns, declaration->Parent()->AsClassDeclaration());
+        }
+    }
     if (declaration->IsClassDefinition()) {
         phase.VisitClassDefinition(declaration->AsClassDefinition());
     } else {
@@ -523,6 +532,7 @@ void ScopesInitPhase::InitImportedType(ir::AstNode *declaration, parser::Program
 
 void ScopesInitPhase::InitImportedMembers(ir::AstNode *declaration, parser::Program *program)
 {
+    SyntaxLowering::PrepareImportedMembers(declaration, program);
     ScopesInitPhase phase;
     phase.SetProgram(program);
     phase.mode_ = Mode::IMPORTED_TYPE;

@@ -30,6 +30,7 @@ public:
     }
 
     void SetupGlobalClass();
+    void CompleteNamespace(ir::Module *ns, ir::ClassDeclaration *decl);
 
 private:
     void LowerMembers(ir::Module *module, ir::ClassDeclaration *decl);

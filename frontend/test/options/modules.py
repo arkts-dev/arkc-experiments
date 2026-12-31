@@ -65,6 +65,49 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     assert "@memory/relation.identical" in stores
 
 
+# Request only the signatures and type bodies that the consumer needs.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "library.ets", root / "entry.ets"
+    lib, app = root / "library.abc", root / "app.abc"
+    cfg, index = root / "config.json", root / "library.etsd"
+    args = [compiler, "--extension=ets", "--thread=0"]
+    source.write_text("""module library
+export interface Item<T> { value: T }
+export class NumberItem implements Item<int> { value: int = 41 }
+export class Unused { value: int = 0 }
+export namespace Nested {
+    export function read<T>(item: Item<T>): T { return item.value }
+}
+export function add(n: int): int { return n + 1 }
+export function add(n: int, step: int): int { return n + step }
+export function skip(): void {}
+""")
+    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
+        f"--declaration-output={index}")
+    for extra in ({}, {"declarations": str(index)}):
+        dependency = {"path": str(lib), **extra}
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name],
+                                  "compilerOptions": {"dependencies": {"library": dependency}}}))
+        deferred = []
+        for body, expected in [
+            ('console.log("ready")', "ready"),
+            ('console.log(library.add(41), library.add(40, 2))', "42 42"),
+            ("""let v: library.Item<int> = new library.NumberItem()
+    console.log(library.add(library.Nested.read<int>(v)))""", "42"),
+        ]:
+            entry.write_text("module app\nimport module library\nfunction main(): void {\n    " + body + "\n}\n")
+            report = run(*args, f"--arktsconfig={cfg}", entry, f"--output={app}", "--ast-verifier:phases=each",
+                         "--dump-perf-metrics")
+            execute(app, lib, expected=expected)
+            deferred.append({key: int(count.split("=")[1]) for key, count, *_ in
+                             (line.split() for line in report.splitlines() if line.startswith("@memory/parser."))})
+        unused, functions, types = deferred
+        assert unused["@memory/parser.deferred_signatures"] > functions["@memory/parser.deferred_signatures"], deferred
+        assert functions["@memory/parser.deferred_types"] > types["@memory/parser.deferred_types"], deferred
+        assert functions["@memory/parser.deferred_namespaces"] > types["@memory/parser.deferred_namespaces"], deferred
+
+
 # An identifier in a part uses that file's line starts, even when the root is shorter.
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)

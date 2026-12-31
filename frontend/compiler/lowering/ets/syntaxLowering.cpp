@@ -45,8 +45,10 @@
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/indexSignature.h"
 #include "ir/ts/tsInterfaceBody.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "util/diagnosticEngine.h"
 
@@ -234,6 +236,18 @@ static void LowerPatternAnnotation(public_lib::Context *ctx, ir::VariableDeclara
     value->SetRange(declarator->Range());
     declarator->SetInit(value);
     RefineSourceRanges(value);
+}
+
+bool SyntaxLowering::PrepareImportedMembers(ir::AstNode *declaration, parser::Program *program)
+{
+    auto *ctx = program->Binder()->GetContext();
+    if (!ctx->parser->ParseTypeMembers(program, declaration)) {
+        return false;
+    }
+    if (declaration->IsTSInterfaceDeclaration()) {
+        LowerInterfaceProperties(ctx, declaration->AsTSInterfaceDeclaration()->Body());
+    }
+    return true;
 }
 
 bool SyntaxLowering::PerformForProgram(parser::Program *program)

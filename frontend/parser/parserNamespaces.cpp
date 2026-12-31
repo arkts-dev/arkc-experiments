@@ -67,7 +67,12 @@ ir::Module *Parser::ParseNamespaceImp(ir::ModifierFlags flags)
         parent->AddStatement(child);
         parent = child;
     }
-    auto statements = this->ParseNamespaceBlockStatements();
+    const auto offset = Lexer()->GetToken().Start().index;
+    const bool deferred = SkipDeclarationBody(true);
+    auto statements = deferred ? ArenaVector<ir::Statement *>(Allocator()->Adapter()) : ParseNamespaceBlockStatements();
+    if (deferred) {
+        regions_.emplace(parent, Region {offset, GetContext().Status(), parent});
+    }
     auto nsEnd = Lexer()->GetToken().End();
     Lexer()->NextToken();
     if (child != nullptr) {

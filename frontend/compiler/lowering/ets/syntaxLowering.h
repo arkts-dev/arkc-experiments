@@ -30,6 +30,8 @@ public:
     }
 
     bool PerformForProgram(parser::Program *program) override;
+    // Expose the member syntax without creating member scopes or resolving names.
+    static bool PrepareImportedMembers(ir::AstNode *declaration, parser::Program *program);
     bool PostconditionForProgram(const parser::Program *program) override;
 };
 

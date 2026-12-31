@@ -44,6 +44,7 @@
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/helpers.h"
@@ -438,8 +439,10 @@ void Binder::BindMethod(ir::MethodDefinition *method)
     auto *program = owner->DeclaringProgram();
     GlobalScopeContext global(this, program);
     auto lexical = LexicalScope<ClassScope>::Enter(this, owner);
+    GetContext()->parser->ParseModuleSignature(program, method->Function());
     compiler::ScopesInitPhase::RunExternalNode(method->Function(), program);
     for (auto *overload : method->Overloads()) {
+        GetContext()->parser->ParseModuleSignature(program, overload->Function());
         compiler::ScopesInitPhase::RunExternalNode(overload->Function(), program);
     }
     BuildMethodDefinition(method);

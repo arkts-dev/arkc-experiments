@@ -62,6 +62,15 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
     }
 
     classDecl->SetRange(ns->Range());
+    if (!context_->parser->DeferNamespace(ns, classDef)) {
+        CompleteNamespace(ns, classDecl);
+    }
+    return classDecl;
+}
+
+void GlobalClassHandler::CompleteNamespace(ir::Module *ns, ir::ClassDeclaration *classDecl)
+{
+    auto *classDef = classDecl->Definition();
     ImportExportDecls(context_).HandleNamespace(program_, ns, classDef);
     LowerMembers(ns, classDecl);
     const bool exportInterfaces = ns->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
@@ -73,7 +82,6 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
         classDef->EmplaceBody(statement);
     }
     ns->StatementsForUpdates().clear();
-    return classDecl;
 }
 
 void GlobalClassHandler::TransformBrokenNamespace(ir::AstNode *node)

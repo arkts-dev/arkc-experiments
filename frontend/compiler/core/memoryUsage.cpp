@@ -18,6 +18,7 @@
 #include "checker/checker.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/memoryUsage.h"
@@ -103,6 +104,7 @@ void DumpMemoryUsage(public_lib::Context *context,
         std::visit([&inputs](auto const &data) { inputs.Add(1, data.size(), data.capacity()); }, buffer->contents);
     }
     inputs.Print(out, "imports.input_buffers");
+    context->parser->DumpDeferredSyntax(out);
     context->GetChecker()->Relation()->DumpMemoryUsage(out);
     context->allocatedValues.Print(out, "tir.allocated_values");
     DumpAst(out, *context);

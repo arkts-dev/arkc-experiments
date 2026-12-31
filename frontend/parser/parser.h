@@ -31,6 +31,7 @@
 #include "util/recursiveGuard.h"
 
 #include <optional>
+#include <unordered_map>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -120,6 +121,14 @@ public:
     ~Parser() = default;
 
     void ParseGlobal();
+
+    // Checked library declarations own their text until the compilation ends.
+    // The parser indexes ranges once and reads each requested region once.
+    bool DeferNamespace(ir::Module *ns, ir::ClassDefinition *definition);
+    ir::Module *ParseNamespaceContents(Program *program, ir::AstNode *owner);
+    bool ParseTypeMembers(Program *program, ir::AstNode *declaration);
+    void ParseModuleSignature(Program *program, ir::ScriptFunction *function);
+    void DumpDeferredSyntax(std::ostream &out) const;
 
     const ArenaVector<ModuleInitialization> &ModuleInitializations() const
     {
@@ -391,6 +400,16 @@ private:
     bool GetCanBeForInOf(ir::Expression *leftNode, ir::AstNode *initNode);
     Program *program_ {nullptr};
     ParserContext context_;
+    struct Region {
+        size_t offset;
+        ParserStatus status;
+        ir::Module *ns {};
+    };
+    std::unordered_map<const ir::AstNode *, Region> regions_;
+    class Resume;
+    bool CanDeferDeclaration() const;
+    bool SkipDeclarationBody(bool isNamespace = false);
+    bool SkipModuleSignature();
     uint32_t classId_ {};
     lexer::Lexer *lexer_ {};
     const util::Options *options_;

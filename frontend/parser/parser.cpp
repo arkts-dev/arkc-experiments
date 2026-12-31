@@ -72,6 +72,7 @@
 #include "util/arktsconfig.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
+#include "util/memoryUsage.h"
 #include "varbinder/binder.h"
 
 #include <string_view>
@@ -347,11 +348,105 @@ ir::Statement *Parser::ParseIdentKeyword()
     return nullptr;
 }
 
+bool Parser::CanDeferDeclaration() const
+{
+    auto *program = GetProgram();
+    return program->Is<util::ModuleKind::CACHE_DECL>() && program->GetImportInfo().ReferencesABC() &&
+           InAmbientContext() && !Context()->IsCompilationInput(program);
+}
+
+bool Parser::SkipDeclarationBody(bool isNamespace)
+{
+    using TT = lexer::TokenType;
+    if (!CanDeferDeclaration() || Lexer()->GetToken().Type() != TT::PUNCTUATOR_LEFT_BRACE) {
+        return false;
+    }
+    // Checked declaration bodies usually contain only signatures. Seek to
+    // the closing brace directly if no token could hide it.
+    if (!isNamespace) {
+        const auto text = GetProgram()->SourceCode();
+        for (auto i = Lexer()->GetToken().End().index; i < text.size(); ++i) {
+            const auto ch = text[i];
+            if (ch == '}') {
+                Lexer()->Reset(i);
+                Lexer()->NextToken();
+                return true;
+            }
+            if (ch == '{' || ch == '/' || ch == '"' || ch == '\'' || ch == '`' || ch == '\\') {
+                break;
+            }
+        }
+    }
+    auto pos = Lexer()->Save();
+    size_t depth = 1;
+    do {
+        Lexer()->NextToken();
+        auto type = Lexer()->GetToken().Type();
+        // Namespace enums require early lexical lookup for their base. Template
+        // interpolation switches lexer modes under control of the grammar.
+        if (type == TT::EOS || type == TT::PUNCTUATOR_BACK_TICK || (isNamespace && type == TT::KEYW_ENUM)) {
+            Lexer()->Rewind(pos);
+            return false;
+        }
+        if (type == TT::PUNCTUATOR_LEFT_BRACE) {
+            ++depth;
+        } else if (type == TT::PUNCTUATOR_RIGHT_BRACE) {
+            --depth;
+        }
+    } while (depth != 0);
+    return true;
+}
+
+bool Parser::SkipModuleSignature()
+{
+    using TT = lexer::TokenType;
+    const auto text = GetProgram()->SourceCode();
+    const auto start = Lexer()->GetToken().Start().index;
+    for (auto i = start; i < text.size(); ++i) {
+        const auto ch = text[i];
+        if (ch == ';') {
+            if (text.substr(start, i - start).find("this") != std::string_view::npos) {
+                break;
+            }
+            Lexer()->Reset(i);
+            Lexer()->NextToken();
+            return true;
+        }
+        if (ch == '{' || ch == '}' || ch == '/' || ch == '"' || ch == '\'' || ch == '`' || ch == '\\' ||
+            ch == '\r' || ch == '\n') {
+            break;
+        }
+    }
+    auto pos = Lexer()->Save();
+    for (;;) {
+        switch (Lexer()->GetToken().Type()) {
+            case TT::PUNCTUATOR_SEMI_COLON:
+                return true;
+            case TT::KEYW_THIS:  // Extension receivers affect the declaration kind.
+            case TT::KEYW_FUNCTION:
+            case TT::KEYW_EXPORT:
+            case TT::PUNCTUATOR_LEFT_BRACE:
+            case TT::PUNCTUATOR_RIGHT_BRACE:
+            case TT::PUNCTUATOR_BACK_TICK:
+            case TT::EOS:
+                Lexer()->Rewind(pos);
+                return false;
+            default:
+                Lexer()->NextToken();
+        }
+    }
+}
+
 ir::ScriptFunction *Parser::ParseFunction(ParserStatus newStatus)
 {
     FunctionContext functionContext(this, newStatus | ParserStatus::FUNCTION);
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
-    auto [signature, throwMarker] = ParseFunctionSignature(newStatus);
+    const bool deferred = (newStatus & ParserStatus::FUNCTION_DECLARATION) != 0 && CanDeferDeclaration() &&
+                          SkipModuleSignature();
+    auto [signature, throwMarker] =
+        deferred ? FunctionSignature {ir::FunctionSignature(nullptr, ArenaVector<ir::Expression *>(Allocator()->Adapter()),
+                                                            nullptr), ir::ScriptFunctionFlags::NONE}
+                 : ParseFunctionSignature(newStatus);
 
     ir::AstNode *body = nullptr;
     lexer::SourcePosition endLoc = Lexer()->GetToken().Start();
@@ -404,6 +499,9 @@ ir::ScriptFunction *Parser::ParseFunction(ParserStatus newStatus)
         Allocator(), ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), funcFlags, mFlags});
     ES2PANDA_ASSERT(funcNode != nullptr);
     funcNode->SetRange({startLoc, endLoc});
+    if (deferred) {
+        regions_.emplace(funcNode, Region {startLoc.index, newStatus});
+    }
     // clang-format on
 
     return funcNode;
@@ -2090,6 +2188,106 @@ ExternalSourceParser::~ExternalSourceParser()
     parser_->SetProgram(savedProgram_);
     parser_->GetContext().SetProgram(savedProgram_);
     parser_->GetProgram()->Binder()->ResetTopScope(savedTopScope_);
+}
+
+// Resume inside the original input. Unlike parsing a new source file, this
+// must leave the active binder scope and the module import queue alone.
+class Parser::Resume final {
+public:
+    Resume(Parser *parser, Program *program, Region region)
+        : parser_(parser), context_(parser->context_), program_(parser->program_), lexer_(parser->lexer_)
+    {
+        parser->program_ = program;
+        parser->context_ = ParserContext(program, region.status);
+        input_ = parser->InitLexer();
+        input_->Reset(region.offset);
+        input_->NextToken();
+    }
+
+    ~Resume()
+    {
+        parser_->context_ = context_;
+        parser_->program_ = program_;
+        parser_->lexer_ = lexer_;
+    }
+
+private:
+    Parser *parser_;
+    ParserContext context_;
+    Program *program_;
+    lexer::Lexer *lexer_;
+    std::unique_ptr<lexer::Lexer> input_;
+};
+
+bool Parser::DeferNamespace(ir::Module *ns, ir::ClassDefinition *definition)
+{
+    auto entry = regions_.extract(ns);
+    if (entry.empty()) {
+        return false;
+    }
+    entry.key() = definition;
+    regions_.insert(std::move(entry));
+    return true;
+}
+
+ir::Module *Parser::ParseNamespaceContents(Program *program, ir::AstNode *owner)
+{
+    auto entry = regions_.extract(owner);
+    if (entry.empty()) {
+        return nullptr;
+    }
+    auto *ns = entry.mapped().ns;
+    ES2PANDA_ASSERT(ns != nullptr);
+    Resume resume(this, program, entry.mapped());
+    ns->SetStatements(ParseNamespaceBlockStatements());
+    return ns;
+}
+
+bool Parser::ParseTypeMembers(Program *program, ir::AstNode *declaration)
+{
+    auto entry = regions_.extract(declaration);
+    if (entry.empty()) {
+        return false;
+    }
+    Resume resume(this, program, entry.mapped());
+    if (declaration->IsTSInterfaceDeclaration()) {
+        declaration->AsTSInterfaceDeclaration()->Body()->SetBody(ParseTypeLiteralOrInterface());
+    } else {
+        auto *cls = declaration->AsClassDefinition();
+        auto [ctor, members, range] = ParseClassBody(cls->Modifiers(), declaration->Modifiers());
+        ES2PANDA_ASSERT(ctor == nullptr);
+        cls->AddProperties(std::move(members));
+    }
+    return true;
+}
+
+void Parser::ParseModuleSignature(Program *program, ir::ScriptFunction *function)
+{
+    auto entry = regions_.extract(function);
+    if (entry.empty()) {
+        return;
+    }
+    auto status = entry.mapped().status;
+    Resume resume(this, program, entry.mapped());
+    FunctionContext context(this, status | ParserStatus::FUNCTION);
+    auto [signature, marker] = ParseFunctionSignature(status);
+    ES2PANDA_ASSERT(!signature.HasReceiver() && marker == ir::ScriptFunctionFlags::NONE);
+    function->SetTypeParams(signature.TypeParams());
+    function->SetParams(std::move(signature.Params()));
+    function->SetReturnTypeAnnotation(signature.ReturnType());
+}
+
+void Parser::DumpDeferredSyntax(std::ostream &out) const
+{
+    util::MemoryUsage namespaces, types, signatures;
+    for (auto const &entry : regions_) {
+        auto *node = entry.first;
+        auto &usage = entry.second.ns != nullptr ? namespaces : node->IsScriptFunction() ? signatures : types;
+        usage.Add(1, sizeof(entry), sizeof(entry));
+    }
+    namespaces.Print(out, "parser.deferred_namespaces");
+    types.Print(out, "parser.deferred_types");
+    signatures.Print(out, "parser.deferred_signatures");
 }
 
 // Keep the fragment text in the arena. Identifiers can refer to it after the lexer is gone.
