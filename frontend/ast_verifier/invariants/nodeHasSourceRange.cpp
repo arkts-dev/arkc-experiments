@@ -21,7 +21,7 @@ namespace ark::es2panda::compiler::ast_verifier {
 CheckResult NodeHasSourceRange::operator()(const ir::AstNode *ast)
 {
     const auto hasRange =
-        ast->Start().line != 0 || ast->Start().index != 0 || ast->End().line != 0 || ast->End().index != 0;
+        ast->Start().index != 0 || ast->End().index != 0 || ast->Start().Line() != 0 || ast->End().Line() != 0;
     if (!hasRange) {
         AddCheckMessage("The node has no source range.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};

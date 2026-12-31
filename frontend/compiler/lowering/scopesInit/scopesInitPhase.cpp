@@ -102,29 +102,6 @@ static void BindLabelContinuation(ir::AstNode *node, ir::LoopStatement const *ta
     }
 }
 
-static varbinder::Variable *FindMethodBinding(const varbinder::Scope *scope, const ir::ScriptFunction *function)
-{
-    using Options = varbinder::ResolveBindingOptions;
-    auto methods = function->HasAnyModifier(ir::ModifierFlags::STATIC) ? Options::STATIC_METHODS : Options::METHODS;
-    for (; scope != nullptr; scope = scope->Parent()) {
-        if (auto *variable = scope->FindLocal(function->Id()->Name(), methods)) {
-            return variable->Declaration()->IsFunctionDecl() ? variable : nullptr;
-        }
-    }
-    return nullptr;
-}
-
-void ScopesInitPhase::VisitScriptFunction(ir::ScriptFunction *scriptFunction)
-{
-    if (auto *id = scriptFunction->Id(); id != nullptr && id->Variable() == nullptr) {
-        if (auto *variable = FindMethodBinding(Binder()->GetScope(), scriptFunction)) {
-            id->SetVariable(variable);
-        }
-    }
-
-    HandleFunction(scriptFunction);
-}
-
 void ScopesInitPhase::VisitBlockStatement(ir::BlockStatement *blockStmt)
 {
     auto localCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), blockStmt);
@@ -196,7 +173,7 @@ varbinder::FunctionParamScope *ScopesInitPhase::HandleFunctionSig(ir::TSTypePara
     return lexicalScope.GetScope();
 }
 
-void ScopesInitPhase::HandleFunction(ir::ScriptFunction *function)
+void ScopesInitPhase::VisitScriptFunction(ir::ScriptFunction *function)
 {
     CallNode(function->Id());
 
@@ -441,7 +418,14 @@ void ScopesInitPhase::LogDiagnostic(const diagnostic::DiagnosticKind &kind, cons
 void ScopesInitPhase::CreateFuncDecl(ir::ScriptFunction *func)
 {
     auto *id = func->Id();
-    AddOrGetDecl<varbinder::FunctionDecl>(Binder(), id->Name(), func, id->Start(), id->Name(), func);
+    if (id->IsErrorPlaceHolder()) {
+        return;
+    }
+    auto *binding = GetScope()->FindLocal(id->Name(), varbinder::ResolveBindingOptions::BINDINGS);
+    if (binding == nullptr || binding->Declaration()->Node() != func) {
+        binding = std::get<1>(Binder()->NewVarDecl<varbinder::FunctionDecl>(id->Start(), id->Name(), func));
+    }
+    id->SetVariable(binding);
 }
 
 void ScopesInitPhase::BindFunctionScopes(varbinder::FunctionScope *scope, varbinder::FunctionParamScope *paramScope)
@@ -611,13 +595,22 @@ void ScopesInitPhase::VisitImportSpecifier(ir::ImportSpecifier *importSpec)
     Iterate(importSpec);
 }
 
-//  Auxiliary method to avoid extra nested levels and too large function size
+// Both names declare the same method. Looking up the function spelling before
+// installation can select a method in an outer class or the prelude.
+static void BindMethodName(ir::MethodDefinition *method, varbinder::Variable *variable)
+{
+    ES2PANDA_ASSERT(method->Id() != nullptr);
+    method->Id()->SetVariable(variable);
+    if (auto *id = method->Function()->Id()) {
+        id->SetVariable(variable);
+    }
+}
+
 static void AddOverload(ir::MethodDefinition *overload, varbinder::Variable *variable) noexcept
 {
     auto *currentNode = variable->Declaration()->Node();
     currentNode->AsMethodDefinition()->AddOverload(overload);
-    ES2PANDA_ASSERT(overload->Id() != nullptr);
-    overload->Id()->SetVariable(variable);
+    BindMethodName(overload, variable);
 }
 
 static bool IsAccessorForField(const ir::MethodDefinition *method, const ir::AstNode *declaration)
@@ -637,7 +630,7 @@ void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
         auto *declaration = Allocator()->New<varbinder::FunctionDecl>(name->Name(), method);
         auto *variable = Allocator()->New<varbinder::LocalVariable>(declaration, varbinder::VariableFlags::METHOD);
         variable->SetScope(Binder()->GetScope());
-        name->SetVariable(variable);
+        BindMethodName(method, variable);
         return;
     }
 
@@ -687,11 +680,11 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
                 var->AddFlag(varbinder::VariableFlags::STATIC);
             }
             var->AddFlag(varbinder::VariableFlags::METHOD);
-            methodName->SetVariable(var);
         }
+        BindMethodName(method, var);
         for (auto *overload : method->Overloads()) {
             ES2PANDA_ASSERT(overload->Id() != nullptr && overload->Function()->IsOverload());
-            overload->Id()->SetVariable(var);
+            BindMethodName(overload, var);
             overload->SetParent(var->Declaration()->Node());
         }
     } else {

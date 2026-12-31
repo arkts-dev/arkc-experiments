@@ -58,10 +58,25 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
             usage = dict(field.split("=") for field in fields)
             assert 0 <= int(usage["used_bytes"]) <= int(usage["capacity_bytes"]), line
             stores[name] = int(usage["count"])
-    for store in ["arena", "tir.allocated_values", "assembly.instructions", "imports.input_buffers"]:
+    for store in ["arena", "source.pages", "tir.allocated_values", "assembly.instructions", "imports.input_buffers"]:
         assert stores.get("@memory/" + store, 0) > 0, stores
+    assert "@memory/source.saved_ranges" in stores and "@memory/source.lines" in stores
     assert any(key.startswith("@memory/ast.") for key in stores)
     assert "@memory/relation.identical" in stores
+
+
+# An identifier in a part uses that file's line starts, even when the root is shorter.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source = root / "app.ets"
+    source.write_text('module app with "./part.ets"\n')
+    (root / "part.ets").write_text("module app part\n\n  class Example {}\n")
+    tree = json.loads(run(compiler, "--extension=ets", f"--arktsconfig={base_config}", source,
+                          "--parse-only", "--dump-ast"))
+    name = tree["statements"][0]["definition"]["id"]
+    assert name["name"] == "Example", name
+    assert name["loc"]["start"] == {"program": "part.ets", "line": 3, "column": 9}, name
+    assert name["loc"]["end"] == {"program": "part.ets", "line": 3, "column": 16}, name
 
 
 # Enum layout sees the same imported names as a later type annotation.

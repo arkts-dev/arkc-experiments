@@ -91,7 +91,7 @@ public:
         return [this](JsonObjectBuilder &body) {
             body.AddProperty("cause", cause_);
             body.AddProperty("ast", ir::AstDumper {node_}.Str());
-            body.AddProperty("line", node_->Start().line + 1);
+            body.AddProperty("line", node_->Start().Line() + 1);
         };
     }
 
@@ -104,7 +104,7 @@ public:
             parent = parent->Parent();
         }
 
-        return cause_ + " (" + nodeLocation + ", line " + std::to_string(node_->Start().line + 1) + ')';
+        return cause_ + " (" + nodeLocation + ", line " + std::to_string(node_->Start().Line() + 1) + ')';
     }
 
     const auto &Cause() const

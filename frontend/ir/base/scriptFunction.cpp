@@ -132,23 +132,12 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
         typeParams->SetParent(this);
     }
 
-    // NOTE(dkofanov): Some approximation to new node range.
-    // There should be a generalized way to initialize node range from childs.
-    lexer::SourcePosition start {};
-    lexer::SourcePosition end {};
-
-    if (!irSignature_.Params().empty()) {
-        start = irSignature_.Params().front()->Start();
-        end = irSignature_.Params().back()->End();
+    const auto &params = irSignature_.Params();
+    if (!params.empty()) {
+        SetRange({params.front()->Start(), body_ != nullptr ? body_->End() : params.back()->End()});
+    } else if (body_ != nullptr) {
+        SetRange(body_->Range());
     }
-    if (body_ != nullptr) {
-        if (irSignature_.Params().empty()) {
-            start = body_->Start();
-        }
-        end = body_->End();
-    }
-    SetStart(start);
-    SetEnd(end);
 }
 
 void ScriptFunction::SetIdent(Identifier *id) noexcept

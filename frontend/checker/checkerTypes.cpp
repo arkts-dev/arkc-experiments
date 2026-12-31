@@ -237,7 +237,7 @@ private:
 
     void CheckVisibility(const ir::AstNode *decl, const lexer::SourcePosition &use)
     {
-        if (decl == nullptr || decl->Program() == nullptr || !ir::IsInSubtree(decl, program_->Ast())) {
+        if (!ir::IsInSubtree(decl, program_->Ast())) {
             return;
         }
         decl = Declaration(decl);
@@ -254,8 +254,9 @@ private:
         if (name == nullptr || IsPublic(decl)) {
             return;
         }
-        auto location = name->Start().ToLocation();
-        auto file = util::BaseName(name->Program()->SourceFilePath().Utf8());
+        auto pos = ir::DiagnosticPosition(name);
+        auto location = pos.ToLocation();
+        auto file = util::BaseName(pos.Program()->SourceFilePath().Utf8());
         checker_->LogError(diagnostic::UNEXPORTED_TYPE_IN_PUBLIC_API, {name->Name(), file, location.line, location.col},
                            use);
     }

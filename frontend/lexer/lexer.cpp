@@ -33,9 +33,14 @@ Lexer::Lexer(const parser::ParserContext *parserContext, std::string_view source
 
 Lexer::Lexer(ArenaAllocator *allocator, std::string_view source, const parser::Program *program,
              util::DiagnosticEngine *diagnosticEngine)
-    : allocator_(allocator), program_(program), source_(source), pos_(source_), diagnosticEngine_(diagnosticEngine)
+    : allocator_(allocator),
+      program_(program),
+      useSourceOffsets_(program != nullptr && source.data() == program->SourceCode().data()),
+      source_(source),
+      pos_(source_),
+      diagnosticEngine_(diagnosticEngine)
 {
-    pos_.token_.loc_.start = SourcePosition {Iterator().Index(), pos_.line_, program_};
+    pos_.token_.loc_.start = SourcePosition {program_};
     SkipWhiteSpaces();
 }
 
@@ -773,7 +778,7 @@ void Lexer::ResetTokenEnd()
 {
     SetTokenStart();
     pos_.iterator_.Reset(GetToken().End().index);
-    pos_.line_ = GetToken().End().line;
+    pos_.line_ = GetToken().End().Line();
     pos_.nextTokenLine_ = 0;
 }
 
@@ -1245,13 +1250,20 @@ void Lexer::SetTokenStart()
         GetToken().flags_ = TokenFlags::NONE;
     }
 
-    pos_.token_.loc_.start = SourcePosition {Iterator().Index(), pos_.line_, program_};
+    pos_.token_.loc_.start = TokenPosition();
     GetToken().keywordType_ = TokenType::EOS;
+}
+
+SourcePosition Lexer::TokenPosition() const
+{
+    // Formatted fragments are lexed against a different buffer from the owning file.
+    return useSourceOffsets_ ? SourcePosition::AtOffset(Iterator().Index(), program_)
+                             : SourcePosition {Iterator().Index(), pos_.line_, program_};
 }
 
 void Lexer::SetTokenEnd()
 {
-    pos_.token_.loc_.end = SourcePosition {Iterator().Index(), pos_.line_, program_};
+    pos_.token_.loc_.end = TokenPosition();
 }
 
 bool Lexer::SkipWhiteSpacesHelperSlash(char32_t *cp)

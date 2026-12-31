@@ -1823,7 +1823,7 @@ void Checker::CheckOverride(Signature const *signature)
     }
     lexer::SourcePosition ownerPos = signature->Owner()->GetDeclNode()->Start();
     lexer::SourcePosition signaturePos = signature->Function()->Start();
-    lexer::SourcePosition pos = signaturePos.line == 0 && signaturePos.index == 0 ? ownerPos : signaturePos;
+    lexer::SourcePosition pos = signaturePos.index == 0 && signaturePos.Line() == 0 ? ownerPos : signaturePos;
     if (!isOverriding && signature->Function()->HasAnyModifier(ir::ModifierFlags::OVERRIDE) &&
         !signature->HasTypeError()) {
         LogError(diagnostic::OVERRIDE_WITHOUT_BASE_METHOD,

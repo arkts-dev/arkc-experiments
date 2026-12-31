@@ -23,20 +23,12 @@ static bool IsInParentsRange(const ir::AstNode *ast, ir::AstNode const *node)
     if (ast != node->Parent()) {
         return false;
     }
-    // SUPPRESS_CSA_NEXTLINE(core.CallAndMessage)
-    // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-    if (ast->Start().line > node->Start().line || ast->End().line < node->End().line) {
-        return false;
-    }
-    // SUPPRESS_CSA_NEXTLINE(core.CallAndMessage)
-    if (ast->Start().line == node->Start().line && ast->Start().index > node->Start().index) {
-        return false;
-    }
-    // SUPPRESS_CSA_NEXTLINE(core.CallAndMessage)
-    if (ast->End().line == node->End().line && ast->End().index < node->End().index) {
-        return false;
-    }
-    return true;
+    auto outer = ast->Range();
+    auto inner = node->Range();
+    auto before = [](auto a, auto b) {
+        return std::pair {a.Line(), a.index} < std::pair {b.Line(), b.index};
+    };
+    return !before(inner.start, outer.start) && !before(outer.end, inner.end);
 }
 
 CheckResult EveryChildInParentRange::operator()(const ir::AstNode *ast)

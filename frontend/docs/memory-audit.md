@@ -85,9 +85,9 @@ is virtual. The Linux backend enables pages in 256 KiB increments.
 After the changes the arena used 130.03 MiB at the end of emission.
 
 [rustc spans](https://github.com/rust-lang/rust/blob/17da35858678ce18355e8833b330ce02b63b87cf/compiler/rustc_span/src/span_encoding.rs#L16-L32)
-use eight bytes with a fallback. ArkC's 12-byte range preserves a program
-reference and direct access to both lines in the common case. Larger
-coordinates use exact out-of-line storage.
+use eight bytes with a fallback. At this revision ArkC's 12-byte range
+preserved a program reference and provided direct access to both lines.
+The [subsequent layout](memory.md) uses six bytes of source data per node.
 
 [rustc symbols](https://github.com/rust-lang/rust/blob/17da35858678ce18355e8833b330ce02b63b87cf/compiler/rustc_span/src/symbol.rs#L2759-L2772)
 carry an index through hashing and equality. An AST-only interning prototype

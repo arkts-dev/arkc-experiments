@@ -107,7 +107,7 @@ TSArrayType *TSArrayType::Clone(ArenaAllocator *const allocator, AstNode *const 
         clone->SetAnnotations(Annotations());
     }
 
-    clone->SetRange(range_.GetRange());
+    clone->SetRange(Range());
     return clone;
 }
 }  // namespace ark::es2panda::ir

@@ -24,102 +24,49 @@
 
 namespace ark::es2panda::ir {
 
-// AST ranges name one program. Store the start and two small deltas inline.
-// Unusual positions (including unfinished ranges) use exact, immutable coordinates.
+// AstNode stores the length in its flags word. The offset
+// names a source byte or, for WIDE, an immutable pair of exact positions.
 class AstSourceRange final {
 public:
-    AstSourceRange() noexcept : length_(0), lines_(0) {}
+    explicit AstSourceRange(const lexer::SourceRange &range) noexcept;
+    AstSourceRange(uint32_t offset, uint16_t length) noexcept : offset_(offset), length_(length) {}
 
-    const parser::Program *Program() const noexcept
+    uint32_t Offset() const noexcept
     {
-        return program_;
+        return offset_;
     }
 
-    void SetProgram(const parser::Program *program) noexcept
+    uint16_t Length() const noexcept
     {
-        program_ = program;
+        return length_;
     }
 
     lexer::SourcePosition GetStart() const noexcept
     {
-        if (UNLIKELY(line_ == WIDE)) {
-            return lexer::SourcePosition {offset_.wide->startIndex, offset_.wide->startLine, program_};
-        }
-        return lexer::SourcePosition {offset_.index, line_, program_};
+        const auto &map = EHeap::Sources();
+        return UNLIKELY(length_ == WIDE) ? map.SavedRange(offset_).start : map.Position(offset_);
     }
 
     lexer::SourcePosition GetEnd() const noexcept
     {
-        if (UNLIKELY(line_ == WIDE)) {
-            return lexer::SourcePosition {offset_.wide->endIndex, offset_.wide->endLine, program_};
-        }
-        return lexer::SourcePosition {static_cast<size_t>(offset_.index) + length_, static_cast<size_t>(line_) + lines_,
-                                      program_};
+        const auto &map = EHeap::Sources();
+        return UNLIKELY(length_ == WIDE) ? map.SavedRange(offset_).end : map.Position(offset_ + length_);
     }
 
     lexer::SourceRange GetRange() const noexcept
     {
-        return {GetStart(), GetEnd()};
-    }
-
-    void SetStart(lexer::SourcePosition const &start) noexcept
-    {
-        Set(start, GetEnd(), start.Program());
-    }
-
-    void SetEnd(lexer::SourcePosition const &end) noexcept
-    {
-        Set(GetStart(), end, end.Program());
-    }
-
-    void SetRange(lexer::SourceRange const &range) noexcept
-    {
-        Set(range.start, range.end, range.end.Program());
+        const auto &map = EHeap::Sources();
+        if (UNLIKELY(length_ == WIDE)) {
+            return map.SavedRange(offset_);
+        }
+        auto start = map.Position(offset_);
+        return {start, lexer::SourcePosition::AtOffset(start.index + length_, start.Program())};
     }
 
 private:
-    struct Coordinates {
-        size_t startIndex;
-        size_t startLine;
-        size_t endIndex;
-        size_t endLine;
-    };
-
     static constexpr uint16_t WIDE = std::numeric_limits<uint16_t>::max();
-    static constexpr unsigned LENGTH_BITS = 11;
-    static constexpr unsigned LINE_BITS = 5;
-
-    void Set(lexer::SourcePosition const &start, lexer::SourcePosition const &end,
-             parser::Program const *program) noexcept
-    {
-        program_ = program;
-        auto length = end.index - start.index;
-        auto lines = end.line - start.line;
-        if (LIKELY(start.index <= std::numeric_limits<uint32_t>::max() && start.line < WIDE &&
-                   length < (1U << LENGTH_BITS) && lines < (1U << LINE_BITS))) {
-            offset_ = Offset(static_cast<uint32_t>(start.index));
-            line_ = static_cast<uint16_t>(start.line);
-            length_ = length;
-            lines_ = lines;
-            return;
-        }
-        SetWide(start, end);
-    }
-
-    void SetWide(lexer::SourcePosition const &start, lexer::SourcePosition const &end) noexcept;
-
-    union Offset {
-        explicit Offset(uint32_t value) : index(value) {}
-        explicit Offset(Coordinates const *value) : wide(value) {}
-        uint32_t index;
-        EPtr<Coordinates const> wide;
-    };
-
-    EPtr<parser::Program const> program_ {};
-    Offset offset_ {0U};
-    uint16_t line_ {};
-    uint16_t length_ : LENGTH_BITS;
-    uint16_t lines_ : LINE_BITS;
+    uint32_t offset_ {};
+    uint16_t length_ {};
 };
 
 }  // namespace ark::es2panda::ir

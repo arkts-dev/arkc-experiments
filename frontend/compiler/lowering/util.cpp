@@ -185,7 +185,7 @@ bool IsSyntheticIdentifier(const ir::AstNode *node) noexcept
 ir::AstNode *RefineSourceRanges(ir::AstNode *node)
 {
     auto const isInvalidRange = [](lexer::SourceRange const &range) {
-        return (range.start.index == 0 && range.start.line == 0 && range.end.index == 0 && range.end.line == 0) ||
+        return (range.start.index == 0 && range.end.index == 0 && range.start.Line() == 0 && range.end.Line() == 0) ||
                (range.end.index < range.start.index);
     };
 

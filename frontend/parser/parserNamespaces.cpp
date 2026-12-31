@@ -50,16 +50,14 @@ ir::Module *Parser::ParseNamespaceImp(ir::ModifierFlags flags)
     auto nsStart = Lexer()->GetToken().Start();
     Lexer()->NextToken();
     auto *result = AllocNode<ir::Module>(Allocator(), ArenaVector<ir::Statement *>(Allocator()->Adapter()),
-                                         ExpectIdentifier(), ir::ModuleFlag::NAMESPACE,
-                                         GetGlobalProgram());  // todo: why global?
+                                         ExpectIdentifier(), ir::ModuleFlag::NAMESPACE, nullptr);
     ir::Module *parent = result;
     ir::Module *child = nullptr;
     while (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD) {
         Lexer()->NextToken();
         auto start = Lexer()->GetToken().Start();
         child = AllocNode<ir::Module>(Allocator(), ArenaVector<ir::Statement *>(Allocator()->Adapter()),
-                                      ExpectIdentifier(), ir::ModuleFlag::NAMESPACE,
-                                      GetGlobalProgram());  // todo: why global?
+                                      ExpectIdentifier(), ir::ModuleFlag::NAMESPACE, nullptr);
         child->SetParent(parent);
         child->SetRange({start, Lexer()->GetToken().Start()});
         child->AddModifiers(ir::ModifierFlags::EXPORT);

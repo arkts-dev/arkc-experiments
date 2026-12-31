@@ -29,6 +29,7 @@
 #include "varbinder/recordTable.h"
 
 #include <memory>
+#include <mutex>
 #include <optional>
 
 namespace ark::es2panda::ir {
@@ -253,6 +254,18 @@ public:
     }
 
     const lexer::LineIndex &GetLineIndex() const;
+
+    void AddLineIndexUsage(util::MemoryUsage &usage) const
+    {
+        if (lineIndex_ != nullptr) {
+            lineIndex_->AddMemoryUsage(usage);
+        }
+    }
+
+    uint32_t SourceBase() const noexcept
+    {
+        return sourceBase_;
+    }
     bool IsWarningSuppressed(size_t sourceIndex, uint32_t warningId) const;
 
     util::StringView SourceFilePath() const
@@ -320,12 +333,14 @@ public:
     void SetSource(const ark::es2panda::SourceFile &sourceFile)
     {
         sourceCode_ = sourceFile.source;
+        sourceBase_ = EHeap::Sources().Register(this, sourceCode_.size());
         warningSuppressions_.clear();
         // ABC declarations have a diagnostic name inside the binary. Disk caches are real files.
         sourceFile_ = importInfo_.Kind() == util::ModuleKind::CACHE_DECL && importInfo_.ReferencesABC()
                           ? util::Path::Virtual(sourceFile.filePath, Allocator())
                           : util::Path(sourceFile.filePath, Allocator());
         lineIndex_.reset();
+        lineIndexInit_.emplace();
     }
 
     void AddModuleSource(Program *source)
@@ -459,7 +474,9 @@ private:
     ir::BlockStatement *ast_ {};
     util::Path sourceFile_;
     std::string_view sourceCode_ {};
+    uint32_t sourceBase_ {};
     mutable std::unique_ptr<lexer::LineIndex> lineIndex_ {};
+    mutable std::optional<std::once_flag> lineIndexInit_;
     friend class lexer::Lexer;
     friend class util::DiagnosticEngine;
     struct WarningSuppression {

@@ -1,4 +1,9 @@
-# Why an empty ArkTS file takes 22 MiB
+# Where the memory goes when compiling an empty ArkTS file
+
+See the [compact AST measurements](#compact-ast-measurements) for the
+current node sizes and the [Release comparison](#release-comparison)
+for the effect on time and peak RSS. The original measurements below
+describe revision `2bd08b2ec`.
 
 A zero-byte file produces one instruction. Its own AST has nine nodes
 (760 bytes). The compiler also builds 94,606 nodes from the declarations
@@ -134,8 +139,9 @@ The 41,326 identifiers have 1,681 distinct spellings. Type references
 own 18,972 identifiers, parameters own 10,474, method definitions own
 5,245 and functions own 5,256. Each of the 5,245 methods has a separate
 key and function identifier with identical spelling and starting offset.
-Only 26 pairs share a non-null binding. Removing duplicate syntax would
-require deciding which node owns each binding and diagnostic range.
+At `2bd08b2ec` only 26 pairs shared a non-null binding.
+[Fixing scope initialization](#identifiers-type-references-and-parameters)
+made both identifiers refer to the same declaration.
 
 ### Why the checker builds exactly 26 imported signatures
 
@@ -201,6 +207,7 @@ allocation is counted once at its aligned size.
 
 ### Frequently allocated structures
 
+The size comparison here runs from `8a47ddbb6` to `2bd08b2ec`.
 Baseline allocation counts include detached nodes and clones. An external
 probe logged arena allocation sites, request sizes and vtables through
 emission. Constructor counts identify nonvirtual local variables.
@@ -227,33 +234,35 @@ above include only reachable nodes.
 | | Signature | 28 | 1,001 | 40 → 40 |
 | | SignatureInfo | 54 | 1,411 | 80 → 80 |
 
-### AST
+### AST before the compact header
 
-* [TypeReference](../ir/ets/typeReference.h) keeps the target inline.
+At `2bd08b2ec` the three largest node populations still had the following costs.
+
+* [TypeReference](../ir/ets/typeReference.h) kept the target inline.
   Of the 18,861 and 51,657 reachable references, 15,890 and 46,110
-  have neither qualifiers nor arguments. The rest pay for a 24-byte
+  had neither qualifiers nor arguments. The rest paid for a 24-byte
   side object. Previously qualified names also had a 16-byte span.
-  A generic unqualified reference costs 16 bytes more overall.
-  A simple reference saves eight bytes. Clones own their children.
-* `Identifier` has a 44-byte typed prefix, a four-byte accessor link
+  A generic unqualified reference cost 16 bytes more overall.
+  A simple reference saved eight bytes.
+* `Identifier` had a 44-byte typed prefix, a four-byte accessor link
   and a 16-byte spelling view. Neither workload used the accessor link.
   Removing it leaves alignment padding and saves no space. The
   [previous symbol experiment](memory-audit.md) measured the cost of
   converting interned names back to spelling views during lookup.
-* `ParameterExpression` has a 48-byte annotated prefix, three four-byte
+* `ParameterExpression` had a 48-byte annotated prefix, three four-byte
   child references and a kind byte. Only one reachable parameter across
-  both builds had an initializer. Moving just that child out still leaves
+  both builds had an initializer. Moving just that child out still left
   57 bytes, rounded to 64.
 * `ScriptFunction` has a 40-byte signature including a 24-byte parameter
   vector. Extension accessor lowering and field accessor construction can
   still add parameters. Replacing the vector with a span requires first
   settling when that list becomes final.
 
-### What does AstNode::Program() mean?
+### Why AstNode::Program() was removed
 
-[AstNode](../ir/astNode.h) returns the physical source stored in its
-[range](../ir/sourceRange.h). Attaching a child fills a missing source
-from its parent. A child with an existing range keeps that source.
+The old getter returned the physical source stored in the node's range.
+Attaching a child filled a missing source from its parent. A child with
+an existing range kept that source.
 Every node reachable at emission led to a module root through its parents.
 A root identifies the module that owns the tree. It cannot identify the
 file behind every range.
@@ -287,51 +296,105 @@ The callers need different information.
   copies the interface field's range into the generated implementation.
   The UI framework had 162 nodes sourced from `arktsx.ui.theme.colors`
   inside `arktsx.ui.theme.arkui`. A detached clone can also retain its
-  source. Keep a root walk for diagnostic context explicit and resolve the
-  file from the span. Remove the general node getter and setter together
-  with implicit propagation once these uses have been separated.
+  source. [DiagnosticPosition](../ir/astNode.cpp) resolves the file from
+  the span and walks to the root only if the node has no written source.
+  Attaching a node no longer changes its source.
+* The [AST dumper](../ir/astDump.cpp) used to index the root file once
+  and apply it to every offset. In a two-file module it printed the
+  correct part name but placed the class name at line 2, column 1
+  instead of line 3, column 9. Each endpoint now uses its file's line
+  index. A generated name such as `<cctor>` with no written position
+  uses the module being dumped.
 
-### Can the common header fit in 32 bytes?
+### Compact AST measurements
 
-The 40-byte header contains an eight-byte vtable pointer, a 12-byte
+The old 40-byte header contained an eight-byte vtable pointer, a 12-byte
 range, eight bytes of flags and kind, and four bytes each for parent,
 binding and origin. Removing the source pointer alone leaves padding.
 Reordering the fields lets some subclasses reuse four bytes. The three
 most numerous kinds still occupy the same space.
 
-Clang computed these sizes using temporary variants of the real headers.
-Only the current column is implemented. Both proposed layouts retain the
-binding and origin links.
+Clang computed these sizes on x86-64. The middle column is a layout
+experiment. The last column includes the parameter changes below.
+All three layouts retain the binding and origin links.
 
-| Bytes | Current | Eight-byte range, fields reordered | Six bytes of source data |
+| Bytes | Before | Eight-byte range, fields reordered | Current |
 | --- | ---: | ---: | ---: |
 | AstNode | 40 | 40 | 32 |
 | Identifier | 64 | 64 | 56 |
 | TypeReference | 56 | 56 | 48 |
-| ParameterExpression | 64 | 64 | 56 |
+| ParameterExpression | 64 | 64 | 48 |
 | ScriptFunction | 112 | 112 | 104 |
 
-The last layout would use a 32-bit byte position in a compilation-wide source
-map and 16 bits of the existing flag word for length. Reserve an escape
-for long ranges, offsets that do not fit, unfinished syntax and generated
-positions with explicit coordinates. A distinct sentinel must preserve
-the absence of a source. Compute lines only when needed. A probe compared
+The current layout uses a 32-bit byte position in a compilation-wide source
+map and 16 bits of the existing flag word for length. Length 65,535
+selects an out-of-line range for long spans, offsets that do not fit,
+unfinished syntax or explicit coordinates. Address zero preserves the
+absence of a source. Before the change, a probe compared
 both stored line numbers against the file's line index at emission. All
 sourced nodes matched. Lengths of 65,535 bytes or more occurred 3, 8 and
 25 times respectively. This check covers the final trees only.
 
-| Gross reduction in reachable node storage | Eight-byte range, reordered | Six bytes of source data |
+| Projected gross saving from the header alone | Eight-byte range, reordered | Six bytes of source data |
 | --- | ---: | ---: |
 | Empty | 74,616 B | 756,920 B |
 | Billboard | 300,504 B | 2,400,168 B |
 | UI framework | 982,648 B | 4,916,560 B |
 
-These are layout projections. They exclude the source map, line indexes,
-exceptional ranges and detached nodes. Time and RSS remain unmeasured.
-[CompileJob](../compiler/core/compileJob.cpp) reads the line on each
-instruction with an origin. Measure that path before adopting the layout.
-The existing line index is lazy and also builds column data. Eagerly
-indexing every imported file could consume much of the saving.
+The projections above exclude the source map, line indexes, exceptional
+ranges and detached nodes. The following measurements include the entire
+arena and show the separate source store capacities at emission.
+
+| Bytes | Arena before | Arena after | Page directory | Exact ranges | Line indexes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Empty | 7,890,864 | 6,816,048 | 2,496 | 12,288 | 0 |
+| Billboard | 32,106,320 | 28,805,592 | 20,480 | 49,152 | 5,760 |
+| UI framework | 128,632,416 | 121,614,736 | 31,552 | 196,608 | 820,768 |
+
+The first prototype saved 4,286 exact ranges for the empty file. Many
+constructors wrote a start before an end was available. Setting both in
+one operation reduced that count to 179. On the UI framework, indexing
+only multibyte runs reduced line index capacity from 3,089,408 to
+820,768 bytes. [CompileJob](../compiler/core/compileJob.cpp) reuses the
+line for consecutive instructions with the same origin. Several encoders
+can request the same file's index concurrently.
+
+### Release comparison
+
+The baseline is `7978be8d2`, which has the same compiler sources as
+`2bd08b2ec`. Both compilers used the [same settings and inputs](#release-measurements).
+After one warm-up round, each round ran every workload once per compiler.
+The order alternated for each workload. The table gives the medians of
+12 rounds. The final column divides the two median peak RSS values.
+
+| Input | Before ms | After ms | Before MiB | After MiB | RSS before / after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Empty file | 22.72 | 21.73 | 22.17 | 21.40 | 1.04× |
+| ArkUI3 Billboard demo | 103.20 | 100.83 | 53.21 | 50.55 | 1.05× |
+| ArkUI3 Media demo | 90.53 | 89.25 | 46.76 | 44.62 | 1.05× |
+| ArkUI3 Preso demo | 568.71 | 573.65 | 96.66 | 93.29 | 1.04× |
+| ArkUI3 Chat app | 566.98 | 572.99 | 93.31 | 89.48 | 1.04× |
+| ArkUI3 UI demo | 754.10 | 754.87 | 107.87 | 104.50 | 1.03× |
+| ArkUI3 QR library | 332.45 | 333.03 | 42.78 | 41.50 | 1.03× |
+| ArkUI3 Graphics library | 461.61 | 465.56 | 62.63 | 60.68 | 1.03× |
+| ArkUI3 UI framework | 2745.20 | 2744.92 | 217.45 | 211.94 | 1.03× |
+
+Peak RSS fell in all 108 pairs. The empty file was faster in all 12
+pairs, Billboard in 11 and Media in nine. The UI framework ranged from
+33.82 ms faster to 52.72 ms slower with a median paired change of
+−0.31 ms. All nine ABCs and all eight ArkUI3 declaration indexes
+matched the baseline byte for byte. All eight ArkUI3 builds also
+matched with `--thread=3`.
+
+Chat and Preso were slower in 10 of 12 pairs each. The median of the
+paired time differences was +6.08 ms for Chat and +3.71 ms for Preso.
+An earlier seven-pair run also found Chat slower in six pairs, while
+Preso was slower in three. In 11 separate instrumented pairs,
+`EmitProgram` took longer in every pair on both workloads. The median
+increase was 2.8 ms for Chat and 2.3 ms for Preso. The median difference
+in `GenerateBinaryFile` was zero on both. Replacing `std::upper_bound`
+in the line index with a hand-written binary search had no consistent
+benefit. The remaining cost within emission is unresolved.
 
 ### Would a side table for origins help?
 
@@ -357,28 +420,36 @@ index and allocator overhead.
 | UI framework | 43,617 | 1,728,640 B | 1,564,016 B |
 
 Both tables cost more on the framework than removing the link saves.
-Try the compact span first. It leaves origin lookup and copy semantics
-unchanged.
+The compact span leaves origin lookup and copy semantics unchanged.
 
-### Further reductions to test separately
+### Identifiers, type references and parameters
 
-* A four-byte spelling symbol could bring `Identifier` from 56 to 48
-  bytes after shrinking the header. Measure lookup by symbol through the
-  binder. The previous AST-only prototype slowed Billboard. Keep method
-  keys and function identifiers distinct until their binding roles are
-  explicit. Two pairs in the empty build had different non-null bindings
-  despite identical source ranges and spellings.
+* A prototype interned each spelling once and carried the symbol and
+  its hash through scope lookup. This shrank `Identifier` from 56 to 48
+  bytes. In five alternating Release pairs against the compact AST,
+  Billboard used 49.66 instead of 50.58 MiB but took 107.34 instead
+  of 100.33 ms. The framework saved 2.35 MiB and took 18 ms longer.
+  The empty file, Billboard, Media and Chat were slower in all 20 pairs.
+  The framework was slower in three of five. The compiler keeps the
+  spelling view.
+* The empty build had two methods whose keys and function names selected
+  different declarations. Both were enum `values()` methods. An early
+  lexical lookup bound their function names to an unrelated `FixedArray`
+  extension. [Scope initialization](../compiler/lowering/scopesInit/scopesInitPhase.cpp)
+  now binds both names from the method declaration. A probe found the
+  same binding for all 46,781 pairs across the three builds. The two syntax
+  nodes have distinct parents. In the UI framework, 2,311 pairs also
+  have different source ranges.
 * 2,860 empty-file and 4,483 Billboard references have arguments without
-  qualifiers. Storing the argument link directly in the existing optional
-  slot would avoid a 24-byte allocation each. The representation must
-  distinguish a qualifier list from arguments and preserve child ownership.
+  qualifiers. [TypeReference](../ir/ets/typeReference.h) now stores the
+  argument link directly for these names, avoiding a 24-byte allocation
+  each. Only qualified names need separate storage.
 * Parameter annotations or default expressions occur on 0 of 10,474
   parameters in the empty build, 197 of 25,393 in Billboard and 170 of
-  33,390 in the UI framework. Keep the name and declared type inline.
-  One optional link for annotations and the default expression, with
-  two bits for the existing parameter kind, gives a 48-byte layout.
-  Count extra allocations and check clone and lowering paths before
-  adopting it.
+  33,390 in the UI framework. [ParameterExpression](../ir/ets/parameterExpression.h)
+  keeps the name and declared type inline, uses two bits for the
+  parameter kind and shares one optional allocation between annotations
+  and the default expression.
 
 ### Scope tables and caches
 
@@ -442,7 +513,8 @@ signature vector. Replacing the vector with a span requires a
 stable backing array. Copying the elements during construction would
 leave the original vector storage in the arena.
 
-The total arena at emission fell from **8,202,064 to 7,890,864 bytes**
+Before compacting the AST header, the arena at emission had already
+fallen from **8,202,064 to 7,890,864 bytes**
 for the empty file and from **34,526,880 to 32,106,320 bytes** for
 Billboard. These counts already include the AST, scopes and checker
 objects. Adding them to the resident page totals would double-count
@@ -450,10 +522,20 @@ their storage.
 
 ## Verification
 
-FastVerify native tests, plugin checks and the interpreter targets passed.
-The eight frontend runners and CTS 7.0 reported zero new failures across
-44,119 listed cases, with 5,094 known failures and 395 exclusions. All
-185 clean ArkUI3 checks returned zero, including the memo binary check.
-The compiler and runtime hashes were unchanged. A temporary launcher
-reported a shell error after copying the completed app report. The copy
-matched the original and each recorded exit code was verified.
+FastVerify passed 427 frontend C++ tests in 21 executables, the ABI and
+option checks, assembler tests, plugin tests and the stackless interpreter
+targets. The eight frontend runners and CTS 7.0 reported zero new failures
+across 44,119 listed cases. There were 38,251 ordinary passes, 379 passes
+on the ignore lists, 5,094 known failures and 395 exclusions.
+
+The first parser run exposed two missing filenames on generated static
+initializers. Both original snapshots passed after fixing the dumper.
+The [module tests](../test/options/modules.py) also check the coordinates
+of a name in a different source file.
+
+The clean ArkUI3 run on the corrected compiler passed 184 of 185 checks.
+The Node inspector returned `Promise was collected` during the CDP test
+of `Runtime.evaluate`. All 19 CDP tests passed in isolation and all 185
+checks passed in a second clean run across 54 packages, including the
+memo binary check. The compiler and runtime hashes were unchanged. The
+inspector failure remains unexplained.

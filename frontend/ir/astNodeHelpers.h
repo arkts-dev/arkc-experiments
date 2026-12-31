@@ -79,16 +79,11 @@ inline const ClassElement *AsClassElement(const AstNode *node)
     return reinterpret_cast<const ClassElement *>(node);
 }
 
-template <typename T>
-inline auto *TopStatement(T *node)
-{
-    using Node = std::conditional_t<std::is_const_v<T>, const AstNode, AstNode>;
-    Node *current = node;
-    while (current->Parent() != nullptr) {
-        current = current->Parent();
-    }
-    return reinterpret_cast<std::conditional_t<std::is_const_v<T>, const BlockStatement *, BlockStatement *>>(current);
-}
+// Walk to the owner of the tree. Detached fragments have no enclosing module.
+const parser::Program *EnclosingModule(const AstNode *node) noexcept;
+
+// Generated syntax can have no written position, or one from a different module.
+lexer::SourcePosition DiagnosticPosition(const AstNode *node) noexcept;
 
 inline bool IsInAnnotation(const AstNode *node)
 {

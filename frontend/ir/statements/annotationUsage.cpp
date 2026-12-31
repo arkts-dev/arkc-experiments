@@ -93,7 +93,7 @@ AnnotationUsage *AnnotationUsage::Clone(ArenaAllocator *const allocator, AstNode
         clone->AddProperty(property->Clone(allocator, clone));
     }
 
-    clone->SetRange(range_.GetRange());
+    clone->SetRange(Range());
     clone->SetScope(propertiesScope_);
 
     return clone;

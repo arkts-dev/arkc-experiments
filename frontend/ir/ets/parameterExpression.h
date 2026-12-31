@@ -23,7 +23,11 @@
 
 namespace ark::es2panda::ir {
 
-class ParameterExpression final : public AnnotationAllowed<Expression> {
+struct ParameterExtras : AnnotationList {
+    EPtr<Expression> initializer {};
+};
+
+class ParameterExpression final : public AnnotationAllowed<Expression, ParameterExtras> {
 public:
     ParameterExpression() = delete;
     ~ParameterExpression() override = default;
@@ -79,28 +83,30 @@ public:
 
     [[nodiscard]] bool IsOptional() const noexcept
     {
-        return kind_ == Kind::OPTIONAL;
+        return KindField::Decode(bitFields_) == Kind::OPTIONAL;
     }
 
     [[nodiscard]] bool IsRestParameter() const noexcept
     {
-        return kind_ == Kind::REST;
+        return KindField::Decode(bitFields_) == Kind::REST;
     }
 
     [[nodiscard]] const Expression *Initializer() const noexcept
     {
-        return initializer_;
+        return GetStorage() != nullptr ? GetStorage()->initializer : nullptr;
     }
 
     [[nodiscard]] Expression *Initializer() noexcept
     {
-        return initializer_;
+        return GetStorage() != nullptr ? GetStorage()->initializer : nullptr;
     }
 
     void SetInitializer(Expression *initializer) noexcept
     {
         ES2PANDA_ASSERT(IsOptional() || initializer == nullptr);
-        ReplaceChild(initializer_, initializer);
+        if (initializer != nullptr || GetStorage() != nullptr) {
+            ReplaceChild(EnsureStorage().initializer, initializer);
+        }
     }
 
     [[nodiscard]] ParameterExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
@@ -118,8 +124,7 @@ public:
 private:
     EPtr<Identifier> ident_;
     EPtr<TypeNode> annotation_;
-    EPtr<Expression> initializer_ {};
-    const Kind kind_;
+    using KindField = ConditionField::NextField<Kind, 2U>;
 };
 }  // namespace ark::es2panda::ir
 

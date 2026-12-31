@@ -91,6 +91,12 @@ void DumpMemoryUsage(public_lib::Context *context,
     out << "==== Memory for " << label
         << " (overlapping stores, bytes exclude allocator overhead) ====\n";
     util::MemoryUsage {1, EHeap::AllocatedSize(), EHeap::CommittedSize()}.Print(out, "arena");
+    EHeap::Sources().DumpMemoryUsage(out);
+    util::MemoryUsage lines;
+    for (const auto &program : context->programs) {
+        program->AddLineIndexUsage(lines);
+    }
+    lines.Print(out, "source.lines");
     context->importCache->SourceUsage().Print(out, "imports.session_text");
     util::MemoryUsage inputs;
     for (auto const &buffer : context->importBuffers) {

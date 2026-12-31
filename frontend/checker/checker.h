@@ -44,7 +44,7 @@ class Expression;
 class BlockStatement;
 enum class AstNodeType : uint8_t;
 enum class AnnotationTargets : uint32_t;
-template <typename T>
+template <typename T, typename Storage>
 class AnnotationAllowed;
 }  // namespace ark::es2panda::ir
 
@@ -392,8 +392,8 @@ public:
                                            ir::TypeNode *returnTypeAnnotation);
     static bool IsIntrinsicArray(const ir::TypeReference *reference);
 
-    template <typename T>
-    void CheckAnnotations(ir::AnnotationAllowed<T> *node)
+    template <typename T, typename Storage>
+    void CheckAnnotations(ir::AnnotationAllowed<T, Storage> *node)
     {
         if (node->HasAnnotations()) {
             CheckAnnotations(node->Annotations());

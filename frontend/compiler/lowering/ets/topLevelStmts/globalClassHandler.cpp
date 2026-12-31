@@ -100,14 +100,15 @@ static lexer::SourceRange InitializerRange(const ir::ClassDefinition *owner, con
     bool empty = true;
     // A range has one physical source. Never combine offsets from different parts.
     for (const auto *stmt : body->Statements()) {
-        if (stmt->Program() != owner->Program()) {
+        auto range = stmt->Range();
+        if (range.start.Program() != start.Program() || range.end.Program() != start.Program()) {
             continue;
         }
-        if (empty || stmt->Start().index < start.index) {
-            start = stmt->Start();
+        if (empty || range.start.index < start.index) {
+            start = range.start;
         }
-        if (empty || stmt->End().index > end.index) {
-            end = stmt->End();
+        if (empty || range.end.index > end.index) {
+            end = range.end;
         }
         empty = false;
     }

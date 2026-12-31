@@ -38,7 +38,7 @@ static util::StringView EnclosingRecordName(const ir::AstNode *node)
         if (owner->IsTSInterfaceDeclaration()) {
             return owner->AsTSInterfaceDeclaration()->InternalName();
         }
-        if (owner->IsModule()) {
+        if (owner->IsProgram()) {
             return util::StringView(owner->AsModule()->Program()->ModuleName());
         }
     }

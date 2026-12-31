@@ -570,6 +570,12 @@ checker::ObjectType const *Helpers::ContainingClass(const ir::AstNode *ast)
     return ast == nullptr ? nullptr : ast->AsClassDefinition()->TsType()->AsObjectType();
 }
 
+bool Helpers::IsInStdLib(const ir::AstNode *node)
+{
+    const auto *module = ir::EnclosingModule(node);
+    return module != nullptr && IsStdLib(module);
+}
+
 bool Helpers::IsStdLib(const parser::Program *program)
 {
     const auto *imports = program->Binder()->GetContext()->parser->GetImportPathManager();

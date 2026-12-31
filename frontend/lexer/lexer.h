@@ -301,6 +301,7 @@ private:
                   const lexer::SourcePosition &pos) const;
 
     void SetTokenStart();
+    SourcePosition TokenPosition() const;
     void SetTokenEnd();
 
     inline util::StringView::Iterator &Iterator()
@@ -393,6 +394,7 @@ private:
     TemplateLiteralParserContext *tlCtx_ {};
     ArenaAllocator *allocator_;
     const parser::Program *program_;
+    bool useSourceOffsets_;
     util::StringView source_;
     LexerPosition pos_;
     util::DiagnosticEngine *diagnosticEngine_;

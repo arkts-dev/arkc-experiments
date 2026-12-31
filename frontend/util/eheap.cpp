@@ -14,6 +14,7 @@
  */
 
 #include "util/eheap.h"
+#include "lexer/token/sourceLocation.h"
 #include "libarkbase/mem/pool_manager.h"
 #include "util/es2pandaMacros.h"
 
@@ -130,7 +131,12 @@ static void ReleaseMapping(void *mem, size_t size)
 
 #endif
 
-EHeap::EHeapSpace::EHeapSpace(size_t size) : bufferSize_(size)
+lexer::SourceMap &EHeap::Sources() noexcept
+{
+    return gEHeapSpace_->Sources();
+}
+
+EHeap::EHeapSpace::EHeapSpace(size_t size) : sources_(std::make_unique<lexer::SourceMap>()), bufferSize_(size)
 {
     buffer_ = ReserveMapping(bufferSize_);
     current_ = ToUintPtr(buffer_);

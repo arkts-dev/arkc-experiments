@@ -126,9 +126,9 @@ void DiagnosticChecks::Drain()
             continue;
         }
         auto *boundScope = ir::EnclosingScope(task->node);
-        auto *root = ir::TopStatement(task->node);
-        ES2PANDA_ASSERT(boundScope != nullptr && root->IsModule());
-        auto *program = root->AsModule()->Program();
+        ES2PANDA_ASSERT(boundScope != nullptr);
+        auto *program = boundScope->DeclaringProgram();
+        ES2PANDA_ASSERT(program != nullptr);
         varbinder::GlobalScopeContext global(binder, program);
         auto binding = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, boundScope);
         auto scope = ScopeContext(checker, boundScope);

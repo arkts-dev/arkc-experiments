@@ -42,13 +42,19 @@ void CompileJob::Run()
     auto &output = programElement_.Function()->ins;
     output.resize(instructions_.size());
     size_t index = 0;
+    const ir::AstNode *previous = nullptr;
+    uint32_t debugLine = 0;
     for (const auto *ins : instructions_) {
         auto &encoded = output[index++];
         ins->Transform(&encoded, &programElement_, totalRegs_);
         const auto *node = ins->Node() == FIRST_NODE_OF_FUNCTION ? entryOrigin_ : ins->Node();
         if (node != nullptr) {
-            const auto line = node->Start().line;
-            encoded.insDebug.SetLineNumber(line == 0 ? static_cast<uint32_t>(-1) : line + 1U);
+            if (node != previous) {
+                const auto line = node->Start().Line();
+                debugLine = line == 0 ? static_cast<uint32_t>(-1) : static_cast<uint32_t>(line + 1U);
+                previous = node;
+            }
+            encoded.insDebug.SetLineNumber(debugLine);
         }
     }
 }

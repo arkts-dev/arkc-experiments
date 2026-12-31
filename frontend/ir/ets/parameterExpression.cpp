@@ -43,11 +43,9 @@ varbinder::Scope *DefaultParameterScope(AstNode const *statement) noexcept
 
 ParameterExpression::ParameterExpression(Identifier *ident, TypeNode *annotation, Kind kind, ArenaAllocator *allocator,
                                          Expression *initializer)
-    : AnnotationAllowed<Expression>(AstNodeType::PARAMETER_EXPRESSION, allocator),
-      ident_(ident),
-      annotation_(annotation),
-      kind_(kind)
+    : AnnotationAllowed(AstNodeType::PARAMETER_EXPRESSION, allocator), ident_(ident), annotation_(annotation)
 {
+    KindField::Set(kind, &bitFields_);
     ES2PANDA_ASSERT(ident != nullptr);
     ident->SetParent(this);
     if (annotation != nullptr) {
@@ -64,8 +62,8 @@ void ParameterExpression::TransformChildren(const NodeTransformer &cb)
     if (annotation_ != nullptr) {
         ReplaceChild(annotation_, cb(annotation_)->AsExpression()->AsTypeNode());
     }
-    if (initializer_ != nullptr) {
-        SetInitializer(cb(initializer_)->AsExpression());
+    if (auto *initializer = Initializer()) {
+        SetInitializer(cb(initializer)->AsExpression());
     }
     TransformAnnotations(cb);
 }
@@ -76,8 +74,8 @@ void ParameterExpression::Iterate(const NodeTraverser &cb) const
     if (annotation_ != nullptr) {
         cb(annotation_);
     }
-    if (initializer_ != nullptr) {
-        cb(initializer_);
+    if (auto *extra = GetStorage(); extra != nullptr && extra->initializer != nullptr) {
+        cb(extra->initializer);
     }
     IterateAnnotations(cb);
 }
@@ -109,7 +107,7 @@ void ParameterExpression::Dump(ir::SrcDumper *dumper) const
 
     // The implementation supplies the default. Callers only need to know that
     // the argument may be omitted, including for named constructors.
-    const bool dumpDefault = initializer_ != nullptr && !dumper->IsDeclgen();
+    const bool dumpDefault = Initializer() != nullptr && !dumper->IsDeclgen();
     if (auto const *type = TypeAnnotation()) {
         if (IsOptional() && !dumpDefault) {
             dumper->Add("?");
@@ -122,7 +120,7 @@ void ParameterExpression::Dump(ir::SrcDumper *dumper) const
     }
     if (dumpDefault) {
         dumper->Add(" = ");
-        initializer_->Dump(dumper);
+        Initializer()->Dump(dumper);
     }
 }
 
@@ -131,8 +129,9 @@ ParameterExpression *ParameterExpression::Clone(ArenaAllocator *allocator, AstNo
     auto *ident = ident_->Clone(allocator, nullptr);
     ES2PANDA_ASSERT(ident != nullptr);
     auto *annotation = annotation_ != nullptr ? annotation_->Clone(allocator, nullptr) : nullptr;
-    auto *initializer = initializer_ != nullptr ? initializer_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *clone = allocator->New<ParameterExpression>(ident, annotation, kind_, allocator, initializer);
+    auto *initializer = Initializer() != nullptr ? Initializer()->Clone(allocator, nullptr)->AsExpression() : nullptr;
+    auto *clone = allocator->New<ParameterExpression>(ident, annotation, KindField::Decode(bitFields_), allocator,
+                                                     initializer);
     ES2PANDA_ASSERT(clone != nullptr);
     clone->SetParent(parent);
     clone->SetRange(Range());

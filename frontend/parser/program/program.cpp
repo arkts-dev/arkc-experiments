@@ -113,10 +113,8 @@ std::string_view Program::GetCachedRelativeFilePath(const public_lib::Context *c
 
 const lexer::LineIndex &Program::GetLineIndex() const
 {
-    if (lineIndex_ == nullptr) {
-        lineIndex_ = std::make_unique<lexer::LineIndex>(sourceCode_);
-    }
-
+    // Instruction encoders can be the first readers of an input's lines.
+    std::call_once(*lineIndexInit_, [this] { lineIndex_ = std::make_unique<lexer::LineIndex>(sourceCode_); });
     return *lineIndex_;
 }
 
@@ -151,13 +149,13 @@ bool Program::IsBuiltSimultaneously() const
 
 std::string Program::Dump() const
 {
-    ir::AstDumper dumper {ast_, SourceCode()};
+    ir::AstDumper dumper {*this};
     return dumper.Str();
 }
 
 void Program::DumpSilent() const
 {
-    [[maybe_unused]] ir::AstDumper dumper {ast_, SourceCode()};
+    [[maybe_unused]] ir::AstDumper dumper {*this};
     ES2PANDA_ASSERT(!dumper.Str().empty());
 }
 

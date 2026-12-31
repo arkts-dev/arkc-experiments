@@ -36,6 +36,10 @@
 
 namespace ark::es2panda {
 
+namespace lexer {
+class SourceMap;
+}
+
 class EAllocator;
 using SArenaAllocator = ark::ArenaAllocator;
 
@@ -87,6 +91,7 @@ public:
     static size_t AllocatedSize();
     static size_t CommittedSize();
     static size_t FreedSize();
+    static lexer::SourceMap &Sources() noexcept;
 
     class Scope final {
     public:
@@ -227,7 +232,13 @@ private:
         static constexpr auto ALLOC_LOG_ALIGNMENT = LOG_ALIGN_3;
         static constexpr auto ALLOC_ALIGNMENT = GetAlignmentInBytes(ALLOC_LOG_ALIGNMENT);
 
+        lexer::SourceMap &Sources() noexcept
+        {
+            return *sources_;
+        }
+
     private:
+        std::unique_ptr<lexer::SourceMap> sources_;
         void *buffer_ {};
         size_t bufferSize_ {};
 

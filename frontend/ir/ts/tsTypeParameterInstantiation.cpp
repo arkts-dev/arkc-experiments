@@ -51,7 +51,7 @@ TSTypeParameterInstantiation *TSTypeParameterInstantiation::Clone(ArenaAllocator
     if (parent != nullptr) {
         clone->SetParent(parent);
     }
-    clone->SetRange(range_.GetRange());
+    clone->SetRange(Range());
     return clone;
 }
 

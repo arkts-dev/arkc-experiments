@@ -19,6 +19,7 @@
 #include "checker/types/signature.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -267,9 +268,7 @@ private:
         if (annotations == nullptr || annotations->empty()) {
             return;
         }
-        const auto *owner = declaration->Program();
-        const auto *caller = use->Program();
-        if (owner == caller || (owner != nullptr && caller != nullptr && owner->ModuleRoot() == caller->ModuleRoot())) {
+        if (ir::EnclosingModule(declaration) == ir::EnclosingModule(use)) {
             return;
         }
         for (auto *annotation : *annotations) {

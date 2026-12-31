@@ -68,8 +68,8 @@ protected:
         }
     }
 
-    template <typename T>
-    void CallNodeAnnotations(const ir::AnnotationAllowed<T> *node)
+    template <typename T, typename Storage>
+    void CallNodeAnnotations(const ir::AnnotationAllowed<T, Storage> *node)
     {
         if (node->HasAnnotations()) {
             CallNode(node->Annotations());
@@ -132,7 +132,6 @@ protected:
 
 protected:
     void CreateFuncDecl(ir::ScriptFunction *func);
-    void HandleFunction(ir::ScriptFunction *function);
     varbinder::FunctionParamScope *HandleFunctionSig(ir::TSTypeParameterDeclaration *typeParams,
                                                      const ArenaVector<ir::Expression *> &params,
                                                      ir::TypeNode *returnType);

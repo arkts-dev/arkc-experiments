@@ -465,10 +465,12 @@ static bool IsTopLevelBinding(ir::AstNode const *node)
 
 static bool PrecedesDeclaration(ir::AstNode const *use, ir::AstNode const *declaration, ir::AstNode const *moduleBody)
 {
-    auto *source = use->Program();
-    auto *target = declaration->Program();
+    auto usePos = use->Start();
+    auto declPos = declaration->Start();
+    auto *source = usePos.Program();
+    auto *target = declPos.Program();
     if (source == target) {
-        if (use->Start().index >= declaration->Start().index) {
+        if (usePos.index >= declPos.index) {
             return false;
         }
     } else if (source == nullptr || target == nullptr || source->ModuleRoot() != target->ModuleRoot() ||

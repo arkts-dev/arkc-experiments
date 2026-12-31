@@ -393,9 +393,12 @@ private:
         }
         auto *x = a->Node();
         auto *y = b->Node();
-        if (left->Name() != right->Name() || x == nullptr || y == nullptr || x->Type() != y->Type() ||
-            x->Program() == nullptr || y->Program() == nullptr ||
-            x->Program()->ModuleName() != y->Program()->ModuleName()) {
+        if (left->Name() != right->Name() || x == nullptr || y == nullptr || x->Type() != y->Type()) {
+            return false;
+        }
+        auto *lhs = ir::EnclosingModule(x);
+        auto *rhs = ir::EnclosingModule(y);
+        if (lhs == nullptr || rhs == nullptr || lhs->ModuleName() != rhs->ModuleName()) {
             return false;
         }
         if (a->IsAnnotationDecl()) {

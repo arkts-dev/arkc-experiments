@@ -25,11 +25,8 @@ namespace ark::es2panda::ir {
 BlockStatement::BlockStatement([[maybe_unused]] ArenaAllocator *allocator, ArenaVector<Statement *> &&statementList)
     : Statement(AstNodeType::BLOCK_STATEMENT), statements_(std::move(statementList))
 {
-    // NOTE(dkofanov): Some approximation to new node range.
-    // There should be a generalized way to initialize node range from childs.
     if (!statements_.empty()) {
-        SetStart(statements_.front()->Start());
-        SetEnd(statements_.back()->End());
+        SetRange({statements_.front()->Start(), statements_.back()->End()});
     }
 }
 

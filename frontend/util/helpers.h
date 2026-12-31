@@ -165,6 +165,7 @@ public:
     };
     static Span<const StdlibPackage> StdLib();
     static bool IsStdLib(const parser::Program *program);
+    static bool IsInStdLib(const ir::AstNode *node);
     static bool IsStdLib(std::string_view path);
 
     static std::string CalcRelativePath(const std::string &target, const std::string &base);

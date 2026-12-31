@@ -201,7 +201,8 @@ public:
         Val value_ {};
     };
 
-    explicit AstDumper(const ir::AstNode *node, util::StringView sourceCode = "");
+    explicit AstDumper(const ir::AstNode *node);
+    explicit AstDumper(const parser::Program &input);
 
     void Add(std::initializer_list<Property> props);
     void Add(const AstDumper::Property &prop);
@@ -249,14 +250,13 @@ private:
     void Wrap(const WrapperCb &cb, char delimStart = '{', char delimEnd = '}');
 
     void SerializeLoc(const lexer::SourceRange &loc);
-    void SerializeSourcePosition(const lexer::SourcePosition &pos);
+    void SerializeSourcePosition(lexer::SourcePosition pos);
 
     void SerializeArray(std::vector<const ir::AstNode *> array);
 
-    const lexer::LineIndex index_;
+    const parser::Program *input_ {};
     std::stringstream ss_;
     int32_t indent_ {};
-    bool isSrcEmpty_ = false;
 };
 }  // namespace ark::es2panda::ir
 

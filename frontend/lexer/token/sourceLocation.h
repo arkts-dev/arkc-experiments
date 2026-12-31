@@ -19,6 +19,8 @@
 #include "libarkbase/macros.h"
 #include <cstddef>
 #include <cstdint>
+#include <iosfwd>
+#include <limits>
 #include <vector>
 
 namespace ark::es2panda::parser {
@@ -27,6 +29,7 @@ class Program;
 
 namespace ark::es2panda::util {
 class StringView;
+struct MemoryUsage;
 }  // namespace ark::es2panda::util
 
 namespace ark::es2panda::lexer {
@@ -37,9 +40,23 @@ public:
     explicit SourcePosition() noexcept = default;
     explicit SourcePosition(const parser::Program *prog) noexcept : program_(prog) {}
     explicit SourcePosition(size_t i, size_t l, const parser::Program *prog) noexcept
-        : index(i), line(l), program_(prog)
+        : index(i), line_(l), program_(prog)
     {
     }
+
+    static SourcePosition AtOffset(size_t offset, const parser::Program *program) noexcept
+    {
+        SourcePosition pos(program);
+        pos.index = offset;
+        return pos;
+    }
+
+    bool HasExplicitLine() const noexcept
+    {
+        return line_ != FROM_OFFSET;
+    }
+
+    size_t Line() const noexcept;
 
     DEFAULT_COPY_SEMANTIC(SourcePosition);
     DEFAULT_MOVE_SEMANTIC(SourcePosition);
@@ -47,7 +64,6 @@ public:
     SourceLocation ToLocation() const;
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     size_t index {};
-    size_t line {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
     const parser::Program *Program() const;
@@ -55,10 +71,12 @@ public:
 
     bool operator!=(const SourcePosition &other) const
     {
-        return index != other.index || line != other.line || program_ != other.program_;
+        return index != other.index || program_ != other.program_ || (line_ != other.line_ && Line() != other.Line());
     }
 
 private:
+    static constexpr size_t FROM_OFFSET = std::numeric_limits<size_t>::max();
+    size_t line_ {FROM_OFFSET};
     const parser::Program *program_ {};
 };
 
@@ -81,6 +99,35 @@ public:
     }
 
     void SetProgram(const parser::Program *program);
+};
+
+// Addresses are unique for the lifetime of the AST arena. The first page is
+// reserved for missing locations. Each source includes an address for EOF.
+class SourceMap final {
+public:
+    uint32_t Register(const parser::Program *program, size_t size);
+    uint32_t SaveRange(const SourceRange &range);
+    void DumpMemoryUsage(std::ostream &out) const;
+
+    SourcePosition Position(uint32_t address) const noexcept
+    {
+        const auto &page = pages_[address / PAGE_BYTES];
+        return SourcePosition::AtOffset(address - page.base, page.program);
+    }
+
+    const SourceRange &SavedRange(uint32_t index) const noexcept
+    {
+        return ranges_[index];
+    }
+
+private:
+    static constexpr uint32_t PAGE_BYTES = 4096;
+    struct Page {
+        const parser::Program *program;
+        uint32_t base;
+    };
+    std::vector<Page> pages_ {{nullptr, 0}};
+    std::vector<SourceRange> ranges_;
 };
 
 class SourceLocation final {
@@ -113,18 +160,18 @@ public:
 
     SourceLocation GetLocation(SourcePosition pos) const noexcept;
     size_t LineNumber(size_t offset) const noexcept;
+    void AddMemoryUsage(util::MemoryUsage &usage) const;
 
 private:
-    struct Line {
-        size_t start;
-        size_t firstRun;
-    };
+    // ASCII columns follow byte offsets directly. Only multibyte runs need adjustment.
     struct Run {
+        size_t start;
         size_t width;
         size_t count;
     };
 
-    std::vector<Line> lines_;
+    size_t end_ {};
+    std::vector<size_t> lines_;
     std::vector<Run> runs_;
 };
 }  // namespace ark::es2panda::lexer

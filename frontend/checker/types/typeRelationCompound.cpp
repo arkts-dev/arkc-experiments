@@ -26,6 +26,7 @@
 #include "checker/types/ets/types.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "varbinder/binder.h"
@@ -111,8 +112,7 @@ static bool CanChangeBases(TypeRelation &relation, ObjectType const *type)
     if (binding != nullptr && binding->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
         return false;
     }
-    auto *decl = base->GetDeclNode();
-    auto *program = decl != nullptr ? decl->Program() : nullptr;
+    auto *program = ir::EnclosingModule(base->GetDeclNode());
     auto *binder = relation.GetChecker()->Binder();
     return program == nullptr || binder == nullptr || program->IsDeclarationModule() ||
            (program != binder->GetContext()->parserProgram && !binder->GetContext()->options->IsGenStdlib());

@@ -1070,7 +1070,7 @@ static void HandleAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno, 
 
 static void ApplyMetaAnnotation(Checker *checker, ir::AnnotationUsage *anno, const ir::AnnotationDeclaration *decl)
 {
-    if (!util::Helpers::IsStdLib(decl->Program())) {
+    if (!util::Helpers::IsInStdLib(decl)) {
         checker->LogError(diagnostic::NONSTANDARD_ANNOTATION_ON_ANNOTATION, {}, anno->Start());
         return;
     }
@@ -1102,7 +1102,7 @@ void Checker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotat
         }
         auto name = decl->InternalName().Utf8();
         if ((name == compiler::Signatures::STD_ANNOTATIONS_RETENTION ||
-             name == compiler::Signatures::STD_ANNOTATIONS_TARGET) && util::Helpers::IsStdLib(decl->Program())) {
+             name == compiler::Signatures::STD_ANNOTATIONS_TARGET) && util::Helpers::IsInStdLib(decl)) {
             LogError(diagnostic::MISPLACED_STANDARD_ANNOTATION, {decl->GetBaseName()->Name()}, anno->Start());
             continue;
         }

@@ -85,7 +85,7 @@ void TypePrinter::PrintName(std::string_view name, ir::AstNode const *decl, std:
             ss << owner->AsClassDefinition()->InternalName() << ".";
             break;
         }
-        if (owner->IsModule()) {
+        if (owner->IsProgram()) {
             ss << owner->AsModule()->Program()->ModuleName() << ".";
             break;
         }

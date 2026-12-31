@@ -30,22 +30,22 @@ public:
 
     QualifierList Qualifiers() const
     {
-        return parts_ != nullptr ? parts_->qualifiers.ToConst() : QualifierList {};
+        return IsQualified() ? suffix_.qualified->qualifiers.ToConst() : QualifierList {};
     }
 
     bool IsQualified() const
     {
-        return !Qualifiers().empty();
+        return QualifiedField::Decode(bitFields_);
     }
 
     Identifier *BaseName()
     {
-        return IsQualified() ? parts_->qualifiers[0] : TargetName();
+        return IsQualified() ? suffix_.qualified->qualifiers[0] : TargetName();
     }
 
     const Identifier *BaseName() const
     {
-        return IsQualified() ? parts_->qualifiers[0] : TargetName();
+        return IsQualified() ? suffix_.qualified->qualifiers[0] : TargetName();
     }
 
     Identifier *TargetName()
@@ -60,12 +60,12 @@ public:
 
     TSTypeParameterInstantiation *TypeArguments()
     {
-        return parts_ != nullptr ? parts_->arguments : nullptr;
+        return ArgumentSlot();
     }
 
     const TSTypeParameterInstantiation *TypeArguments() const
     {
-        return parts_ != nullptr ? parts_->arguments : nullptr;
+        return IsQualified() ? suffix_.qualified->arguments : suffix_.arguments;
     }
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -81,13 +81,26 @@ public:
     [[nodiscard]] TypeReference *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
-    // A simple name has neither a qualifier list nor type arguments.
-    struct Parts {
+    // Only qualified names need a separate allocation. Qualification is fixed at construction.
+    using QualifiedField = ConditionField::NextField<bool, 1U>;
+    struct QualifiedName {
         Span<Identifier *> qualifiers {};
-        TSTypeParameterInstantiation *arguments {};
+        EPtr<TSTypeParameterInstantiation> arguments {};
     };
+    union Suffix {
+        explicit Suffix(TSTypeParameterInstantiation *args) : arguments(args) {}
+        explicit Suffix(QualifiedName *name) : qualified(name) {}
+        EPtr<TSTypeParameterInstantiation> arguments;
+        EPtr<QualifiedName> qualified;
+    };
+
+    EPtr<TSTypeParameterInstantiation> &ArgumentSlot()
+    {
+        return IsQualified() ? suffix_.qualified->arguments : suffix_.arguments;
+    }
+
     EPtr<Identifier> target_;
-    EPtr<Parts> parts_ {};
+    Suffix suffix_;
 };
 }  // namespace ark::es2panda::ir
 

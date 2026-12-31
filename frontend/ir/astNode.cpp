@@ -15,22 +15,37 @@
 
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/ets/module.h"
 #include "ir/expressions/binaryExpression.h"
 #include "parser/program/program.h"
 
 namespace ark::es2panda::ir {
 
-void AstSourceRange::SetWide(lexer::SourcePosition const &start, lexer::SourcePosition const &end) noexcept
+AstSourceRange::AstSourceRange(const lexer::SourceRange &range) noexcept
 {
-    offset_ = Offset(ArenaAllocator::New<Coordinates>(Coordinates {start.index, start.line, end.index, end.line}));
-    line_ = WIDE;
+    const auto &start = range.start;
+    const auto &end = range.end;
+    auto *file = start.Program();
+    if (file == end.Program() && !start.HasExplicitLine() && !end.HasExplicitLine()) {
+        if (file == nullptr && start.index == 0 && end.index == 0) {
+            return;
+        }
+        if (file != nullptr && file->SourceBase() != 0 && start.index <= end.index &&
+            end.index <= file->SourceCode().size() && end.index - start.index < WIDE) {
+            offset_ = file->SourceBase() + static_cast<uint32_t>(start.index);
+            length_ = static_cast<uint16_t>(end.index - start.index);
+            return;
+        }
+    }
+    offset_ = EHeap::Sources().SaveRange(range);
+    length_ = WIDE;
 }
 
 AstNode::AstNode(AstNode const &other)
 {
     auto otherHistoryNode = other.AsMutable();
-    range_ = otherHistoryNode->range_;
+    sourceOffset_ = otherHistoryNode->sourceOffset_;
     bitFields_ = otherHistoryNode->bitFields_;
 
     if (otherHistoryNode->variable_ != nullptr) {
@@ -93,6 +108,26 @@ bool AstNode::IsProgram() const
     }
     const auto *program = AsModule()->Program();
     return program != nullptr && program->Ast() == this;
+}
+
+const parser::Program *EnclosingModule(const AstNode *node) noexcept
+{
+    if (node == nullptr) {
+        return nullptr;
+    }
+    while (node->Parent() != nullptr) {
+        node = node->Parent();
+    }
+    return node->IsProgram() ? node->AsModule()->Program() : nullptr;
+}
+
+lexer::SourcePosition DiagnosticPosition(const AstNode *node) noexcept
+{
+    auto pos = node->Start();
+    if (pos.Program() == nullptr) {
+        pos.SetProgram(EnclosingModule(node));
+    }
+    return pos;
 }
 
 bool AstNode::IsScopeBearer() const noexcept

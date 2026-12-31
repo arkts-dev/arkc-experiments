@@ -331,7 +331,7 @@ static bool DefinesNamespace(const ir::AstNode *node, std::string_view path)
         return false;
     }
     for (auto *owner = node; owner != nullptr; owner = owner->Parent()) {
-        if (owner->IsModule()) {
+        if (owner->IsProgram()) {
             return path == owner->AsModule()->Program()->ModuleName();
         }
         if (!owner->IsClassDefinition() || owner->AsClassDefinition()->IsGlobal()) {

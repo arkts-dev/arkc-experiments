@@ -345,8 +345,8 @@ static const ImportDeclaration *ModuleImport(const Identifier *id)
         return nullptr;  // A structural prefix has no dependency of its own.
     }
     auto *origin = base != nullptr ? base->Declaration()->Node() : view->Node();
-    if (!origin->IsImportDeclaration() || id->Program() == nullptr ||
-        id->Program()->ModuleRoot() != origin->Program()) {
+    auto *owner = EnclosingModule(id);
+    if (!origin->IsImportDeclaration() || owner == nullptr || owner != EnclosingModule(origin)) {
         return nullptr;
     }
     return origin->AsImportDeclaration();
@@ -555,8 +555,7 @@ std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstN
         suffix = "." + std::string(shortName) + suffix;
     }
 
-    if (auto *program = decl->Program()) {
-        auto *root = program->ModuleRoot();
+    if (auto *root = EnclosingModule(decl)) {
         auto path = root->ModuleName();
         if (ir::IsExported(decl) && HasModulePath(scope, site, root)) {
             return std::string(path) + suffix;

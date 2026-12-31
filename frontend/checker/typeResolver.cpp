@@ -89,7 +89,7 @@ static Type *ApplyVarianceAnnotation(Checker *checker, ir::TypeNode *node, Type 
     for (auto *annotation : node->Annotations()) {
         auto *decl = annotation->Declaration();
         if (decl != nullptr && decl->InternalName().Is(compiler::Signatures::STD_ANNOTATIONS_SKIP_VARIANCE) &&
-            util::Helpers::IsStdLib(decl->Program())) {
+            util::Helpers::IsInStdLib(decl)) {
             return checker->Allocator()->New<TypeParameter>(checker->Types(), type->AsTypeParameter(), true);
         }
     }
@@ -143,7 +143,7 @@ static bool IsStandardNever(const varbinder::Variable *variable)
     }
     auto *decl = variable->Declaration()->Node();
     return decl->IsClassDefinition() && decl->AsClassDefinition()->InternalName().Is(compiler::Signatures::BUILTIN_NEVER) &&
-           util::Helpers::IsStdLib(decl->Program());
+           util::Helpers::IsInStdLib(decl);
 }
 
 static Type *ResolveNamedType(Checker *checker, ir::TypeReference *reference)

@@ -55,6 +55,7 @@
 #include "compiler/tir/transform.h"
 #include "compiler/tir/value.h"
 #include "es2panda.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/newClassInstanceExpression.h"
@@ -1612,7 +1613,7 @@ TEST_F(GlobalObjectTypeTest, GenericOverridesReferToOriginalDeclarations)
                      ->TsType()->AsMethodType()->CallSignatures()[0];
     auto *program = checker->Binder()->Program();
     ASSERT_NE(program, nullptr);
-    ASSERT_EQ(derived->Function()->Program(), program);
+    ASSERT_EQ(ir::EnclosingModule(derived->Function()), program);
     EXPECT_TRUE(checker->Overrides(derived->Function(), base->Function()));
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -3899,8 +3900,8 @@ TEST_F(GlobalObjectTypeTest, TypedClosureUsesCapturedFieldsAndTheSelectedMethod)
         auto *field = call->inputs.front()->GetIf<tir::Field>();
         ASSERT_NE(field, nullptr);
         EXPECT_TRUE(field->receiver->Is<tir::LocalRead>());
-        EXPECT_EQ(function->Start().line + 1U, call->site.HasReceiver() ? 6U : 9U);
-        EXPECT_EQ(call->inputs.front()->origin->Start().line, function->Start().line);
+        EXPECT_EQ(function->Start().Line() + 1U, call->site.HasReceiver() ? 6U : 9U);
+        EXPECT_EQ(call->inputs.front()->origin->Start().Line(), function->Start().Line());
         if (call->site.HasReceiver()) {
             EXPECT_EQ(call->site.kind, tir::CallSite::Kind::VIRTUAL);
             EXPECT_EQ(call->site.target->Function()->Id()->Name(), "read");

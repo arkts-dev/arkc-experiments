@@ -35,10 +35,13 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/util.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/module.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -48,7 +51,6 @@
 #include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
-#include "ir/sourceRange.h"
 #include "parser/program/program.h"
 #include "test/utils/checker_test.h"
 
@@ -67,18 +69,18 @@ namespace ark::es2panda {
 
 TEST_F(GlobalObjectTypeTest, AstSourceRangePreservesCoordinatesAcrossRepresentationChanges)
 {
-    ir::AstSourceRange range;
     auto check = [&](size_t index, size_t line, size_t length, size_t lines) {
         lexer::SourceRange exact {lexer::SourcePosition {index, line, nullptr},
                                   lexer::SourcePosition {index + length, line + lines, nullptr}};
-        range.SetRange(exact);
-        EXPECT_FALSE(range.GetRange() != exact);
-        auto copy = range;
-        range.SetStart(exact.end);
-        EXPECT_FALSE(range.GetStart() != exact.end);
-        EXPECT_FALSE(copy.GetRange() != exact);
-        range.SetEnd(exact.start);
-        EXPECT_FALSE(range.GetEnd() != exact.start);
+        ir::Identifier node(Allocator());
+        node.SetRange(exact);
+        EXPECT_FALSE(node.Range() != exact);
+        auto *copy = node.Clone(Allocator(), nullptr);
+        node.SetStart(exact.end);
+        EXPECT_FALSE(node.Start() != exact.end);
+        EXPECT_FALSE(copy->Range() != exact);
+        node.SetEnd(exact.start);
+        EXPECT_FALSE(node.End() != exact.start);
     };
     check(1234, 65534, 2047, 31);
     check(1234, 65535, 2048, 32);
@@ -89,9 +91,145 @@ TEST_F(GlobalObjectTypeTest, AstSourceRangePreservesCoordinatesAcrossRepresentat
     check(1, 0, 0, 0);
 }
 
+TEST_F(GlobalObjectTypeTest, SourceOffsetsCrossPagesAndSurviveCloning)
+{
+    std::string source = "module spans\n";
+    source.resize(131072, ' ');
+    ASSERT_TRUE(CheckSource("spans.ets", source));
+    lexer::SourceMap map;
+    EXPECT_EQ(map.Register(Program(), std::numeric_limits<uint32_t>::max()), 0U);
+    auto base = map.Register(Program(), source.size());
+    ASSERT_NE(base, 0U);
+    auto eof = map.Position(base + static_cast<uint32_t>(source.size()));
+    EXPECT_EQ(eof.index, source.size());
+    EXPECT_EQ(eof.Program(), Program());
+    auto *node = Allocator()->New<ir::Identifier>(Allocator());
+    node->SetParent(Program()->Ast());
+    EXPECT_EQ(ir::EnclosingModule(node), Program());
+    EXPECT_EQ(node->Start().Program(), nullptr);
+    EXPECT_EQ(ir::DiagnosticPosition(node).Program(), Program());
+    for (auto length : {0U, 1U, 65534U, 65535U, 65536U, 126977U}) {
+        auto start = lexer::SourcePosition::AtOffset(4095, Program());
+        auto end = lexer::SourcePosition::AtOffset(4095 + length, Program());
+        node->SetRange({start, end});
+        auto *copy = node->Clone(Allocator(), nullptr);
+        node->SetRange(lexer::SourceRange {});
+        EXPECT_EQ(ir::EnclosingModule(copy), nullptr);
+        EXPECT_EQ(copy->Start().Program(), Program());
+        EXPECT_EQ(copy->Start().Line(), 1U);
+        EXPECT_FALSE(copy->Start() != start);
+        EXPECT_FALSE(copy->End() != end);
+        EXPECT_FALSE(copy->Range() != lexer::SourceRange(start, end));
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, ReparentingRetainsTheWrittenLocation)
+{
+    bool checked = false;
+    InitializeChecker("owner.ets", "module owner\nclass Owner {}", [&](auto *ctx) {
+        for (auto const &input : ctx->programs) {
+            if (input.get() == Program() || input->Ast() == nullptr || input->SourceCode().empty()) {
+                continue;
+            }
+            auto *node = Allocator()->New<ir::Identifier>(Allocator());
+            auto written = lexer::SourcePosition::AtOffset(1, input.get());
+            node->SetRange({written, written});
+            node->SetParent(Program()->Ast());
+            EXPECT_EQ(ir::EnclosingModule(node), Program());
+            EXPECT_EQ(ir::DiagnosticPosition(node).Program(), input.get());
+            EXPECT_FALSE(node->Start() != written);
+            node->SetParent(nullptr);
+            EXPECT_EQ(ir::EnclosingModule(node), nullptr);
+            EXPECT_FALSE(node->End() != written);
+            auto other = lexer::SourcePosition::AtOffset(2, Program());
+            node->SetEnd(other);
+            EXPECT_FALSE(node->Range() != lexer::SourceRange(written, other));
+            checked = true;
+            break;
+        }
+    });
+    EXPECT_TRUE(checked);
+}
+
+TEST_F(GlobalObjectTypeTest, ParameterExtrasSurviveIndependentEdits)
+{
+    using Parameter = ir::ParameterExpression;
+    auto name = [this] { return Allocator()->New<ir::Identifier>(Allocator()); };
+    auto *param = Allocator()->New<Parameter>(name(), nullptr, Parameter::Kind::OPTIONAL, Allocator(), name());
+    auto *marker = Allocator()->New<ir::AnnotationUsage>(name(), Allocator());
+    param->EmplaceAnnotation(marker);
+    auto *copy = param->Clone(Allocator(), nullptr);
+    ASSERT_TRUE(copy->IsOptional());
+    ASSERT_NE(copy->Initializer(), nullptr);
+    EXPECT_NE(copy->Initializer(), param->Initializer());
+    EXPECT_EQ(copy->Initializer()->Parent(), copy);
+    ASSERT_EQ(copy->Annotations().size(), 1U);
+    EXPECT_NE(copy->Annotations().front(), marker);
+    EXPECT_EQ(copy->Annotations().front()->Parent(), copy);
+    copy->ClearAnnotations();
+    EXPECT_NE(copy->Initializer(), nullptr);
+    param->SetInitializer(nullptr);
+    EXPECT_TRUE(param->HasAnnotations());
+    EXPECT_EQ(param->Initializer(), nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, TypeReferenceReplacesArgumentsInBothForms)
+{
+    auto name = [this] { return Allocator()->New<ir::Identifier>(Allocator()); };
+    auto arguments = [this] {
+        return Allocator()->New<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView {});
+    };
+    for (bool qualified : {false, true}) {
+        ir::Identifier *prefix[] {name()};
+        using Qualifiers = ir::TypeReference::QualifierList;
+        auto qualifiers = qualified ? Qualifiers {prefix, 1U} : Qualifiers {};
+        auto *ref = Allocator()->New<ir::TypeReference>(name(), arguments(), Allocator(), qualifiers);
+        auto *copy = ref->Clone(Allocator(), nullptr);
+        EXPECT_EQ(copy->IsQualified(), qualified);
+        EXPECT_NE(copy->BaseName(), ref->BaseName());
+        EXPECT_EQ(copy->BaseName()->Parent(), copy);
+        auto *original = copy->TypeArguments();
+        ASSERT_NE(original, nullptr);
+        EXPECT_NE(original, ref->TypeArguments());
+        auto *replacement = arguments();
+        copy->RewriteChildren([&](ir::AstNode *child) { return child == original ? replacement : child; });
+        EXPECT_EQ(copy->TypeArguments(), replacement);
+        EXPECT_EQ(replacement->Parent(), copy);
+        EXPECT_EQ(original->Parent(), nullptr);
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, MethodNamesBindToTheirDeclarationDuringScopeInitialization)
+{
+    bool checked = false;
+    ASSERT_TRUE(CheckSource("method_names.ets", R"(
+        function shared(): int { return 1; }
+        class A { static shared(): int { return 2; } }
+        enum Color { Red, Blue }
+    )", [&](auto *) {
+        size_t matches = 0;
+        Program()->Ast()->IterateRecursively([&](ir::AstNode *node) {
+            if (!node->IsMethodDefinition()) {
+                return;
+            }
+            auto *method = node->AsMethodDefinition();
+            if (!method->Id()->Name().Is("shared") && !method->Id()->Name().Is("values")) {
+                return;
+            }
+            ASSERT_NE(method->Id()->Variable(), nullptr);
+            EXPECT_EQ(method->Id()->Variable()->Declaration()->Node(), method);
+            EXPECT_EQ(method->Function()->Id()->Variable(), method->Id()->Variable());
+            ++matches;
+        });
+        EXPECT_EQ(matches, 3U);
+        checked = true;
+    }));
+    EXPECT_TRUE(checked);
+}
+
 TEST_F(GlobalObjectTypeTest, SourceColumnsCountCodePointsWithinUtf8Runs)
 {
-    lexer::LineIndex index(util::StringView(u8"αβγX\r\n\n甲乙丙\U0001F600\U0001F600\u2028z"));
+    lexer::LineIndex index(util::StringView(u8"αβγX\r\n\n甲乙丙\U0001F600\U0001F600\u2028z\r\n\r\n\u2028\u2028"));
     auto check = [&](size_t offset, size_t line, size_t column) {
         auto location = index.GetLocation(lexer::SourcePosition {offset, line - 1U, nullptr});
         EXPECT_EQ(location.line, line);
@@ -101,15 +239,24 @@ TEST_F(GlobalObjectTypeTest, SourceColumnsCountCodePointsWithinUtf8Runs)
     check(0, 1, 1);
     check(2, 1, 2);
     check(4, 1, 3);
+    check(5, 1, 3);
     check(6, 1, 4);
+    check(7, 1, 5);
     check(8, 1, 5);
     check(9, 2, 1);
     check(10, 3, 1);
     check(13, 3, 2);
     check(19, 3, 4);
     check(23, 3, 5);
+    check(26, 3, 5);
+    check(29, 3, 6);
     check(30, 4, 1);
     check(31, 4, 2);
+    check(32, 4, 2);
+    check(34, 5, 1);
+    check(36, 6, 1);
+    check(40, 7, 1);
+    check(41, 8, 1);
 }
 
 TEST_F(GlobalObjectTypeTest, AstSourceRangeRetainsLongFileDiagnosticLocation)
@@ -992,14 +1139,15 @@ TEST_F(GlobalObjectTypeTest, CallClonesRetainCheckedInvocationMetadata)
                           EXPECT_EQ(copy->Signature(), original->Signature());
                           EXPECT_EQ(copy->UncheckedType(), original->UncheckedType());
                           auto source = [](const ir::CallExpression *call) {
-                              auto start = call->Start().index;
-                              return call->Program()->SourceCode().substr(start, call->End().index - start);
+                              auto start = call->Start();
+                              return start.Program()->SourceCode().substr(start.index, call->End().index - start.index);
                           };
-                          ASSERT_EQ(copy->Program(), Program());
+                          ASSERT_EQ(ir::EnclosingModule(copy), nullptr);
+                          ASSERT_EQ(ir::DiagnosticPosition(copy).Program(), Program());
                           EXPECT_EQ(source(copy), R"(value("input",))");
                           compiler::ClearTypesVariablesAndScopes(copy);
                           EXPECT_EQ(copy->Callee()->Variable(), nullptr);
-                          ASSERT_EQ(copy->Program(), Program());
+                          ASSERT_EQ(copy->Start().Program(), Program());
                           EXPECT_EQ(source(copy), R"(value("input",))");
                           EXPECT_NE(original->Callee()->Variable(), nullptr);
                           EXPECT_EQ(copy->ArrowView(), nullptr);
@@ -1362,7 +1510,7 @@ TEST_F(GlobalObjectTypeTest, ErasedApplicationRetriesItsSuperclassArguments)
     EXPECT_EQ(checker->GetSuperType(applied->AsObjectType()), super);
     util::DiagnosticEngine diagnostics;
     checker::Checker reader(checker->Types(), diagnostics);
-    ASSERT_EQ(parent->GetDeclNode()->Program(), Program());
+    ASSERT_EQ(ir::EnclosingModule(parent->GetDeclNode()), Program());
     EXPECT_EQ(reader.GetSuperType(super), checker->GlobalObjectType());
     EXPECT_TRUE(super->IsHeaderComplete());
     auto const &interfaces = checker->GetInterfaces(applied->AsObjectType());

@@ -5023,7 +5023,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
     }
 
     if (annoDecl->InternalName().Is(compiler::Signatures::STD_ANNOTATIONS_SKIP_VARIANCE) &&
-        util::Helpers::IsStdLib(annoDecl->Program()) && !util::Helpers::IsStdLib(st->Program())) {
+        util::Helpers::IsInStdLib(annoDecl) && !util::Helpers::IsInStdLib(st)) {
         checker->LogError(diagnostic::UNSAFE_VARIANCE_OUTSIDE_STDLIB, {}, st->Start());
     }
 

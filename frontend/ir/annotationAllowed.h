@@ -22,7 +22,11 @@
 
 namespace ark::es2panda::ir {
 
-template <typename T>
+struct AnnotationList {
+    ArenaVector<AnnotationUsage *> annotations;
+};
+
+template <typename T, typename Storage = AnnotationList>
 class AnnotationAllowed : public T {
 public:
     AnnotationAllowed() = delete;
@@ -33,7 +37,7 @@ public:
 
     [[nodiscard]] bool HasAnnotations() const noexcept
     {
-        return annotations_ != nullptr && !annotations_->empty();
+        return storage_ != nullptr && !storage_->annotations.empty();
     }
 
     void EmplaceAnnotation(AnnotationUsage *source)
@@ -44,18 +48,18 @@ public:
 
     void ClearAnnotations()
     {
-        if (annotations_ != nullptr) {
-            for (auto *annotation : *annotations_) {
+        if (storage_ != nullptr) {
+            for (auto *annotation : storage_->annotations) {
                 this->DetachChild(annotation);
             }
-            annotations_->clear();
+            storage_->annotations.clear();
         }
     }
 
     void TransformAnnotations(const NodeTransformer &cb)
     {
-        if (annotations_ != nullptr) {
-            for (auto *&annotation : *annotations_) {
+        if (storage_ != nullptr) {
+            for (auto *&annotation : storage_->annotations) {
                 annotation = cb(annotation)->AsAnnotationUsage();
             }
         }
@@ -63,10 +67,8 @@ public:
 
     void IterateAnnotations(const NodeTraverser &cb) const
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        if (node->annotations_ != nullptr && !node->annotations_->empty()) {
-            auto &annotations = *node->annotations_;
-            for (auto *anno : VectorIterationGuard(annotations)) {
+        if (HasAnnotations()) {
+            for (auto *anno : VectorIterationGuard(storage_->annotations)) {
                 cb(anno);
             }
         }
@@ -74,33 +76,20 @@ public:
 
     void DumpAnnotations(ir::SrcDumper *dumper) const
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        if (node->annotations_ != nullptr && !node->annotations_->empty()) {
-            auto &annotations = *node->annotations_;
-            for (auto *anno : annotations) {
-                anno->Dump(dumper);
-            }
+        for (auto *anno : Annotations()) {
+            anno->Dump(dumper);
         }
     }
 
     [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &AnnotationsForUpdate()
     {
-        if (annotations_ == nullptr) {
-            annotations_ = ArenaAllocator::New<ArenaVector<AnnotationUsage *>>();
-        }
-        return *annotations_;
-    }
-
-    // The generated C getter uses the non-const overload and returns a snapshot.
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> const &Annotations()
-    {
-        return std::as_const(*this).Annotations();
+        return EnsureStorage().annotations;
     }
 
     [[nodiscard]] ArenaVector<ir::AnnotationUsage *> const &Annotations() const
     {
         static const ArenaVector<AnnotationUsage *> empty;
-        return annotations_ != nullptr ? *annotations_ : empty;
+        return storage_ != nullptr ? storage_->annotations : empty;
     }
 
     void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotationList)
@@ -131,6 +120,19 @@ public:
     }
 
 protected:
+    Storage &EnsureStorage()
+    {
+        if (storage_ == nullptr) {
+            storage_ = ArenaAllocator::New<Storage>();
+        }
+        return *storage_;
+    }
+
+    Storage const *GetStorage() const noexcept
+    {
+        return storage_;
+    }
+
     explicit AnnotationAllowed(Expression const &other, ArenaAllocator *) : T(other) {}
     explicit AnnotationAllowed(AstNodeType const type, ArenaAllocator *) : T(type) {}
     explicit AnnotationAllowed(AstNodeType const type, ArenaVector<AnnotationUsage *> &&annotations, ArenaAllocator *)
@@ -159,7 +161,7 @@ protected:
     }
 
 private:
-    EPtr<ArenaVector<AnnotationUsage *>> annotations_ = nullptr;
+    EPtr<Storage> storage_ {};
 };
 }  // namespace ark::es2panda::ir
 

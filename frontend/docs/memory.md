@@ -17,10 +17,14 @@
   [Program](../parser/program/program.h) that own external resources. Keep
   the returned handle until the last reader finishes. Destruction runs
   before the heap scope ends and does not free individual arena slots.
-* [AST ranges](../ir/sourceRange.h) share a program and store the starting
-  byte offset, starting line and two deltas inline. When a coordinate or
-  delta cannot fit, the node points to immutable full-width coordinates.
-  Copies can share these coordinates. Editing a range replaces them.
+* [AST ranges](../ir/sourceRange.h) use a 32-bit source address and a
+  16-bit byte length. The [source map](../lexer/token/sourceLocation.h)
+  lives with the AST arena. It maps addresses to input files and keeps
+  exact positions for exceptional ranges. A clone can share that record.
+  Setting a new range leaves the original intact. The containing module
+  comes from the declaring scope or the root of the tree. Reparenting
+  preserves the written location. Use `ir::DiagnosticPosition` when a
+  generated node needs to fall back to its enclosing module.
 * [Typed values](../compiler/tir/value.h) hold their actual operation and
   checked result type in one allocation. An immutable value can be shared
   by several generations of a body. Replacing a body does not imply that
@@ -51,6 +55,9 @@ with `@memory/` and contains `count`, `used_bytes` and `capacity_bytes`.
 | `imports.session_text` | Indexed source and declaration strings. |
 | `imports.input_buffers` | Source, declaration and binary metadata buffers retained by this input. They can also appear in the session index. |
 | `ast.*` | Occurrences reachable through program roots times their concrete object size. Child arrays, text and detached nodes are excluded. |
+| `source.pages` | Directory entries mapping 4 KiB blocks of source addresses to files. Includes the reserved page for missing positions. |
+| `source.saved_ranges` | Pairs of exact coordinates including temporary ranges created during construction. |
+| `source.lines` | Line starts and multibyte runs in the line indexes actually built. All three source stores use memory outside the arena. |
 | `relation.*` | Current key and result objects. Separate bucket rows count pointer slots reported by the hash table. Node headers and allocator overhead are excluded. |
 | `tir.allocated_values` | All values constructed across phases, including replaced ones. Separately allocated operand lists and statements are excluded. |
 | `assembly.instructions` | Instruction vector elements and allocated capacity in static and instance functions. |

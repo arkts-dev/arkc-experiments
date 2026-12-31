@@ -17,15 +17,20 @@
 #include "astDump.h"
 
 #include "ir/astNode.h"
+#include "ir/statements/blockStatement.h"
 #include "util/helpers.h"
 #include "parser/program/program.h"
 
 namespace ark::es2panda::ir {
 
-AstDumper::AstDumper(const ir::AstNode *node, util::StringView sourceCode) : index_(sourceCode)
+AstDumper::AstDumper(const ir::AstNode *node)
 {
-    isSrcEmpty_ = sourceCode.Empty();
     SerializeObject(node);
+}
+
+AstDumper::AstDumper(const parser::Program &input) : input_(input.SourceCode().empty() ? nullptr : &input)
+{
+    SerializeObject(input.Ast());
 }
 
 void AstDumper::Add(std::initializer_list<AstDumper::Property> props)
@@ -200,7 +205,7 @@ void AstDumper::SerializeObject(const ir::AstNode *object)
 {
     Wrap([this, object]() -> void {
         object->Dump(this);
-        if (!isSrcEmpty_) {
+        if (input_ != nullptr) {
             SerializeLoc(object->Range());
         }
     });
@@ -232,9 +237,13 @@ void AstDumper::SerializeLoc(const lexer::SourceRange &loc)
     });
 }
 
-void AstDumper::SerializeSourcePosition(const lexer::SourcePosition &pos)
+void AstDumper::SerializeSourcePosition(lexer::SourcePosition pos)
 {
-    lexer::SourceLocation loc = index_.GetLocation(pos);
+    // A module can contain several files. Only generated positions lack a source.
+    if (pos.Program() == nullptr) {
+        pos.SetProgram(input_);
+    }
+    const auto loc = pos.ToLocation();
 
     Wrap([this, &loc]() -> void {
         SerializePropKey("line");
@@ -244,11 +253,7 @@ void AstDumper::SerializeSourcePosition(const lexer::SourcePosition &pos)
         SerializeNumber(loc.col);
         ss_ << ',';
         SerializePropKey("program");
-        if (loc.Program() != nullptr) {
-            SerializeString(loc.Program()->FileNameWithExtension());
-        } else {
-            SerializeConstant(Property::Constant::PROP_NULL);
-        }
+        SerializeString(loc.Program()->FileNameWithExtension());
     });
 }
 

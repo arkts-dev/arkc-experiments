@@ -374,10 +374,11 @@ void Binder::BindMethod(ir::MethodDefinition *method)
 
 void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
 {
-    if (methodDef->BaseOverloadMethod() != nullptr &&
-        ir::TopStatement(methodDef)->AsModule()->Program() != Program() &&
-        ir::TopStatement(methodDef->BaseOverloadMethod()) != ir::TopStatement(methodDef)) {
-        return;
+    if (auto *base = methodDef->BaseOverloadMethod()) {
+        auto *owner = ir::EnclosingModule(methodDef);
+        if (owner != Program() && owner != ir::EnclosingModule(base)) {
+            return;
+        }
     }
     ES2PANDA_ASSERT(methodDef->Function() != nullptr);
     if (!methodDef->Function()->HasBody() && CanDeferMembers(GetScope()) && methodDef->Function()->Scope() == nullptr) {

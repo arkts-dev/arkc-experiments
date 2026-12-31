@@ -27,18 +27,17 @@ namespace ark::es2panda::ir {
 
 TypeReference::TypeReference(Identifier *target, TSTypeParameterInstantiation *arguments, ArenaAllocator *allocator,
                              QualifierList qualifiers)
-    : TypeNode(AstNodeType::TYPE_REFERENCE, allocator), target_(target)
+    : TypeNode(AstNodeType::TYPE_REFERENCE, allocator),
+      target_(target),
+      suffix_(qualifiers.empty() ? Suffix(arguments) : Suffix(allocator->New<QualifiedName>()))
 {
     ES2PANDA_ASSERT(target != nullptr);
-    if (qualifiers.empty() && arguments == nullptr) {
-        return;
-    }
-    parts_ = allocator->New<Parts>();
-    parts_->arguments = arguments;
     if (!qualifiers.empty()) {
+        QualifiedField::Set(true, &bitFields_);
         auto *slots = allocator->New<Identifier *[]>(qualifiers.size());
         std::copy(qualifiers.begin(), qualifiers.end(), slots);
-        parts_->qualifiers = Span<Identifier *>(slots, qualifiers.size());
+        suffix_.qualified->qualifiers = Span<Identifier *>(slots, qualifiers.size());
+        suffix_.qualified->arguments = arguments;
     }
 }
 
@@ -51,7 +50,7 @@ void TypeReference::TransformChildren(const NodeTransformer &cb)
         }
     };
     if (IsQualified()) {
-        for (auto *&id : parts_->qualifiers) {
+        for (auto *&id : suffix_.qualified->qualifiers) {
             transform(id);
         }
     }
@@ -59,7 +58,7 @@ void TypeReference::TransformChildren(const NodeTransformer &cb)
     if (auto *arguments = TypeArguments()) {
         if (auto *replacement = cb(arguments); replacement != arguments) {
             arguments->SetTransformedNode(replacement);
-            ReplaceChild(parts_->arguments, replacement->AsTSTypeParameterInstantiation());
+            ReplaceChild(ArgumentSlot(), replacement->AsTSTypeParameterInstantiation());
         }
     }
     TransformAnnotations(cb);
@@ -71,8 +70,8 @@ void TypeReference::Iterate(const NodeTraverser &cb) const
         cb(id);
     }
     cb(target_);
-    if (TypeArguments() != nullptr) {
-        cb(parts_->arguments);
+    if (auto *arguments = AsMutable()->AsTypeReference()->TypeArguments()) {
+        cb(arguments);
     }
     IterateAnnotations(cb);
 }
@@ -113,7 +112,7 @@ TypeReference *TypeReference::Clone(ArenaAllocator *allocator, AstNode *parent)
     auto *clone = allocator->New<TypeReference>(name, arguments, allocator, Qualifiers());
     ES2PANDA_ASSERT(clone != nullptr);
     if (IsQualified()) {
-        for (auto *&id : clone->parts_->qualifiers) {
+        for (auto *&id : clone->suffix_.qualified->qualifiers) {
             id = id->Clone(allocator, clone);
         }
     }

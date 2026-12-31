@@ -289,50 +289,34 @@ public:
 
     void SetRange(const lexer::SourceRange &loc) noexcept
     {
-        if (AsMutable()->range_.GetRange() != loc) {
-            AsMutable()->range_.SetRange(loc);
-        }
-    }
-
-    void SetProgram(const parser::Program *program) noexcept
-    {
-        if (program != nullptr) {
-            AsMutable()->range_.SetProgram(program);
-        }
+        AstSourceRange span(loc);
+        sourceOffset_ = span.Offset();
+        LengthField::Set(span.Length(), &bitFields_);
     }
 
     void SetStart(const lexer::SourcePosition &start) noexcept
     {
-        if (AsMutable()->range_.GetStart() != start) {
-            AsMutable()->range_.SetStart(start);
-        }
+        SetRange({start, End()});
     }
 
     void SetEnd(const lexer::SourcePosition &end) noexcept
     {
-        if (AsMutable()->range_.GetEnd() != end) {
-            AsMutable()->range_.SetEnd(end);
-        }
-    }
-
-    [[nodiscard]] const parser::Program *Program() const noexcept
-    {
-        return range_.Program();
+        SetRange({Start(), end});
     }
 
     [[nodiscard]] lexer::SourcePosition Start() const noexcept
     {
-        return AsMutable()->range_.GetStart();
+        return SourceSpan().GetStart();
     }
 
     [[nodiscard]] lexer::SourcePosition End() const noexcept
     {
-        return AsMutable()->range_.GetEnd();
+        return SourceSpan().GetEnd();
     }
 
     [[nodiscard]] lexer::SourceRange Range() const noexcept
     {
-        return AsMutable()->range_.GetRange();
+        return SourceSpan().GetRange();
     }
 
     [[nodiscard]] AstNodeType Type() const noexcept
@@ -353,12 +337,7 @@ public:
 
     void SetParent(AstNode *const parent) noexcept
     {
-        if (AsMutable()->parent_ != parent) {
-            AsMutable()->parent_ = parent;
-        }
-        if (parent != nullptr && Program() == nullptr) {
-            AsMutable()->SetProgram(parent->Program());
-        }
+        parent_ = parent;
     }
 
     [[nodiscard]] varbinder::Variable *Variable() const noexcept
@@ -601,18 +580,24 @@ protected:
     }
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    AstSourceRange range_ {};
+    uint32_t sourceOffset_ {};
     EPtr<AstNode> parent_ {};
     uint64_t bitFields_ {0};
     // CC-OFFNXT(G.CNS.02)  8 represents for bits per byte
     using FlagsField = BitField<uint64_t, 0, sizeof(ModifierFlags) * 8>;
+    using LengthField = FlagsField::NextField<uint16_t, 16>;
     // CC-OFFNXT(G.CNS.02)  8 represents for bits per byte
-    using TypeField = FlagsField::NextField<uint64_t, sizeof(AstNodeType) * 8>;
+    using TypeField = LengthField::NextField<uint64_t, sizeof(AstNodeType) * 8>;
 
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
     AstNode &operator=(const AstNode &) = default;
+
+    AstSourceRange SourceSpan() const noexcept
+    {
+        return AstSourceRange(sourceOffset_, LengthField::Decode(bitFields_));
+    }
 
     EPtr<varbinder::Variable> variable_ {};
     EPtr<AstNode> originalNode_ = nullptr;

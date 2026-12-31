@@ -108,7 +108,7 @@ VariableDeclarator *VariableDeclarator::Clone(ArenaAllocator *const allocator, A
         clone->SetParent(parent);
     }
 
-    clone->SetRange(range_.GetRange());
+    clone->SetRange(Range());
     return clone;
 }
 

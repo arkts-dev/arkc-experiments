@@ -31,6 +31,7 @@
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
 #include "generated/signatures.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -212,10 +213,11 @@ const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(Checker *checker, 
 
 static bool MatchesDeclaration(const ir::AnnotationDeclaration *decl, plugin::AnnotationMatch match)
 {
-    if (decl == nullptr || decl->Program() == nullptr) {
+    auto *owner = ir::EnclosingModule(decl);
+    if (owner == nullptr) {
         return false;
     }
-    auto module = decl->Program()->ModuleName();
+    auto module = owner->ModuleName();
     auto name = decl->InternalName().Utf8();
     return name.size() > module.size() && match({module, name.substr(module.size() + 1)});
 }
