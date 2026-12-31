@@ -6,12 +6,14 @@ python3 - "$ARKC_ROOT" "${ARKC_BUILD:-$ARKC_ROOT/build/default}" <<'PY'
 import json, pathlib, shlex, subprocess, sys
 root, build = (pathlib.Path(p).resolve() for p in sys.argv[1:])
 view = root / "build/arkui3-toolchain"
-for artifact in ["bin/es2panda", "bin/ark", "bin/ark_link", "lib/libes2panda-public.so", "lib/libes2panda-lib.so", "plugins/ets/etsstdlib.abc"]:
+for artifact in ["bin/es2panda", "bin/ark", "bin/ark_link", "lib/libes2panda-public.so", "lib/libes2panda-lib.so",
+                 "plugins/ets/etsstdlib.abc", "plugins/ets/etsstdlib.abc.etsd"]:
     if not (build / artifact).is_file():
         raise SystemExit(f"Missing build artifact: {build / artifact}")
 links = {"linux_host_tools/bin": build / "bin", "linux_host_tools/lib": build / "lib",
          "ets/stdlib": root / "runtime/plugins/ets/stdlib",
-         "ets/etsstdlib.abc": build / "plugins/ets/etsstdlib.abc"}
+         "ets/etsstdlib.abc": build / "plugins/ets/etsstdlib.abc",
+         "ets/etsstdlib.abc.etsd": build / "plugins/ets/etsstdlib.abc.etsd"}
 for rel, target in links.items():
     destination = view / rel
     destination.parent.mkdir(parents=True, exist_ok=True)

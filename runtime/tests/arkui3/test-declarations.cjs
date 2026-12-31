@@ -51,7 +51,7 @@ async function test() {
     assert.match(rule, /linux_host_tools\/bin\/es2panda/)
     assert.doesNotMatch(rule, /--dependencies/)
     const config = JSON.parse(readFileSync(app + '.config.json', 'utf8'))
-    assert.deepEqual(config.compilerOptions.dependencies.numbers, { path: lib, declarations: lib + '.etsd' })
+    assert.deepEqual(config.compilerOptions.dependencies.numbers, { path: lib + '.etsd' })
     const build = () => execFileSync('ninja', [app], { cwd: root, encoding: 'utf8' })
     const write = (value, type = 'int') => writeFileSync(join(root, 'numbers/index.ets'),
         'export function answer(): ' + type + ' { return ' + value + ' }')

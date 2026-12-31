@@ -57,8 +57,11 @@ function(compile_ets_code ETS_SRC OUTPUT_ABC TARGET)
     get_filename_component(OUTPUT_DIR ${OUTPUT_ABC} DIRECTORY)
     file(MAKE_DIRECTORY ${OUTPUT_DIR})
 
+    set(COMPILE_OUTPUTS ${OUTPUT_ABC})
     if ("${ETS_SRC}" STREQUAL "GEN_STD_LIB")
         set(E2P ${es2panda_bin_stdlib})
+        list(APPEND COMPILE_OUTPUTS "${OUTPUT_ABC}.etsd")
+        list(APPEND ES2PANDA_ARGUMENTS "--declaration-output=${OUTPUT_ABC}.etsd")
         list(APPEND ES2PANDA_ARGUMENTS "--gen-stdlib=true" "--warnings-as-errors=true")
         list(APPEND ES2PANDA_ARGUMENTS "--arktsconfig=${STDLIB}/stdconfig.json")
 
@@ -82,14 +85,14 @@ function(compile_ets_code ETS_SRC OUTPUT_ABC TARGET)
 
 
     add_custom_command(
-        OUTPUT ${OUTPUT_ABC}
+        OUTPUT ${COMPILE_OUTPUTS}
         COMMENT "Running es2panda for ets file: ${ETS_SRC}"
         COMMAND ${E2P} ${ES2PANDA_ARGUMENTS}
         DEPENDS ${COMPILE_DEPENDENCIES}
         WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     )
 
-    add_custom_target(${TARGET} DEPENDS ${OUTPUT_ABC})
+    add_custom_target(${TARGET} DEPENDS ${COMPILE_OUTPUTS})
 
     if(TARGET etsstdlib)
         add_dependencies(es2panda etsstdlib)

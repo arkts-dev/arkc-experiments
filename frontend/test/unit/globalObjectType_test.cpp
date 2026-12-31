@@ -6606,15 +6606,16 @@ TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetains
     EXPECT_EQ(borrowed, "source");
 }
 
-TEST_F(GlobalObjectTypeTest, StandardDeclarationsSurviveClosingTheirAbcBeforeChecking)
+TEST_F(GlobalObjectTypeTest, StandardDeclarationsAreAvailableWithoutOpeningBytecode)
 {
     bool sawBinary = false;
     auto beforeCheck = [&](public_lib::Context *ctx) {
         auto *imports = ctx->parser->GetImportPathManager();
         for (auto const &program : ctx->programs) {
             auto const &info = program->GetImportInfo();
-            if (info.ReferencesABC()) {
+            if (info.IsCompiled()) {
                 sawBinary = true;
+                EXPECT_TRUE(util::Helpers::EndsWith(info.LibraryPath(), ".etsd"));
                 EXPECT_EQ(imports->GetAbcFile(info), nullptr);
                 EXPECT_FALSE(program->SourceCode().empty());
             }

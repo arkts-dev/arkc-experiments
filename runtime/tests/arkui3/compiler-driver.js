@@ -44,19 +44,20 @@ function configureDependencies(config, inputs, read) {
         const name = unit.compilerOptions.package
         if (!Object.hasOwn(options.paths, name) || name === options.package) continue
         if (Object.hasOwn(dependencies, name)) throw new Error('Duplicate declaration producer for ' + name)
-        dependencies[name] = { path, declarations: path + '.etsd' }
+        dependencies[name] = { path: path + '.etsd' }
     }
 }
 
-function compilerCommand(config, configPath, { joint, dependencies, output, 'emit-declaration': emit }) {
+function compilerCommand(config, configPath, { joint, dependencies, output, 'declaration-output': declarations }) {
     const sdk = process.env.PANDA_SDK_PATH
     if (!sdk) throw new Error('PANDA_SDK_PATH must point to the local Ark toolchain')
     const binary = join(sdk, 'linux_host_tools/bin/es2panda')
     const args = ['--extension=ets', '--thread=0', '--simultaneous', '--warnings-as-errors=true',
-        '--warn-implicit-module-name=false', '--stdlib=' + join(sdk, 'ets/etsstdlib.abc'), '--arktsconfig=' + configPath]
-    if (emit) args.push('--emit-declaration')
+        '--warn-implicit-module-name=false', '--stdlib=' + join(sdk, 'ets/etsstdlib.abc.etsd'), '--arktsconfig=' + configPath]
     if (dependencies) {
         args.push('--declaration-output=' + resolve(output) + '.etsd.tmp', '--source-depfile=' + resolve(output) + '.d')
+    } else if (declarations) {
+        args.push('--declaration-output=' + resolve(declarations))
     }
     const env = { LD_LIBRARY_PATH: [join(sdk, 'plugins'), join(sdk, 'linux_host_tools/lib')].join(delimiter) }
     configurePlugins(config, joint ? config.plugins_joint : config.plugins, args, env)
@@ -81,7 +82,7 @@ function main() {
             file: { type: 'string' },
             simultaneous: { type: 'boolean' },
             joint: { type: 'boolean' },
-            'emit-declaration': { type: 'boolean' },
+            'declaration-output': { type: 'string' },
             dependencies: { type: 'string' },
         },
     })

@@ -52,7 +52,7 @@ def main(build):
             'producer', 'omitted-provider', 'callable-provider', 'computed-provider', 'computed-declaration',
             'method-reference-provider', 'method-reference', 'stored-reference', 'inferred-entry', 'inferred',
             'mutable-capture', 'default-capture-mutation', 'callback-assignment', 'internals'))
-        provider = compile_module('provider', sources, None, '--emit-declaration')
+        provider = compile_module('provider', sources, None, '--declaration-output=provider.etsd')
         for name in ('mutable_capture', 'default_capture_mutation', 'callback_assignment', 'internals'):
             subprocess.run([*runtime, provider, f'memo_{name}::main'], cwd=root, env=env, check=True)
 
@@ -71,7 +71,7 @@ def main(build):
 
         modules = (line.split()[1] for path in sources for line in path.read_text().splitlines()
                    if line.startswith('module '))
-        dependencies = {module: {'path': str(provider)} for module in modules}
+        dependencies = {module: {'path': str(root / 'provider.etsd')} for module in modules}
         # The plugin loads its provider without installing source bindings.
         hidden = root / 'hidden.ets'
         hidden.write_text('module hidden\nfunction f(x: __memo_id_type, y: __memo_context_type) {}\n')
@@ -103,7 +103,7 @@ def main(build):
         clients.extend(HERE / 'memo-binary' / f'{name}.ets' for name in (
             'callable-client', 'contextual-callback', 'entry-client', 'plain', 'consumer', 'mixed', 'repeat',
             'inferred-reexport', 'inherited-reference', 'lazy'))
-        # Run the same callers against the checked sources and the embedded declarations.
+        # Run the same callers against the checked sources and the compiled interface.
         source = compile_module('source', sources + clients)
         client = compile_module('client', clients, dependencies)
         linked = root / 'linked.abc'
@@ -125,10 +125,12 @@ def main(build):
         compile_module('overload', [FIXTURES / 'overload.ets'], dependencies, errors={'EP0001': 1})
         compile_module('override', [FIXTURES / 'override.ets'], dependencies, errors={'ESE293850': 1})
 
-        # The metadata-only provider must retain both the method and argument kinds.
-        header = compile_module('header', [FIXTURES / 'metadata.ets'], dependencies, '--emit-metadata')
-        dependencies['memo_metadata'] = {'path': str(header)}
-        client = compile_module('reader', [FIXTURES / 'metadata-client.ets'], dependencies, '--read-metadata')
+        # Both the method and argument kinds must survive without an executable.
+        header = compile_module('header', [FIXTURES / 'metadata.ets'], dependencies, '--declaration-output=header.etsd')
+        dependencies['memo_metadata'] = {'path': str(root / 'header.etsd')}
+        hidden = header.rename(root / 'unavailable')
+        client = compile_module('reader', [FIXTURES / 'metadata-client.ets'], dependencies)
+        hidden.rename(header)
         subprocess.run([*runtime, f'--panda-files={provider}:{header}', client, 'memo_metadata_client::main'],
                        cwd=root, env=env, check=True)
 

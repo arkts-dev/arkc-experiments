@@ -1884,7 +1884,7 @@ function main(): void { console.log(left() + right()) }
     (root / "right.ets").write_text('module right\nimport { n } from "./values"\nexport function right(): int { return n }')
     (root / "values").mkdir()
     (root / "values/index.ets").write_text("module values\nexport const n: int = 21")
-    args = [compiler, "--extension=ets", "--simultaneous", f"--arktsconfig={config}", f"--stdlib={stdlib}",
+    args = [compiler, "--extension=ets", "--simultaneous", f"--arktsconfig={config}", f"--stdlib={stdlib}.etsd",
             f"--output={abc}", "--", entry, root / "left.ets", root / "right.ets"]
     run(*args, root / "values/index.ets")
     execute(abc, expected="42")

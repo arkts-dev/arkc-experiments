@@ -43,7 +43,7 @@ bool DeclGenPhase::Perform()
 {
     auto *context = Context();
     const auto *options = context->options;
-    const bool embed = options->IsGenStdlib() || options->IsEmitDeclaration();
+    const bool embed = options->IsEmitDeclaration();
     const auto &path = options->GetDeclarationOutput();
     if (!embed && path.empty()) {
         return true;

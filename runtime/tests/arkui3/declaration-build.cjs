@@ -83,7 +83,7 @@ module.exports = function register(fallback, escape, ninja, file, options) {
     if (!sources.length) throw new Error('Empty SDK source list for ' + abc)
     const job = compilation(ninja, escape, options, inputs, producers, sources)
     const tools = ['linux_host_tools/bin/es2panda', 'linux_host_tools/lib/libes2panda-lib.so',
-        'linux_host_tools/lib/libes2panda-public.so', 'plugins/libmemo.so', 'ets/etsstdlib.abc']
+        'linux_host_tools/lib/libes2panda-public.so', 'plugins/libmemo.so', 'ets/etsstdlib.abc.etsd']
     ninja.rule(file, {
         name: 'compile_arkts',
         description: 'Compiling $abc',

@@ -50,12 +50,16 @@ def compile_module(driver, directory, source, options, support, emit_declaration
     mode = ['--simultaneous'] if simultaneous else []
     command = ['node', driver, *mode, '--arktsconfig', config, '--output', output]
     if emit_declaration:
-        command.append('--emit-declaration')
+        command.extend(['--declaration-output', str(output) + '.etsd'])
     command.append('@' + str(inputs))
     result = subprocess.run(command, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if result.returncode or 'Completed native memo lowering' not in result.stdout:
         raise RuntimeError(f'{directory.name}: expected native memo lowering without recheck\n{result.stdout}')
     return output
+
+
+def interface(output):
+    return {'path': str(output) + '.etsd'}
 
 
 def main(package_config, ark_build):
@@ -88,7 +92,7 @@ def main(package_config, ark_build):
             producer = compile_module(driver, directory / 'producer', fixture / 'producer.ets', source_options,
                                       producer_support, emit_declaration=True)
             producer.with_suffix('.ets').unlink()
-            binary = {'path': str(producer)}
+            binary = interface(producer)
             dependencies = {'memo_callbacks_producer': binary}
             # Link the same implementation for both sources of the re-exported declaration.
             client_paths = {'memo_inferred_reexport': [str(fixture / 'inferred-reexport.ets')]}
@@ -145,7 +149,7 @@ def main(package_config, ark_build):
                     **client_paths, 'memo_callable_provider': [str(fixture / 'callable-provider.ets')],
                 }}
                 callable_binary = {**options, 'dependencies': {
-                    **dependencies, 'memo_callable_provider': {'path': str(owned)},
+                    **dependencies, 'memo_callable_provider': interface(owned),
                 }}
                 for name, config in (('source', callable_source), ('binary', callable_binary)):
                     work = directory / ('callable-' + name)
@@ -160,7 +164,7 @@ def main(package_config, ark_build):
                 run_modules(ark_build, stdlib, directory / 'default-capture-mutation', 'memo_default_capture_mutation',
                             producer, mutable)
                 with_owned = {**options, 'dependencies': {
-                    **dependencies, 'memo_owned_declaration': {'path': str(owned)},
+                    **dependencies, 'memo_owned_declaration': interface(owned),
                 }}
                 entries = compile_module(driver, directory / 'entries', fixture / 'entries.ets', with_owned, (),
                                          emit_declaration=True)
@@ -198,13 +202,13 @@ def main(package_config, ark_build):
                                (fixture / 'inherited-reference.ets',))
                 harness_dependencies = {
                     **dependencies,
-                    'memo_entries': {'path': str(entries)},
-                    'memo_inferred_entry': {'path': str(owned)},
-                    'memo_owned_declaration': {'path': str(owned)},
-                    'memo_method_reference': {'path': str(reference)},
+                    'memo_entries': interface(entries),
+                    'memo_inferred_entry': interface(owned),
+                    'memo_owned_declaration': interface(owned),
+                    'memo_method_reference': interface(reference),
                     'memo_method_reference_provider': binary,
-                    'memo_cached_declaration': {'path': str(owned)},
-                    'memo_computed_declaration': {'path': str(owned)},
+                    'memo_cached_declaration': interface(owned),
+                    'memo_computed_declaration': interface(owned),
                 }
                 client = {**options, 'dependencies': harness_dependencies}
                 harness = compile_module(driver, directory / 'entry-client', fixture / 'entry-client.ets', client, ())
