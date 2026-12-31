@@ -336,7 +336,7 @@ public:
         sourceBase_ = EHeap::Sources().Register(this, sourceCode_.size());
         warningSuppressions_.clear();
         // ABC declarations have a diagnostic name inside the binary. Disk caches are real files.
-        sourceFile_ = importInfo_.Kind() == util::ModuleKind::CACHE_DECL && importInfo_.ReferencesABC()
+        sourceFile_ = importInfo_.Kind() == util::ModuleKind::CACHE_DECL && importInfo_.IsCompiled()
                           ? util::Path::Virtual(sourceFile.filePath, Allocator())
                           : util::Path(sourceFile.filePath, Allocator());
         lineIndex_.reset();

@@ -113,15 +113,20 @@ public:
         return (extModuleData_ != nullptr) && Helpers::EndsWith(extModuleData_->Path(), ABC_SUFFIX);
     }
 
-    const std::string &AbcPath() const
+    bool IsCompiled() const
     {
-        ES2PANDA_ASSERT(ReferencesABC());
+        return extModuleData_ != nullptr && extModuleData_->IsCompiled();
+    }
+
+    const std::string &LibraryPath() const
+    {
+        ES2PANDA_ASSERT(IsCompiled());
         return extModuleData_->Path();
     }
 
     std::string_view Key() const
     {
-        if (ReferencesABC()) {
+        if (IsCompiled()) {
             return binaryKey_;
         }
         return HasSpecifiedDeclPath() ? DeclPath() : ResolvedSource();

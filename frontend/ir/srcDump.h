@@ -114,7 +114,6 @@ public:
     };
 
     std::string Header(const parser::Program &program) const;
-    std::string DeclarationHeader(const parser::Program &program) const;
 
     // Postdump
     auto BuildPostDumpIndirectDepsPhaseLockGuard()

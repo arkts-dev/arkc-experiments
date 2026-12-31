@@ -580,7 +580,7 @@ bool Helpers::IsStdLib(const parser::Program *program)
 {
     const auto *imports = program->Binder()->GetContext()->parser->GetImportPathManager();
     const auto &info = program->GetImportInfo();
-    if (!info.ReferencesABC()) {
+    if (!info.IsCompiled()) {
         return imports->IsStdLibSource(info.ResolvedSource());
     }
     // A module may first be loaded by its dotted name or by a package alias.
@@ -592,7 +592,7 @@ bool Helpers::IsStdLib(const parser::Program *program)
     }
     const auto &dependencies = imports->ArkTSConfig().Dependencies();
     auto it = dependencies.find(package);
-    return it != dependencies.end() && it->second.Path() == info.AbcPath();
+    return it != dependencies.end() && it->second.Path() == info.LibraryPath();
 }
 
 bool Helpers::IsStdLib(std::string_view path)

@@ -153,6 +153,11 @@ options:
   default: ""
   description: Write a separate index of checked module declarations
 
+- name: declarations-only
+  type: bool
+  default: false
+  description: Check source or declaration roots and write their interfaces to --declaration-output without emitting bytecode
+
 - name: source-depfile
   type: std::string
   default: ""

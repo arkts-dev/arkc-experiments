@@ -20,6 +20,7 @@
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/emitter.h"
 #include "compiler/lowering/checkerPhase.h"
+#include "compiler/lowering/ets/declGenPhase.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "es2panda.h"
@@ -178,6 +179,9 @@ static bool RunVerifierAndPhases(public_lib::Context *context)
                 HandleGenerateDecl(context, context->parserProgram, ResolveDeclsOutputPath(*context));
             }
         }
+        if (options.IsDeclarationsOnly() && name == DeclGenPhase::NAME) {
+            break;
+        }
     }
 
     verifier.After();
@@ -261,7 +265,8 @@ static void WriteSourceDependencies(public_lib::Context *context)
     collect(context->parserProgram);
     context->parserProgram->GetExternalDecls()->Visit<false, Kind::MODULE, Kind::SOURCE_DECL>(collect);
     std::string line;
-    AppendDepfilePath(line, context->options->GetOutput());
+    const auto &options = *context->options;
+    AppendDepfilePath(line, options.IsDeclarationsOnly() ? options.GetDeclarationOutput() : options.GetOutput());
     line += ':';
     for (auto source : sources) {
         line += ' ';
@@ -324,7 +329,7 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     context->emitter = &emitter;
 
     std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> res = {};
-    if (ParseAndRunPhases(context)) {
+    if (ParseAndRunPhases(context) && !unit.options.IsDeclarationsOnly()) {
         MarkAsLowered(context);
         res = EmitProgram(context);
         if (unit.options.IsDumpPerfMetrics()) {

@@ -122,6 +122,24 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
     }
 
     simultaneousSources_ = parser.GetRemainder();
+    if (IsDeclarationsOnly()) {
+        if (GetDeclarationOutput().empty() || WasSetOutput() || IsParseOnly() || IsIncremental() ||
+            IsGenStdlib() || IsEmitDeclaration() || IsEmitMetadata()) {
+            diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS,
+                                            {"Use '--declarations-only' with '--declaration-output' and without "
+                                             "bytecode, incremental, standard library or parse-only options."});
+            return false;
+        }
+        if (!gen::Options::GetSkipPhases().empty() || !GetExitBeforePhase().empty() || !GetExitAfterPhase().empty()) {
+            diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS,
+                                            {"Cannot skip phases or exit early with '--declarations-only'."});
+            return false;
+        }
+        // A project or a file list publishes one interface for all its roots.
+        if (!inputFile_.WasSet()) {
+            SetSimultaneous(true);
+        }
+    }
     if (!simultaneousSources_.empty() && (!IsSimultaneous() || inputFile_.WasSet() || IsGenStdlib())) {
         diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS,
                                         {"A file list after '--' requires '--simultaneous'. "
@@ -156,7 +174,7 @@ bool Options::ParseInputOutput()
             diagnosticEngine_.LogDiagnostic(diagnostic::OUTPUT_IN_PROJECT_BUILD, DiagnosticMessageParams {});
             return false;
         }
-    } else if (!SourceFileName().empty()) {
+    } else if (!SourceFileName().empty() && !IsDeclarationsOnly()) {
         SetOutput(ark::os::RemoveExtension(BaseName(SourceFileName())).append(".abc"));
     }
 
@@ -303,7 +321,7 @@ bool Options::DetermineExtension()
             diagnosticEngine_.LogDiagnostic(diagnostic::SOURCE_EXTENSION_MISMATCH,
                                             {suffix, gen::Options::GetExtension()});
         }
-    } else if (suffix != "ets") {
+    } else if (suffix != "ets" && !(IsDeclarationsOnly() && SourceFileName().empty())) {
         diagnosticEngine_.LogDiagnostic(diagnostic::UNKNOWN_SOURCE_EXTENSION, {SourceFileName()});
         return false;
     }

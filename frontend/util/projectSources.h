@@ -50,7 +50,7 @@ public:
 
     const Module *ModuleForFile(std::string_view path) const;
     bool IsPart(std::string_view path) const;
-    std::vector<std::string> Implementations() const;
+    std::vector<std::string> Roots(bool includeDeclarations) const;
     std::string Destination(const ArkTsConfig &config, const std::string &file) const;
     static std::string OutputPath(std::string_view name, std::string_view directory);
 

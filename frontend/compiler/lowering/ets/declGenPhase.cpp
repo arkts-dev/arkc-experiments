@@ -58,12 +58,12 @@ bool DeclGenPhase::Perform()
             program->Ast()->Dump(&dumper);
             dumper.DumpExports(*program);
             dg.Run();
-            auto text = dumper.Str();
+            auto text = dg.Header(*program) + dumper.Str();
             if (!path.empty()) {
-                declarations.emplace(program->ModuleName(), dg.DeclarationHeader(*program) + text);
+                declarations.emplace(program->ModuleName(), text);
             }
             if (embed) {
-                context->moduleDeclarations.emplace(program->GlobalClass(), dg.Header(*program) + text);
+                context->moduleDeclarations.emplace(program->GlobalClass(), std::move(text));
             }
         }
     });

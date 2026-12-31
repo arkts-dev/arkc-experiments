@@ -300,21 +300,9 @@ static std::string ModuleHeader(const parser::Program &program)
     return header;
 }
 
-std::string Declgen::Header(const parser::Program &program) const
-{
-    auto header = ModuleHeader(program);
-    if (!imports_.empty()) {
-        header += '\n';
-        for (auto *import : imports_) {
-            header += SrcDumper::DumpEtsSrc(import);
-        }
-    }
-    return header;
-}
-
 // Keep the names used in declarations and their transitive local types.
 // An import used only in an implementation must not invalidate clients.
-std::string Declgen::DeclarationHeader(const parser::Program &program) const
+std::string Declgen::Header(const parser::Program &program) const
 {
     SrcDumper imports;
     std::vector<AstNode *> bindings;

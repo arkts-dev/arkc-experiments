@@ -84,6 +84,9 @@ public:
         {
             return path_;
         }
+
+        bool IsCompiled() const;
+
         std::string_view OhmUrl() const
         {
             return ohmUrl_;
@@ -99,10 +102,7 @@ public:
             return alias_;
         }
 
-        const std::string &Declarations() const
-        {
-            return declarations_;
-        }
+        const std::string &Declarations() const;
 
     private:
         std::string path_ {};

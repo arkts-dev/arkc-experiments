@@ -351,7 +351,7 @@ ir::Statement *Parser::ParseIdentKeyword()
 bool Parser::CanDeferDeclaration() const
 {
     auto *program = GetProgram();
-    return program->Is<util::ModuleKind::CACHE_DECL>() && program->GetImportInfo().ReferencesABC() &&
+    return program->Is<util::ModuleKind::CACHE_DECL>() && program->GetImportInfo().IsCompiled() &&
            InAmbientContext() && !Context()->IsCompilationInput(program);
 }
 

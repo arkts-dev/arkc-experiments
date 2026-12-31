@@ -118,11 +118,11 @@ bool ProjectSources::IsPart(std::string_view path) const
     return it != files_.end() && it->second.part;
 }
 
-std::vector<std::string> ProjectSources::Implementations() const
+std::vector<std::string> ProjectSources::Roots(bool includeDeclarations) const
 {
     std::vector<std::string> roots;
     for (const auto &[path, file] : files_) {
-        if (!file.part && !IsDeclaration(path)) {
+        if (!file.part && (includeDeclarations || !IsDeclaration(path))) {
             roots.push_back(path);
         }
     }

@@ -20,12 +20,14 @@
 
 namespace ark::es2panda::compiler {
 
-// Capture the checked declarations for the emitted module record.
+// Publish the checked interface before lowering executable bodies.
 class DeclGenPhase final : public Phase {
 public:
+    static constexpr std::string_view NAME = "DeclGenPhase";
+
     std::string_view Name() const override
     {
-        return "DeclGenPhase";
+        return NAME;
     }
 
     bool Perform() override;

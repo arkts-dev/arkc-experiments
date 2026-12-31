@@ -135,6 +135,16 @@ static constexpr auto OHM_URL = "ohmUrl";     // CC-OFF(G.NAM.03-CPP) project co
 static constexpr auto ALIAS = "alias";        // CC-OFF(G.NAM.03-CPP) project code style
 static constexpr auto MAIN_FILE = "mainFile";
 
+bool ArkTsConfig::ExternalModuleData::IsCompiled() const
+{
+    return util::Helpers::EndsWith(path_, ".etsd") || util::Helpers::EndsWith(path_, ".abc");
+}
+
+const std::string &ArkTsConfig::ExternalModuleData::Declarations() const
+{
+    return util::Helpers::EndsWith(path_, ".etsd") ? path_ : declarations_;
+}
+
 bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::JsonObject> *dependencies,
                                   std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap)
 {
@@ -250,7 +260,7 @@ static std::string ValueOrEmptyString(const JsonObject::JsonObjPointer *json, co
 
 void ArkTsConfig::FixupWithStdlibOption(const std::string &stdlib)
 {
-    if (util::Helpers::EndsWith(stdlib, ".abc")) {
+    if (util::Helpers::EndsWith(stdlib, ".etsd") || util::Helpers::EndsWith(stdlib, ".abc")) {
         for (auto package : util::Helpers::StdLib()) {
             dependencies_.insert_or_assign(std::string(package.name), ExternalModuleData(stdlib, "", ""));
         }

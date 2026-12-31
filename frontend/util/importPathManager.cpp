@@ -138,7 +138,7 @@ bool ImportPathManager::CheckDeclaredName(const ImportInfo &info, std::string_vi
         return true;
     }
     if (info.Kind() == ModuleKind::METADATA_DECL) {
-        DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NOT_PROVIDED, DiagnosticMessageParams {info.AbcPath(), name},
+        DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NOT_PROVIDED, DiagnosticMessageParams {info.LibraryPath(), name},
                             srcPos_);
         return false;
     }
@@ -279,7 +279,7 @@ ImportInfo ImportPathManager::ResolvePackage(std::string_view name) const
 
     const auto &config = ArkTSConfig();
     auto resolveDependency = [this](const std::string &key, const ArkTsConfig::ExternalModuleData &dependency) {
-        if (!dependency.MainFile().empty() && Helpers::EndsWith(dependency.Path(), ABC_SUFFIX) &&
+        if (!dependency.MainFile().empty() && dependency.IsCompiled() &&
             !Helpers::IsStdLib(key)) {
             return ImportInfo {*this, key + "/" + std::string(dependency.MainFile()), &dependency};
         }
@@ -289,7 +289,7 @@ ImportInfo ImportPathManager::ResolvePackage(std::string_view name) const
         if (name == key) {
             return resolveDependency(key, dependency);
         }
-        if (HasPathPrefix(name, key) && Helpers::EndsWith(dependency.Path(), ABC_SUFFIX)) {
+        if (HasPathPrefix(name, key) && dependency.IsCompiled()) {
             return {*this, name, &dependency};
         }
     }
@@ -375,7 +375,7 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     }
     std::string path;
     auto const &origin = importer->GetImportInfo();
-    bool const sibling = origin.ReferencesABC() && IsRelativePath(importPath);
+    bool const sibling = origin.IsCompiled() && IsRelativePath(importPath);
     if (sibling) {
         if (Helpers::StartsWith(importPath, "..")) {
             if (auto mapped = ResolveBinaryParent(origin, importPath); mapped.IsValid()) {
@@ -473,7 +473,7 @@ void ImportPathManager::CollectProjectSources()
     for (const auto &[pattern, paths] : config.Paths()) {
         auto alias = MappingRoot(pattern);
         auto dep = dependencies.find(alias);
-        if (dep != dependencies.end() && Helpers::EndsWith(dep->second.Path(), ABC_SUFFIX)) {
+        if (dep != dependencies.end() && dep->second.IsCompiled()) {
             for (const auto &path : paths) {
                 binaryRoots_.try_emplace(std::string(MappingRoot(path)), dep->first);
             }
@@ -506,7 +506,7 @@ void ImportPathManager::CollectProjectSources()
         return;
     }
     if (all) {
-        ctx_.sourceFileNames = sources_.Implementations();
+        ctx_.sourceFileNames = sources_.Roots(options.IsDeclarationsOnly());
     } else {
         auto &inputs = ctx_.sourceFileNames;
         auto isPart = [this](const auto &path) { return sources_.IsPart(path); };
@@ -673,7 +673,7 @@ parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInf
         case ModuleKind::METADATA_DECL:
             if (!ctx_.options->IsReadMetadata()) {
                 DE()->LogDiagnostic(diagnostic::UNSUPPORTED_METADATA_IMPORT,
-                                    DiagnosticMessageParams {importInfo.AbcPath()});
+                                    DiagnosticMessageParams {importInfo.LibraryPath()});
                 return nullptr;
             }
             ES2PANDA_ASSERT(importInfo.ReferencesABC());
@@ -689,7 +689,7 @@ template <ModuleKind KIND>
 parser::ProgramAdapter<KIND> *ImportPathManager::IntroduceProgram(const ImportInfo &importInfo)
 {
     ES2PANDA_ASSERT(importInfo.Kind() == KIND);
-    if (ctx_.outputs != nullptr && KIND != ModuleKind::SIMULT_MAIN && !importInfo.ReferencesABC()) {
+    if (ctx_.outputs != nullptr && KIND != ModuleKind::SIMULT_MAIN && !importInfo.IsCompiled()) {
         ctx_.outputs->RegisterInput(importInfo.TextSource());
     }
     auto *newProg = parser::Program::New<KIND>(importInfo, Context());
@@ -766,7 +766,7 @@ private:
     // An embedded or indexed declaration represents its binary provider.
     static bool IsContract(const parser::Program *program)
     {
-        return program->IsDeclarationModule() && !program->GetImportInfo().ReferencesABC();
+        return program->IsDeclarationModule() && !program->GetImportInfo().IsCompiled();
     }
 
     ImportPathManager *ipm_ {};
@@ -786,7 +786,7 @@ void ImportPathManager::InitParseQueueForSimult()
     ES2PANDA_ASSERT(ctx_.options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS);
     ES2PANDA_ASSERT(ctx_.options->GetExtension() == ScriptExtension::ETS);
     for (auto &sourceName : Context()->sourceFileNames) {
-        if (Helpers::EndsWith(sourceName, D_SUFFIX)) {
+        if (Helpers::EndsWith(sourceName, D_SUFFIX) && !ctx_.options->IsDeclarationsOnly()) {
             continue;
         }
         util::ImportInfo importInfo {*this, sourceName};
@@ -852,7 +852,7 @@ std::string ImportPathManager::ResolveModulePart(const parser::Program &root, St
                                                  const lexer::SourcePosition &pos) const
 {
     auto name = locator.Utf8();
-    if (root.GetImportInfo().ReferencesABC() || name.empty() || name.front() == '/' || name.front() == '\\' ||
+    if (root.GetImportInfo().IsCompiled() || name.empty() || name.front() == '/' || name.front() == '\\' ||
         name.find(':') != std::string_view::npos || name.find('\0') != std::string_view::npos) {
         DE()->LogDiagnostic(diagnostic::INVALID_MODULE_PART_PATH, DiagnosticMessageParams {locator}, pos);
         return {};
@@ -895,7 +895,7 @@ parser::Program *ImportPathManager::LoadProgram(ImportInfo *info, std::string_vi
 {
     ES2PANDA_ASSERT(SearchResolved(GetGlobalProgram()->GetImportInfo()) != nullptr);
     auto *program = SearchResolved(*info);
-    if (program == nullptr && info->ReferencesABC()) {
+    if (program == nullptr && info->IsCompiled()) {
         // A package alias can resolve to an existing program. Otherwise read its declaration into info.
         program = FindOrReadAbcDeclaration(info);
     } else if (program == nullptr) {
@@ -1003,10 +1003,10 @@ const panda_file::File *ImportPathManager::GetAbcFile(const ImportInfo &info) co
     if (!info.ReferencesABC()) {
         return nullptr;
     }
-    auto it = abcFiles_.find(info.AbcPath());
+    auto it = abcFiles_.find(info.LibraryPath());
     // A separate declaration index only needs its executable for physical ABI checks.
     if (it != abcFiles_.end() && it->second->file == nullptr) {
-        it->second->file = panda_file::OpenPandaFile(info.AbcPath());
+        it->second->file = panda_file::OpenPandaFile(info.LibraryPath());
     }
     return it == abcFiles_.end() ? nullptr : it->second->file.get();
 }
@@ -1036,7 +1036,7 @@ ImportPathManager::AbcFile *ImportPathManager::OpenDependency(const ArkTsConfig:
         abc = std::make_unique<AbcFile>(dependency);
         if (ctx_.outputs != nullptr) {
             ctx_.outputs->RegisterInput(path);
-            if (!declarations.empty()) {
+            if (!declarations.empty() && declarations != path) {
                 ctx_.outputs->RegisterInput(declarations);
             }
         }
@@ -1063,7 +1063,7 @@ ImportInfo ImportPathManager::ResolveModule(std::string_view name)
     const std::string key(name);
     if (auto it = dependencies.find(name); it != dependencies.end()) {
         const auto &dependency = it->second;
-        if (Helpers::EndsWith(dependency.Path(), ABC_SUFFIX)) {
+        if (dependency.IsCompiled()) {
             const auto *abc = OpenDependency(dependency);
             if (abc == nullptr) {
                 return {};
@@ -1090,7 +1090,7 @@ ImportInfo ImportPathManager::ResolveModule(std::string_view name)
     // the configured producers, never the set of programs already parsed.
     const ArkTsConfig::ExternalModuleData *provider = nullptr;
     for (const auto &[alias, dependency] : dependencies) {
-        if (!Helpers::EndsWith(dependency.Path(), ABC_SUFFIX)) {
+        if (!dependency.IsCompiled()) {
             continue;
         }
         const auto *abc = OpenDependency(dependency);
@@ -1116,7 +1116,7 @@ ImportInfo ImportPathManager::ResolveModule(std::string_view name)
 
 parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
 {
-    const auto &path = info->AbcPath();
+    const auto &path = info->LibraryPath();
     const auto *abc = OpenDependency(*info->extModuleData_);
     if (abc == nullptr) {
         return nullptr;
@@ -1201,8 +1201,8 @@ void ImportPathManager::LookupEtscacheFile(ImportInfo *importInfo)
 
 void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
 {
-    auto path = importInfo->HasSpecifiedDeclPath() && !importInfo->ReferencesABC() ? importInfo->DeclPath()
-                                                                                  : importInfo->ResolvedSource();
+    auto path = importInfo->HasSpecifiedDeclPath() && !importInfo->IsCompiled() ? importInfo->DeclPath()
+                                                                                : importInfo->ResolvedSource();
     auto kind = ModuleKind::MODULE;
     if (Helpers::EndsWith(path, CACHE_SUFFIX)) {
         kind = ModuleKind::CACHE_DECL;
@@ -1336,8 +1336,8 @@ ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSo
     : resolvedSource_ {resolvedSource}, extModuleData_ {dependency}
 {
     moduleName_ = dependency != nullptr ? OhmurlToMname(ResolvedSource()) : FormModuleName(ipm, *this);
-    if (ReferencesABC()) {
-        binaryKey_ = UString(AbcPath() + "/" + std::string(ModuleName()), ipm.Context()->Allocator()).View().Utf8();
+    if (IsCompiled()) {
+        binaryKey_ = UString(LibraryPath() + "/" + std::string(ModuleName()), ipm.Context()->Allocator()).View().Utf8();
     }
     CheckModuleName(ipm, *this);
 }
@@ -1352,8 +1352,8 @@ std::string_view ImportInfo::OhmUrl() const
     if ((extModuleData_ != nullptr) && !extModuleData_->OhmUrl().empty()) {
         return extModuleData_->OhmUrl();
     }
-    if (ReferencesABC()) {
-        return AbcPath();
+    if (IsCompiled()) {
+        return LibraryPath();
     }
 
     return "";

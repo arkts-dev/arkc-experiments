@@ -362,11 +362,11 @@ void Binder::ResolveObjectDeclaration(ir::AstNode *declaration)
 
 bool Binder::CanDeferMembers(const Scope *scope) const
 {
-    // Only the selected ABC supplies producer-checked declarations. Handwritten
+    // Only compiled libraries supply producer-checked declarations. Handwritten
     // declaration files and all sources owned by this invocation require binding.
     auto const *program = scope->DeclaringProgram();
     return program != nullptr && program->Is<util::ModuleKind::CACHE_DECL>() &&
-           program->GetImportInfo().ReferencesABC() && !GetContext()->IsCompilationInput(program);
+           program->GetImportInfo().IsCompiled() && !GetContext()->IsCompilationInput(program);
 }
 
 void Binder::BindNamespace(ir::ClassDefinition *ns)

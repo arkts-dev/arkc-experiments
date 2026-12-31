@@ -63,7 +63,7 @@ static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile 
 {
     auto programs = compiler.Compile(input, options, diagnosticEngine, 0, project, &files);
     if (programs.empty()) {
-        // Parse-only mode and intentional phase exits do not produce programs.
+        // Checking declarations, parsing and intentional phase exits produce no bytecode.
         return diagnosticEngine.CompilationFailed() ? 1 : 0;
     }
 
@@ -99,7 +99,7 @@ static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *option
     if (!project.Collect(config, GetSourceList(config))) {
         return 1;
     }
-    const auto compilationList = project.Implementations();
+    const auto compilationList = project.Roots(false);
     if (compilationList.empty()) {
         diagnosticEngine.LogDiagnostic(diagnostic::NO_INPUT_FILES, util::DiagnosticMessageParams {});
         return 1;
@@ -153,7 +153,7 @@ static std::optional<std::vector<util::Plugin>> InitializePlugins(std::vector<st
 
 static int checkDoubleOutput(util::Options *options, util::DiagnosticEngine &diagnosticEngine)
 {
-    if (!options->WasSetArktsconfig()) {
+    if (!options->WasSetArktsconfig() || options->IsDeclarationsOnly()) {
         return 0;
     }
     std::string outdir = ParentPath(ark::os::GetAbsolutePath(options->ArkTSConfig().ConfigPath()));
