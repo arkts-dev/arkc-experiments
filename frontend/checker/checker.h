@@ -333,7 +333,6 @@ public:
                                varbinder::Variable *ownerVar = nullptr);
     Signature const *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff, bool hasReceiver,
                                ObjectType *owner = nullptr, util::StringView internalName = util::StringView {});
-    SignatureInfo *CreateSignatureInfo();
 
     // Arithmetic
     std::tuple<Type *, Type *> CheckBinaryOperator(ir::BinaryExpression *expr);

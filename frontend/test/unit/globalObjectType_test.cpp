@@ -58,6 +58,7 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -74,6 +75,7 @@
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/parser.h"
 #include "parser/program/ImportCache.h"
 #include "public/public.h"
@@ -83,6 +85,7 @@
 #include "util/helpers.h"
 #include "util/path.h"
 #include "varbinder/binder.h"
+#include "varbinder/scope.h"
 
 #include <array>
 #include <atomic>
@@ -7060,6 +7063,60 @@ TEST_F(GlobalObjectTypeTest, RuntimeUnionOfUndefinedBoundsRetainsUndefinedRepres
     EXPECT_EQ(compiler::EncodeRuntimeType(query.Get(checker->GlobalNeverType(), checker::RuntimeTypeUse::RETURN))
                   .GetDescriptor(),
               "X");
+}
+
+TEST_F(GlobalObjectTypeTest, EmptyScopeReadsDoNotMaterializeBindings)
+{
+    using namespace varbinder;
+    auto *scope = Allocator()->New<ClassScope>(Allocator(), nullptr);
+    auto *fields = scope->InstanceFieldScope();
+    auto *statics = scope->StaticFieldScope();
+    auto *first = Allocator()->New<GlobalVariable>(nullptr, VariableFlags::NONE);
+    auto *second = Allocator()->New<GlobalVariable>(nullptr, VariableFlags::NONE);
+
+    auto const before = EHeap::AllocatedSize();
+    EXPECT_EQ(scope->FindLocal("value", ResolveBindingOptions::ALL), nullptr);
+    EXPECT_TRUE(fields->Bindings().empty());
+    EXPECT_TRUE(statics->CodegenOrderedBindings().empty());
+    EXPECT_EQ(fields->EraseBinding("value"), 0U);
+    EXPECT_EQ(EHeap::AllocatedSize(), before);
+
+    EXPECT_TRUE(fields->InsertBinding("value", first).second);
+    EXPECT_TRUE(statics->Bindings().empty());
+    EXPECT_TRUE(statics->InsertBinding("value", second).second);
+    EXPECT_EQ(scope->FindLocal("value", ResolveBindingOptions::ALL), first);
+    EXPECT_EQ(scope->FindLocal("value", ResolveBindingOptions::STATIC_VARIABLES), second);
+    EXPECT_FALSE(fields->InsertOrAssignBinding("value", second).second);
+    EXPECT_EQ(fields->Bindings().at("value"), second);
+    EXPECT_EQ(fields->EraseBinding("value"), 1U);
+    EXPECT_TRUE(fields->Bindings().empty());
+    EXPECT_EQ(scope->FindLocal("value", ResolveBindingOptions::ALL), second);
+}
+
+TEST_F(GlobalObjectTypeTest, TypeReferenceClonesOwnQualifiersAndArguments)
+{
+    auto *allocator = Allocator();
+    auto name = [allocator](util::StringView text) { return allocator->New<ir::Identifier>(text, allocator); };
+    auto *simple = allocator->New<ir::TypeReference>(name("T"), nullptr, allocator);
+    EXPECT_FALSE(simple->IsQualified());
+    EXPECT_EQ(simple->BaseName(), simple->TargetName());
+    EXPECT_EQ(simple->TypeArguments(), nullptr);
+
+    ir::TypeNode *params[] = {simple};
+    auto *args = allocator->New<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView {params, 1U});
+    ir::Identifier *prefix[] = {name("a"), name("b")};
+    auto *source = allocator->New<ir::TypeReference>(name("Box"), args, allocator,
+                                                     ir::TypeReference::QualifierList {prefix, 2U});
+    auto *copy = source->Clone(allocator, nullptr);
+    ASSERT_EQ(copy->Qualifiers().size(), 2U);
+    EXPECT_NE(copy->BaseName(), source->BaseName());
+    EXPECT_EQ(copy->BaseName()->Name(), "a");
+    EXPECT_EQ(copy->Qualifiers()[1]->Name(), "b");
+    EXPECT_NE(copy->TargetName(), source->TargetName());
+    ASSERT_NE(copy->TypeArguments(), nullptr);
+    EXPECT_NE(copy->TypeArguments(), args);
+    EXPECT_NE(copy->TypeArguments()->Params()[0], simple);
+    ExpectValidParents(copy);
 }
 
 TEST_F(GlobalObjectTypeTest, RuntimeQueryNamesDoNotAllocateInFrontendHeap)

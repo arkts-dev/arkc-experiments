@@ -153,7 +153,8 @@ public:
     virtual VariableMap::size_type EraseBinding(const util::StringView &name);
     [[nodiscard]] const VariableMap &Bindings() const noexcept
     {
-        return bindings_;
+        static const VariableMap empty;
+        return bindings_ == nullptr ? empty : *bindings_;
     }
 
     [[nodiscard]] std::vector<std::pair<util::StringView, Variable *>> CodegenOrderedBindings() const;
@@ -168,10 +169,7 @@ public:
     [[nodiscard]] LexicalBinding FindLexical(util::StringView name, const ir::AstNode *site) const;
 
 protected:
-    explicit Scope(ArenaAllocator *allocator, Scope *parent)
-        : parent_(parent), bindings_(allocator->Adapter())
-    {
-    }
+    explicit Scope(ArenaAllocator *, Scope *parent) : parent_(parent) {}
 
     Variable *AddLocal(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
 
@@ -180,12 +178,14 @@ protected:
     Variable *AddLocalClassVariable(ArenaAllocator *allocator, Decl *newDecl);
 
 private:
-    Scope *parent_ {};
+    VariableMap &WritableBindings();
+
+    EPtr<Scope> parent_ {};
     // Moving a block during lowering changes lexical lookup, never the
     // module that declared its symbols. The prelude has no owning module.
-    Scope *const root_ {parent_ == nullptr ? this : parent_->root_};
-    VariableMap bindings_;
-    ir::AstNode *node_ {};
+    const EPtr<Scope> root_ {parent_ == nullptr ? EPtr<Scope>(this) : parent_->root_};
+    EPtr<VariableMap> bindings_ {};
+    EPtr<ir::AstNode> node_ {};
 };
 
 class ParamScope : public Scope {
@@ -467,13 +467,13 @@ public:
     void SetBindingProps(Decl *newDecl, BindingProps *props, bool isStatic);
 
 private:
-    LocalScope *typeAliasScope_;
-    LocalScope *staticDeclScope_;
-    LocalScope *staticFieldScope_;
-    LocalScope *staticMethodScope_;
-    LocalScope *instanceDeclScope_;
-    LocalScope *instanceFieldScope_;
-    LocalScope *instanceMethodScope_;
+    EPtr<LocalScope> typeAliasScope_;
+    EPtr<LocalScope> staticDeclScope_;
+    EPtr<LocalScope> staticFieldScope_;
+    EPtr<LocalScope> staticMethodScope_;
+    EPtr<LocalScope> instanceDeclScope_;
+    EPtr<LocalScope> instanceFieldScope_;
+    EPtr<LocalScope> instanceMethodScope_;
 };
 
 class AnnotationScope final : public ClassScope {

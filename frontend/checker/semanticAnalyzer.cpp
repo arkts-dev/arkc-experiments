@@ -817,17 +817,17 @@ checker::Type *NodeChecker::Check(ir::FunctionType *node)
     checker->CheckAnnotations(node);
     checker->CheckFunctionSignatureAnnotations(node->Params(), node->TypeParams(), node->ReturnType());
 
-    auto *signatureInfo = checker::ComposeSignatureInfo(checker, node, node->TypeParams(), node->Params());
-    if (signatureInfo == nullptr) {
+    SignatureInfo info(checker->Types());
+    if (!ComposeSignatureInfo(checker, info, node, node->TypeParams(), node->Params())) {
         ES2PANDA_ASSERT(GetChecker()->IsAnyError());
         return node->SetTsType(checker->GlobalTypeError());
     }
     auto *returnType = node->IsExtensionFunction() && node->ReturnType()->IsTSThisType()
-                           ? signatureInfo->params.front()->TsType()
+                           ? info.params.front()->TsType()
                            : checker::ComposeReturnType(checker, node->ReturnType(), node->HasAnyModifier(ir::ModifierFlags::ASYNC));
 
     auto *const signature =
-        checker->CreateSignature(signatureInfo, returnType, node->Flags(), node->IsExtensionFunction(),
+        checker->CreateSignature(&info, returnType, node->Flags(), node->IsExtensionFunction(),
                                  util::Helpers::GetContainingObjectType(node));
     if (signature == nullptr) {  // #23134
         ES2PANDA_ASSERT(GetChecker()->IsAnyError());

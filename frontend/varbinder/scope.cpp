@@ -62,41 +62,53 @@ bool Scope::IsSuperscopeOf(const varbinder::Scope *subscope) const noexcept
 
 Variable *Scope::FindLocal(const util::StringView &name, [[maybe_unused]] ResolveBindingOptions options) const
 {
-    auto res = bindings_.find(name);
-    if (res == bindings_.end()) {
+    if (bindings_ == nullptr) {
         return nullptr;
     }
+    auto it = bindings_->find(name);
+    return it == bindings_->end() ? nullptr : it->second;
+}
 
-    return res->second;
+Scope::VariableMap &Scope::WritableBindings()
+{
+    if (bindings_ == nullptr) {
+        // Most populated scopes have one or two bindings.
+        bindings_ = ArenaAllocator::New<VariableMap>(2U);
+    }
+    return *bindings_;
 }
 
 Scope::InsertResult Scope::InsertBinding(const util::StringView &name, Variable *const var)
 {
     ES2PANDA_ASSERT(var != nullptr);
-    return bindings_.try_emplace(name, var);
+    return WritableBindings().try_emplace(name, var);
 }
 
 Scope::InsertResult Scope::InsertOrAssignBinding(const util::StringView &name, Variable *const var)
 {
     ES2PANDA_ASSERT(var != nullptr);
-    return bindings_.insert_or_assign(name, var);
+    return WritableBindings().insert_or_assign(name, var);
 }
 
 Scope::VariableMap::size_type Scope::EraseBinding(const util::StringView &name)
 {
-    if (auto toBeErased = bindings_.find(name);
-        toBeErased == bindings_.end() ||
-        (toBeErased->second->IsLocalVariable() &&
-         toBeErased->second->AsLocalVariable()->Declaration()->Node()->IsImportNamespaceSpecifier())) {
+    if (bindings_ == nullptr) {
         return 0U;
     }
-
-    return bindings_.erase(name);
+    auto it = bindings_->find(name);
+    if (it == bindings_->end() ||
+        (it->second->IsLocalVariable() &&
+         it->second->AsLocalVariable()->Declaration()->Node()->IsImportNamespaceSpecifier())) {
+        return 0U;
+    }
+    bindings_->erase(it);
+    return 1U;
 }
 
 std::vector<std::pair<util::StringView, Variable *>> Scope::CodegenOrderedBindings() const
 {
-    std::vector<std::pair<util::StringView, Variable *>> result(bindings_.begin(), bindings_.end());
+    const auto &bindings = Bindings();
+    std::vector<std::pair<util::StringView, Variable *>> result(bindings.begin(), bindings.end());
     std::sort(result.begin(), result.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
     return result;
 }
@@ -170,7 +182,7 @@ LexicalBinding Scope::FindLexical(util::StringView name, const ir::AstNode *use)
 Variable *Scope::AddLocalInterfaceVariable(ArenaAllocator *allocator, Decl *newDecl)
 {
     auto [iter, inserted] =
-        bindings_.try_emplace(newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::INTERFACE));
+        InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::INTERFACE));
     if (!inserted) {
         return nullptr;
     }
@@ -184,8 +196,8 @@ Variable *Scope::AddLocalInterfaceVariable(ArenaAllocator *allocator, Decl *newD
 
 Variable *Scope::AddLocalTypeAliasVariable(ArenaAllocator *allocator, Decl *newDecl)
 {
-    auto *var = bindings_.insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::TYPE_ALIAS)})
-                    .first->second;
+    auto *alias = allocator->New<LocalVariable>(newDecl, VariableFlags::TYPE_ALIAS);
+    auto *var = InsertBinding(newDecl->Name(), alias).first->second;
     newDecl->Node()->AsTSTypeAliasDeclaration()->Id()->SetVariable(var);
     return var;
 }
@@ -197,7 +209,7 @@ Variable *Scope::AddLocalClassVariable(ArenaAllocator *allocator, Decl *newDecl)
     VariableFlags flag = isNamespaceTransformed ? VariableFlags::NAMESPACE
                          : isEnumTransformed    ? VariableFlags::ENUM_LITERAL
                                                 : VariableFlags::CLASS;
-    auto [iter, inserted] = bindings_.try_emplace(newDecl->Name(), allocator->New<LocalVariable>(newDecl, flag));
+    auto [iter, inserted] = InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, flag));
     if (!inserted) {
         return nullptr;
     }
@@ -211,9 +223,8 @@ Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, 
 {
     switch (newDecl->Type()) {
         case DeclType::ENUM_LITERAL: {
-            auto *var =
-                bindings_.insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::ENUM_LITERAL)})
-                    .first->second;
+            auto *literal = allocator->New<LocalVariable>(newDecl, VariableFlags::ENUM_LITERAL);
+            auto *var = InsertBinding(newDecl->Name(), literal).first->second;
             newDecl->Node()->AsTSEnumDeclaration()->Key()->SetVariable(var);
             return var;
         }
@@ -227,9 +238,8 @@ Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, 
             return AddLocalTypeAliasVariable(allocator, newDecl);
         }
         case DeclType::TYPE_PARAMETER: {
-            return bindings_
-                .insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::TYPE_PARAMETER)})
-                .first->second;
+            auto *var = allocator->New<LocalVariable>(newDecl, VariableFlags::TYPE_PARAMETER);
+            return InsertBinding(newDecl->Name(), var).first->second;
         }
         default: {
             if (currentVariable != nullptr) {
@@ -417,56 +427,28 @@ Variable *LocalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVar
 
 Variable *ClassScope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const
 {
-    if ((options & ResolveBindingOptions::TYPE_ALIASES) != 0) {
-        auto found = typeAliasScope_->Bindings().find(name);
-        if (found != typeAliasScope_->Bindings().end()) {
-            return found->second;
-        }
+    auto find = [&](ResolveBindingOptions kind, const LocalScope *scope) {
+        return (options & kind) != 0 ? scope->Scope::FindLocal(name, kind) : nullptr;
+    };
+    if (auto *var = find(ResolveBindingOptions::TYPE_ALIASES, typeAliasScope_)) {
+        return var;
     }
-
-    if ((options & ResolveBindingOptions::VARIABLES) != 0) {
-        auto found = instanceFieldScope_->Bindings().find(name);
-        if (found != instanceFieldScope_->Bindings().end()) {
-            return found->second;
-        }
+    if (auto *var = find(ResolveBindingOptions::VARIABLES, instanceFieldScope_)) {
+        return var;
     }
-
-    if ((options & ResolveBindingOptions::STATIC_VARIABLES) != 0) {
-        auto found = staticFieldScope_->Bindings().find(name);
-        if (found != staticFieldScope_->Bindings().end()) {
-            return found->second;
-        }
+    if (auto *var = find(ResolveBindingOptions::STATIC_VARIABLES, staticFieldScope_)) {
+        return var;
     }
-
-    if ((options & ResolveBindingOptions::DECLARATION) != 0) {
-        auto found = instanceDeclScope_->Bindings().find(name);
-        if (found != instanceDeclScope_->Bindings().end()) {
-            return found->second;
-        }
+    if (auto *var = find(ResolveBindingOptions::DECLARATION, instanceDeclScope_)) {
+        return var;
     }
-
-    if ((options & ResolveBindingOptions::STATIC_DECLARATION) != 0) {
-        auto found = staticDeclScope_->Bindings().find(name);
-        if (found != staticDeclScope_->Bindings().end()) {
-            return found->second;
-        }
+    if (auto *var = find(ResolveBindingOptions::STATIC_DECLARATION, staticDeclScope_)) {
+        return var;
     }
-
-    if ((options & ResolveBindingOptions::METHODS) != 0) {
-        auto found = instanceMethodScope_->Bindings().find(name);
-        if (found != instanceMethodScope_->Bindings().end()) {
-            return found->second;
-        }
+    if (auto *var = find(ResolveBindingOptions::METHODS, instanceMethodScope_)) {
+        return var;
     }
-
-    if ((options & ResolveBindingOptions::STATIC_METHODS) != 0) {
-        auto found = staticMethodScope_->Bindings().find(name);
-        if (found != staticMethodScope_->Bindings().end()) {
-            return found->second;
-        }
-    }
-
-    return nullptr;
+    return find(ResolveBindingOptions::STATIC_METHODS, staticMethodScope_);
 }
 
 void ClassScope::SetBindingProps(Decl *newDecl, BindingProps *props, bool isStatic)

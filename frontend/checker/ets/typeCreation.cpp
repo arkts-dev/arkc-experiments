@@ -548,11 +548,6 @@ Signature const *Checker::CreateSignature(SignatureInfo *info, Type *returnType,
     return Allocator()->New<Signature>(info, returnType, nullptr, flags, owner, nullptr, internalName);
 }
 
-SignatureInfo *Checker::CreateSignatureInfo()
-{
-    return Allocator()->New<SignatureInfo>(Types());
-}
-
 ExtensionFuncHelperType *Checker::CreateExtensionFuncHelperType(MethodType *classMethodType,
                                                                 MethodType *extensionFunctionType)
 {

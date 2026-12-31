@@ -45,15 +45,15 @@ public:
                                             ((flags & ObjectFlags::BUILTIN_READONLY_ARRAY) != 0
                                                  ? TypeFlag::READONLY
                                                  : TypeFlag::NONE))),
+          declNode_(declNode),
           allocator_(allocator),
           name_(name),
           internalName_(internalName),
-          declNode_(declNode),
           interfaces_(nullptr),
+          baseType_(base),
           flags_(static_cast<ObjectFlags>(flags & ~ObjectFlags::RESOLVED_HEADER)),
           headerState_(static_cast<ObjectFlags>(flags & ObjectFlags::RESOLVED_HEADER)),
-          typeArguments_(allocator->Adapter()),
-          baseType_(base)
+          typeArguments_(allocator->Adapter())
     {
         CheckDomain(base);
         ES2PANDA_ASSERT(base == nullptr || base->GetDeclNode() == declNode);
@@ -297,17 +297,17 @@ private:
     bool SubstituteTypeArgs(TypeRelation *relation, std::vector<Type *> &newTypeArgs, const Substitution *substitution);
 
 
+    EPtr<ir::AstNode> const declNode_;
     ArenaAllocator *const allocator_;
     util::StringView const name_;
     util::StringView const internalName_;
-    EPtr<ir::AstNode> const declNode_;
     mutable EPtr<const ArenaVector<ObjectType *>> interfaces_;
+    EPtr<ObjectType> const baseType_;
     ObjectFlags const flags_;
     ObjectFlags headerState_;
     ArenaVector<Type *> typeArguments_;
     EPtr<ObjectType> superType_ {};
     EPtr<ObjectType> enclosingType_ {};
-    EPtr<ObjectType> const baseType_;
 
 };
 }  // namespace ark::es2panda::checker

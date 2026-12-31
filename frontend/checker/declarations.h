@@ -69,9 +69,8 @@ Type *ComposeReturnType(Checker *checker, ir::TypeNode *typeAnnotation, bool isA
 const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(Checker *checker, ir::AnnotationUsage *annotation);
 bool MatchesAnnotation(ArenaVector<ir::AnnotationUsage *> const &annotations, plugin::AnnotationMatch match);
 plugin::CallableKind const *DeclaredCallableKind(Checker *checker, ir::AstNode const *node);
-SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,
-                                    ir::TSTypeParameterDeclaration *typeParams,
-                                    ArenaVector<ir::Expression *> const &params);
+bool ComposeSignatureInfo(Checker *checker, SignatureInfo &info, ir::AstNode const *node,
+                          ir::TSTypeParameterDeclaration *typeParams, ArenaVector<ir::Expression *> const &params);
 std::vector<varbinder::LocalVariable *> LiteralParameters(Checker *checker, ObjectType *owner);
 void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func,
                             Signature const *lambdaContext = nullptr);

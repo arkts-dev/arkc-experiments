@@ -22,14 +22,14 @@
 namespace ark::es2panda::checker {
 class TypeParameter final : public Type {
 public:
-    enum class Variance { INVARIANT, IN, OUT };
+    enum class Variance : uint8_t { INVARIANT, IN, OUT };
 
     explicit TypeParameter(const GlobalTypeContext &types, ir::TSTypeParameter *declaration = nullptr,
                            bool allowUnsafeVariance = false, Variance variance = Variance::INVARIANT)
         : Type(types, TypeFlag::TYPE_PARAMETER),
-          declNode_(declaration),
           allowUnsafeVariance_(allowUnsafeVariance),
-          variance_(variance)
+          variance_(variance),
+          declNode_(declaration)
     {
     }
 
@@ -43,8 +43,8 @@ public:
     // A variance annotation changes the use, never the declaration's bounds.
     TypeParameter(const GlobalTypeContext &types, TypeParameter *original, bool allowUnsafeVariance)
         : Type(types, TypeFlag::TYPE_PARAMETER),
-          original_(original->GetOriginal()),
-          allowUnsafeVariance_(allowUnsafeVariance)
+          allowUnsafeVariance_(allowUnsafeVariance),
+          original_(original->GetOriginal())
     {
         CheckDomain(original);
         SetVariable(original->Variable());
@@ -103,12 +103,12 @@ public:
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
 private:
+    bool const allowUnsafeVariance_ = false;
+    Variance const variance_ = Variance::INVARIANT;
     TypeParameter *const original_ {};
     ir::TSTypeParameter *const declNode_ {};
     Type *default_ {};
     Type *constraint_ {};
-    bool const allowUnsafeVariance_ = false;
-    Variance const variance_ = Variance::INVARIANT;
 };
 }  // namespace ark::es2panda::checker
 

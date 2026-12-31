@@ -599,12 +599,15 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
                 });
             const bool hasAnnotatedReturn = (lambda->ReturnTypeAnnotation() != nullptr);
             if (allParamsAnnotated && hasAnnotatedReturn) {
-                auto *sigInfo = checker::ComposeSignatureInfo(this, lambda, lambda->TypeParams(), lambda->Params());
-                ES2PANDA_ASSERT(sigInfo != nullptr);
+                SignatureInfo info(Types());
+                if (!ComposeSignatureInfo(this, info, lambda, lambda->TypeParams(), lambda->Params())) {
+                    ES2PANDA_ASSERT(IsAnyError());
+                    return false;
+                }
 
                 checker::Type *returnType =
                     checker::ComposeReturnType(this, lambda->ReturnTypeAnnotation(), lambda->HasAnyModifier(ir::ModifierFlags::ASYNC));
-                checker::Signature const *sig = checker::ComposeSignature(this, lambda, sigInfo, returnType, bindingVar);
+                checker::Signature const *sig = checker::ComposeSignature(this, lambda, &info, returnType, bindingVar);
                 ES2PANDA_ASSERT(sig != nullptr);
 
                 annotationType = CreateArrowType(sig);

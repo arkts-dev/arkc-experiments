@@ -30,22 +30,22 @@ public:
 
     QualifierList Qualifiers() const
     {
-        return qualifiers_ != nullptr ? qualifiers_->ToConst() : QualifierList {};
+        return parts_ != nullptr ? parts_->qualifiers.ToConst() : QualifierList {};
     }
 
     bool IsQualified() const
     {
-        return qualifiers_ != nullptr;
+        return !Qualifiers().empty();
     }
 
     Identifier *BaseName()
     {
-        return IsQualified() ? (*qualifiers_)[0] : TargetName();
+        return IsQualified() ? parts_->qualifiers[0] : TargetName();
     }
 
     const Identifier *BaseName() const
     {
-        return IsQualified() ? (*qualifiers_)[0] : TargetName();
+        return IsQualified() ? parts_->qualifiers[0] : TargetName();
     }
 
     Identifier *TargetName()
@@ -60,12 +60,12 @@ public:
 
     TSTypeParameterInstantiation *TypeArguments()
     {
-        return arguments_;
+        return parts_ != nullptr ? parts_->arguments : nullptr;
     }
 
     const TSTypeParameterInstantiation *TypeArguments() const
     {
-        return arguments_;
+        return parts_ != nullptr ? parts_->arguments : nullptr;
     }
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -81,11 +81,13 @@ public:
     [[nodiscard]] TypeReference *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
-    // The common case stores only the target. A qualified reference owns an
-    // exact list of the preceding identifiers in source order.
-    EPtr<Span<Identifier *>> qualifiers_ {};
+    // A simple name has neither a qualifier list nor type arguments.
+    struct Parts {
+        Span<Identifier *> qualifiers {};
+        TSTypeParameterInstantiation *arguments {};
+    };
     EPtr<Identifier> target_;
-    EPtr<TSTypeParameterInstantiation> arguments_;
+    EPtr<Parts> parts_ {};
 };
 }  // namespace ark::es2panda::ir
 

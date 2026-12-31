@@ -298,21 +298,12 @@ plugin::CallableKind const *DeclaredCallableKind(Checker *checker, ir::AstNode c
     return nullptr;
 }
 
-SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,
-                                    ir::TSTypeParameterDeclaration *typeParams,
-                                    ArenaVector<ir::Expression *> const &params)
+bool ComposeSignatureInfo(Checker *checker, SignatureInfo &info, ir::AstNode const *node,
+                          ir::TSTypeParameterDeclaration *typeParams, ArenaVector<ir::Expression *> const &params)
 {
-    auto *const signatureInfo = checker->CreateSignatureInfo();
-    signatureInfo->kind = DeclaredCallableKind(checker, node);
-    if (!InitializeSignatureTypeParameters(checker, signatureInfo, typeParams)) {
-        return nullptr;
-    }
-
-    if (!AppendSignatureInfoParams(checker, signatureInfo, params)) {
-        return nullptr;
-    }
-
-    return signatureInfo;
+    info.kind = DeclaredCallableKind(checker, node);
+    return InitializeSignatureTypeParameters(checker, &info, typeParams) &&
+           AppendSignatureInfoParams(checker, &info, params);
 }
 
 static void ValidateMainSignature(Checker *checker, ir::ScriptFunction *func)
@@ -433,9 +424,10 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, Signatur
             func->Scope()->ParamScope()->Params().front()->SetTsType(util::Helpers::GetContainingObjectType(func));
         }
     }
-    auto *signatureInfo = ComposeSignatureInfo(checker, func, func->TypeParams(), func->Params());
-    if (func->IsConstructor() && func->IsSynthetic() && signatureInfo != nullptr) {
-        CompleteLiteralConstructor(checker, func, signatureInfo);
+    SignatureInfo info(checker->Types());
+    bool valid = ComposeSignatureInfo(checker, info, func, func->TypeParams(), func->Params());
+    if (func->IsConstructor() && func->IsSynthetic() && valid) {
+        CompleteLiteralConstructor(checker, func, &info);
     }
 
     Type *returnType = func->GetPreferredReturnType() != nullptr
@@ -443,13 +435,17 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, Signatur
                            : ComposeReturnType(checker, func->ReturnTypeAnnotation(), func->IsAsyncFunc());
 
     bool const implicitReceiver = lambdaContext != nullptr && lambdaContext->IsExtensionFunction() && !func->HasReceiver();
-    if (lambdaContext != nullptr && signatureInfo != nullptr) {
-        if (signatureInfo->kind == nullptr) {
-            signatureInfo->kind = lambdaContext->Kind();
-        }
-        CompleteLambdaParameters(checker, func, signatureInfo, lambdaContext, implicitReceiver);
+    if (!valid) {
+        ES2PANDA_ASSERT(checker->IsAnyError());
+        return;
     }
-    auto *signature = ComposeSignature(checker, func, signatureInfo, returnType, nameVar, implicitReceiver);
+    if (lambdaContext != nullptr) {
+        if (info.kind == nullptr) {
+            info.kind = lambdaContext->Kind();
+        }
+        CompleteLambdaParameters(checker, func, &info, lambdaContext, implicitReceiver);
+    }
+    auto *signature = ComposeSignature(checker, func, &info, returnType, nameVar, implicitReceiver);
     if (signature == nullptr) {  // #23134
         ES2PANDA_ASSERT(checker->IsAnyError());
         return;
