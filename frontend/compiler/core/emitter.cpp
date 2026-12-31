@@ -301,6 +301,9 @@ void Emitter::AddProgramElementImpl(ProgramElement *programElement)
     literalBufferIndex_ = newLiteralBufferIndex;
 
     auto *function = programElement->Function();
+    for (auto &ins : function->ins) {
+        instructionIds_.Intern(ins);
+    }
     prog_->AddToFunctionTable(std::move(*function));
 }
 

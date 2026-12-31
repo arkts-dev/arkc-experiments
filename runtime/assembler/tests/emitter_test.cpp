@@ -42,6 +42,40 @@ namespace ark::test {
 // NOLINTNEXTLINE(google-build-using-namespace)
 using namespace ark::pandasm;
 
+TEST(AssemblyIdentifiers, InstructionOwnershipAndMutation)
+{
+    Ins first;
+    Ins second;
+    Ins labelled;
+    {
+        Ins::IdTable table;
+        for (auto *ins : {&first, &second, &labelled}) {
+            ins->EmplaceID("pkg.Type.longMethodName:():void");
+        }
+        labelled.SetLabel("loop");
+        for (auto *ins : {&first, &second, &labelled}) {
+            table.Intern(*ins);
+        }
+#if !defined(NOT_OPTIMIZE_PERFORMANCE)
+        EXPECT_EQ(&first.GetID(0), &second.GetID(0));
+        EXPECT_NE(&first.GetID(0), &labelled.GetID(0));
+#endif
+        first.BackID().append("changed");
+        EXPECT_EQ(second.GetID(0), "pkg.Type.longMethodName:():void");
+        first.SetID(0, second.GetID(0));
+        table.Intern(first);
+        first.SetLabel("exit");
+        EXPECT_FALSE(second.HasLabel());
+        first.RemoveLabel();
+        table.Intern(first);
+    }
+    auto clone = first.Clone();
+    second.SetID(0, "another");
+    EXPECT_EQ(first.GetID(0), "pkg.Type.longMethodName:():void");
+    EXPECT_EQ(clone.GetID(0), first.GetID(0));
+    EXPECT_EQ(labelled.Label(), "loop");
+}
+
 static const uint8_t *GetTypeDescriptor(const std::string &name, std::string *storage)
 {
     *storage = "L" + name + ";";

@@ -25,6 +25,7 @@
 #include <iostream>
 #include <map>
 #include <sstream>
+#include <unordered_set>
 #include <vector>
 
 namespace ark::es2panda::compiler {
@@ -55,6 +56,8 @@ static void DumpInstructions(std::ostream &out,
 {
     util::MemoryUsage instructions;
     util::MemoryUsage ids;
+    std::unordered_set<std::string const *> distinct;
+    util::MemoryUsage storage;
     for (auto const &entry : programs) {
         auto const &program = *entry.second;
         for (auto const *table : {&program.functionStaticTable, &program.functionInstanceTable}) {
@@ -64,20 +67,28 @@ static void DumpInstructions(std::ostream &out,
                     for (size_t i = 0; i < ins.IDSize(); ++i) {
                         auto const &id = ins.GetID(i);
                         ids.Add(1, id.size(), id.capacity());
+                        if (distinct.insert(&id).second) {
+                            storage.Add(1, id.size(), id.capacity());
+                        }
                     }
                 }
             }
         }
     }
     instructions.Print(out, "assembly.instructions");
-    ids.Print(out, "assembly.id_text");
+    ids.Print(out, "assembly.id_uses");
+    storage.Print(out, "assembly.id_text");
 }
 
 void DumpMemoryUsage(public_lib::Context *context,
                      const std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> &programs)
 {
+    auto label = context->parserProgram->SourceFilePath().Utf8();
+    if (context->sourceFile->filePath.empty() && programs.size() == 1U) {
+        label = programs.begin()->first;
+    }
     std::ostringstream out;
-    out << "==== Memory for " << context->sourceFile->filePath
+    out << "==== Memory for " << label
         << " (overlapping stores, bytes exclude allocator overhead) ====\n";
     util::MemoryUsage {1, EHeap::AllocatedSize(), EHeap::CommittedSize()}.Print(out, "arena");
     context->importCache->SourceUsage().Print(out, "imports.session_text");

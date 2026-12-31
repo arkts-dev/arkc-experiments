@@ -17,7 +17,9 @@
 #define PANDA_ASSEMBLER_ASSEMBLY_INS_H
 
 #include <functional>
+#include <memory>
 #include <optional>
+#include <string_view>
 #include <unordered_map>
 #include "assembly-debug.h"
 #include "libarkfile/bytecode_emitter.h"
@@ -111,7 +113,7 @@ public:
     using RegArray = std::vector<std::uint16_t>;
 #else
     using ImmArray = std::array<ark::pandasm::Ins::IType, MAX_NUMBER_OF_IMMS>;
-    using IDArray = std::array<std::unique_ptr<std::string>, MAX_NUMBER_OF_IDS>;
+    using IDArray = std::array<std::string, MAX_NUMBER_OF_IDS>;
     using RegArray = std::array<std::uint16_t, MAX_NUMBER_OF_REGS>;
 #endif
 
@@ -131,7 +133,27 @@ private:
 #endif
     // NOLINTBEGIN(readability-identifier-naming)
     ImmArray imms {}; /* list of arguments - immediates */
-    IDArray ids {};   /* list of arguments - identifiers */
+#if defined(NOT_OPTIMIZE_PERFORMANCE)
+    IDArray ids {};
+#else
+    // Keep a single two-word handle in each instruction. Most have neither a
+    // label nor an ID. Only unlabelled single-ID instructions share storage.
+    struct Names {
+        IDArray ids;
+        std::optional<std::string> label;
+    };
+    std::shared_ptr<Names> names_;
+
+    Names &MutableNames()
+    {
+        if (names_ == nullptr) {
+            names_ = std::make_shared<Names>();
+        } else if (names_.use_count() > 1) {
+            names_ = std::make_shared<Names>(*names_);
+        }
+        return *names_;
+    }
+#endif
     RegArray regs {}; /* list of arguments - registers */
     // NOLINTEND(readability-identifier-naming)
 
@@ -139,9 +161,6 @@ private:
 public:
     std::string label;     /* label at the beginning of a line */
     bool setLabel = false; /* whether this label is defined */
-#else
-private:
-    std::unique_ptr<std::string> label_ = nullptr; /* label at the beginning of a line */
 #endif
 
 public:
@@ -227,6 +246,31 @@ public:
 #endif
     }
 
+    // Build on the thread merging completed functions. Instructions own the
+    // strings after this index is discarded, including during optimization.
+    class IdTable final {
+    public:
+        void Intern(Ins &ins)
+        {
+#if defined(NOT_OPTIMIZE_PERFORMANCE)
+            (void)ins;
+#else
+            if (ins.IDSize() != 1U || ins.HasLabel()) {
+                return;
+            }
+            auto [it, inserted] = names_.try_emplace(ins.GetID(0), ins.names_);
+            if (!inserted) {
+                ins.names_ = it->second;
+            }
+#endif
+        }
+
+    private:
+#if !defined(NOT_OPTIMIZE_PERFORMANCE)
+        std::unordered_map<std::string_view, std::shared_ptr<Names>> names_;
+#endif
+    };
+
     [[nodiscard]] std::size_t IDSize() const noexcept
     {
 #if defined(NOT_OPTIMIZE_PERFORMANCE)
@@ -247,7 +291,7 @@ public:
 #if defined(NOT_OPTIMIZE_PERFORMANCE)
         return ids[pos];
 #else
-        return *ids[pos];
+        return names_->ids[pos];
 #endif
     }
 
@@ -258,7 +302,7 @@ public:
 #if defined(NOT_OPTIMIZE_PERFORMANCE)
         return ids.back();
 #else
-        return *ids[--pos];
+        return MutableNames().ids[--pos];
 #endif
     }
 
@@ -271,7 +315,7 @@ public:
 #if defined(NOT_OPTIMIZE_PERFORMANCE)
         ids[pos] = std::string {std::forward<Args>(args)...};
 #else
-        ids[pos] = std::make_unique<std::string>(std::forward<Args>(args)...);
+        MutableNames().ids[pos] = std::string(std::forward<Args>(args)...);
 #endif
     }
 
@@ -283,7 +327,7 @@ public:
         ids.emplace_back(std::forward<Args>(args)...);
 #else
         ASSERT(IDSize() < MAX_NUMBER_OF_IDS);
-        ids[static_cast<std::size_t>(idSize_++)] = std::make_unique<std::string>(std::forward<Args>(args)...);
+        MutableNames().ids[idSize_++] = std::string(std::forward<Args>(args)...);
 #endif
     }
 
@@ -355,7 +399,7 @@ public:
 #if defined(NOT_OPTIMIZE_PERFORMANCE)
         return setLabel;
 #else
-        return label_ != nullptr;
+        return names_ != nullptr && names_->label.has_value();
 #endif
     }
 
@@ -364,8 +408,8 @@ public:
 #if defined(NOT_OPTIMIZE_PERFORMANCE)
         return label;
 #else
-        ASSERT(label_ != nullptr);
-        return *label_;
+        ASSERT(HasLabel());
+        return *names_->label;
 #endif
     }
 
@@ -377,8 +421,8 @@ public:
         setLabel = true;
         label = std::string(std::forward<T>(data));
 #else
-        ASSERT(label_ == nullptr);
-        label_ = std::make_unique<std::string>(std::forward<T>(data));
+        ASSERT(!HasLabel());
+        MutableNames().label.emplace(std::forward<T>(data));
 #endif
     }
 
@@ -388,8 +432,9 @@ public:
         setLabel = false;
         label.clear();
 #else
-        if (label_) {
-            label_.reset();
+        if (HasLabel()) {
+            ASSERT(names_.use_count() == 1);
+            names_->label.reset();
         }
 #endif
     }

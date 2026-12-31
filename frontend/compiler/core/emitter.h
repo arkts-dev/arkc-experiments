@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CORE_EMITTER_H
 
 #include "annotation.h"
+#include "assembly-ins.h"
 #include "assembly-literals.h"
 #include "compiler/base/literals.h"
 #include "ir/astNodeForwards.h"
@@ -140,6 +141,7 @@ private:
     pandasm::Program *prog_ = nullptr;
     const public_lib::Context *context_ = nullptr;
     uint32_t literalBufferIndex_ {};
+    pandasm::Ins::IdTable instructionIds_;
 
 public:
     explicit Emitter(const public_lib::Context *context);

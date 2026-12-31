@@ -22,6 +22,14 @@
   checked result type in one allocation. An immutable value can be shared
   by several generations of a body. Replacing a body does not imply that
   all of its operands are dead.
+* Each [relation](../checker/types/typeRelation.h) owns its result tables.
+  Symmetric identity uses one key in both directions. Subtyping and assignment
+  retain the operand order. The active proof stack is separate from results.
+* When completed functions are merged, the [emitter](../compiler/core/emitter.cpp)
+  shares ID strings across unlabelled single-ID instructions. The instructions
+  keep the strings alive after the temporary index is gone. Changing an ID or
+  adding a label first detaches shared storage. A label stays local to its
+  instruction.
 
 ## Reading the counters
 
@@ -39,10 +47,28 @@ with `@memory/` and contains `count`, `used_bytes` and `capacity_bytes`.
 | `relation.*` | Current key and result objects. Separate bucket rows count pointer slots reported by the hash table. Node headers and allocator overhead are excluded. |
 | `tir.allocated_values` | All values constructed across phases, including replaced ones. Separately allocated operand lists and statements are excluded. |
 | `assembly.instructions` | Instruction vector elements and allocated capacity in static and instance functions. |
-| `assembly.id_text` | Bytes and capacity of instruction ID strings. Small-string storage may be inline. |
+| `assembly.id_uses` | ID references, with string size and capacity counted once per use. |
+| `assembly.id_text` | The same strings counted once per storage address. Excludes ownership bookkeeping. Small strings can be inline. |
 
 These are overlapping views. Do not sum them to estimate RSS. Measure peak
 RSS and time in separate runs without the reporting flag. Reporting walks
 syntax and instructions and allocates its own temporary storage. The driver
 can retain assembly programs after the frontend arena is gone, and binary
 generation and bytecode optimization have their own allocations.
+
+## Physical body lifetime
+
+[Unboxing](../compiler/lowering/ets/unboxLowering.cpp) selects storage and
+publishes verified physical bodies. An unchanged operand can still refer to
+a checked value. Generated closure and literal implementations also use the
+compilation's allocation map. Neither the old body pointer nor completion of
+unboxing proves that the older operands are dead.
+
+[CompileQueue](../compiler/core/compileQueue.cpp) verifies the complete set of
+entries before scheduling any function. [CompileJob](../compiler/core/compileJob.cpp)
+selects instructions on the compiler thread. Its worker still needs syntax
+origins for instruction lines. [Record emission](../compiler/core/emitterRecords.cpp)
+uses body membership after selection. A shorter lifetime for physical values
+requires a separate entry record, stable declarations, slots, origins and
+checked operands, and a last read of the executable body at selection.
+Rewinding the compilation arena would also invalidate unrelated allocations.
