@@ -46,7 +46,7 @@ interface TileCardCellLayout {
     rowsGap: number
 }
 
-export class TileCardStyle extends Style {
+export literal class TileCardStyle extends Style {
     /** Base cell width in pixels; required. Drives how many columns fit. */
     minCellWidth?: number
     /** Base cell (row) height in pixels. Defaults to [minCellWidth] (square cells). */

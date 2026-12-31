@@ -26,7 +26,7 @@ import { ThemeStyle } from '../theme/theme'
  * It extends {@link Style} with divider-specific properties
  * for animation settins.
  */
-export class ToggleButtonStyle extends Style {
+export literal class ToggleButtonStyle extends Style {
     /** Duration of the toggle marker transition from one state to another one. */
     duration?: int
     /** A way in which a toggle marker motion tween proceeds. */

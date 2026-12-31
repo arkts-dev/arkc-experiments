@@ -137,7 +137,7 @@ export interface GraphMarker {
  * Style options for `Graph` / `GraphWidget`. Inherits geometry and look fields from `Style`
  * (e.g. `width`, `height`, `backgroundColor`). All fields below are optional.
  */
-export class GraphStyle extends Style {
+export literal class GraphStyle extends Style {
     /** Draw horizontal + vertical grid lines across the plot area. */
     showGrid?: boolean
     /** Draw a dot at every data point. */

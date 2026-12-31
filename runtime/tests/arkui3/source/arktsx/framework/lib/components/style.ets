@@ -260,7 +260,7 @@ Container({
 
 See also: [ButtonStyle], [TextStyle], [FlowStyle]
 */
-export class Style {
+export literal class Style {
     // Look
     backgroundColor?: Color
 

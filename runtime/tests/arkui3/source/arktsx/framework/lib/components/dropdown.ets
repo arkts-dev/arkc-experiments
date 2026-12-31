@@ -35,7 +35,7 @@ import { ScrollBarStyle } from "./scrollbar"
 /**
  * An extended style to configure {@link Dropdown}.
  */
-export class DropdownStyle extends ScrollableFlowStyle implements OverlayOptions {
+export literal class DropdownStyle extends ScrollableFlowStyle implements OverlayOptions {
     modal?: boolean
     onClose?: () => void
     dismissMode?: DismissMode

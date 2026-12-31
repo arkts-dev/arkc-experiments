@@ -81,7 +81,7 @@ export class ScrollBarOptions {
 /**
  * Style for ScrollBar component.
  */
-export class ScrollBarStyle extends Style {
+export literal class ScrollBarStyle extends Style {
     /** Orientation for scrollBar */
     orientation?: Orientation
     /** ScrollBar display parameter */

@@ -30,7 +30,7 @@ import { SizePolicy } from '../layout/policy'
 /**
  * The track defaults to a height of 4 dp and a corner radius of half its height.
  */
-export class ProgressBarStyle extends Style {
+export literal class ProgressBarStyle extends Style {
     /** Color of the track background. */
     trackColor?: Color
     /** Color of the progress fill. */
@@ -44,7 +44,7 @@ export class ProgressBarStyle extends Style {
 /**
  * Extended style for configuring a circular progress indicator.
  */
-export class CircularProgressStyle extends Style {
+export literal class CircularProgressStyle extends Style {
     /** Width of the stroke in dp. Default 4. */
     strokeWidth?: number
     /** Color of the track circle. */

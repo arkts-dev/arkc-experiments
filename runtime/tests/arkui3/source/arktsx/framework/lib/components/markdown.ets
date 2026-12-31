@@ -37,7 +37,7 @@ import { Style } from './style'
 /**
  * Style configuration for {@link Markdown} components.
  */
-export class MarkdownStyle extends Style {
+export literal class MarkdownStyle extends Style {
     /** Vertical gap between blocks, in pixels. Default 6. */
     contentGap?: int
     /** Color of heading text. Defaults to the theme's primary foreground. */

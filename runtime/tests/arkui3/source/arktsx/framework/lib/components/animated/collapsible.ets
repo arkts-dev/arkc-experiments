@@ -24,14 +24,14 @@ import { Color, ImagePainter, pathPainterSVG, rotateAt } from '../../graphics'
 import { Alignment, Column, indents, Row, SizePolicy, UseBoxLayout } from '../../layout'
 import { AmbientTheme, Shapes } from '../../theme'
 
-export class CollapsibleStyle extends CustomCollapsibleStyle {
+export literal class CollapsibleStyle extends CustomCollapsibleStyle {
     /**
      * It specifies whether the content of the `Collapsible` component should initially be expanded or not.
      */
     initiallyExpanded?: boolean
 }
 
-export class CustomCollapsibleStyle extends Style {
+export literal class CustomCollapsibleStyle extends Style {
     /**
      * The duration of the expand/collapse animation.
      * By default, the animation will last 300 ms.

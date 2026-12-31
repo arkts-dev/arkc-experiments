@@ -50,7 +50,7 @@ export function AdaptiveGrid(
     })
 }
 
-export class AdaptiveGridStyle extends Style {
+export literal class AdaptiveGridStyle extends Style {
     /** Minimum cell width in pixels; required for vertical directions,
         drives how many columns fit. */
     minCellWidth?: number

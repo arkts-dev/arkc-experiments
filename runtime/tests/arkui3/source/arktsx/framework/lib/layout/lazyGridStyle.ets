@@ -21,7 +21,7 @@ import { Color } from "../graphics/color"
 import { GridStyle } from "./grid"
 import { LazyScrollAdapter } from "./LazyScrollAdapter"
 
-export class LazyScrollableGridStyle extends LazyOrientedFlowStyle {
+export literal class LazyScrollableGridStyle extends LazyOrientedFlowStyle {
     columns?: number
     columnsTemplate?: string
     columnsGap?: number
@@ -33,7 +33,7 @@ export class LazyScrollableGridStyle extends LazyOrientedFlowStyle {
     rowsAdaptive?: number
 }
 
-export class LazyGridStyle extends LazyOrientedFlowStyle {
+export literal class LazyGridStyle extends LazyOrientedFlowStyle {
     columns?: number
     columnsTemplate?: string
     columnsGap?: number

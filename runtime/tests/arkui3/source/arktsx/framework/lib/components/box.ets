@@ -47,7 +47,7 @@ import { UseBoxLayout, UseFlowLayout } from "../layout"
 import { Orientation } from "../layout/policy"
 import { Alignment, HorizontalAlignment, VerticalAlignment } from "../layout/alignment"
 
-export class VBoxStyle extends Style {
+export literal class VBoxStyle extends Style {
     /**
      * Layout direction:
      *   undefined / "none"  → single-child box (like Container)

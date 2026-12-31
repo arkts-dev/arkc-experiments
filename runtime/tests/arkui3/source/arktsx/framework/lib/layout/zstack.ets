@@ -29,7 +29,7 @@ import { alignX, alignY } from "./utils"
  * `alignment` positions each child and defaults to [Alignment.Center].
  * The remaining fields apply to the container.
  */
-export class ZStackStyle extends Style {}
+export literal class ZStackStyle extends Style {}
 
 /**
  * A [BoxLayout] that places each child against the same container rect using a single

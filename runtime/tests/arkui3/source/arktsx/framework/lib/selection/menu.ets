@@ -43,24 +43,16 @@ export interface SelectionMenuOptions {
     onClose?: () => void
 }
 
-export class MenuStyle extends PopupStyle implements SelectionMenuOptions {
-    // @SuppressWarnings("late-initialization")
-    showPaste!: boolean
-    // @SuppressWarnings("late-initialization")
-    showCopy!: boolean
-    // @SuppressWarnings("late-initialization")
-    showCut!: boolean
-    // @SuppressWarnings("late-initialization")
-    showSelectAll!: boolean
+export literal class MenuStyle extends PopupStyle implements SelectionMenuOptions {
+    showPaste: boolean
+    showCopy: boolean
+    showCut: boolean
+    showSelectAll: boolean
     hidden?: boolean
-    // @SuppressWarnings("late-initialization")
-    onPaste!: () => void
-    // @SuppressWarnings("late-initialization")
-    onCopy!: () => void
-    // @SuppressWarnings("late-initialization")
-    onCut!: () => void
-    // @SuppressWarnings("late-initialization")
-    onSelectAll!: () => void
+    onPaste: () => void
+    onCopy: () => void
+    onCut: () => void
+    onSelectAll: () => void
 }
 
 /**

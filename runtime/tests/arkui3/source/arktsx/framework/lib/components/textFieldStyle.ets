@@ -36,9 +36,8 @@ export interface TextCursorOptions {
     alwaysShow: boolean
 }
 
-export class TextCursorStyle extends Style implements TextCursorOptions {
-    // @SuppressWarnings("late-initialization")
-    alwaysShow!: boolean
+export literal class TextCursorStyle extends Style implements TextCursorOptions {
+    alwaysShow: boolean
 }
 
 export enum TextCommitReason {
@@ -92,7 +91,7 @@ export interface PlaceholderOptions {
     placeholderTextStyle?: TextStyle
 }
 
-export class TextFieldStyle extends TextStyle implements TextFieldOptions, PlaceholderOptions {
+export literal class TextFieldStyle extends TextStyle implements TextFieldOptions, PlaceholderOptions {
     blinkPeriod?: int
     pagination?: boolean
     copyable?: boolean

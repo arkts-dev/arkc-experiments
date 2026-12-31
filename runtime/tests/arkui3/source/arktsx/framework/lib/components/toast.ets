@@ -41,7 +41,7 @@ export enum ToastPosition {
     Top, Center, Bottom,
 }
 
-export class ToastStyle extends Style {
+export literal class ToastStyle extends Style {
     duration?: int
     toastPosition?: ToastPosition
     animation?: AnimatedOptions

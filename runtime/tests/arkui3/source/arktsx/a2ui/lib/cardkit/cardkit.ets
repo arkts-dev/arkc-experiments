@@ -110,7 +110,7 @@ export enum CardFill {
     LargestFirst,
 }
 
-export class CardGridStyle extends Style {
+export literal class CardGridStyle extends Style {
     /** An explicit dissection as [columnSpan, rowSpan] pairs, in reading order. */
     pieces?: number[][]
     /** An explicit lattice. Otherwise the board comes from the seed and the box. */
@@ -377,7 +377,7 @@ export function CardGrid(style: CardGridStyle, @memo content?: () => void): void
     }
 }
 
-export class CardTextStyle extends Style {
+export literal class CardTextStyle extends Style {
     fontStyle?: FontStyle
     textAlign?: TextAlignment
     maxLines?: number
@@ -414,7 +414,7 @@ export function CardText(text: string, style?: CardTextStyle): void {
     } as TextStyle)
 }
 
-export class CardImageStyle extends Style {
+export literal class CardImageStyle extends Style {
     /** How the content meets the cell. Default [ImageFit.Contain] — the picture
         is scaled until its *smaller* side meets the cell, so the whole drawing
         stays visible and the leftover cell space falls outside it. A raster
@@ -549,7 +549,7 @@ export function CardIcon(url: string, style?: CardImageStyle): void {
     } as ImageStyle)
 }
 
-export class CardSliderStyle extends Style {
+export literal class CardSliderStyle extends Style {
     value?: number
     min?: number
     max?: number
@@ -674,7 +674,7 @@ export function CardSlider(style?: CardSliderStyle): void {
     }
 }
 
-export class CardTextFieldStyle extends Style {
+export literal class CardTextFieldStyle extends Style {
     value?: string
     placeholder?: string
     /** Keep the text on one line. Default false — a cell wraps its content. */
@@ -722,7 +722,7 @@ export function CardTextField(style?: CardTextFieldStyle): void {
     } as TextFieldStyle)
 }
 
-export class CardButtonStyle extends Style {
+export literal class CardButtonStyle extends Style {
     disabled?: boolean
 }
 
@@ -743,7 +743,7 @@ export function CardButton(label: string, style?: CardButtonStyle): void {
     } as ButtonStyle)
 }
 
-export class CardOptionStyle extends Style {
+export literal class CardOptionStyle extends Style {
     /** Draw as a radio button rather than a checkbox. */
     radio?: boolean
     /** Stack the marker above the label instead of beside it — what a tall or

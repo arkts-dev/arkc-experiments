@@ -41,7 +41,7 @@ export enum DividerAxis {
  * for orientation and line thickness.
  * @see DividerAxis
  */
-export class DividerStyle extends Style {
+export literal class DividerStyle extends Style {
     /**
      * Divider orientation axis controls
      * whether divider renders horizontally or vertically.

@@ -115,7 +115,7 @@ export interface UnderlineOptions {
  *
  * {@link ComboBoxEditableStyle} extends this with editable-specific callbacks.
  */
-export class ComboBoxStyle extends Style {
+export literal class ComboBoxStyle extends Style {
     /** Icon appearance (visibility, style). Dropdown arrow by default. */
     iconOptions?: IconOptions
     /** Underline color and dimensions below the text field. */
@@ -349,7 +349,7 @@ export function ComboBox(
 /**
  * An extended style to configure {@link ComboBoxEditable}.
  */
-export class ComboBoxEditableStyle extends ComboBoxStyle {
+export literal class ComboBoxEditableStyle extends ComboBoxStyle {
     onValueChanged?: (value: string) => void
     onSubmit?: (value: string) => void
 }
@@ -523,11 +523,9 @@ export function ComboBoxEditable(
     })
 }
 
-export class SelectStyle extends Style {
-    // @SuppressWarnings("late-initialization")
-    items!: string[]
-    // @SuppressWarnings("late-initialization")
-    selectedIndex!: MutableState<int>
+export literal class SelectStyle extends Style {
+    items: string[]
+    selectedIndex: MutableState<int>
 }
 
 @memo

@@ -33,7 +33,7 @@ export enum CardKind {
     Outlined,
 }
 
-export class CardStyle extends Style {
+export literal class CardStyle extends Style {
     /** Elevation level (1..5); derives an M3 shadow when [shadow] is unset. */
     elevation?: int
     /** Card kind; consulted only where style and theme leave a field unset. */

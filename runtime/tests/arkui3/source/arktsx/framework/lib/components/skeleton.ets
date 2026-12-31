@@ -30,7 +30,7 @@ import { roundedCorners } from '../graphics/corners'
 /**
  * Style for the shimmer overlay pattern, extends Style.
  */
-export class ShimmerStyle extends Style {
+export literal class ShimmerStyle extends Style {
     /** Color of the shimmer highlight travelling across the placeholder */
     shimmerColor?: Color
 }
@@ -38,7 +38,7 @@ export class ShimmerStyle extends Style {
 /**
  * Style for the Skeleton loading placeholder component, extends Style.
  */
-export class SkeletonStyle extends ShimmerStyle {
+export literal class SkeletonStyle extends ShimmerStyle {
     /** Number of text lines to simulate (default 3) */
     lines?: int
     /** Height of each line in pixels (default 14) */

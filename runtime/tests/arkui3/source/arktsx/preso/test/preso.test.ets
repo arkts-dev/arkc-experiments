@@ -138,6 +138,19 @@ export function main(): void {
             }
         })
 
+        test("loadPresoFile rejects old or missing contracts before loading bytecode", () => {
+            const outPath = testDir() + "/old-contract.preso"
+            for (const json of ['{"format":1,"contract":1}', '{"format":1}']) {
+                zipWithManifest(json, outPath)
+                try {
+                    loadPresoFile(outPath)
+                    Assert.fail("accepted a deck without a compatible ABI")
+                } catch (e) {
+                    Assert.isTrue(e.message.includes("contract"), e.message)
+                }
+            }
+        })
+
         test("loadPresoFile rejects an unsupported format", () => {
             const bad = syntheticManifest()
             bad.format = PRESO_FORMAT_VERSION + 1

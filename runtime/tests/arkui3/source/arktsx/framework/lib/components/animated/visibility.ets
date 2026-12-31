@@ -97,7 +97,7 @@ export interface AnimatedOptions {
     onProgress?: ProgressListener
 }
 
-export class AnimatedStyle extends Style implements AnimatedOptions {
+export literal class AnimatedStyle extends Style implements AnimatedOptions {
     duration?: int
     delay?: int
     easing?: EasingCurve

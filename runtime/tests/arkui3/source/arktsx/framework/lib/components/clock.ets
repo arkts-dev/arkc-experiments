@@ -47,7 +47,7 @@ import {
     ThemeStyle
 } from "../theme"
 
-export class ClockStyle extends OrientedFlowStyle {
+export literal class ClockStyle extends OrientedFlowStyle {
     /**
      * Specifies a style of a text component if the text property is defined here.
      */

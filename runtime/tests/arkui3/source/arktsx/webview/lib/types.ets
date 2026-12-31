@@ -20,7 +20,7 @@ import { Style } from "arktsx.ui"
  * an `ImageCore` fed by `VideoTexture`; on mobile the component reserves layout
  * space for a native browser overlay placed by the platform backend.
  */
-export class WebViewStyle extends Style {
+export literal class WebViewStyle extends Style {
   initialUrl?: string
   html?: string
   baseUrl?: string

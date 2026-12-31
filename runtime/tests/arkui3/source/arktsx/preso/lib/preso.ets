@@ -33,7 +33,8 @@ import { RunPresentation, PresentationOptions } from "./run"
  */
 
 export const PRESO_FORMAT_VERSION: int = 1
-export const PRESO_CONTRACT_VERSION: int = 1
+// Contract 2 uses class fields and constructors in place of interface accessors.
+export const PRESO_CONTRACT_VERSION: int = 2
 
 /** Default manifest entry method: the deck factory the player invokes. */
 export const PRESO_ENTRY_METHOD: string = "getPresentation"
@@ -108,7 +109,7 @@ function manifestToJson(manifest: PresoManifest): jsonx.JsonElement {
 function manifestFromJson(root: jsonx.JsonElement): PresoManifest {
     const manifest = defaultManifest()
     manifest.format = root.tryGetInteger("format", PRESO_FORMAT_VERSION)
-    manifest.contract = root.tryGetInteger("contract", PRESO_CONTRACT_VERSION)
+    manifest.contract = root.tryGetInteger("contract", 0)
     manifest.title = root.tryGetString("title", "")
     manifest.abc = root.tryGetString("abc", "deck.abc")
     manifest.entryClass = root.tryGetString("entryClass", "")

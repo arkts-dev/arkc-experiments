@@ -144,7 +144,7 @@ export interface SliderOptions {
     onValueChanged?: (value: number) => void
 }
 
-export class SliderStyle extends Style implements SliderOptions {
+export literal class SliderStyle extends Style implements SliderOptions {
     orientation?: Orientation
     reversed?: boolean
     start?: number

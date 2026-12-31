@@ -74,7 +74,7 @@ export enum IconPosition {
     Right
 }
 
-export class ContextMenuPopupStyle extends FlowStyle implements ContextMenuOptions, OverlayOptions {
+export literal class ContextMenuPopupStyle extends FlowStyle implements ContextMenuOptions, OverlayOptions {
     positioning?: Positioning
     onShow?: () => void
     modal?: boolean

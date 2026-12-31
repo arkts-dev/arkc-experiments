@@ -578,15 +578,13 @@ export function Grid(cells: Array<GridCell>, columns: int): void {
 }
 
 /** One text cell in a [TextGrid] — the data-driven dense grid. */
-export interface TextGridCell {
+export literal class TextGridCell {
     title: string
     /** Body lines rendered at caption size. */
     items: Array<string>
     /** Optional SVG path rendered before the title (e.g. `SvgIcons.Clock`). */
-    // @SuppressWarnings("optional-interface-property")
     icon?: string
     /** Optional multi-color icon layers rendered before the title. */
-    // @SuppressWarnings("optional-interface-property")
     iconLayers?: Array<IconColorLayer>
 }
 

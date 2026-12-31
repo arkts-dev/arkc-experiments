@@ -115,7 +115,7 @@ export interface PopupOptions {
  * shadow - sets shadow around popup. Default shadow value is 20.
  * onClose - called when popup has to be closed and removed from the hierarchy. Users may put setting some visible flag to false.
  */
-export class PopupStyle extends LayerStyle implements PopupOptions {
+export literal class PopupStyle extends LayerStyle implements PopupOptions {
     headerText?: string
     headerPadding?: Indents
     headerBackground?: Color

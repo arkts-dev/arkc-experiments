@@ -490,7 +490,7 @@ Text("Hello", {
 
 See also: [Text], [ButtonOptions.textStyle], [FontStyle], [FontFamily], [Color]
 */
-export class TextStyle extends Style {
+export literal class TextStyle extends Style {
     textShadow?: Shadow
     fontSize?: number
     fontStyle?: FontStyle

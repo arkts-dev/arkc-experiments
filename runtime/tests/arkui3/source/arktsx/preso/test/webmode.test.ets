@@ -320,15 +320,12 @@ export function testWebModeFrameGeometry(): void {
 }
 
 export function testWebModeContainerContract(): void {
-    suite("preso web mode: the container contract the server mirrors", () => {
-        // preso-web packs `.preso` bundles itself (export.rs, write_preso_bundle)
-        // and mirrors these numbers and names. A bump on the preso side without
-        // one on the server side makes every packed bundle unloadable in the
-        // player, so the values are pinned here to make that a deliberate act.
-
-        test("format and contract versions match what the server writes", () => {
-            Assert.equal(PRESO_FORMAT_VERSION, 1, "the web server writes format 1")
-            Assert.equal(PRESO_CONTRACT_VERSION, 1, "the web server writes contract 1")
+    suite("preso web mode: required container contract", () => {
+        // The external preso-web packer (export.rs, write_preso_bundle) must
+        // rebuild decks against the matching framework before writing contract 2.
+        test("the web packer must use the current deck ABI", () => {
+            Assert.equal(PRESO_FORMAT_VERSION, 1)
+            Assert.equal(PRESO_CONTRACT_VERSION, 2)
         })
 
         test("the entry method names are the ones the server invokes", () => {

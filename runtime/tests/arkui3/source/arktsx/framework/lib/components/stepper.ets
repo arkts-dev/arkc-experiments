@@ -77,7 +77,7 @@ export interface StepperIcons {
 }
 
 // StepperStyle class
-export class StepperStyle extends Style {
+export literal class StepperStyle extends Style {
     orientation?: Orientation
     viewType?: StepperViewType
     counterViewType?: StepperCounterViewType

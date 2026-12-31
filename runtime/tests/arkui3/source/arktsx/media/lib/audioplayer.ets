@@ -70,7 +70,7 @@ export interface PlayerStyle {
     // @SuppressWarnings("optional-interface-property")
     onPlaybackStarted?: (stopFn: () => void) => void
 }
-export class AudioPlayerStyle extends Style implements PlayerStyle {
+export literal class AudioPlayerStyle extends Style implements PlayerStyle {
     autoPlay?: boolean
     avatar?: boolean
     avatarSize?: number

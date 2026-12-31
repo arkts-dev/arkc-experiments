@@ -19,10 +19,10 @@ import { Orientation } from "./policy"
 /**
  * A {@link LazyScrollableList} style.
  */
-export class LazyScrollableListStyle extends LazyOrientedFlowStyle {}
+export literal class LazyScrollableListStyle extends LazyOrientedFlowStyle {}
 
 /** @internal */
-export class LazyFlowListStyle extends LazyOrientedFlowStyle {}
+export literal class LazyFlowListStyle extends LazyOrientedFlowStyle {}
 
 /** @internal */
 export interface LazyFlowListOptions extends LazyScrollableOptions {

@@ -135,7 +135,7 @@ export interface MapOptions {
 }
 
 /** Map options and component style. */
-export class MapStyle extends Style implements MapOptions {
+export literal class MapStyle extends Style implements MapOptions {
     tileServer?: string
     maxZoom?: number
     minZoom?: number

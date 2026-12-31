@@ -82,7 +82,6 @@ export interface LazyScrollableOptions {
 /**
  * An {@link OrientedFlowStyle} with lazy style options.
  */
-export class LazyOrientedFlowStyle extends OrientedFlowStyle {
-    // @SuppressWarnings("late-initialization")
-    lazy!: LazyScrollableOptions
+export literal class LazyOrientedFlowStyle extends OrientedFlowStyle {
+    lazy: LazyScrollableOptions
 }

@@ -38,6 +38,85 @@ private constructor. The synthetic subclass could not call `super()`.
 Now exporting that class succeeds. A client attempting a literal gets
 the diagnostic for a missing accessible zero-argument constructor.
 
+## Literal classes
+
+```ets
+literal class Label {
+    readonly text: string
+    readonly tooltip?: string
+    width?: int
+    visible: boolean = true
+}
+
+literal class Title extends Label {
+    readonly level: int
+}
+
+let heading: Title = { level: 2, width: 120, text: "Results" }
+```
+
+`Title` has ordinary class identity and storage. Both `level` and `text`
+must be supplied. `new Title()` is unavailable, including through default
+construction by reflection. The word `literal` remains an identifier
+outside the class modifier position.
+
+This is an experimental extension to the [class](../../runtime/plugins/ets/doc/spec/9_classes.rst)
+and [object literal](../../runtime/plugins/ets/doc/spec/7_expressions.rst)
+rules. Ordinary concrete class literals still call a zero-argument
+constructor and then evaluate and assign properties in order. A literal
+class guarantees that instance initialization cannot call a user
+constructor, invoke a setter or publish an incomplete receiver.
+
+| Public instance field | Construction |
+|---|---|
+| `x: T` or `readonly x: T` | Required, even for primitives and `T = U \| undefined` |
+| `x?: T` | Omission supplies `undefined` |
+| `readonly x?: T` | Constructor input, omitted value is `undefined` |
+| `x: T = constant` | Caller may supply a replacement |
+| `readonly x: T = constant` | Fixed by the class |
+
+An explicit default also takes precedence on an optional field.
+
+A literal class can implement interfaces and have methods and static
+state. It must be concrete, must have no enclosing receiver and can extend
+only `Object` or another literal class. An ordinary base initializer can
+dispatch to an override before the derived fields exist. Restricting
+the entire chain prevents that case. Instance fields must be public.
+Explicit constructors, late fields, field redeclarations and executable
+instance defaults are rejected. Only storage fields are inputs.
+
+The caller evaluates and converts each input exactly once, left to right.
+A throw stops the sequence. A real constructor forwards the inherited
+inputs to its base before initializing its own fields. The caller then
+stores the supplied mutable options. Omitting an option costs no argument
+slot unless it is readonly. With zero required fields the class exposes
+ordinary empty construction, also usable by an ordinary subclass.
+An ordinary subclass keeps ordinary initialization rules.
+
+[Runtime tests](../test/runtime/ets/literal_class.ets) cover side effects,
+throwing inputs, generic bases, interface dispatch and reflection.
+
+### Separate compilation
+
+`literal class` in a declaration explicitly promises field construction.
+A declaration writes `visible: boolean = ...` to publish a default without
+publishing its value. This applies to plain and embedded declarations
+and the declaration index. Omitting a constructor in an ordinary
+declaration still grants no construction access.
+
+The constructor takes mandatory fields and uninitialized readonly fields.
+The base slots form a prefix. Each class sorts its own slots by decoded
+field name. When all slots are optional readonly inputs, the compiler
+also emits an empty constructor. Positional calls to the field entry are
+unavailable in ArkTS. The entry is visible to the VM as a real `<ctor>`.
+
+Reordering fields or adding mutable options preserves the calling
+convention. Changing slot names, roles, types or the base chain requires
+rebuilding clients. Adding an optional readonly field also changes the
+constructor. Mixed builds compare the two APIs. The VM cannot detect a
+change that gives the same parameter types different meanings. Swapping
+in such a library can silently misbind an old client's arguments.
+
 ## What else a declaration emits
 
 The audit of class construction, record registration and the
@@ -72,7 +151,7 @@ Its 1,096-byte declaration index was identical.
 ## ArkUI3 styles
 
 The [Style](../../runtime/tests/arkui3/source/arktsx/framework/lib/components/style.ets)
-hierarchy now consists of 57 concrete classes across 41 files. Callers
+hierarchy consists of 57 literal classes across 41 files. Callers
 still write `let style: TextStyle = { fontSize: 24 }`. A `TextStyle`
 instance inherits 82 writable fields from `Style` and adds 24. Derived
 styles reuse the inherited storage. Literal lowering has no special
@@ -85,15 +164,13 @@ It provides real fields for the options, including the ones omitted in
 a literal. A [regression test](../../runtime/tests/arkui3/source/arktsx/framework/packages/test/lib/style.test.ets)
 writes through both the base class and an options interface.
 
-* **Required fields.** Fourteen fields use `!:`. A literal must supply
-  them, even through inheritance and separate compilation. For example,
-  `let list: LazyScrollableListStyle = {}` is missing `lazy`.
-  Explicit `new` can construct an instance before those fields are set.
-  Reading one too early throws `NullPointerError`. Five booleans in `MenuStyle`
-  and `TextCursorStyle` use boxed storage to represent this state.
-  Their options accessors still return primitive booleans. A plain
-  `boolean` field would allow omission and default to `false`.
-* **Identity.** All clients constructing a given style now get the same
+* **Required fields.** Fourteen fields previously used `!:`. They now
+  have ordinary types and must be supplied at construction, including
+  through inheritance and separate compilation. Both `new LazyScrollableListStyle()`
+  and an empty literal lack `lazy`. Five required booleans in `MenuStyle`
+  and `TextCursorStyle` now have primitive storage. A missing value is a
+  compile-time error.
+* **Identity.** All clients constructing a given style get the same
   declared runtime class. The interface-literal reflection flag is false.
   A two-module interpreter test verified identity, inherited writes,
   optional fields and independent instances.
@@ -102,11 +179,29 @@ writes through both the base class and an options interface.
   A client compiled against the class expects a field. Both mismatched
   combinations failed to link. External code implementing a style
   interface must also migrate. The SDK had no such implementations.
-  The UI, A2UI and Media declaration indexes changed in the measured
-  set. Eleven others were byte-identical. WebView also changes its
-  style API outside this set.
+  Clients of the intermediate class version may expect an empty
+  constructor that no longer exists.
+
+## Preso and other ArkUI3 data classes
+
+`PresentationOptions`, `SlideData`, `PresoFooter`, `LayoutNode`,
+`TextGridCell` and `DeckConfig` now use the same construction rules.
+Call sites keep their object literals. Independent interfaces such as
+`ButtonOptions` and `ImageOptions` remain available to other implementers.
+
+A [Preso archive](../../runtime/tests/arkui3/source/arktsx/preso/lib/preso.ets)
+contains compiled deck code. Contract **2** requires a deck rebuilt with
+the matching compiler and SDK. The player rejects older or missing
+contracts. The archive format remains **1**. External packers, including
+`preso-web`, must rebuild the code before writing the new contract number.
+Changing a manifest alone leaves old accessor calls in the ABC.
 
 ## Release measurements
+
+### Moving implementation classes to consumers
+
+These measurements cover the change from `21f452ceb` to `a85643868`,
+before the introduction of literal classes.
 
 Linux x64, Release, BCO O1, `--thread=0 --simultaneous`, memo plugin,
 source packages with ABC dependencies and declaration indexes. Each
@@ -146,9 +241,9 @@ Together the three types accounted for 64,506 methods.
 
 The measured targets include 56 styles. Only 40 were constructed.
 Making them concrete removed 533 generated classes and 98,321 methods
-from the per-module version. The remaining 529 literal classes contain
-8,425 methods. Across all classes the method count went from 44,152 at
-`21f452ceb` to 38,655.
+from the per-module version. The remaining 529 generated implementations
+contain 8,425 methods. Across all classes the method count went from
+44,152 at `21f452ceb` to 38,655.
 
 **Producer experiment.** A temporary compiler selected either the three
 most frequent styles or all 56 by exact name. Keeping their implementations
@@ -157,27 +252,37 @@ but each derived implementation still repeats base fields and accessors.
 All declaration indexes stayed identical to the original. The experiment
 only measured placement. A real opt-in would need a public construction
 contract in every declaration format and a stable way to initialize readonly
-properties. The compiler has no such opt-in.
+properties. A literal class declares the storage directly.
 
-## Remaining costs
+### Requiring complete construction
 
-Preso previously called constructors supplied by its dependencies. Its
-own ABC now contains 72 generated classes with 1,582 methods. Three types
-account for 1,125 of them, including 612 for `PresentationOptions`, 405
-for `SlideData` and 108 for `PresoFooter`. The demo grew from 660,900 to
-730,532 bytes. Chat has nine such classes with 176 methods and grew from
-418,144 to 422,712 bytes. The UI framework fell from 1,989,560 to
-1,680,880 bytes.
+Eight alternating pairs after warm-up compare `a85643868` with the
+compiler and SDK using literal classes. Each process compiles one target
+at Release O1 with prebuilt dependencies. Time and RSS are medians in
+ms and MiB.
 
-Across all 14 ABCs the largest contributors are `ComponentInfo` (1,566 methods),
-`PresentationOptions` (816) and `ApplicationOptions` (612). In a temporary
-copy, converting these three interfaces as well reduced the 14 ABCs
-from 5,400,896 to 5,267,076 bytes. Preso went from 730,532 to 704,544
-bytes and Chat from 422,712 to 419,760. This was a size experiment only.
-Each change would break another public interface. None shares fields
-with `Style`.
+| Workload | `a85643868` | Literal classes | ABC bytes |
+|---|---:|---:|---:|
+| Preso demo | 638.5 / 122.9 | 569.8 / 115.2 | 730,532 → 682,376 |
+| Chat library | 571.0 / 110.3 | 572.3 / 111.0 | 422,712 → 426,792 |
+| Preso library | 781.6 / 129.3 | 765.2 / 128.6 | 626,900 → 620,076 |
+| UI framework | 2,711.0 / 255.1 | 2,731.6 / 256.5 | 1,680,880 → 1,686,812 |
 
-A separate question is whether ArkTS should allow a class to require
-initialization by a literal while disallowing an empty `new`. That would
-avoid exposing incomplete objects and could remove the boxed storage
-for required primitives.
+Preso compiled 1.12× faster, winning all eight pairs. The other three
+timing ranges overlapped. Chat retained the same 839 records and 2,857
+methods. Saving converted inputs before construction added 1,291
+`sta.obj`, 421 `lda.obj` and 61 `mov.obj` instructions. Another 1,260
+field stores now use a register instead of the accumulator.
+
+Total ABC size fell from 5,400,896 to 5,361,716 bytes. The number of
+method bodies fell from 38,655 to 36,910.
+
+Across the same 14 targets, the compiler now generates 475 implementations
+for field-only literals and three for literals with methods. They contain
+6,848 methods. In the Preso demo, the number of implementations fell
+from 72 to 26 and their method count from 1,582 to 218.
+
+`ComponentInfo` (1,566 methods) and `ApplicationOptions` (612) remain the
+largest sources of generated methods across the 14 targets. Making
+either a class would also remove the option of independently
+implementing its interface.

@@ -405,7 +405,7 @@ export interface ImageOptions {
     overlay?: boolean
 }
 
-export class ImageStyle extends Style implements ImageOptions {
+export literal class ImageStyle extends Style implements ImageOptions {
     imageAlignment?: Alignment
     imageFit?: ImageFit
     imageRepeat?: ImageRepeat

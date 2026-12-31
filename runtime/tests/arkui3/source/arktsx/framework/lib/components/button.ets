@@ -164,7 +164,7 @@ and hold-to-repeat action.
 
 See also: [Style], [ButtonOptions], [Button]
 */
-export class ButtonStyle extends Style implements ButtonOptions {
+export literal class ButtonStyle extends Style implements ButtonOptions {
     text?: string
     textStyle?: TextStyle
     disabled?: boolean

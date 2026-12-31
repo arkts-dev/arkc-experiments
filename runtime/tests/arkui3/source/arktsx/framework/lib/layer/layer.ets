@@ -46,7 +46,7 @@ export enum OrderType {
  * orderType - sets ordering constraints. See OrderType for more info. Default is Auto.
  * order - sets explicit order index for the layer. It's actual only for orderType equal to Fixed.
  */
-export class LayerStyle extends Style implements OverlayOptions {
+export literal class LayerStyle extends Style implements OverlayOptions {
     modal?: boolean
     onClose?: () => void
     dismissMode?: DismissMode

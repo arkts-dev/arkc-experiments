@@ -30,14 +30,14 @@ import { Color } from '../../graphics'
 import { Column, Container, Indents, SizePolicy } from '../../layout'
 import { ThemeStyle } from '../../theme'
 
-export class AccordionStyle extends CustomCollapsibleStyle {
+export literal class AccordionStyle extends CustomCollapsibleStyle {
     /**
      * It specifies the index at which contents of the `Accordion` component should initially be expanded.
      */
     initiallyExpanded?: int
 }
 
-export class MultiAccordionStyle extends CustomCollapsibleStyle {
+export literal class MultiAccordionStyle extends CustomCollapsibleStyle {
     /**
      * It specifies indices at which contents of the `MultiAccordion` component should initially be expanded.
      */

@@ -188,7 +188,7 @@ control. Set [contentGap] for spacing between children.
 
 See also: [OrientedFlowStyle], [Row], [Column]
 */
-export class FlowStyle extends Style {
+export literal class FlowStyle extends Style {
     /** Combined horizontal+vertical alignment of all content within the container. */
     contentAlignment?: Alignment
     /** Horizontal alignment of content. Overrides [contentAlignment]'s horizontal part. */
@@ -219,7 +219,7 @@ Use [Flow] directly if you need control over orientation.
 
 See also: [FlowStyle], [Row], [Column], [Flow]
 */
-export class OrientedFlowStyle extends FlowStyle {
+export literal class OrientedFlowStyle extends FlowStyle {
     /** Layout direction. [Row] forces [Orientation.Horizontal],
         [Column] forces [Orientation.Vertical]. */
     orientation?: Orientation

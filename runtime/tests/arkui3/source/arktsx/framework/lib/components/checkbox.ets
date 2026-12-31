@@ -101,7 +101,7 @@ export enum CheckBoxShape {
 /**
  * An extended style to configure checkboxes or radio buttons.
  */
-export class CheckedButtonStyle extends OrientedFlowStyle implements ButtonOptions {
+export literal class CheckedButtonStyle extends OrientedFlowStyle implements ButtonOptions {
     text?: string
     textStyle?: TextStyle
     disabled?: boolean

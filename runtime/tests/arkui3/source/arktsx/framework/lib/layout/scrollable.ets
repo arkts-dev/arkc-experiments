@@ -32,7 +32,7 @@ import { Color } from '../graphics'
  * @see ScrollableColumn
  * @see ScrollableRow
  */
-export class ScrollableFlowStyle extends OrientedFlowStyle {
+export literal class ScrollableFlowStyle extends OrientedFlowStyle {
     /**
      * The relative alignment of all content within this container.
      * It ranges from 0 to 1, where 0 is the content start and 1 is its end.
