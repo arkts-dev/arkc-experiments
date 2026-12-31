@@ -71,7 +71,10 @@ ProgramAdapter<KIND> *Program::New(const util::ImportInfo &importInfo, public_li
         actualVB = context->parserProgram->Binder();
     }
     ES2PANDA_ASSERT(actualVB != nullptr);
-    return context->Allocator()->New<ProgramAdapter<KIND>>(importInfo, context->Allocator(), actualVB);
+    auto program = context->Allocator()->NewOwned<ProgramAdapter<KIND>>(importInfo, context->Allocator(), actualVB);
+    auto *result = program.get();
+    context->programs.emplace_back(std::move(program));
+    return result;
 }
 }  // namespace ark::es2panda::parser
 
@@ -139,7 +142,7 @@ bool ImportPathManager::CheckDeclaredName(const ImportInfo &info, std::string_vi
                             srcPos_);
         return false;
     }
-    const auto [header, part] = lexer::Lexer::ReadModuleHeader(info.Data().DataFor<parser::CacheType::SOURCES>());
+    const auto [header, part] = lexer::Lexer::ReadModuleHeader(info.Source());
     if (part) {
         DE()->LogDiagnostic(diagnostic::MODULE_PART_AS_ROOT, DiagnosticMessageParams {header}, srcPos_);
         return false;
@@ -526,11 +529,9 @@ void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
     }
 
     util::ImportInfo importInfo {*this, normalizedPathForGlobalProg};
-    if (Helpers::EndsWith(normalizedPathForGlobalProg, D_SUFFIX)) {
-        importInfo.SetData<ModuleKind::SOURCE_DECL>(normalizedPathForGlobalProg, std::string(ctx->input));
-    } else {
-        importInfo.SetData<ModuleKind::MODULE>(normalizedPathForGlobalProg, std::string(ctx->input));
-    }
+    auto kind = Helpers::EndsWith(normalizedPathForGlobalProg, D_SUFFIX) ? ModuleKind::SOURCE_DECL : ModuleKind::MODULE;
+    importInfo.buffer_ =
+        ctx->KeepImport(ctx->importCache->Store(importInfo.Key(), kind, normalizedPathForGlobalProg, ctx->input));
     ctx->parserProgram = IntroduceProgram(importInfo);
 }
 
@@ -543,7 +544,8 @@ void ImportPathManager::SetupGlobalProgram()
         ES2PANDA_ASSERT(ctx_.options->GetExtension() == ScriptExtension::ETS);
         sourceLibrary_.Collect(ArkTSConfig(), GetSourceList(ArkTSConfig()));
         util::ImportInfo importInfo {*this, STDLIB_MAIN_PROG_NAME};
-        importInfo.SetData<ModuleKind::MODULE, false>(STDLIB_MAIN_PROG_NAME, "");
+        importInfo.buffer_ =
+            ctx_.KeepImport(std::make_shared<parser::ImportBuffer>(ModuleKind::MODULE, STDLIB_MAIN_PROG_NAME, ""));
         Context()->parserProgram = IntroduceProgram<ModuleKind::MODULE>(importInfo);
         return;
     }
@@ -609,7 +611,8 @@ void ImportPathManager::IntroduceMainProgramForSimult()
 
     // NOTE(dkofanov): special empty programs for simult and stdlib should be removed.
     util::ImportInfo importInfo {*this, SIMULT_MAIN_PROG_NAME};
-    importInfo.SetData<ModuleKind::SIMULT_MAIN, false>(SIMULT_MAIN_PROG_NAME, "");
+    importInfo.buffer_ =
+        ctx_.KeepImport(std::make_shared<parser::ImportBuffer>(ModuleKind::SIMULT_MAIN, SIMULT_MAIN_PROG_NAME, ""));
     auto program = IntroduceProgram<ModuleKind::SIMULT_MAIN>(importInfo);
 
     auto allocator = Context()->allocator;
@@ -669,7 +672,7 @@ std::string ImportPathManager::FormAbcFilePath([[maybe_unused]] const ImportInfo
 
 parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInfo)
 {
-    switch (importInfo.Data().Kind()) {
+    switch (importInfo.Kind()) {
         case ModuleKind::MODULE:
             return IntroduceProgram<ModuleKind::MODULE>(importInfo);
         case ModuleKind::SOURCE_DECL:
@@ -694,7 +697,7 @@ parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInf
 template <ModuleKind KIND>
 parser::ProgramAdapter<KIND> *ImportPathManager::IntroduceProgram(const ImportInfo &importInfo)
 {
-    ES2PANDA_ASSERT(importInfo.Data().Kind() == KIND);
+    ES2PANDA_ASSERT(importInfo.Kind() == KIND);
     if (ctx_.outputs != nullptr && KIND != ModuleKind::SIMULT_MAIN && !importInfo.ReferencesABC()) {
         ctx_.outputs->RegisterInput(importInfo.TextSource());
     }
@@ -883,14 +886,14 @@ parser::Program *ImportPathManager::LoadModulePart(std::string_view path)
 {
     ImportInfo info {*this, path};
     LookupSourceFile(&info);
-    if (info.Data().Kind() == ModuleKind::UNKNOWN) {
+    if (info.Kind() == ModuleKind::UNKNOWN) {
         ES2PANDA_ASSERT(DE()->IsAnyError());
         return nullptr;
     }
     if (ctx_.outputs != nullptr) {
         ctx_.outputs->RegisterInput(info.TextSource());
     }
-    if (info.Data().Kind() == ModuleKind::SOURCE_DECL) {
+    if (info.Kind() == ModuleKind::SOURCE_DECL) {
         return parser::Program::New<ModuleKind::SOURCE_DECL>(info, Context());
     }
     return parser::Program::New<ModuleKind::MODULE>(info, Context());
@@ -906,7 +909,9 @@ parser::Program *ImportPathManager::LoadProgram(ImportInfo *info, std::string_vi
         program = FindOrReadAbcDeclaration(info);
     } else if (program == nullptr) {
         if (ModuleForFile(info->ResolvedSource()) == nullptr) {
-            ctx_.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(info);
+            if (auto buffer = ctx_.importCache->Find(info->Key())) {
+                info->buffer_ = ctx_.KeepImport(std::move(buffer));
+            }
         }
         if (info->Kind() == ModuleKind::UNKNOWN && info->ResolvedPathIsVirtual() && !info->HasSpecifiedDeclPath()) {
             LookupEtscacheFile(info);
@@ -1107,7 +1112,8 @@ parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
     }
     if (abc->declarationsPath.empty() && abc->file->IsMetadataUsed()) {
         auto bytes = abc->file->GetMetadata();
-        info->SetData<ModuleKind::METADATA_DECL, false>(path, {bytes.begin(), bytes.end()});
+        info->buffer_ = ctx_.KeepImport(
+            std::make_shared<parser::ImportBuffer>(path, std::vector<uint8_t>(bytes.begin(), bytes.end())));
         return nullptr;
     }
 
@@ -1149,7 +1155,7 @@ parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
                                 srcPos_);
             return nullptr;
         }
-        info->SetKey(UString(path + "/" + std::string(info->ModuleName()), ctx_.Allocator()).View().Utf8());
+        info->binaryKey_ = UString(path + "/" + std::string(info->ModuleName()), ctx_.Allocator()).View().Utf8();
         if (auto *resolved = SearchResolved(*info)) {
             return resolved;
         }
@@ -1163,7 +1169,8 @@ parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
         return nullptr;
     }
     auto source = FormEtscacheFilePath(std::string(info->ModuleName()), path);
-    info->SetData<ModuleKind::CACHE_DECL, false>(std::move(source), std::move(text));
+    info->buffer_ = ctx_.KeepImport(
+        std::make_shared<parser::ImportBuffer>(ModuleKind::CACHE_DECL, std::move(source), std::move(text)));
     return nullptr;
 }
 
@@ -1178,20 +1185,33 @@ void ImportPathManager::LookupEtscacheFile(ImportInfo *importInfo)
         return;
     }
 
-    importInfo->SetTextFile<ModuleKind::CACHE_DECL>(cachefile, DE());
+    ReadTextFile(importInfo, ModuleKind::CACHE_DECL, std::move(cachefile));
 }
 
 void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
 {
     auto path = importInfo->HasSpecifiedDeclPath() && !importInfo->ReferencesABC() ? importInfo->DeclPath()
                                                                                   : importInfo->ResolvedSource();
+    auto kind = ModuleKind::MODULE;
     if (Helpers::EndsWith(path, CACHE_SUFFIX)) {
-        importInfo->SetTextFile<ModuleKind::CACHE_DECL>(std::string(path), DE());
+        kind = ModuleKind::CACHE_DECL;
     } else if (Helpers::EndsWith(path, D_SUFFIX)) {
-        importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(path), DE());
-    } else {
-        importInfo->SetTextFile<ModuleKind::MODULE>(std::string(path), DE());
+        kind = ModuleKind::SOURCE_DECL;
     }
+    ReadTextFile(importInfo, kind, std::string(path));
+}
+
+void ImportPathManager::ReadTextFile(ImportInfo *info, ModuleKind kind, std::string path)
+{
+    ES2PANDA_ASSERT(info->Kind() == ModuleKind::UNKNOWN);
+    auto contents = ReadSourceFile(path, *DE());
+    if (!contents) {
+        return;
+    }
+    if (contents->empty()) {
+        DE()->LogDiagnostic(diagnostic::EMPTY_SOURCE_FILE, DiagnosticMessageParams {path});
+    }
+    info->buffer_ = ctx_.KeepImport(ctx_.importCache->Store(info->Key(), kind, std::move(path), std::move(*contents)));
 }
 
 static ArenaString ConcatOhmurl(std::string_view p1, std::string_view p2)
@@ -1302,36 +1322,13 @@ static void CheckModuleName(const ImportPathManager &ipm, const ImportInfo &imd)
 
 ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource,
                        const ArkTsConfig::ExternalModuleData *dependency)
-    : importCaches_ {&ipm.Context()->Imports()}, resolvedSource_ {resolvedSource}, extModuleData_ {dependency}
+    : resolvedSource_ {resolvedSource}, extModuleData_ {dependency}
 {
     moduleName_ = dependency != nullptr ? OhmurlToMname(ResolvedSource()) : FormModuleName(ipm, *this);
     if (ReferencesABC()) {
-        SetKey(UString(AbcPath() + "/" + std::string(ModuleName()), ipm.Context()->Allocator()).View().Utf8());
-    } else {
-        SetKey(HasSpecifiedDeclPath() ? DeclPath() : ResolvedSource());
+        binaryKey_ = UString(AbcPath() + "/" + std::string(ModuleName()), ipm.Context()->Allocator()).View().Utf8();
     }
     CheckModuleName(ipm, *this);
-}
-
-// NOLINTNEXTLINE(bugprone-copy-constructor-init)
-ImportInfo::ImportInfo(const ImportInfo &other)
-{
-    *this = other;
-}
-
-// NOLINTNEXTLINE(misc-unconventional-assign-operator,bugprone-unhandled-self-assignment)
-const ImportInfo &ImportInfo::operator=(const ImportInfo &other)
-{
-    parser::CacheReference<>::operator=(other);
-    importCaches_ = other.importCaches_;
-    resolvedSource_ = other.resolvedSource_;
-    moduleName_ = other.moduleName_;
-    extModuleData_ = other.extModuleData_;
-
-    if (!ReferencesABC()) {
-        SetKey(HasSpecifiedDeclPath() ? DeclPath() : ResolvedSource());
-    }
-    return *this;
 }
 
 std::string_view ImportInfo::DeclPath() const

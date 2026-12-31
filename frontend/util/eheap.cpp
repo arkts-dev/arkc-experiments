@@ -153,12 +153,12 @@ EHeap::EHeapSpace::~EHeapSpace()
     constexpr size_t COMMIT_GRANNULARITY = 256_KB;
     static_assert(COMMIT_GRANNULARITY >= PAGE_SIZE);
 
+    // Both endpoints are aligned. Check the unrounded request before either addition can overflow.
+    if (UNLIKELY(sz > top_ - current_)) {
+        OOMAction();
+    }
     uintptr_t updCurrent = current_ + AlignUp(sz, ALLOC_ALIGNMENT);
     if (UNLIKELY(updCurrent > currentCommitted_)) {
-        if (UNLIKELY(updCurrent > top_)) {
-            OOMAction();
-            ES2PANDA_UNREACHABLE();
-        }
         uintptr_t updComitted = std::min(RoundUp(updCurrent, COMMIT_GRANNULARITY), top_);
         size_t commitSize = updComitted - currentCommitted_;
         CommitMapping(ToVoidPtr(currentCommitted_), commitSize);

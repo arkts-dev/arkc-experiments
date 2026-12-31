@@ -17,6 +17,7 @@
 #define ES2PANDA_PUBLIC_PUBLIC_H
 
 #include "compiler/base/literals.h"
+#include "util/eheap.h"
 #include "util/generatedNames.h"
 #include "util/nodeAllocator.h"
 
@@ -32,7 +33,8 @@ struct SourceFile;
 class ProjectSources;
 }
 namespace ark::es2panda::parser {
-class ImportCaches;
+class ImportCache;
+struct ImportBuffer;
 class Parser;
 class Program;
 }  // namespace ark::es2panda::parser
@@ -90,9 +92,9 @@ struct Context final {
     NO_MOVE_SEMANTIC(Context);
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    parser::ImportCaches &Imports()
+    parser::ImportBuffer const *KeepImport(std::shared_ptr<parser::ImportBuffer const> buffer)
     {
-        return *importCaches;
+        return importBuffers.emplace_back(std::move(buffer)).get();
     }
 
     util::GeneratedNames &Names()
@@ -126,8 +128,9 @@ struct Context final {
     // must not be used afterward; their input-view storage is released here.
     void ClearChecker();
 
-    // Retain imported buffers independently of the driver/configuration lifetime.
-    std::shared_ptr<parser::ImportCaches> importCaches;
+    std::shared_ptr<parser::ImportCache> importCache;
+    std::vector<std::shared_ptr<parser::ImportBuffer const>> importBuffers;
+    std::vector<ArenaOwner<parser::Program>> programs;
     const util::Options *options = nullptr;
 
     std::string sourceFileName;

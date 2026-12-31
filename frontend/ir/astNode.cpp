@@ -16,9 +16,16 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/ets/module.h"
+#include "ir/expressions/binaryExpression.h"
 #include "parser/program/program.h"
 
 namespace ark::es2panda::ir {
+
+void AstSourceRange::SetWide(lexer::SourcePosition const &start, lexer::SourcePosition const &end) noexcept
+{
+    offset_ = Offset(ArenaAllocator::New<Coordinates>(Coordinates {start.index, start.line, end.index, end.line}));
+    line_ = WIDE;
+}
 
 AstNode::AstNode(AstNode const &other)
 {
@@ -31,6 +38,53 @@ AstNode::AstNode(AstNode const &other)
     }
     // boxing_unboxing_flags_ {};  leave default value!
 }
+
+template <bool PREORDER>
+void AstNode::TransformDescendants(const NodeTransformer &rewrite, const NodeTraverser &after)
+{
+    // Flat sequences of operators can produce arbitrarily deep left spines.
+    // Enter those edges iteratively and use the parent links to return from them.
+    auto *node = this;
+    while (node->IsBinaryExpression() && node->AsBinaryExpression()->Left()->IsBinaryExpression()) {
+        auto *binary = node->AsBinaryExpression();
+        auto *left = binary->Left();
+        ES2PANDA_ASSERT(left->Parent() == binary);
+        if constexpr (PREORDER) {
+            auto *replacement = rewrite(left)->AsExpression();
+            if (replacement != left) {
+                binary->SetLeft(replacement);
+                replacement->SetOriginalNode(left);
+            }
+        }
+        node = binary->Left();
+    }
+
+    AstNode *completed = nullptr;
+    for (;;) {
+        node->TransformChildren(NodeTransformer([&](AstNode *child) {
+            if (child != completed) {
+                if constexpr (PREORDER) {
+                    child = node->TransformChild(child, rewrite);
+                }
+                child->TransformDescendants<PREORDER>(rewrite, after);
+            }
+            if constexpr (PREORDER) {
+                after(child);
+                return child;
+            } else {
+                return node->TransformChild(child, rewrite);
+            }
+        }));
+        if (node == this) {
+            return;
+        }
+        completed = node;
+        node = node->Parent();
+    }
+}
+
+template void AstNode::TransformDescendants<true>(const NodeTransformer &, const NodeTraverser &);
+template void AstNode::TransformDescendants<false>(const NodeTransformer &, const NodeTraverser &);
 
 bool AstNode::IsProgram() const
 {

@@ -14,121 +14,51 @@
  */
 
 #include "ImportCache.h"
-#include <mutex>
-#include <shared_mutex>
-#include <thread>
-#include "util/importPathManager.h"
 #include "util/es2pandaMacros.h"
+
+#include <utility>
 
 namespace ark::es2panda::parser {
 
-UniqueSpinMutex::~UniqueSpinMutex()
+ImportBuffer::ImportBuffer(util::ModuleKind sourceKind, std::string sourcePath, std::string text)
+    : kind(sourceKind), path(std::move(sourcePath)), contents(std::move(text))
 {
-    // Atomic with relaxed order reason: read of field
-    ES2PANDA_ASSERT(spin_.load(std::memory_order_relaxed) == LOCK_OFF);
+    ES2PANDA_ASSERT(kind != util::ModuleKind::METADATA_DECL && kind != util::ModuleKind::UNKNOWN);
 }
 
-// CC-OFFNXT(G.NAM.03-CPP) project code style
-void UniqueSpinMutex::lock()
+ImportBuffer::ImportBuffer(std::string abcPath, std::vector<uint8_t> metadata)
+    : kind(util::ModuleKind::METADATA_DECL), path(std::move(abcPath)), contents(std::move(metadata))
 {
-    std::int64_t test = LOCK_OFF;
-    // Atomic with acquire order reason: other threads should see correct value
-    while (!spin_.compare_exchange_weak(test, LOCK_SET, std::memory_order_acquire, std::memory_order_relaxed)) {
-        test = LOCK_OFF;
-        std::this_thread::yield();
+}
+
+ImportBufferPtr ImportCache::Find(std::string_view key) const
+{
+    std::lock_guard lock(mutex_);
+    auto it = files_.find(std::string(key));
+    return it == files_.end() ? nullptr : it->second;
+}
+
+ImportBufferPtr ImportCache::Store(std::string_view key, util::ModuleKind kind, std::string path, std::string text)
+{
+    std::lock_guard lock(mutex_);
+    auto &entry = files_[std::string(key)];
+    // Preserve the first provider. Only a declaration can supersede its source.
+    bool const publish =
+        entry == nullptr || (entry->kind != util::ModuleKind::CACHE_DECL && kind == util::ModuleKind::CACHE_DECL);
+    if (publish && entry != nullptr && path.empty()) {
+        path = entry->path;
     }
-}
-
-// CC-OFFNXT(G.NAM.03-CPP) project code style
-void UniqueSpinMutex::unlock()
-{
-    // Atomic with release order reason: write to field, other threads should see correct value
-    spin_.store(LOCK_OFF, std::memory_order_release);
-}
-
-// CC-OFFNXT(G.NAM.03-CPP) project code style
-bool UniqueSpinMutex::try_lock()
-{
-    std::int64_t test = LOCK_OFF;
-    // Atomic with acquire order reason: other threads should see correct value
-    return spin_.compare_exchange_strong(test, LOCK_SET, std::memory_order_acquire, std::memory_order_relaxed);
-}
-
-// CC-OFFNXT(G.NAM.03-CPP) project code style
-void ReadWriteSpinMutex::lock_shared()
-{
-    // Atomic with relaxed order reason: read of field
-    while (spin_.load(std::memory_order_relaxed) < LOCK_OFF ||
-           // Atomic with acquire order reason: other threads should see correct value
-           spin_.fetch_add(1, std::memory_order_acquire) <= LOCK_OFF) {
-        std::this_thread::yield();
+    auto buffer = std::make_shared<ImportBuffer>(kind, std::move(path), std::move(text));
+    if (publish) {
+        entry = buffer;
     }
+    return buffer;
 }
 
-// CC-OFFNXT(G.NAM.03-CPP) project code style
-void ReadWriteSpinMutex::unlock_shared()
+void ImportCache::Clear()
 {
-    // Atomic with release order reason: write to field, other threads should see correct value
-    spin_.fetch_sub(1, std::memory_order_release);
+    std::lock_guard lock(mutex_);
+    files_.clear();
 }
-
-// CC-OFFNXT(G.NAM.03-CPP) project code style
-bool ReadWriteSpinMutex::try_lock_shared()
-{
-    // Atomic with relaxed order reason: read of field
-    return spin_.load(std::memory_order_relaxed) >= LOCK_OFF &&
-           // Atomic with acquire order reason: other threads should see correct value
-           spin_.fetch_add(1, std::memory_order_acquire) > LOCK_OFF;
-}
-
-constexpr std::size_t INITIAL_CACHE_SIZE = 256U;
-
-template <CacheType TYPE>
-ImportCache<TYPE>::ImportCache()
-{
-    cache_.reserve(INITIAL_CACHE_SIZE);
-}
-
-template <CacheType TYPE>
-void ImportCache<TYPE>::GetFromCache(CacheReference<> *importInfo) noexcept
-{
-    ES2PANDA_ASSERT(importInfo->Kind() == util::ModuleKind::UNKNOWN);
-    Get(importInfo);
-}
-
-template <CacheType TYPE>
-void ImportCache<TYPE>::Clear() noexcept
-{
-    std::scoped_lock lock(dataGuard_);
-    cache_.clear();
-}
-
-template <CacheType TYPE>
-void ImportCache<TYPE>::Get(CacheReference<> *importInfo) const noexcept
-{
-    std::shared_lock lock(dataGuard_);
-    const auto it = cache_.find(std::string(importInfo->Key()));
-    if (it != cache_.end()) {
-        importInfo->Set(it->second);
-    }
-}
-
-template <typename D>
-bool CacheReference<D>::CanBePromoted() const
-{
-    return kind_ != util::ModuleKind::CACHE_DECL;
-}
-
-template <typename D>
-bool CacheReference<D>::Absent() const
-{
-    return kind_ == util::ModuleKind::UNKNOWN;
-}
-
-template class ImportCache<CacheType::SOURCES>;
-template class ImportCache<CacheType::METADATA>;
-
-template struct CacheReference<SelectCacheDataType<CacheType::SOURCES>>;
-template struct CacheReference<SelectCacheDataType<CacheType::METADATA>>;
 
 }  // namespace ark::es2panda::parser

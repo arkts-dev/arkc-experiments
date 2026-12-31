@@ -69,7 +69,7 @@ public:
     }
 
 private:
-    std::shared_ptr<parser::ImportCaches> importCaches_ = std::make_shared<parser::ImportCaches>();
+    std::shared_ptr<parser::ImportCache> importCache_ = std::make_shared<parser::ImportCache>();
     CompileQueue queue_;
     std::vector<util::Plugin> const *plugins_;
 };

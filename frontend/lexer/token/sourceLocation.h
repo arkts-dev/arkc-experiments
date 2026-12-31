@@ -19,7 +19,6 @@
 #include "libarkbase/macros.h"
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <vector>
 
 namespace ark::es2panda::parser {
@@ -83,69 +82,6 @@ public:
 
     void SetProgram(const parser::Program *program);
 };
-
-#pragma pack(push, 1)
-class CompressedSourceRange final {
-public:
-    explicit CompressedSourceRange() = default;
-    DEFAULT_COPY_SEMANTIC(CompressedSourceRange);
-    DEFAULT_MOVE_SEMANTIC(CompressedSourceRange);
-    ~CompressedSourceRange() = default;
-
-    void SetStart(SourcePosition const &s)
-    {
-        startLine_ = Limit<uint16_t>(s.line);
-        startIndex_ = Limit<uint32_t>(s.index);
-        program_ = s.Program();
-    }
-
-    void SetEnd(SourcePosition const &e)
-    {
-        endLine_ = Limit<uint16_t>(e.line);
-        endIndex_ = Limit<uint32_t>(e.index);
-        program_ = e.Program();
-    }
-
-    SourcePosition GetStart() const
-    {
-        return SourcePosition(startIndex_, startLine_, program_);
-    }
-
-    SourcePosition GetEnd() const
-    {
-        return SourcePosition(endIndex_, endLine_, program_);
-    }
-
-    void SetRange(SourceRange const &r)
-    {
-        SetStart(r.start);
-        SetEnd(r.end);
-    }
-
-    void SetProgram(const parser::Program *program)
-    {
-        program_ = program;
-    }
-
-    SourceRange GetRange() const
-    {
-        return SourceRange(GetStart(), GetEnd());
-    }
-
-private:
-    template <typename T>
-    static T Limit(uint64_t val)
-    {
-        return val > std::numeric_limits<T>::max() ? std::numeric_limits<T>::max() : val;
-    }
-
-    parser::Program const *program_ {};
-    uint32_t startIndex_ {};
-    uint32_t endIndex_ {};
-    uint16_t startLine_ {};
-    uint16_t endLine_ {};
-};
-#pragma pack(pop)
 
 class SourceLocation final {
 public:

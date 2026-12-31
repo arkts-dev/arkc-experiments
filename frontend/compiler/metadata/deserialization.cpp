@@ -442,14 +442,14 @@ void MetadataDeserializationPhase::CreateEnum(parser::Program *program, const Me
 
 bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
 {
-    const auto metadata = program->GetImportInfo().DataFor<parser::CacheType::METADATA>();
-    flatbuffers::Verifier verifier(metadata->data(), metadata->size());
+    const auto &metadata = program->GetImportInfo().Metadata();
+    flatbuffers::Verifier verifier(metadata.data(), metadata.size());
     if (!Metadata::VerifyRootBuffer(verifier)) {
         Context()->GetChecker()->LogError(diagnostic::INVALID_BINARY_METADATA, {program->SourceFilePath()},
                                           lexer::SourcePosition {});
         return false;
     }
-    const auto root = Metadata::GetRoot(metadata->data());
+    const auto root = Metadata::GetRoot(metadata.data());
 
     Context()->GetChecker()->Initialize(Context()->parserProgram->Binder());
     program->SetAst(CreateModule(program));

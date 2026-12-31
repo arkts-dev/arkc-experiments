@@ -255,11 +255,6 @@ public:
     const lexer::LineIndex &GetLineIndex() const;
     bool IsWarningSuppressed(size_t sourceIndex, uint32_t warningId) const;
 
-    void ResetLineIndexCache() const
-    {
-        lineIndex_.reset();
-    }
-
     util::StringView SourceFilePath() const
     {
         return sourceFile_.GetPath();
@@ -327,7 +322,7 @@ public:
         sourceCode_ = sourceFile.source;
         warningSuppressions_.clear();
         // ABC declarations have a diagnostic name inside the binary. Disk caches are real files.
-        sourceFile_ = importInfo_.Data().Kind() == util::ModuleKind::CACHE_DECL && importInfo_.ReferencesABC()
+        sourceFile_ = importInfo_.Kind() == util::ModuleKind::CACHE_DECL && importInfo_.ReferencesABC()
                           ? util::Path::Virtual(sourceFile.filePath, Allocator())
                           : util::Path(sourceFile.filePath, Allocator());
         lineIndex_.reset();

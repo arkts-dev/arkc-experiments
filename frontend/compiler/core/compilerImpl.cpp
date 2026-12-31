@@ -68,10 +68,10 @@ static void HandleGenerateDecl(public_lib::Context *context, const parser::Progr
     }
     // Both the program and the import key's original backing storage expire before publication.
     auto name = std::string(program->GetImportInfo().Key());
-    context->outputs->OnPublish([cache = context->importCaches, key = std::move(name), text = std::move(text)]() mutable {
-        cache->Get<parser::CacheType::SOURCES>().StoreContents<util::ModuleKind::CACHE_DECL, true>(
-            key, "", std::move(text));
-    });
+    context->outputs->OnPublish(
+        [cache = context->importCache, key = std::move(name), text = std::move(text)]() mutable {
+            cache->Store(key, util::ModuleKind::CACHE_DECL, "", std::move(text));
+        });
 }
 
 static bool CheckOptionsAfterPhase(const public_lib::Context &context, const std::string &name)
@@ -291,20 +291,8 @@ static bool ParseAndRunPhases(public_lib::Context *context)
     return !context->diagnosticEngine->IsAnyError();
 }
 
-static void ResetLineIndexCaches(public_lib::Context *context)
-{
-    if (context->parserProgram == nullptr) {
-        return;
-    }
-
-    context->parserProgram->ResetLineIndexCache();
-    context->parserProgram->GetExternalDecls()->Visit([](auto *extProgram) { extProgram->ResetLineIndexCache(); });
-}
-
 static void ClearContext(public_lib::Context *context)
 {
-    ResetLineIndexCaches(context);
-
     context->options = nullptr;
     context->parser = nullptr;
     context->ClearChecker();
@@ -352,7 +340,7 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
 std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> CompilerImpl::Compile(const CompilationUnit &unit,
                                                                                          public_lib::Context *context)
 {
-    context->importCaches = importCaches_;
+    context->importCache = importCache_;
     return compiler::Compile(unit, this, context);
 }
 

@@ -75,6 +75,7 @@
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "parser/parser.h"
+#include "parser/program/ImportCache.h"
 #include "public/public.h"
 #include "test/utils/checker_test.h"
 #include "test/utils/metadata_test.h"
@@ -6387,51 +6388,72 @@ TEST_F(GlobalObjectTypeTest, EmitterDependenciesBelongToCompilationAndProgram)
 
 TEST_F(GlobalObjectTypeTest, ImportCachesAreIsolatedAndRetainBorrowedBuffers)
 {
-    struct ImportKey : parser::CacheReference<> {
-        explicit ImportKey(std::string_view key) { SetKey(key); }
-    };
     public_lib::Context first;
     public_lib::Context second;
-    auto &sources = first.Imports().Get<parser::CacheType::SOURCES>();
-    auto original = sources.StoreContents<util::ModuleKind::MODULE, true>("module", "module.ets", "original");
-    second.Imports().Get<parser::CacheType::SOURCES>().StoreContents<util::ModuleKind::MODULE, true>(
-        "module", "module.ets", "independent");
-    ImportKey lookup("module");
-    sources.GetFromCache(&lookup);
-    EXPECT_EQ(lookup.DataFor<parser::CacheType::SOURCES>(), "original");
-    ImportKey otherLookup("module");
-    second.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(&otherLookup);
-    EXPECT_EQ(otherLookup.DataFor<parser::CacheType::SOURCES>(), "independent");
-    auto promoted = sources.StoreContents<util::ModuleKind::CACHE_DECL, true>("module", "", "declaration").Data();
-    EXPECT_EQ(promoted, "declaration");
+    auto &sources = *first.importCache;
+    auto *original = first.KeepImport(sources.Store("module", util::ModuleKind::MODULE, "module.ets", "original"));
+    second.importCache->Store("module", util::ModuleKind::MODULE, "module.ets", "independent");
+    EXPECT_EQ(std::get<std::string>(sources.Find("module")->contents), "original");
+    EXPECT_EQ(std::get<std::string>(second.importCache->Find("module")->contents), "independent");
+
+    auto *promoted = first.KeepImport(sources.Store("module", util::ModuleKind::CACHE_DECL, "", "declaration"));
+    EXPECT_EQ(std::get<std::string>(promoted->contents), "declaration");
+    EXPECT_EQ(promoted->path, "module.ets");
+    EXPECT_EQ(sources.Find("module").get(), promoted);
+    auto duplicate = sources.Store("module", util::ModuleKind::MODULE, "other.ets", "duplicate");
+    EXPECT_EQ(sources.Find("module").get(), promoted);
+    EXPECT_EQ(std::get<std::string>(duplicate->contents), "duplicate");
+    auto *metadata =
+        first.KeepImport(std::make_shared<parser::ImportBuffer>("module.abc", std::vector<uint8_t> {1, 2, 3}));
     sources.Clear();
-    ImportKey cleared("module");
-    sources.GetFromCache(&cleared);
-    EXPECT_EQ(cleared.Kind(), util::ModuleKind::UNKNOWN);
-    EXPECT_EQ(original.Data(), "original");
-    EXPECT_EQ(promoted, "declaration");
-    auto metadata = first.Imports().Get<parser::CacheType::METADATA>()
-        .StoreContents<util::ModuleKind::METADATA_DECL, true>("module", "module.abc", {1, 2, 3});
-    first.Imports().Get<parser::CacheType::METADATA>().Clear();
-    EXPECT_EQ(*metadata.Data(), (std::vector<uint8_t> {1, 2, 3}));
+    EXPECT_EQ(sources.Find("module"), nullptr);
+    EXPECT_EQ(std::get<std::string>(original->contents), "original");
+    EXPECT_EQ(std::get<std::string>(promoted->contents), "declaration");
+    EXPECT_EQ(std::get<std::vector<uint8_t>>(metadata->contents), (std::vector<uint8_t> {1, 2, 3}));
 }
 
 TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetainsThem)
 {
     public_lib::Context consumer;
-    std::weak_ptr<parser::ImportCaches> lifetime;
+    std::weak_ptr<parser::ImportCache> lifetime;
     std::string_view borrowed;
     {
         public_lib::Context session;
-        consumer.importCaches = session.importCaches;
-        lifetime = session.importCaches;
-        borrowed = session.importCaches->Get<parser::CacheType::SOURCES>()
-            .StoreContents<util::ModuleKind::MODULE, true>("module", "module.ets", "source").Data();
+        consumer.importCache = session.importCache;
+        lifetime = session.importCache;
+        session.importCache->Store("module", util::ModuleKind::MODULE, "module.ets", "source");
+        auto *buffer = consumer.KeepImport(consumer.importCache->Find("module"));
+        borrowed = std::get<std::string>(buffer->contents);
     }
     EXPECT_FALSE(lifetime.expired());
     EXPECT_EQ(borrowed, "source");
-    consumer.importCaches.reset();
+    consumer.importCache.reset();
     EXPECT_TRUE(lifetime.expired());
+    EXPECT_EQ(borrowed, "source");
+}
+
+TEST_F(GlobalObjectTypeTest, ImportBuffersExpireWithTheirLastReader)
+{
+    auto session = std::make_shared<parser::ImportCache>();
+    std::weak_ptr<parser::ImportBuffer const> source;
+    std::weak_ptr<parser::ImportBuffer const> extracted;
+    {
+        public_lib::Context input;
+        input.importCache = session;
+        auto buffer = session->Store("module", util::ModuleKind::MODULE, "module.ets", "source");
+        source = buffer;
+        input.KeepImport(std::move(buffer));
+        session->Store("module", util::ModuleKind::CACHE_DECL, "", "declaration");
+        auto abc = std::make_shared<parser::ImportBuffer>(util::ModuleKind::CACHE_DECL, "lib.abc", "extracted");
+        extracted = abc;
+        input.KeepImport(std::move(abc));
+        EXPECT_FALSE(source.expired());
+        EXPECT_FALSE(extracted.expired());
+    }
+    EXPECT_TRUE(source.expired());
+    EXPECT_TRUE(extracted.expired());
+    EXPECT_EQ(session->Find("module")->path, "module.ets");
+    EXPECT_EQ(std::get<std::string>(session->Find("module")->contents), "declaration");
 }
 
 TEST_F(GlobalObjectTypeTest, WarningQueriesDoNotRetainPreviousClassPair)

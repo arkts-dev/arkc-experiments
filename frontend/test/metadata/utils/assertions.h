@@ -24,7 +24,7 @@ using namespace Metadata;
 
 class MetadataAssertions final {
 public:
-    static void AssertClassPresented(const parser::MetadataCacheType &metadata, const std::string &expectedClassName)
+    static void AssertClassPresented(const std::vector<uint8_t> *metadata, const std::string &expectedClassName)
     {
         const auto root = GetRoot(metadata->data());
 

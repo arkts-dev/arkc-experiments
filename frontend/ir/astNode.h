@@ -18,6 +18,7 @@
 
 #include "astNodeFlags.h"
 #include "astNodeMapping.h"
+#include "ir/sourceRange.h"
 #include "ir/visitor/AstVisitor.h"
 #include "lexer/token/sourceLocation.h"
 #include "libarkbase/utils/bit_field.h"
@@ -314,7 +315,7 @@ public:
 
     [[nodiscard]] const parser::Program *Program() const noexcept
     {
-        return range_.GetStart().Program();
+        return range_.Program();
     }
 
     [[nodiscard]] lexer::SourcePosition Start() const noexcept
@@ -429,22 +430,14 @@ public:
     template <typename F>
     void TransformChildrenRecursivelyPostorder(const F &cb)
     {
-        RewriteChildren([&](AstNode *child) {
-            child->TransformChildrenRecursivelyPostorder(cb);
-            return cb(child);
-        });
+        TransformDescendants<false>(NodeTransformer(cb), {});
     }
 
     template <typename F1, typename F2>
     void PreTransformChildrenRecursively(const F1 &pre, const F2 &post)
     {
         static_assert(std::is_same_v<std::invoke_result_t<F2, ir::AstNode *>, void>);
-        TransformChildren(NodeTransformer([&](AstNode *child) {
-            auto *replacement = TransformChild(child, pre);
-            replacement->PreTransformChildrenRecursively(pre, post);
-            post(replacement);
-            return replacement;
-        }));
+        TransformDescendants<true>(NodeTransformer(pre), std::cref(post));
     }
 
     template <typename F>
@@ -548,6 +541,9 @@ protected:
     }
 
 private:
+    template <bool PREORDER>
+    void TransformDescendants(const NodeTransformer &rewrite, const NodeTraverser &after);
+
     template <typename Node, typename F>
     static Node *FindChildOf(Node &root, const F &match)
     {
@@ -603,7 +599,7 @@ protected:
     }
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    lexer::CompressedSourceRange range_ {};
+    AstSourceRange range_ {};
     EPtr<AstNode> parent_ {};
     uint64_t bitFields_ {0};
     // CC-OFFNXT(G.CNS.02)  8 represents for bits per byte

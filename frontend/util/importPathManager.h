@@ -53,16 +53,6 @@ namespace ark::es2panda::ir {
 class AstNode;
 }  // namespace ark::es2panda::ir
 
-namespace ark::es2panda::util {
-
-template <ModuleKind KIND>
-constexpr parser::CacheType SelectCacheType()
-{
-    return KIND == ModuleKind::METADATA_DECL ? parser::CacheType::METADATA : parser::CacheType::SOURCES;
-}
-
-}  // namespace ark::es2panda::util
-
 namespace ark::es2panda::parser {
 template <util::ModuleKind KIND>
 class ProgramAdapter;
@@ -92,7 +82,7 @@ inline bool IsAbsolute(const std::string &path)
 
 class ImportPathManager;
 
-class ImportInfo final : public parser::CacheReference<> {
+class ImportInfo final {
 private:
     static constexpr std::string_view ABC_SUFFIX = ".abc";
 
@@ -100,8 +90,7 @@ public:
     ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource,
                const ArkTsConfig::ExternalModuleData *dependency = nullptr);
     ImportInfo() = default;
-    ImportInfo(const ImportInfo &other);
-    const ImportInfo &operator=(const ImportInfo &other);  // NOLINT(misc-unconventional-assign-operator)
+    DEFAULT_COPY_SEMANTIC(ImportInfo);
     NO_MOVE_SEMANTIC(ImportInfo);
     ~ImportInfo() = default;
 
@@ -130,39 +119,37 @@ public:
         return extModuleData_->Path();
     }
 
-    const parser::CacheReference<parser::AnyCacheType> &Data() const
+    std::string_view Key() const
     {
-        return *this;
+        if (ReferencesABC()) {
+            return binaryKey_;
+        }
+        return HasSpecifiedDeclPath() ? DeclPath() : ResolvedSource();
+    }
+
+    ModuleKind Kind() const
+    {
+        return buffer_ == nullptr ? ModuleKind::UNKNOWN : buffer_->kind;
+    }
+
+    std::string_view TextSource() const
+    {
+        return buffer_ == nullptr ? std::string_view {} : std::string_view(buffer_->path);
+    }
+
+    std::string_view Source() const
+    {
+        return std::get<std::string>(buffer_->contents);
+    }
+
+    const std::vector<uint8_t> &Metadata() const
+    {
+        return std::get<std::vector<uint8_t>>(buffer_->contents);
     }
 
     bool IsValid() const;
 
 private:
-    template <ModuleKind KIND, bool SHOULD_CACHE = true>
-    void SetTextFile(const std::string &file, util::DiagnosticEngine *de)
-    {
-        static_assert(KIND != ModuleKind::METADATA_DECL);  // metadata is not stored as a text
-
-        auto contents = ReadSourceFile(file, *de);
-        if (!contents) {
-            return;
-        }
-        auto &text = *contents;
-        if (text.empty()) {
-            de->LogDiagnostic(diagnostic::EMPTY_SOURCE_FILE, util::DiagnosticMessageParams {file});
-        }
-        SetData<KIND, SHOULD_CACHE>(file, std::move(text));
-    }
-
-    template <ModuleKind KIND, bool SHOULD_CACHE = true>
-    void SetData(std::string textSource, parser::SelectCacheDataType<SelectCacheType<KIND>(), true> contents)
-    {
-        ES2PANDA_ASSERT(Data().Kind() == ModuleKind::UNKNOWN);
-        ES2PANDA_ASSERT(importCaches_ != nullptr);
-        Set(importCaches_->Get<SelectCacheType<KIND>()>().template StoreContents<KIND, SHOULD_CACHE>(
-            Key(), textSource, std::move(contents)));
-    }
-
     friend parser::Program;
 
     bool ResolvedPathIsVirtual() const
@@ -172,7 +159,8 @@ private:
     }
 
 private:
-    parser::ImportCaches *importCaches_ {};
+    parser::ImportBuffer const *buffer_ {};
+    std::string_view binaryKey_ {};
     ArenaString resolvedSource_ {ERROR_LITERAL};
     ArenaString moduleName_ {};
 
@@ -316,6 +304,7 @@ private:
     void LookupEtscacheFile(ImportInfo *importInfo);
 
     void LookupSourceFile(ImportInfo *importInfo);
+    void ReadTextFile(ImportInfo *info, ModuleKind kind, std::string path);
 
     void RegisterProgram(parser::Program *program);
 

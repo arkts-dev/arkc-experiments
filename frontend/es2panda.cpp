@@ -88,13 +88,12 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compiler::Com
 {
     // A standalone API call owns its side files. The driver shares one set
     // across project inputs and publishes it only after ABC emission.
+    EHeap::Scope eHeapScope;
+    auto allocator = EHeap::CreateAllocator();
     util::OutputFiles localOutputs(diagnosticEngine);
     public_lib::Context context;
     context.outputs = outputs != nullptr ? outputs : &localOutputs;
     context.project = project;
-
-    EHeap::Scope eHeapScope;
-    auto allocator = EHeap::CreateAllocator();
     context.allocator = &allocator;
 
     auto programs = compiler_->Compile(compiler::CompilationUnit {input, options, parseStatus, diagnosticEngine},

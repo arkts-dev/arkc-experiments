@@ -43,13 +43,13 @@ Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, 
 
     // NOTE(dkofanov): #32416 remove 'SourceFile' in favor of 'ImportInfo`.
     std::string_view textView {};
-    switch (importInfo_.Data().Kind()) {
+    switch (importInfo_.Kind()) {
         case util::ModuleKind::UNKNOWN:
         case util::ModuleKind::METADATA_DECL:
             textView = "";
             break;
         default:
-            textView = importInfo_.Data().DataFor<CacheType::SOURCES>();
+            textView = importInfo_.Source();
     }
     es2panda::SourceFile sf {importInfo_.TextSource(), textView, importInfo_.ResolvedSource(), false};
     SetSource(sf);

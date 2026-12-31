@@ -21,6 +21,7 @@
 #include "libarkbase/mem/arena_allocator_stl_adapter.h"
 
 #include <limits>
+#include <memory>
 #include <vector>
 #include <queue>
 #include <deque>
@@ -77,7 +78,7 @@ public:
 
     ALWAYS_INLINE static void Free([[maybe_unused]] void *ptr, [[maybe_unused]] size_t sz)
     {
-        // #32069 - the container is destroyed too late
+        // No storage is reclaimed here. ASan can still flag access after container destruction.
         if (LIKELY(gEHeapSpace_ != nullptr)) {
             gEHeapSpace_->Free(ptr, sz);
         }
@@ -232,6 +233,8 @@ private:
     };
 
     friend class EAllocator;
+    template <typename T>
+    friend class EAllocatorAdapter;
 
     static EHeapSpace *gEHeapSpace_;
 };
@@ -241,6 +244,20 @@ using EPtr = EHeap::EPtr<T>;
 
 template <typename T>
 class EAllocatorAdapter;
+
+// New() skips destruction. Use it for plain values and objects backed entirely
+// by this arena. Keep owners of external resources in the context or use
+// NewOwned() and retain its handle until the last borrower is finished.
+struct ArenaDestroy {
+    template <typename T>
+    void operator()(T *value) const noexcept
+    {
+        std::destroy_at(value);
+    }
+};
+
+template <typename T>
+using ArenaOwner = std::unique_ptr<T, ArenaDestroy>;
 
 class EAllocator final {
 public:
@@ -271,6 +288,7 @@ public:
     template <typename T, typename... Args>
     [[nodiscard]] static std::enable_if_t<!std::is_array_v<T>, T *> New(Args &&...args)
     {
+        static_assert(alignof(T) <= EHeap::EHeapSpace::ALLOC_ALIGNMENT, "Over-aligned arena object");
         auto p = reinterpret_cast<void *>(Alloc(sizeof(T)));
         if (UNLIKELY(p == nullptr)) {
             ES2PANDA_UNREACHABLE();
@@ -279,10 +297,17 @@ public:
         return reinterpret_cast<T *>(p);
     }
 
+    template <typename T, typename... Args>
+    [[nodiscard]] static ArenaOwner<T> NewOwned(Args &&...args)
+    {
+        return ArenaOwner<T>(New<T>(std::forward<Args>(args)...));
+    }
+
     template <typename T>
     [[nodiscard]] static std::enable_if_t<is_unbounded_array_v<T>, std::remove_extent_t<T> *> New(size_t size)
     {
         using ElementType = std::remove_extent_t<T>;
+        static_assert(alignof(ElementType) <= EHeap::EHeapSpace::ALLOC_ALIGNMENT, "Over-aligned arena element");
         if (UNLIKELY(size > std::numeric_limits<size_t>::max() / sizeof(ElementType))) {
             EHeap::OOMAction();
         }
@@ -401,6 +426,10 @@ public:
     // NOLINTNEXTLINE(readability-identifier-naming)
     pointer allocate(size_type n, [[maybe_unused]] typename EAllocatorAdapter<void>::pointer ptr = nullptr)
     {
+        static_assert(alignof(T) <= EHeap::EHeapSpace::ALLOC_ALIGNMENT, "Over-aligned arena element");
+        if (UNLIKELY(n > max_size())) {
+            EHeap::OOMAction();
+        }
         ES2PANDA_ASSERT(n <= max_size());
         return static_cast<T *>(EHeap::Alloc(sizeof(T) * n));
     }

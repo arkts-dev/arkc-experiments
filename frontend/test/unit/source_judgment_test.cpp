@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "assembler/assembly-program.h"
 #include "ast_verifier/ASTVerifier.h"
 #include "ast_verifier/invariants/modifierAccessValid.h"
 #include "checker/checker.h"
@@ -39,6 +40,7 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/module.h"
 #include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
@@ -46,11 +48,13 @@
 #include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/sourceRange.h"
 #include "parser/program/program.h"
 #include "test/utils/checker_test.h"
 
 #include <algorithm>
 #include <gtest/gtest.h>
+#include <limits>
 #include <sstream>
 #include <tuple>
 #include <type_traits>
@@ -60,6 +64,84 @@
 using GlobalObjectTypeTest = test::utils::CheckerTest;
 
 namespace ark::es2panda {
+
+TEST_F(GlobalObjectTypeTest, AstSourceRangePreservesCoordinatesAcrossRepresentationChanges)
+{
+    ir::AstSourceRange range;
+    auto check = [&](size_t index, size_t line, size_t length, size_t lines) {
+        lexer::SourceRange exact {lexer::SourcePosition {index, line, nullptr},
+                                  lexer::SourcePosition {index + length, line + lines, nullptr}};
+        range.SetRange(exact);
+        EXPECT_FALSE(range.GetRange() != exact);
+        auto copy = range;
+        range.SetStart(exact.end);
+        EXPECT_FALSE(range.GetStart() != exact.end);
+        EXPECT_FALSE(copy.GetRange() != exact);
+        range.SetEnd(exact.start);
+        EXPECT_FALSE(range.GetEnd() != exact.start);
+    };
+    check(1234, 65534, 2047, 31);
+    check(1234, 65535, 2048, 32);
+    check(70000, 69999, 2, 0);
+    if constexpr (sizeof(size_t) > sizeof(uint32_t)) {
+        check(static_cast<size_t>(std::numeric_limits<uint32_t>::max()) + 1U, 15, 20, 1);
+    }
+    check(1, 0, 0, 0);
+}
+
+TEST_F(GlobalObjectTypeTest, AstSourceRangeRetainsLongFileDiagnosticLocation)
+{
+    std::string source = "module large";
+    source.append(69999, '\n');
+    source += R"(function main(): void { let x:int = "bad" })";
+    ASSERT_FALSE(CheckSource("large.ets", source));
+    ASSERT_TRUE(Checker()->IsAnyError());
+    auto const &error = GetAnyError();
+    auto location = error.HasPosition() ? error.Position()->ToLocation() : *error.Location();
+    EXPECT_EQ(location.line, 70000U);
+    EXPECT_EQ(location.col, 37U);
+}
+
+TEST_F(GlobalObjectTypeTest, LongFileInstructionsRetainOriginLine)
+{
+    std::string source = "module large";
+    source.append(65536, '\n');
+    source += "export function sample(): int { return 73 }";
+    auto output = RunCheckerWithCustomFunc("large.ets", source, [](ir::AstNode *) {});
+    ASSERT_NE(output, nullptr);
+    bool found = false;
+    for (auto const &[name, function] : output->functionStaticTable) {
+        if (name.find("large.sample:") == std::string::npos) {
+            continue;
+        }
+        ASSERT_FALSE(function.ins.empty());
+        for (auto const &ins : function.ins) {
+            EXPECT_EQ(ins.insDebug.LineNumber(), 65537U);
+        }
+        found = true;
+    }
+    EXPECT_TRUE(found);
+}
+
+TEST_F(GlobalObjectTypeTest, ArenaOwnerDestroysResourcesBeforeHeapRelease)
+{
+    struct Resource {
+        explicit Resource(bool &done) : destroyed(done) {}
+        ~Resource()
+        {
+            destroyed = true;
+        }
+        bool &destroyed;
+    };
+
+    bool destroyed = false;
+    auto owner = ArenaAllocator::NewOwned<Resource>(destroyed);
+    auto before = EHeap::AllocatedSize();
+    EXPECT_FALSE(destroyed);
+    owner.reset();
+    EXPECT_TRUE(destroyed);
+    EXPECT_EQ(EHeap::AllocatedSize(), before);
+}
 
 TEST_F(GlobalObjectTypeTest, ExpectedTypesBelongToCheckingOnly)
 {
@@ -143,6 +225,60 @@ TEST_F(GlobalObjectTypeTest, TypeParameterSlotsRetainOrderAndProvenance)
     auto before = EHeap::AllocatedSize();
     copy->RewriteChildren([](ir::AstNode *child) { return child; });
     EXPECT_EQ(EHeap::AllocatedSize(), before);
+}
+
+TEST_F(GlobalObjectTypeTest, PreorderVisitsReplacementOperandsAndLeavesInPostorder)
+{
+    ASSERT_TRUE(CheckSource("chain.ets", "function f(x: int): int { return x + x + x + x; }"));
+    auto *root = Program()->Ast()->FindChild([](auto *n) { return n->IsBinaryExpression(); });
+    ASSERT_NE(root, nullptr);
+    auto *outer = root->AsBinaryExpression();
+    auto *middle = outer->Left()->AsBinaryExpression();
+    auto *inner = middle->Left()->AsBinaryExpression();
+    auto *copy = inner->Clone(Allocator(), nullptr)->AsBinaryExpression();
+    std::vector<ir::AstNode *> entered;
+    std::vector<ir::AstNode *> left;
+    root->PreTransformChildrenRecursively(
+        [&](ir::AstNode *node) {
+            entered.push_back(node);
+            return node == inner ? copy : node;
+        },
+        [&](ir::AstNode *node) { left.push_back(node); });
+    EXPECT_EQ(entered, (std::vector<ir::AstNode *> {middle, inner, copy->Left(), copy->Right(), middle->Right(),
+                                                    outer->Right()}));
+    EXPECT_EQ(left, (std::vector<ir::AstNode *> {copy->Left(), copy->Right(), copy, middle->Right(), middle,
+                                                 outer->Right()}));
+    EXPECT_EQ(middle->Left(), copy);
+    EXPECT_EQ(copy->Parent(), middle);
+    EXPECT_EQ(copy->OriginalNode(), inner);
+    EXPECT_EQ(inner->Parent(), nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, PostorderRewritesBinaryChainsInEvaluationOrder)
+{
+    ASSERT_TRUE(CheckSource("chain.ets", "function f(x: int): int { return x + x + x + x; }"));
+    auto *root = Program()->Ast()->FindChild([](auto *n) { return n->IsBinaryExpression(); });
+    ASSERT_NE(root, nullptr);
+    auto *outer = root->AsBinaryExpression();
+    auto *middle = outer->Left()->AsBinaryExpression();
+    auto *inner = middle->Left()->AsBinaryExpression();
+    auto *replacement = inner->Left()->Clone(Allocator(), nullptr);
+    std::vector<ir::AstNode *> expected {inner->Left(), inner->Right(), inner, middle->Right(), middle, outer->Right()};
+    std::vector<ir::AstNode *> visited;
+    root->TransformChildrenRecursivelyPostorder([&](ir::AstNode *node) -> ir::AstNode * {
+        visited.push_back(node);
+        if (node == inner) {
+            return replacement;
+        }
+        if (node == middle->Right()) {
+            EXPECT_EQ(middle->Left(), replacement);
+            EXPECT_EQ(replacement->Parent(), middle);
+        }
+        return node;
+    });
+    EXPECT_EQ(visited, expected);
+    EXPECT_EQ(replacement->OriginalNode(), inner);
+    EXPECT_EQ(inner->Parent(), nullptr);
 }
 
 TEST_F(GlobalObjectTypeTest, DirectAndRecursiveReplacementsAdoptBeforeDescent)

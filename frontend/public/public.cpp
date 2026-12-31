@@ -26,7 +26,7 @@
 
 namespace ark::es2panda::public_lib {
 
-Context::Context() : importCaches(std::make_shared<parser::ImportCaches>()) {}
+Context::Context() : importCache(std::make_shared<parser::ImportCache>()) {}
 
 Context::~Context() = default;
 
