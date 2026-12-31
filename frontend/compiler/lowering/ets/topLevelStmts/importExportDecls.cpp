@@ -44,7 +44,7 @@
 namespace ark::es2panda::compiler {
 
 // All parts of a namespace must be joined before visiting its nested scopes.
-static void MergeNamespaces(ir::Module *module, public_lib::Context *ctx, parser::Program *program)
+static void MergeNamespaces(ir::Module *module, public_lib::Context *ctx)
 {
     ArenaUnorderedMap<util::StringView, ir::Module *> namespaces {ctx->allocator->Adapter()};
     auto merge = [&](ir::Statement *statement) {
@@ -58,9 +58,6 @@ static void MergeNamespaces(ir::Module *module, public_lib::Context *ctx, parser
             return false;
         }
         auto *first = it->second;
-        // Both fragments contribute, in order, even when only one was deferred.
-        ctx->parser->ParseNamespaceContents(program, first);
-        ctx->parser->ParseNamespaceContents(program, ns);
         if (first->Modifiers() != ns->Modifiers()) {
             ctx->parser->LogError(diagnostic::NAMESPACE_MODIFIER_MISMATCH, {name.Mutf8()}, ns->Start());
         }
@@ -117,6 +114,7 @@ static bool ExportsDefault(const ir::Statement *statement)
 
 void ImportExportDecls::ProcessScope(ir::Module *module)
 {
+    MergeNamespaces(module, ctx_);
     bool hasDefault = false;
     auto &statements = module->StatementsForUpdates();
     for (size_t i = 0; i < statements.size(); ++i) {
@@ -172,14 +170,22 @@ void ImportExportDecls::ProcessScope(ir::Module *module)
 
 void ImportExportDecls::HandleGlobalStmts(parser::Program *program)
 {
-    MergeNamespaces(program->Ast()->AsModule(), ctx_, program);
     ProcessScope(program->Ast()->AsModule());
+    if (auto *declarations = program->Declarations()) {
+        auto &names = exports_.named.direct;
+        for (auto [name, range] : declarations->pending) {
+            if (range.exported && name.find('.') == std::string_view::npos) {
+                names.emplace_back(name);
+            }
+        }
+        std::sort(names.begin(), names.end());
+        names.erase(std::unique(names.begin(), names.end()), names.end());
+    }
     program->SetExports(std::move(exports_));
 }
 
 void ImportExportDecls::HandleNamespace(parser::Program *program, ir::Module *ns, ir::ClassDefinition *owner)
 {
-    MergeNamespaces(ns, ctx_, program);
     ProcessScope(ns);
     program->RecordNamespaceExports(owner, std::move(exports_.named));
 }
@@ -334,7 +340,32 @@ void ImportExportDecls::MarkExports()
             }
         }
     }
-    for (auto *clause : exports_.named.clauses) {
+    MarkAliases(exports_.named);
+}
+
+void ImportExportDecls::HandleDeclarationUnit(ir::Module *unit, const ir::ClassDefinition *owner)
+{
+    const auto &exports = unit->Program()->Exports();
+    const auto *names = &exports.named;
+    if (owner->IsNamespaceTransformed()) {
+        const auto &scopes = exports.namespaceExports;
+        auto it = std::find_if(scopes.begin(), scopes.end(), [owner](const auto &scope) { return scope.first == owner; });
+        if (it == scopes.end()) {
+            return;
+        }
+        names = &it->second;
+    }
+    if (!names->clauses.empty()) {
+        for (auto *statement : unit->Statements()) {
+            statement->Accept(this);
+        }
+        MarkAliases(*names);
+    }
+}
+
+void ImportExportDecls::MarkAliases(const parser::ModuleExports::Named &names)
+{
+    for (auto *clause : names.clauses) {
         if (!clause->IsExportNamedDeclaration()) {
             continue;
         }

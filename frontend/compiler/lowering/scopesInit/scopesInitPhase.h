@@ -224,6 +224,7 @@ public:
     static void InitClassDeclaration(ir::ClassDeclaration *declaration, parser::Program *program);
     static void InitImportedType(ir::AstNode *declaration, parser::Program *program);
     static void InitImportedMembers(ir::AstNode *declaration, parser::Program *program);
+    static void LoadDeclaration(varbinder::ClassScope *scope, util::StringView name);
     static void InitMethodBody(ir::ScriptFunction *function, parser::Program *program);
 
     /**

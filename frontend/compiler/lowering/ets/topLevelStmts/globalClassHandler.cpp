@@ -62,15 +62,6 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
     }
 
     classDecl->SetRange(ns->Range());
-    if (!context_->parser->DeferNamespace(ns, classDef)) {
-        CompleteNamespace(ns, classDecl);
-    }
-    return classDecl;
-}
-
-void GlobalClassHandler::CompleteNamespace(ir::Module *ns, ir::ClassDeclaration *classDecl)
-{
-    auto *classDef = classDecl->Definition();
     ImportExportDecls(context_).HandleNamespace(program_, ns, classDef);
     LowerMembers(ns, classDecl);
     const bool exportInterfaces = ns->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
@@ -82,6 +73,7 @@ void GlobalClassHandler::CompleteNamespace(ir::Module *ns, ir::ClassDeclaration 
         classDef->EmplaceBody(statement);
     }
     ns->StatementsForUpdates().clear();
+    return classDecl;
 }
 
 void GlobalClassHandler::TransformBrokenNamespace(ir::AstNode *node)
@@ -139,6 +131,38 @@ void GlobalClassHandler::SetupGlobalClass()
         module->AddStatement(decl);
     }
     TransformBrokenNamespace(module);
+}
+
+ir::ClassDefinition *GlobalClassHandler::LowerDeclarationUnit(ir::Module *unit, ir::ClassDefinition *owner)
+{
+    ImportExportDecls(context_).HandleDeclarationUnit(unit, owner);
+    auto parts = GlobalDeclTransformer(allocator_, unit, context_->parser).Transform();
+    if (owner->IsGlobal() && parts.members.empty()) {
+        return nullptr;
+    }
+
+    // This unit has its own syntax parent. Only the name and scope are
+    // shared with the module or namespace which owns the declaration.
+    auto *id = context_->AllocNode<ir::Identifier>(owner->Ident()->Name(), allocator_);
+    id->SetRange(owner->Ident()->Range());
+    id->SetVariable(owner->Ident()->Variable());
+    auto *part = context_->AllocNode<ir::ClassDefinition>(allocator_, id, owner->Modifiers(),
+                                                          ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::DECLARE);
+    auto *decl = context_->AllocNode<ir::ClassDeclaration>(part, allocator_);
+    decl->SetRange(unit->Range());
+    part->SetRange(unit->Range());
+    part->SetInternalName(owner->IsGlobal() ? util::StringView(program_->ModuleName()) : owner->InternalName());
+    part->SetScope(owner->Scope()->AsClassScope());
+    part->AddProperties(std::move(parts.members));
+    if (owner->IsNamespaceTransformed()) {
+        part->SetNamespaceTransformed();
+        for (auto *statement : unit->Statements()) {
+            part->EmplaceBody(statement);
+        }
+        unit->StatementsForUpdates().clear();
+    }
+    unit->AddStatement(decl);
+    return part;
 }
 
 void GlobalClassHandler::LowerMembers(ir::Module *module, ir::ClassDeclaration *decl)

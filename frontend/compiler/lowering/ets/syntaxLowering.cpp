@@ -20,6 +20,8 @@
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
+#include "ir/ets/module.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/newArrayInstanceExpression.h"
@@ -45,10 +47,8 @@
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/indexSignature.h"
 #include "ir/ts/tsInterfaceBody.h"
-#include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
-#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "util/diagnosticEngine.h"
 
@@ -238,16 +238,13 @@ static void LowerPatternAnnotation(public_lib::Context *ctx, ir::VariableDeclara
     RefineSourceRanges(value);
 }
 
-bool SyntaxLowering::PrepareImportedMembers(ir::AstNode *declaration, parser::Program *program)
+void SyntaxLowering::LowerDeclarationUnit(public_lib::Context *ctx, ir::Module *unit)
 {
-    auto *ctx = program->Binder()->GetContext();
-    if (!ctx->parser->ParseTypeMembers(program, declaration)) {
-        return false;
+    for (auto *statement : unit->Statements()) {
+        if (statement->IsTSInterfaceDeclaration()) {
+            LowerInterfaceProperties(ctx, statement->AsTSInterfaceDeclaration()->Body());
+        }
     }
-    if (declaration->IsTSInterfaceDeclaration()) {
-        LowerInterfaceProperties(ctx, declaration->AsTSInterfaceDeclaration()->Body());
-    }
-    return true;
 }
 
 bool SyntaxLowering::PerformForProgram(parser::Program *program)

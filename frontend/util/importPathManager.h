@@ -296,8 +296,9 @@ public:
 
 private:
     ImportInfo ResolvePath(parser::Program *importer, std::string_view importPath) const;
-    ImportInfo ResolvePackage(std::string_view name) const;
-    ImportInfo ResolveModule(std::string_view name);
+    enum class Request { REQUIRED, TRANSITIVE };
+    ImportInfo ResolvePackage(std::string_view name, Request request = Request::REQUIRED) const;
+    ImportInfo ResolveModule(std::string_view name, Request request);
     bool CheckDeclaredName(const ImportInfo &info, std::string_view name) const;
     ImportInfo ResolveBinaryParent(const ImportInfo &origin, std::string_view path) const;
     ImportInfo ResolveMappedImport(std::string_view name) const;

@@ -208,6 +208,7 @@ const Program::WarningSuppression *Program::FindWarningSuppression(size_t source
 void Program::Clear()
 {
     ResetAst();
+    declarations_.reset();
     RemoveASTLowered();
     exports_ = {};
     records_.Clear();

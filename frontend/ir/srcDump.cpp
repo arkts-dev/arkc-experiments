@@ -24,11 +24,13 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/module/importDeclaration.h"
+#include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
@@ -73,46 +75,48 @@ void SrcDumper::Endl([[maybe_unused]] size_t num)
     ss_ << indent_;
 }
 
-static bool OnlySpaces(const std::string &s)
+// Discard redundant blank lines while translating the producer's stream
+// positions to byte offsets in the final declaration file.
+static std::string FormatDeclarations(std::string result, std::string_view text, std::vector<DeclarationRange> &ranges)
 {
-    for (char c : s) {
-        if (std::isspace(c) == 0) {
-            return false;
+    size_t next = 0;
+    bool empty = false;
+    for (size_t start = 0; start < text.size();) {
+        auto end = std::min(text.find('\n', start), text.size());
+        auto line = text.substr(start, end - start);
+        bool blank = line.find_first_not_of(" \t\r") == std::string_view::npos;
+        auto at = result.size();
+        if (!blank) {
+            result.append(line);
         }
-    }
-    return true;
-}
-static std::stringstream NormalizeStream(std::stringstream &iss)
-{
-    std::stringstream oss;
-    std::string line;
-    bool lastWasEmpty = false;
-    while (std::getline(iss, line)) {
-        if (OnlySpaces(line)) {
-            if (!lastWasEmpty) {
-                oss << std::endl;
-                lastWasEmpty = true;
+        while (next < ranges.size() * 2U) {
+            auto &range = ranges[next / 2U];
+            auto &offset = next % 2U == 0 ? range.start : range.end;
+            if (offset > end) {
+                break;
             }
-        } else {
-            oss << line << std::endl;
-            lastWasEmpty = false;
+            offset = static_cast<uint32_t>(blank ? at : at + offset - start);
+            ++next;
         }
+        if (!empty || !blank) {
+            result += '\n';
+        }
+        empty = blank;
+        start = end + 1;
     }
-    return oss;
+    return result;
 }
 
 std::string SrcDumper::Str() const
 {
-    // NOTE: at first place we should not print extra indentations and newlines
-    // NOTE: should we normalize for all calls?
-    if (IsDeclgen()) {
-        std::stringstream ss;
-        // NOTE: copy stream to save constness of Str() method (used in plugins)
-        ss << ss_.rdbuf();
-        ss = NormalizeStream(ss);
-        return ss.str();
-    }
-    return ss_.str();
+    std::vector<DeclarationRange> none;
+    return IsDeclgen() ? FormatDeclarations({}, ss_.str(), none) : ss_.str();
+}
+
+std::string SrcDumper::FinishDeclarations(std::string header, std::vector<DeclarationRange> &ranges)
+{
+    ranges = std::move(declarations_);
+    return FormatDeclarations(std::move(header), ss_.str(), ranges);
 }
 
 void SrcDumper::Add(std::string_view const str)
@@ -256,11 +260,60 @@ void SrcDumper::DumpExports(parser::Program &program)
 
 static const ClassDefinition *EnclosingNamespace(const AstNode *decl)
 {
-    auto *parent = util::Helpers::FindAncestorGivenByType(decl, AstNodeType::CLASS_DEFINITION);
-    if (parent == nullptr || !parent->AsClassDefinition()->IsNamespaceTransformed()) {
+    auto *parent = util::Helpers::GetContainingTypeDeclaration(decl->Parent());
+    if (parent == nullptr || !parent->IsClassDefinition() || !parent->AsClassDefinition()->IsNamespaceTransformed()) {
         return nullptr;
     }
     return parent->AsClassDefinition();
+}
+
+static const Identifier *DeclarationName(const AstNode *node)
+{
+    if (node->IsClassDeclaration()) {
+        if (node->OriginalNode() != nullptr && node->OriginalNode()->IsTSEnumDeclaration()) {
+            return nullptr;
+        }
+        node = node->AsClassDeclaration()->Definition();
+    }
+    if (node->IsClassDefinition()) {
+        auto *definition = node->AsClassDefinition();
+        return definition->IsGlobal() || definition->IsNamespaceTransformed() ? nullptr : definition->Ident();
+    }
+    if (node->IsTSInterfaceDeclaration()) {
+        return node->AsTSInterfaceDeclaration()->Id();
+    }
+    if (node->IsTSTypeAliasDeclaration()) {
+        return node->AsTSTypeAliasDeclaration()->Id();
+    }
+    if (node->IsMethodDefinition()) {
+        return node->AsMethodDefinition()->Id();
+    }
+    if (node->IsClassProperty()) {
+        return node->AsClassProperty()->Id();
+    }
+    return nullptr;
+}
+
+void SrcDumper::DumpDeclaration(const AstNode *node)
+{
+    auto *id = IsDeclgen() && !ir::IsDefaultExported(node) ? DeclarationName(node) : nullptr;
+    if (id == nullptr) {
+        node->Dump(this);
+        return;
+    }
+    auto start = ss_.tellp();
+    node->Dump(this);
+    auto end = ss_.tellp();
+    if (start == end) {
+        return;
+    }
+    std::string name(id->Name().Utf8());
+    for (auto *owner = EnclosingNamespace(node); owner != nullptr; owner = EnclosingNamespace(owner)) {
+        name.insert(0, ".").insert(0, owner->Ident()->Name().Utf8());
+    }
+    bool record = node->IsClassDeclaration() || node->IsClassDefinition() || node->IsTSInterfaceDeclaration();
+    declarations_.push_back({std::move(name), static_cast<uint32_t>(start), static_cast<uint32_t>(end),
+                             ir::IsExported(node), record});
 }
 
 struct PostDumper final {
@@ -271,7 +324,7 @@ struct PostDumper final {
         auto guard = dumper_->GetDeclgen()->BuildPostDumpIndirectDepsPhaseLockGuard();
         dumper_->GetDeclgen()->SetPostDumpIndirectDepsPhase();
         auto namespacesCount = ReconstructNamespaces(node);
-        node->Dump(dumper_);
+        dumper_->DumpDeclaration(node);
         DestroyNamespaces(namespacesCount);
     }
 

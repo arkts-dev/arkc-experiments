@@ -37,40 +37,67 @@ private constructors exposes none. A subclass can call an accessible
 The checker looks for a no-argument superclass constructor only when
 the subclass omits the call.
 
-Embedded and detached declarations keep default, named and namespace
-bindings distinct, even if a named export has the same spelling as a
-local default import.
+The declaration distinguishes default, named and namespace bindings,
+including a named export with the same spelling as a local default import.
+Regenerate the library interfaces when updating the compiler. Older
+declarations omitted implicit constructors and older indexes lack the
+declaration ranges and resolved exports.
 
-Regenerate older libraries and their declaration indexes before recompiling
-clients. Older declarations omitted both implicit and private constructors,
-so a reader cannot tell those cases apart.
+## Compiling a library
 
-## ArkUI3 dependencies
+A build can produce two files. The frontend reads the checked API in
+`lib.abc.etsd`. The runtime loads the executable `lib.abc`. An ordinary
+client needs only the interfaces of the libraries it uses. This includes
+the standard library, supplied as `--stdlib=…/etsstdlib.abc.etsd`, and the
+ArkUI3 memo APIs. The producer must supply a matching implementation.
+A replaced executable with a missing entry can fail at runtime even when
+the client compiles successfully.
 
-An ArkUI3 library build emits executable ABC and an index of **checked
-ArkTS declaration text** keyed by module name. A client parses declarations
-on import. It can still consult the ABC for physical method signatures,
-including the implicit arguments of memo functions. The SDK passes
-`--stdlib=…/etsstdlib.abc` to use the standard library's embedded declarations.
+```sh
+es2panda --extension=ets --arktsconfig=library.json --output=lib.abc \
+    --declaration-output=lib.abc.etsd lib.ets
+es2panda --arktsconfig=contracts.json --declarations-only \
+    --declaration-output=contracts.etsd -- api.d.ets box.d.ets
+```
 
-For a library built with `--output=lib.abc --declaration-output=lib.abc.etsd`,
-the client's `arktsconfig.json` names both files.
+The second command checks both declaration roots together and emits no
+executable. It also works with the roots selected by the project config.
+A client of the first library maps each imported module to the interface
+file in its own `arktsconfig.json`.
 
 ```json
 {
   "compilerOptions": {
     "baseUrl": ".",
     "dependencies": {
-      "ui.widgets": { "path": "./lib.abc", "declarations": "./lib.abc.etsd" }
+      "ui.widgets": { "path": "./lib.abc.etsd" }
     }
   }
 }
 ```
 
-* [Declaration generation](../compiler/lowering/ets/declGenPhase.cpp) sorts
-  modules by name. It keeps named exports, native declarations, readonly
-  types, constants and imports needed by the declaration. An import used
-  only in a body can disappear. Name collisions can retain extra imports.
+## What an interface preserves
+
+* [Declaration generation](../compiler/lowering/ets/declGenPhase.cpp) writes
+  one canonical ArkTS declaration per module, ordered by module name. The
+  text includes public signatures, constants and imports used by declarations.
+  Imports used only in bodies can disappear. Name collisions can retain
+  extra imports.
+* The producer resolves wildcard exports. If `A` exports `Y` from `C`,
+  adding `B.Y` cannot redirect the binding through `A`. Rebuilding `A` checks
+  both providers again. An unchanged re-export retains its original overload
+  set. Direct imports of the provider see its current overloads.
+* The printer records byte ranges for individual names including namespace
+  members. The consumer keeps one immutable buffer per interface file. Its
+  parser uses the normal grammar for imported declarations and builds a
+  complete tree for a requested name, including the whole overload group
+  or class. A module and its declaration trees share a binding scope.
+* A client can call `ready(): int` when a separate `process(t: B.Token)`
+  refers to an absent dependency. Resolving `process` requires all its
+  candidate signatures, even if a different overload looks applicable.
+
+## ArkUI3 rebuilds
+
 * The [SDK rule](../../runtime/tests/arkui3/declaration-build.cjs) makes
   `lib.abc.etsd` a second output of the producer and an input to its clients.
   The [driver](../../runtime/tests/arkui3/compiler-driver.js) publishes it
@@ -93,9 +120,8 @@ The [incremental build test](../../runtime/tests/arkui3/test-declarations.cjs)
 exercises both cases.
 
 Invalidation is per producer. A change to one module can rebuild clients
-of another module in the same index. Compiler runs share no syntax trees,
-function boundaries or checker state. The index is separate from the typed
-format selected by `--emit-metadata` and `--read-metadata`.
+of another module in the same index. Compiler runs share no syntax trees
+or checker state.
 
 ## Code generation
 

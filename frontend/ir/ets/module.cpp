@@ -44,7 +44,7 @@ void Module::Dump(ir::SrcDumper *dumper) const
     if (!Statements().empty()) {
         dumper->Endl();
         for (auto elem : Statements()) {
-            elem->Dump(dumper);
+            dumper->DumpDeclaration(elem);
             if (elem != Statements().back()) {
                 dumper->Endl();
             }

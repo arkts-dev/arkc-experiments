@@ -29,6 +29,7 @@ namespace ark::es2panda::compiler {
 struct Declaration {
     parser::Program *program;
     std::string text;
+    std::vector<ir::DeclarationRange> members;
 };
 
 static auto WriteReExports(flatbuffers::FlatBufferBuilder &builder, parser::Program *program)
@@ -71,7 +72,15 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
     for (const auto &[name, declaration] : declarations) {
         auto key = builder.CreateString(name);
         auto entries = WriteReExports(builder, declaration.program);
-        modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(declaration.text), entries));
+        std::vector<flatbuffers::Offset<Metadata::Member>> members;
+        members.reserve(declaration.members.size());
+        for (const auto &member : declaration.members) {
+            auto spelling = builder.CreateString(member.name);
+            members.push_back(Metadata::CreateMember(builder, spelling, member.start, member.end, member.exported,
+                                                     member.record));
+        }
+        auto index = builder.CreateVector(members);
+        modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(declaration.text), entries, index));
     }
     auto index = Metadata::CreateDeclarationIndex(builder, builder.CreateVector(modules),
                                                    Metadata::InterfaceVersion_CURRENT);
@@ -99,12 +108,13 @@ bool DeclGenPhase::Perform()
             program->Ast()->Dump(&dumper);
             dumper.DumpExports(*program);
             dg.Run();
-            auto text = dg.Header(*program) + dumper.Str();
-            if (!path.empty()) {
-                declarations.emplace(program->ModuleName(), Declaration {program, text});
-            }
+            Declaration decl {program, {}, {}};
+            decl.text = dumper.FinishDeclarations(dg.Header(*program), decl.members);
             if (embed) {
-                context->moduleDeclarations.emplace(program->GlobalClass(), std::move(text));
+                context->moduleDeclarations.emplace(program->GlobalClass(), decl.text);
+            }
+            if (!path.empty()) {
+                declarations.emplace(program->ModuleName(), std::move(decl));
             }
         }
     });

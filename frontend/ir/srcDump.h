@@ -39,6 +39,14 @@ class TSEnumDeclaration;
 
 class SrcDumper;
 
+struct DeclarationRange {
+    std::string name;
+    uint32_t start;
+    uint32_t end;
+    bool exported;
+    bool record;
+};
+
 class Declgen final {
 public:
     using NodeVariant =
@@ -189,12 +197,15 @@ public:
     Declgen *GetDeclgen() const;
 
     void DumpExports(parser::Program &program);
+    void DumpDeclaration(const AstNode *node);
+    std::string FinishDeclarations(std::string header, std::vector<DeclarationRange> &ranges);
 
     void SetDefaultExport() noexcept;
     [[nodiscard]] bool HasDefaultExport() const noexcept;
 
 private:
     std::stringstream ss_;
+    std::vector<DeclarationRange> declarations_;
     std::string indent_;
 
     /* declgen-specific: */

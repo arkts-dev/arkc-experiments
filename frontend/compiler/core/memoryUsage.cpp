@@ -18,6 +18,7 @@
 #include "checker/checker.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
+#include "ir/ets/module.h"
 #include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
@@ -38,6 +39,9 @@ static void DumpAst(std::ostream &out, const public_lib::Context &context)
     for (auto const &program : context.programs) {
         if (program->Ast() != nullptr) {
             work.push_back(program->Ast());
+        }
+        if (auto *declarations = program->Declarations()) {
+            work.insert(work.end(), declarations->units.begin(), declarations->units.end());
         }
     }
     while (!work.empty()) {
@@ -117,7 +121,22 @@ void DumpMemoryUsage(public_lib::Context *context,
     }
     inputs.Print(out, "imports.input_buffers");
     interfaces.Print(out, "imports.interfaces");
-    context->parser->DumpDeferredSyntax(out);
+    util::MemoryUsage pending;
+    util::MemoryUsage parsed;
+    for (auto const &program : context->programs) {
+        if (auto *declarations = program->Declarations()) {
+            for (auto const &entry : declarations->pending) {
+                auto bytes = entry.second.end - entry.second.start;
+                pending.Add(1, bytes, bytes);
+            }
+            for (auto *unit : declarations->units) {
+                auto bytes = unit->End().index - unit->Start().index;
+                parsed.Add(1, bytes, bytes);
+            }
+        }
+    }
+    pending.Print(out, "parser.pending_declarations");
+    parsed.Print(out, "parser.parsed_units");
     context->GetChecker()->Relation()->DumpMemoryUsage(out);
     context->allocatedValues.Print(out, "tir.allocated_values");
     DumpAst(out, *context);

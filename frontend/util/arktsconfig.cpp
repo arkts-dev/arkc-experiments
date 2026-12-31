@@ -173,7 +173,9 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
         return false;
     }
     const auto normalizedPath = MakeAbsolute(*pathValue, baseUrl_);
-    if (!Check(ark::os::file::File::IsRegularFile(normalizedPath), diagnostic::DEPENDENCY_FILE_NOT_FOUND,
+    // A configured interface may be needed only by an unused public signature.
+    if (!util::Helpers::EndsWith(normalizedPath, ".etsd") &&
+        !Check(ark::os::file::File::IsRegularFile(normalizedPath), diagnostic::DEPENDENCY_FILE_NOT_FOUND,
                {normalizedPath, key, baseUrl_})) {
         return false;
     }

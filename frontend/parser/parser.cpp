@@ -18,6 +18,7 @@
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
@@ -49,8 +50,10 @@
 #include "ir/statement.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/classDeclaration.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/functionDeclaration.h"
+#include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsInterfaceBody.h"
@@ -67,12 +70,13 @@
 #include "parser.h"
 #include "parser/parserStatusContext.h"
 #include "program/ImportCache.h"
+#include "schemaMetadataGenerated.h"
+#include "util/errorRecovery.h"
 #include "program/program.h"
 #include "public/public.h"
 #include "util/arktsconfig.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
-#include "util/memoryUsage.h"
 #include "varbinder/binder.h"
 
 #include <string_view>
@@ -317,7 +321,16 @@ void Parser::ParseSource(Program *program)
     if (directive != nullptr && !program->HasModuleDeclaration()) {
         statements.push_back(directive);
     }
+    auto *compiled = program->GetImportInfo().Interface();
+    if (compiled != nullptr && !Context()->IsCompilationInput(program)) {
+        nextDeclaration_ = 0;
+        auto &declarations = program->InitDeclarations();
+        declarations.pending.reserve(compiled->entry->members()->size());
+    }
     program->SetAst(ParseGlobalScript(start, statements));
+    if (program->Declarations() != nullptr && nextDeclaration_ != compiled->entry->members()->size()) {
+        LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()}, start);
+    }
 
     auto *imports = GetImportPathManager();
     if (program->HasModuleDeclaration() && !program->IsDeclarationModule() &&
@@ -326,6 +339,29 @@ void Parser::ParseSource(Program *program)
         LogError(diagnostic::MODULE_OUTSIDE_PROJECT, {program->ModuleName()}, program->Ast()->Start());
     }
     imports->RegisterModule(program);
+}
+
+bool Parser::SkipIndexedDeclaration()
+{
+    auto *program = GetProgram();
+    auto *declarations = program->Declarations();
+    if (declarations == nullptr) {
+        return false;
+    }
+    const auto *members = program->GetImportInfo().Interface()->entry->members();
+    if (nextDeclaration_ == members->size()) {
+        return false;
+    }
+    auto *entry = members->Get(nextDeclaration_);
+    if (entry->start() != Lexer()->GetToken().Start().index) {
+        return false;
+    }
+    ++nextDeclaration_;
+    declarations->pending.emplace(entry->name()->string_view(), CompiledDeclarations::Range {
+        entry->start(), entry->end(), entry->exported(), entry->record()});
+    Lexer()->Reset(entry->end());
+    Lexer()->NextToken();
+    return true;
 }
 
 ir::Statement *Parser::ParseIdentKeyword()
@@ -348,105 +384,11 @@ ir::Statement *Parser::ParseIdentKeyword()
     return nullptr;
 }
 
-bool Parser::CanDeferDeclaration() const
-{
-    auto *program = GetProgram();
-    return program->Is<util::ModuleKind::CACHE_DECL>() && program->GetImportInfo().IsCompiled() &&
-           InAmbientContext() && !Context()->IsCompilationInput(program);
-}
-
-bool Parser::SkipDeclarationBody(bool isNamespace)
-{
-    using TT = lexer::TokenType;
-    if (!CanDeferDeclaration() || Lexer()->GetToken().Type() != TT::PUNCTUATOR_LEFT_BRACE) {
-        return false;
-    }
-    // Checked declaration bodies usually contain only signatures. Seek to
-    // the closing brace directly if no token could hide it.
-    if (!isNamespace) {
-        const auto text = GetProgram()->SourceCode();
-        for (auto i = Lexer()->GetToken().End().index; i < text.size(); ++i) {
-            const auto ch = text[i];
-            if (ch == '}') {
-                Lexer()->Reset(i);
-                Lexer()->NextToken();
-                return true;
-            }
-            if (ch == '{' || ch == '/' || ch == '"' || ch == '\'' || ch == '`' || ch == '\\') {
-                break;
-            }
-        }
-    }
-    auto pos = Lexer()->Save();
-    size_t depth = 1;
-    do {
-        Lexer()->NextToken();
-        auto type = Lexer()->GetToken().Type();
-        // Namespace enums require early lexical lookup for their base. Template
-        // interpolation switches lexer modes under control of the grammar.
-        if (type == TT::EOS || type == TT::PUNCTUATOR_BACK_TICK || (isNamespace && type == TT::KEYW_ENUM)) {
-            Lexer()->Rewind(pos);
-            return false;
-        }
-        if (type == TT::PUNCTUATOR_LEFT_BRACE) {
-            ++depth;
-        } else if (type == TT::PUNCTUATOR_RIGHT_BRACE) {
-            --depth;
-        }
-    } while (depth != 0);
-    return true;
-}
-
-bool Parser::SkipModuleSignature()
-{
-    using TT = lexer::TokenType;
-    const auto text = GetProgram()->SourceCode();
-    const auto start = Lexer()->GetToken().Start().index;
-    for (auto i = start; i < text.size(); ++i) {
-        const auto ch = text[i];
-        if (ch == ';') {
-            if (text.substr(start, i - start).find("this") != std::string_view::npos) {
-                break;
-            }
-            Lexer()->Reset(i);
-            Lexer()->NextToken();
-            return true;
-        }
-        if (ch == '{' || ch == '}' || ch == '/' || ch == '"' || ch == '\'' || ch == '`' || ch == '\\' ||
-            ch == '\r' || ch == '\n') {
-            break;
-        }
-    }
-    auto pos = Lexer()->Save();
-    for (;;) {
-        switch (Lexer()->GetToken().Type()) {
-            case TT::PUNCTUATOR_SEMI_COLON:
-                return true;
-            case TT::KEYW_THIS:  // Extension receivers affect the declaration kind.
-            case TT::KEYW_FUNCTION:
-            case TT::KEYW_EXPORT:
-            case TT::PUNCTUATOR_LEFT_BRACE:
-            case TT::PUNCTUATOR_RIGHT_BRACE:
-            case TT::PUNCTUATOR_BACK_TICK:
-            case TT::EOS:
-                Lexer()->Rewind(pos);
-                return false;
-            default:
-                Lexer()->NextToken();
-        }
-    }
-}
-
 ir::ScriptFunction *Parser::ParseFunction(ParserStatus newStatus)
 {
     FunctionContext functionContext(this, newStatus | ParserStatus::FUNCTION);
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
-    const bool deferred = (newStatus & ParserStatus::FUNCTION_DECLARATION) != 0 && CanDeferDeclaration() &&
-                          SkipModuleSignature();
-    auto [signature, throwMarker] =
-        deferred ? FunctionSignature {ir::FunctionSignature(nullptr, ArenaVector<ir::Expression *>(Allocator()->Adapter()),
-                                                            nullptr), ir::ScriptFunctionFlags::NONE}
-                 : ParseFunctionSignature(newStatus);
+    auto [signature, throwMarker] = ParseFunctionSignature(newStatus);
 
     ir::AstNode *body = nullptr;
     lexer::SourcePosition endLoc = Lexer()->GetToken().Start();
@@ -499,9 +441,6 @@ ir::ScriptFunction *Parser::ParseFunction(ParserStatus newStatus)
         Allocator(), ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), funcFlags, mFlags});
     ES2PANDA_ASSERT(funcNode != nullptr);
     funcNode->SetRange({startLoc, endLoc});
-    if (deferred) {
-        regions_.emplace(funcNode, Region {startLoc.index, newStatus});
-    }
     // clang-format on
 
     return funcNode;
@@ -2190,21 +2129,19 @@ ExternalSourceParser::~ExternalSourceParser()
     parser_->GetProgram()->Binder()->ResetTopScope(savedTopScope_);
 }
 
-// Resume inside the original input. Unlike parsing a new source file, this
-// must leave the active binder scope and the module import queue alone.
-class Parser::Resume final {
+// Parse a new declaration tree against the original file and position table.
+// The active source parser and its binder scope are independent of this unit.
+class Parser::DeclarationParser final {
 public:
-    Resume(Parser *parser, Program *program, Region region)
+    DeclarationParser(Parser *parser, Program *program, ParserStatus status)
         : parser_(parser), context_(parser->context_), program_(parser->program_), lexer_(parser->lexer_)
     {
         parser->program_ = program;
-        parser->context_ = ParserContext(program, region.status);
+        parser->context_ = ParserContext(program, status);
         input_ = parser->InitLexer();
-        input_->Reset(region.offset);
-        input_->NextToken();
     }
 
-    ~Resume()
+    ~DeclarationParser()
     {
         parser_->context_ = context_;
         parser_->program_ = program_;
@@ -2219,75 +2156,76 @@ private:
     std::unique_ptr<lexer::Lexer> input_;
 };
 
-bool Parser::DeferNamespace(ir::Module *ns, ir::ClassDefinition *definition)
+static const ir::Identifier *DeclaredName(const ir::Statement *statement)
 {
-    auto entry = regions_.extract(ns);
-    if (entry.empty()) {
-        return false;
+    if (statement->IsClassDeclaration()) {
+        return statement->AsClassDeclaration()->Definition()->Ident();
     }
-    entry.key() = definition;
-    regions_.insert(std::move(entry));
-    return true;
+    if (statement->IsTSInterfaceDeclaration()) {
+        return statement->AsTSInterfaceDeclaration()->Id();
+    }
+    if (statement->IsTSTypeAliasDeclaration()) {
+        return statement->AsTSTypeAliasDeclaration()->Id();
+    }
+    if (statement->IsFunctionDeclaration()) {
+        return statement->AsFunctionDeclaration()->Function()->Id();
+    }
+    if (statement->IsVariableDeclaration()) {
+        auto const &items = statement->AsVariableDeclaration()->Declarators();
+        if (items.size() == 1 && items.front()->Id()->IsIdentifier()) {
+            return items.front()->Id()->AsIdentifier();
+        }
+    }
+    return nullptr;
 }
 
-ir::Module *Parser::ParseNamespaceContents(Program *program, ir::AstNode *owner)
+ir::Module *Parser::ParseDeclarationUnit(Program *program, std::string_view name, bool inNamespace)
 {
-    auto entry = regions_.extract(owner);
-    if (entry.empty()) {
+    auto &pending = program->Declarations()->pending;
+    auto [first, end] = pending.equal_range(name);
+    if (first == end) {
         return nullptr;
     }
-    auto *ns = entry.mapped().ns;
-    ES2PANDA_ASSERT(ns != nullptr);
-    Resume resume(this, program, entry.mapped());
-    ns->SetStatements(ParseNamespaceBlockStatements());
-    return ns;
-}
-
-bool Parser::ParseTypeMembers(Program *program, ir::AstNode *declaration)
-{
-    auto entry = regions_.extract(declaration);
-    if (entry.empty()) {
-        return false;
+    std::vector<CompiledDeclarations::Range> ranges;
+    for (auto it = first; it != end; ++it) {
+        ranges.push_back(it->second);
     }
-    Resume resume(this, program, entry.mapped());
-    if (declaration->IsTSInterfaceDeclaration()) {
-        declaration->AsTSInterfaceDeclaration()->Body()->SetBody(ParseTypeLiteralOrInterface());
-    } else {
-        auto *cls = declaration->AsClassDefinition();
-        auto [ctor, members, range] = ParseClassBody(cls->Modifiers(), declaration->Modifiers());
-        ES2PANDA_ASSERT(ctor == nullptr);
-        cls->AddProperties(std::move(members));
+    pending.erase(first, end);
+    std::sort(ranges.begin(), ranges.end(), [](const auto &a, const auto &b) { return a.start < b.start; });
+    DeclarationParser parse(this, program, inNamespace ? ParserStatus::IN_NAMESPACE : ParserStatus::NO_OPTS);
+    auto local = inNamespace ? name.substr(name.rfind('.') + 1U) : name;
+    ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
+    for (const auto &range : ranges) {
+        Lexer()->Reset(range.start);
+        Lexer()->NextToken();
+        while (Lexer()->GetToken().Start().index < range.end && Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
+            util::ErrorRecursionGuard guard(Lexer());
+            if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON)) {
+                continue;
+            }
+            auto *statement = ParseTopLevelStatement();
+            auto *id = statement == nullptr ? nullptr : DeclaredName(statement);
+            if (id == nullptr || id->Name().Utf8() != local || ir::IsExported(statement) != range.exported ||
+                (statement->IsClassDeclaration() || statement->IsTSInterfaceDeclaration()) != range.record ||
+                statement->End().index > range.end) {
+                LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
+                return nullptr;
+            }
+            statements.emplace_back(statement);
+        }
     }
-    return true;
-}
-
-void Parser::ParseModuleSignature(Program *program, ir::ScriptFunction *function)
-{
-    auto entry = regions_.extract(function);
-    if (entry.empty()) {
-        return;
+    if (statements.empty()) {
+        LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
+        return nullptr;
     }
-    auto status = entry.mapped().status;
-    Resume resume(this, program, entry.mapped());
-    FunctionContext context(this, status | ParserStatus::FUNCTION);
-    auto [signature, marker] = ParseFunctionSignature(status);
-    ES2PANDA_ASSERT(!signature.HasReceiver() && marker == ir::ScriptFunctionFlags::NONE);
-    function->SetTypeParams(signature.TypeParams());
-    function->SetParams(std::move(signature.Params()));
-    function->SetReturnTypeAnnotation(signature.ReturnType());
-}
-
-void Parser::DumpDeferredSyntax(std::ostream &out) const
-{
-    util::MemoryUsage namespaces, types, signatures;
-    for (auto const &entry : regions_) {
-        auto *node = entry.first;
-        auto &usage = entry.second.ns != nullptr ? namespaces : node->IsScriptFunction() ? signatures : types;
-        usage.Add(1, sizeof(entry), sizeof(entry));
-    }
-    namespaces.Print(out, "parser.deferred_namespaces");
-    types.Print(out, "parser.deferred_types");
-    signatures.Print(out, "parser.deferred_signatures");
+    auto range = lexer::SourceRange {statements.front()->Start(), statements.back()->End()};
+    auto *ident = AllocNode<ir::Identifier>(util::StringView(program->ModuleName()), Allocator());
+    auto *unit = AllocNode<ir::Module>(Allocator(), std::move(statements), ident,
+                                       ir::ModuleFlag::SCRIPT_CLASS_NAME, program);
+    unit->SetRange(range);
+    unit->AddModifiers(ir::ModifierFlags::DECLARE);
+    program->Declarations()->units.push_back(unit);
+    return unit;
 }
 
 // Keep the fragment text in the arena. Identifiers can refer to it after the lexer is gone.

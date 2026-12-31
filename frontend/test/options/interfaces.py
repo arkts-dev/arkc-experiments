@@ -137,8 +137,10 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     # Keep offsets and string lengths valid while breaking the lookup order.
     key = b"\x04\x00\x00\x00left\x00"
     assert original.count(key) == 1
+    assert b"function read(" in original
     for invalid in [b"", original[:7], original[:len(original) // 2], b"\xff" * 4 + original[4:],
                     original[:4] + b"ABCD" + original[8:],
+                    original.replace(b"function read(", b"function nope("),
                     original.replace(key, key.replace(b"left", b"zzzz")),
                     original.replace(key, key.replace(b"left", b"a\x00bc"))]:
         index.write_bytes(invalid)
@@ -220,7 +222,7 @@ function main(): void { console.log(new Item().n) }
         (root / "app.ets").write_text(f"module app\n{imports}\nfunction main(): void {{ {body} }}")
         run(*configure(["app.ets"], deps), "app.ets", "--output=app.abc", error=error)
         if error is None:
-            execute("facade.abc", "alpha.abc")
+            execute("facade.abc", "alpha.abc", *(["tokens.abc"] if (root / "tokens.abc").exists() else []))
 
     direct = "import { read as current } from alpha"
     old = "import { read } from facade"
@@ -261,6 +263,56 @@ function main(): void { console.log(read("x") + 2) }
     call("import { foo } from facade", 'console.log(foo(["x"]))')
     build("alpha", "export function read(x: Array<int>): int { return 42 }")
     call("import { foo } from facade", "console.log(foo([32]))", error="ESE1024136")
+
+    # The missing name would otherwise fall back to the prelude's String.
+    # An obsolete overload must not silently disappear from the group either.
+    build("tokens", "export class Token {}")
+    build("facade", """import { Token as String } from tokens
+export function ready(): int { return 42 }
+export function process(t: String): int { return 1 }
+export function process(t: int): int { return t }
+export class Holder extends String {}
+export namespace Nested {
+    export function use(t: String): int { return 1 }
+    export function read(): int { return 42 }
+}""")
+    token_file = deps.pop("tokens")
+    for missing in ({}, {"tokens": root / "gone.etsd"}):
+        deps.update(missing)
+        call("import { ready } from facade", "console.log(ready())")
+        call("import module facade", "console.log(facade.Nested.read())")
+        call("import { process } from facade", "console.log(process(42))", error="ESE0360")
+        call("import { Holder } from facade", "console.log(new Holder())", error="ESE0360")
+        call("import module facade", 'console.log(facade.Nested.use("x"))', error="ESE0360")
+    deps["tokens"] = token_file
+    (root / "app.ets").write_text("""module app
+import { process } from facade
+function main(): void { console.log(process(42)) }
+""")
+    run(*configure(["app.ets"], deps), "app.ets", "--output=app.abc")
+    execute("facade.abc", "tokens.abc")
+
+    for statement, spelling, missing in [
+        ("import { Token } from tokens", "Token", "ESE0360"),
+        ("import * as T from tokens", "T.Token", "ESE0360"),
+        ("import module tokens", "tokens.Token", "ESE0371"),
+    ]:
+        build("facade", f"""{statement}
+export type Alias = {spelling}
+export namespace Outer {{
+    export namespace Inner {{
+        export class Item {{ n: int = 42 }}
+        export function use(t: Alias): int {{ return 42 }}
+        export function ready(): int {{ return 42 }}
+    }}
+}}""")
+        del deps["tokens"]
+        namespace = "import module facade"
+        call(namespace, "console.log(new facade.Outer.Inner.Item().n)")
+        call(namespace, "console.log(facade.Outer.Inner.ready())")
+        call(namespace, "console.log(facade.Outer.Inner.use(42))", error=missing)
+        deps["tokens"] = token_file
+        call(namespace, "console.log(facade.Outer.Inner.use(42))", error="ESE0046")
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:

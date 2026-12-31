@@ -207,7 +207,7 @@ void ClassDefinition::DumpGlobalClass(ir::SrcDumper *dumper) const
     ir::ClassStaticBlock *classStaticBlock = nullptr;
     for (auto elem : Body()) {
         if (elem->IsClassProperty()) {
-            elem->Dump(dumper);
+            dumper->DumpDeclaration(elem);
             dumper->Endl();
         }
 
@@ -217,7 +217,7 @@ void ClassDefinition::DumpGlobalClass(ir::SrcDumper *dumper) const
     }
     for (auto elem : Body()) {
         if (elem->IsMethodDefinition()) {
-            elem->Dump(dumper);
+            dumper->DumpDeclaration(elem);
             dumper->Endl();
         }
     }
@@ -292,6 +292,8 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
                     }
                     dumpedConstructors = true;
                 }
+            } else if (IsNamespaceTransformed()) {
+                dumper->DumpDeclaration(elem);
             } else {
                 elem->Dump(dumper);
             }

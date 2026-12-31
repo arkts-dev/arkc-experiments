@@ -107,7 +107,9 @@ bool AstNode::IsProgram() const
         return false;
     }
     const auto *program = AsModule()->Program();
-    return program != nullptr && program->Ast() == this;
+    // Each indexed declaration is a separate script root in its provider.
+    return program != nullptr &&
+           (program->Ast() == this || (program->Declarations() != nullptr && AsModule()->IsScript()));
 }
 
 const parser::Program *EnclosingModule(const AstNode *node) noexcept

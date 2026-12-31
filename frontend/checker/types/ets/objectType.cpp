@@ -607,13 +607,11 @@ ObjectType *ObjectType::SubstituteArguments(TypeRelation *relation, ArenaVector<
 varbinder::LocalVariable *ObjectType::GetOwnProperty(Checker *checker, PropertyType kind, util::StringView name) const
 {
     ObjectMemberQuery members(checker);
-    auto const &bindings = members.Bindings(this, kind);
-    auto found = bindings.find(name);
-    if (found == bindings.end()) {
-        return nullptr;
+    auto *binding = members.FindBinding(this, kind, name);
+    if (binding != nullptr) {
+        members.ResolveBinding(this, binding);
     }
-    members.ResolveBinding(this, found->second);
-    return found->second;
+    return binding;
 }
 
 ObjectType::PropertyMap const &ObjectType::Properties(Checker *checker, PropertyType kind) const

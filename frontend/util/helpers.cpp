@@ -180,6 +180,11 @@ const ir::TSEnumDeclaration *Helpers::GetContainingEnumDeclaration(const ir::Ast
 ir::AstNode const *Helpers::GetContainingTypeDeclaration(ir::AstNode const *node)
 {
     for (auto *owner = node; owner != nullptr; owner = owner->Parent()) {
+        // A compiled declaration unit has its own syntax parent. The
+        // shared scope identifies the one semantic module or namespace.
+        if (owner->IsClassDefinition() && owner->AsClassDefinition()->IsModule() && owner->Scope() != nullptr) {
+            return owner->Scope()->Node();
+        }
         if (owner->IsClassDefinition() || owner->IsTSInterfaceDeclaration() || owner->IsTSEnumDeclaration()) {
             return owner;
         }

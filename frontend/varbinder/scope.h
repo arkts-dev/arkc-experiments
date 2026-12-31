@@ -580,7 +580,7 @@ private:
 class GlobalScope final : public FunctionScope {
 public:
     explicit GlobalScope(ArenaAllocator *allocator)
-        : FunctionScope(allocator, nullptr), foreignBindings_(allocator->Adapter())
+        : FunctionScope(allocator, nullptr), foreignBindings_(allocator->Adapter()), providers_(allocator->Adapter())
     {
         auto *paramScope = allocator->New<FunctionParamScope>(allocator, this);
         paramScope_ = paramScope;
@@ -611,6 +611,11 @@ public:
         prelude_ = prelude;
     }
 
+    void AddPreludeName(util::StringView name, parser::Program *provider)
+    {
+        providers_.try_emplace(name, provider);
+    }
+
     const GlobalScope *Prelude() const
     {
         return prelude_;
@@ -620,6 +625,7 @@ private:
     const GlobalScope *prelude_ {};
     // A non-null specifier reserves the spelling until the first lexical use.
     mutable ArenaUnorderedMap<util::StringView, ir::AstNode *> foreignBindings_;
+    ArenaUnorderedMap<util::StringView, parser::Program *> providers_;
 };
 
 Scope const *EnclosingCaptureScope(Scope const *scope);

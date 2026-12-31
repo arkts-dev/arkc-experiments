@@ -111,9 +111,11 @@ export function skip(): void {}
             deferred.append({key: int(count.split("=")[1]) for key, count, *_ in
                              (line.split() for line in report.splitlines() if line.startswith("@memory/parser."))})
         unused, functions, types = deferred
-        assert unused["@memory/parser.deferred_signatures"] > functions["@memory/parser.deferred_signatures"], deferred
-        assert functions["@memory/parser.deferred_types"] > types["@memory/parser.deferred_types"], deferred
-        assert functions["@memory/parser.deferred_namespaces"] > types["@memory/parser.deferred_namespaces"], deferred
+        pending = "@memory/parser.pending_declarations"
+        parsed = "@memory/parser.parsed_units"
+        assert unused[pending] > functions[pending] > types[pending], deferred
+        assert functions[parsed] == unused[parsed] + 1, deferred  # Both overloads share one complete unit.
+        assert types[parsed] >= functions[parsed] + 3, deferred  # Interface, class and Nested.read.
 
 
 # A checked import shadows the prelude on first use. A removed declaration

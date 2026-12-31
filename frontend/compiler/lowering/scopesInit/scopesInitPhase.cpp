@@ -14,11 +14,12 @@
  */
 
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/ets/syntaxLowering.h"
-#include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
+#include "compiler/lowering/ets/syntaxLowering.h"
+#include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
+#include "parser/parser.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/catchClause.h"
@@ -64,7 +65,6 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include "parser/parser.h"
 #include "util/helpers.h"
 #include "varbinder/variableFlags.h"
 
@@ -512,17 +512,67 @@ void ScopesInitPhase::InitClassDeclaration(ir::ClassDeclaration *declaration, pa
     phase.VisitClassDeclaration(declaration);
 }
 
+void ScopesInitPhase::LoadDeclaration(varbinder::ClassScope *scope, util::StringView name)
+{
+    auto *node = scope->Node();
+    if (node == nullptr || !node->IsClassDefinition() || !node->AsClassDefinition()->IsModule()) {
+        return;
+    }
+    auto *program = scope->DeclaringProgram();
+    auto *index = program->Declarations();
+    if (index == nullptr || index->pending.empty()) {
+        return;
+    }
+    auto *owner = node->AsClassDefinition();
+    auto *binder = program->Binder();
+    auto *ctx = binder->GetContext();
+    std::string qualified;
+    if (owner->IsNamespaceTransformed()) {
+        if (owner->InternalName().Empty()) {
+            return;
+        }
+        qualified = owner->InternalName().Utf8().substr(program->ModuleName().size() + 1U);
+        qualified += '.';
+        qualified += name.Utf8();
+    }
+    auto key = qualified.empty() ? name.Utf8() : std::string_view(qualified);
+    auto *unit = ctx->parser->ParseDeclarationUnit(program, key, owner->IsNamespaceTransformed());
+    if (unit == nullptr) {
+        return;
+    }
+    varbinder::GlobalScopeContext global(binder, program);
+    auto lexical = varbinder::LexicalScope<varbinder::ClassScope>::Enter(binder, scope);
+    unit->SetScope(program->GlobalScope());
+    SyntaxLowering::LowerDeclarationUnit(ctx, unit);
+    auto *part = GlobalClassHandler(ctx, program).LowerDeclarationUnit(unit, owner);
+    ScopesInitPhase phase;
+    phase.SetProgram(program);
+    phase.mode_ = Mode::IMPORTED_TYPE;
+    auto install = [&](ir::AstNode *decl) {
+        phase.CallNode(decl);
+        if (owner->IsGlobal()) {
+            phase.AddGlobalDeclaration(decl);
+        }
+        if (decl->IsClassDeclaration() || decl->IsTSInterfaceDeclaration() || decl->IsTSTypeAliasDeclaration()) {
+            binder->ResolveReference(decl);
+        }
+    };
+    if (part != nullptr) {
+        for (auto *member : part->Body()) {
+            install(member);
+        }
+    } else {
+        for (auto *decl : unit->Statements()) {
+            install(decl);
+        }
+    }
+}
+
 void ScopesInitPhase::InitImportedType(ir::AstNode *declaration, parser::Program *program)
 {
     ScopesInitPhase phase;
     phase.SetProgram(program);
     phase.mode_ = Mode::IMPORTED_TYPE;
-    if (declaration->IsClassDefinition() && declaration->AsClassDefinition()->IsNamespaceTransformed()) {
-        auto *ctx = program->Binder()->GetContext();
-        if (auto *ns = ctx->parser->ParseNamespaceContents(program, declaration->AsClassDefinition())) {
-            GlobalClassHandler(ctx, program).CompleteNamespace(ns, declaration->Parent()->AsClassDeclaration());
-        }
-    }
     if (declaration->IsClassDefinition()) {
         phase.VisitClassDefinition(declaration->AsClassDefinition());
     } else {
@@ -532,7 +582,6 @@ void ScopesInitPhase::InitImportedType(ir::AstNode *declaration, parser::Program
 
 void ScopesInitPhase::InitImportedMembers(ir::AstNode *declaration, parser::Program *program)
 {
-    SyntaxLowering::PrepareImportedMembers(declaration, program);
     ScopesInitPhase phase;
     phase.SetProgram(program);
     phase.mode_ = Mode::IMPORTED_TYPE;

@@ -18,6 +18,7 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classElement.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/base/classProperty.h"
 #include "ir/ets/module.h"
 #include "ir/ets/parameterExpression.h"
@@ -410,7 +411,7 @@ Scope::InsertResult GlobalScope::InsertOrAssignForeignBinding(const util::String
 Variable *GlobalScope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const
 {
     auto *local = FindExplicit(name, options);
-    return local != nullptr || prelude_ == nullptr ? local : prelude_->Scope::FindLocal(name, options);
+    return local != nullptr || prelude_ == nullptr ? local : prelude_->FindExplicit(name, options);
 }
 
 bool GlobalScope::IsForeignBinding(const util::StringView &name) const
@@ -435,6 +436,9 @@ Variable *ClassScope::FindLocal(const util::StringView &name, ResolveBindingOpti
 {
     if (!HasMemberScopes()) {
         return nullptr;
+    }
+    if (Node() != nullptr && Node()->IsClassDefinition() && Node()->AsClassDefinition()->IsModule()) {
+        compiler::ScopesInitPhase::LoadDeclaration(const_cast<ClassScope *>(this), name);
     }
     auto find = [&](ResolveBindingOptions kind, const LocalScope *scope) {
         return (options & kind) != 0 ? scope->Scope::FindLocal(name, kind) : nullptr;

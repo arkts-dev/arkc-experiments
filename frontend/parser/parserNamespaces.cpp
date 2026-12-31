@@ -67,12 +67,7 @@ ir::Module *Parser::ParseNamespaceImp(ir::ModifierFlags flags)
         parent->AddStatement(child);
         parent = child;
     }
-    const auto offset = Lexer()->GetToken().Start().index;
-    const bool deferred = SkipDeclarationBody(true);
-    auto statements = deferred ? ArenaVector<ir::Statement *>(Allocator()->Adapter()) : ParseNamespaceBlockStatements();
-    if (deferred) {
-        regions_.emplace(parent, Region {offset, GetContext().Status(), parent});
-    }
+    auto statements = this->ParseNamespaceBlockStatements();
     auto nsEnd = Lexer()->GetToken().End();
     Lexer()->NextToken();
     if (child != nullptr) {
@@ -93,6 +88,9 @@ ArenaVector<ir::Statement *> Parser::ParseNamespaceBlockStatements()
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
     while (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
         util::ErrorRecursionGuard infiniteLoopBlocker(Lexer());
+        if (SkipIndexedDeclaration()) {
+            continue;
+        }
         if (Lexer()->GetToken().Type() == lexer::TokenType::EOS) {
             LogError(diagnostic::UNEXPECTED_TOKEN);
             break;

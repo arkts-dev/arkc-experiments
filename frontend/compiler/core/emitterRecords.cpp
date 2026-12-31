@@ -723,7 +723,19 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const pa
     classRecord.metadata->SetAccessFlags(accessFlags);
     classRecord.sourceFile = NormalizePathSeparators(owner->GetCachedRelativeFilePath(Context()));
     ES2PANDA_ASSERT(external || classDef->Scope() != nullptr);
-    if (classDef->Scope() != nullptr) {
+    if (classDef->IsModule() && owner->Declarations() != nullptr && classDef->Scope() != nullptr) {
+        // Loaded declaration units share a scope, but each has its own syntax tree.
+        auto *scope = classDef->Scope()->AsClassScope();
+        for (auto const &[_, field] : scope->StaticFieldScope()->Bindings()) {
+            GenClassField(dependencies, field->Declaration()->Node()->AsClassProperty(), classRecord, external);
+        }
+        for (auto const &[_, method] : scope->StaticMethodScope()->Bindings()) {
+            auto *node = method->Declaration()->Node();
+            if (node->IsMethodDefinition()) {
+                GenMethodDefinition(dependencies, node->AsMethodDefinition(), external);
+            }
+        }
+    } else if (classDef->Scope() != nullptr) {
         for (const auto *prop : classDef->Body()) {
             if (prop->IsClassProperty()) {
                 GenClassField(dependencies, prop->AsClassProperty(), classRecord, external);

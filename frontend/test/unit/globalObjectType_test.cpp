@@ -47,7 +47,6 @@
 #include "compiler/core/runtimeTypeEncoding.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
-#include "compiler/lowering/ets/syntaxLowering.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/util.h"
@@ -1450,7 +1449,7 @@ TEST_F(GlobalObjectTypeTest, ImportedConstructorsAndFieldsAreIndependentOfMethod
     auto *strings = FindTypeAlias(checker, "Strings")->AsObjectType();
     auto *numbers = FindTypeAlias(checker, "Numbers")->AsObjectType();
     auto *decl = strings->GetDeclNode()->AsClassDefinition();
-    ASSERT_TRUE(compiler::SyntaxLowering::PrepareImportedMembers(decl, decl->Scope()->DeclaringProgram()));
+    ASSERT_FALSE(decl->Body().empty());
     auto *method = decl->FindChild([](ir::AstNode *node) {
         return node->IsMethodDefinition() && node->AsMethodDefinition()->IsConstructor();
     });
@@ -6139,9 +6138,9 @@ TEST_F(GlobalObjectTypeTest, UnusedImportedTypesPublishNamesWithoutBindingMember
         ASSERT_TRUE(decl->IsClassDefinition() || decl->IsTSInterfaceDeclaration());
         EXPECT_EQ(decl->Scope(), nullptr);
         EXPECT_EQ(variable->TsType(), nullptr);
-        auto *owner = variable->GetScope()->DeclaringProgram();
-        ASSERT_TRUE(compiler::SyntaxLowering::PrepareImportedMembers(decl, owner));
-        EXPECT_FALSE(compiler::SyntaxLowering::PrepareImportedMembers(decl, owner));
+        auto *again = prelude->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
+        ASSERT_EQ(variable, again);
+        EXPECT_EQ(decl, again->Declaration()->Node());
         EXPECT_EQ(decl->Scope(), nullptr);
         EXPECT_EQ(variable->TsType(), nullptr);
         size_t methods = 0;
@@ -6211,7 +6210,7 @@ TEST_F(GlobalObjectTypeTest, ImportedTypeAnnotationsDoNotRequestMembers)
     ASSERT_NE(buffer, nullptr);
     auto *cls = buffer->Declaration()->Node()->AsClassDefinition();
     ASSERT_NE(cls->TsType(), nullptr);
-    ASSERT_TRUE(compiler::SyntaxLowering::PrepareImportedMembers(cls, buffer->GetScope()->DeclaringProgram()));
+    ASSERT_FALSE(cls->Body().empty());
     auto *method = cls->FindChild([](auto *node) { return node->IsMethodDefinition(); });
     ASSERT_NE(method, nullptr);
     EXPECT_EQ(method->AsMethodDefinition()->Id()->Variable(), nullptr);
@@ -6232,7 +6231,7 @@ TEST_F(GlobalObjectTypeTest, FirstImportedTypeUsePreservesOverloadSyntax)
         date = var->Declaration()->Node()->AsClassDefinition();
         ASSERT_EQ(date->Scope(), nullptr);
         EXPECT_TRUE(date->InternalName().Is("std.core.Date"));
-        ASSERT_TRUE(compiler::SyntaxLowering::PrepareImportedMembers(date, var->GetScope()->DeclaringProgram()));
+        ASSERT_FALSE(date->Body().empty());
         members.assign(date->Body().begin(), date->Body().end());
     }));
     ASSERT_NE(date, nullptr);
@@ -6264,7 +6263,7 @@ TEST_F(GlobalObjectTypeTest, LoweringLeavesUnusedBuiltinMethodsUnchanged)
     std::vector<std::pair<ir::ScriptFunction *, checker::Signature const *>> methods;
     InitializeChecker("empty.ets", "module empty", [&](public_lib::Context *context) {
         auto *builder = context->GetChecker()->GlobalStringBuilderBuiltinType()->GetDeclNode();
-        ASSERT_TRUE(compiler::SyntaxLowering::PrepareImportedMembers(builder, builder->Scope()->DeclaringProgram()));
+        ASSERT_FALSE(builder->AsClassDefinition()->Body().empty());
         builder->IterateRecursively([&](ir::AstNode *node) {
             if (node->IsScriptFunction()) {
                 auto *function = node->AsScriptFunction();

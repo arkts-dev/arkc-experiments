@@ -31,11 +31,13 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <unordered_map>
 
 namespace ark::es2panda::ir {
 class BlockStatement;
 class ClassDefinition;
 class ImportDeclaration;
+class Module;
 class Statement;
 }  // namespace ark::es2panda::ir
 
@@ -162,6 +164,19 @@ private:
     DirectExternalPrograms direct_;
 
     friend Program;
+};
+
+// A compiled scope consists of independent, complete syntax units. The
+// module's own syntax contains its imports and explicit export clauses.
+struct CompiledDeclarations {
+    struct Range {
+        uint32_t start;
+        uint32_t end;
+        bool exported;
+        bool record;
+    };
+    std::unordered_multimap<std::string_view, Range> pending;
+    std::vector<ir::Module *> units;
 };
 
 struct ModuleExports {
@@ -312,6 +327,18 @@ public:
     void SetAst(ir::BlockStatement *ast)
     {
         ast_ = ast;
+    }
+
+    CompiledDeclarations *Declarations() const
+    {
+        return declarations_.get();
+    }
+
+    CompiledDeclarations &InitDeclarations()
+    {
+        ES2PANDA_ASSERT(declarations_ == nullptr);
+        declarations_ = std::make_unique<CompiledDeclarations>();
+        return *declarations_;
     }
 
     ir::ClassDefinition *GlobalClass();
@@ -472,6 +499,7 @@ private:
     util::ImportInfo importInfo_;
     ArenaAllocator *allocator_ {};
     ir::BlockStatement *ast_ {};
+    std::unique_ptr<CompiledDeclarations> declarations_;
     util::Path sourceFile_;
     std::string_view sourceCode_ {};
     uint32_t sourceBase_ {};

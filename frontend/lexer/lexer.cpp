@@ -150,6 +150,8 @@ ArenaAllocator *Lexer::Allocator()
 void Lexer::Reset(size_t offset)
 {
     pos_.iterator_.Reset(offset);
+    pos_.nextTokenLine_ = 0;
+    SkipWhiteSpaces();
 }
 
 void Lexer::BackwardToken(TokenType type, size_t offset)

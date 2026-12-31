@@ -116,9 +116,14 @@ parser::Program *ImportPathManager::ResolveImport(parser::Program *importer, con
         DE()->LogDiagnostic(diagnostic::SELF_IMPORT, DiagnosticMessageParams {}, srcPos_);
         return nullptr;
     }
-    auto info = name.empty() ? ResolvePath(importer, *source.AsStringLiteral()) : ResolveModule(name);
+    auto request = importer->Declarations() != nullptr ? Request::TRANSITIVE : Request::REQUIRED;
+    auto info = name.empty() ? ResolvePath(importer, *source.AsStringLiteral()) : ResolveModule(name, request);
     if (!info.IsValid()) {
-        ES2PANDA_ASSERT(DE()->IsAnyError());
+        ES2PANDA_ASSERT(request == Request::TRANSITIVE || DE()->IsAnyError());
+        return nullptr;
+    }
+    if (request == Request::TRANSITIVE && info.IsCompiled() && Helpers::EndsWith(info.LibraryPath(), ".etsd") &&
+        abcFiles_.count(info.LibraryPath()) == 0 && !ark::os::file::File::IsRegularFile(info.LibraryPath())) {
         return nullptr;
     }
 
@@ -271,7 +276,7 @@ ImportInfo ImportPathManager::ResolveMappedImport(std::string_view name) const
     return {};
 }
 
-ImportInfo ImportPathManager::ResolvePackage(std::string_view name) const
+ImportInfo ImportPathManager::ResolvePackage(std::string_view name, Request request) const
 {
     if (const auto *module = FindModule(name)) {
         return {*this, module->second};
@@ -302,8 +307,10 @@ ImportInfo ImportPathManager::ResolvePackage(std::string_view name) const
             return resolveDependency(key, dependency);
         }
     }
-    DE()->LogDiagnostic(diagnostic::MISSING_IMPORT_PREFIX,
-                        DiagnosticMessageParams {StringView(name), StringView(config.ConfigPath())}, srcPos_);
+    if (request == Request::REQUIRED) {
+        DE()->LogDiagnostic(diagnostic::MISSING_IMPORT_PREFIX,
+                            DiagnosticMessageParams {StringView(name), StringView(config.ConfigPath())}, srcPos_);
+    }
     return {};
 }
 
@@ -395,7 +402,7 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     } else if (importPath.front() == PATH_DELIMITER) {
         path = ArkTSConfig().BaseUrl();
     } else {
-        return ResolvePackage(importPath);
+        return ResolvePackage(importPath, importer->Declarations() == nullptr ? Request::REQUIRED : Request::TRANSITIVE);
     }
     path += importPath;
     std::replace(path.begin(), path.end(), PATH_DELIMITER == '/' ? '\\' : '/', PATH_DELIMITER);
@@ -979,6 +986,14 @@ struct ImportPathManager::AbcFile {
                 return;
             }
             previous = name;
+            size_t end = 0;
+            for (auto *member : *module->members()) {
+                if (member->start() < end || member->start() >= member->end() ||
+                    member->end() > module->text()->size() || member->name()->size() == 0) {
+                    return;
+                }
+                end = member->end();
+            }
             if (module->forwarded() == nullptr) {
                 continue;
             }
@@ -1080,7 +1095,7 @@ ImportPathManager::AbcFile *ImportPathManager::OpenDependency(const ArkTsConfig:
     return abc.get();
 }
 
-ImportInfo ImportPathManager::ResolveModule(std::string_view name)
+ImportInfo ImportPathManager::ResolveModule(std::string_view name, Request request)
 {
     if (const auto *module = FindModule(name)) {
         return {*this, module->second};
@@ -1088,16 +1103,25 @@ ImportInfo ImportPathManager::ResolveModule(std::string_view name)
     const auto &config = ArkTSConfig();
     const auto &dependencies = config.Dependencies();
     const std::string key(name);
+    auto absent = [this](const auto &dependency) {
+        return Helpers::EndsWith(dependency.Path(), ".etsd") && abcFiles_.count(dependency.Path()) == 0 &&
+               !ark::os::file::File::IsRegularFile(dependency.Path());
+    };
     if (auto it = dependencies.find(name); it != dependencies.end()) {
         const auto &dependency = it->second;
         if (dependency.IsCompiled()) {
+            if (request == Request::TRANSITIVE && absent(dependency)) {
+                return {};
+            }
             const auto *abc = OpenDependency(dependency);
             if (abc == nullptr) {
                 return {};
             }
             if (!abc->Contains(key)) {
-                DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NOT_PROVIDED,
-                                    DiagnosticMessageParams {dependency.Path(), name}, srcPos_);
+                if (request == Request::REQUIRED) {
+                    DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NOT_PROVIDED,
+                                        DiagnosticMessageParams {dependency.Path(), name}, srcPos_);
+                }
                 return {};
             }
         }
@@ -1117,7 +1141,7 @@ ImportInfo ImportPathManager::ResolveModule(std::string_view name)
     // the configured producers, never the set of programs already parsed.
     const ArkTsConfig::ExternalModuleData *provider = nullptr;
     for (const auto &[alias, dependency] : dependencies) {
-        if (!dependency.IsCompiled()) {
+        if (!dependency.IsCompiled() || absent(dependency)) {
             continue;
         }
         const auto *abc = OpenDependency(dependency);
@@ -1135,7 +1159,9 @@ ImportInfo ImportPathManager::ResolveModule(std::string_view name)
         provider = &dependency;
     }
     if (provider == nullptr) {
-        DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NOT_FOUND, DiagnosticMessageParams {name}, srcPos_);
+        if (request == Request::REQUIRED) {
+            DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NOT_FOUND, DiagnosticMessageParams {name}, srcPos_);
+        }
         return {};
     }
     return {*this, name, provider};

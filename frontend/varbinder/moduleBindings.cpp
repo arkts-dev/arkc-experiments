@@ -16,6 +16,8 @@
 #include "varbinder/binder.h"
 
 #include "checker/checker.h"
+#include "checker/types/globalTypesHolder.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "generated/keywords.h"
 #include "generated/signatures.h"
@@ -25,6 +27,7 @@
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/module/importDeclaration.h"
@@ -82,6 +85,9 @@ static void ForEachExportedType(const parser::Program *program, Visitor visit)
 
 static Variable *FindModuleBinding(parser::Program *program, util::StringView name, const ir::AstNode *alias = nullptr)
 {
+    if (program->Declarations() != nullptr) {
+        compiler::ScopesInitPhase::LoadDeclaration(program->GlobalClassScope(), name);
+    }
     if (alias != nullptr) {
         // An export list can name an explicit import, but not a name from the prelude.
         auto const &bindings = program->GlobalScope()->Bindings();
@@ -666,6 +672,11 @@ static void CheckModuleNames(Binder *binder)
     auto *project = binder->GetContext()->project;
     auto *externalDecls = binder->Program()->GetExternalDecls();
     externalDecls->Visit([&modules](auto *program) { modules.insert(program->ModuleName()); });
+    const auto hasChild = [&](const std::string &prefix) {
+        auto next = modules.lower_bound(prefix);
+        return (next != modules.end() && next->substr(0, prefix.size()) == prefix) ||
+               (project != nullptr && project->HasImplementationWithPrefix(prefix));
+    };
     // Even an unreferenced private record can clash with a separately built
     // module. Only open namespaces that are prefixes of actual module names.
     auto openPrefix = [&](auto &self, ir::ClassDefinition *ns) -> void {
@@ -673,9 +684,7 @@ static void CheckModuleNames(Binder *binder)
             return;
         }
         auto prefix = ns->InternalName().Mutf8() + ".";
-        auto next = modules.lower_bound(prefix);
-        if ((next == modules.end() || next->substr(0, prefix.size()) != prefix) &&
-            (project == nullptr || !project->HasImplementationWithPrefix(prefix))) {
+        if (!hasChild(prefix)) {
             return;
         }
         binder->BindNamespace(ns);
@@ -707,13 +716,52 @@ static void CheckModuleNames(Binder *binder)
         }
     };
     checkTable(binder->Program()->Records());
-    externalDecls->Visit([&checkTable](auto *program) { checkTable(program->Records()); });
+    externalDecls->Visit([&](auto *program) {
+        checkTable(program->Records());
+        auto *index = program->Declarations();
+        if (index == nullptr) {
+            return;
+        }
+        std::string prefix(program->ModuleName());
+        prefix += '.';
+        if (!hasChild(prefix)) {
+            return;
+        }
+        for (auto [key, range] : index->pending) {
+            if (!range.record) {
+                continue;
+            }
+            auto name = prefix;
+            name += key;
+            if (modules.count(name) != 0 || (project != nullptr && project->HasImplementation(name))) {
+                binder->ThrowError(lexer::SourcePosition::AtOffset(range.start, program),
+                                   diagnostic::IDENTIFIER_REDECLARED, {util::StringView(name)});
+            }
+        }
+    });
 }
 
 GlobalScope *Binder::BuildPrelude()
 {
     auto *scope = Allocator()->New<GlobalScope>(Allocator());
     for (auto *program : GetContext()->parser->GetImportPathManager()->Prelude()) {
+        if (program->ModuleName() != "arkruntime" && program->Declarations() != nullptr) {
+            auto *globals = GetContext()->GetChecker()->GetGlobalTypesHolder();
+            ExportLookup lookup(this);
+            lookup.VisitNames(program, [&](auto name) {
+                std::string full(program->ModuleName());
+                full += '.';
+                full += name.Utf8();
+                constexpr auto &records = compiler::Signatures::STDLIB_RECORDS;
+                if (!globals->NameToId(util::StringView(full)) &&
+                    std::find(records.begin(), records.end(), full) == records.end()) {
+                    scope->AddPreludeName(name, program);
+                } else if (auto *variable = lookup.FindPublic(program, name)) {
+                    scope->InsertForeignBinding(name, variable);
+                }
+            });
+            continue;
+        }
         if (program->ModuleName() != "arkruntime") {
             for (auto [name, variable] : GetNamedExports(program)) {
                 scope->InsertForeignBinding(name, variable);
@@ -785,7 +833,6 @@ void Binder::BindImports(GlobalScope *prelude)
 
 void Binder::BuildProgram()
 {
-    Program()->Records().Clear();
     // Make every module's imports visible before resolving any signatures.
     BindImports(BuildPrelude());
     auto *externals = Program()->GetExternalDecls();
@@ -799,7 +846,6 @@ void Binder::BuildExternalProgram(parser::Program *extProgram)
 {
     GlobalScopeContext global(this, extProgram);
     if (!extProgram->IsASTLowered()) {
-        extProgram->Records().Clear();
         TraverseAST(this);
     }
     if (!CanDeferMembers(TopScope())) {
@@ -816,6 +862,18 @@ void GlobalScope::DeferImport(util::StringView name, ir::AstNode *specifier)
 Variable *GlobalScope::FindExplicit(util::StringView name, ResolveBindingOptions options) const
 {
     auto *local = Scope::FindLocal(name, options);
+    if (local == nullptr && !providers_.empty()) {
+        if (auto it = providers_.find(name); it != providers_.end()) {
+            return it->second->Binder()->FindNamedExport(it->second, name);
+        }
+    }
+    if (local == nullptr && Node() != nullptr) {
+        if (auto *program = DeclaringProgram(); program != nullptr && program->Declarations() != nullptr &&
+            program->GlobalClass() != nullptr && program->GlobalClass()->Scope() != nullptr) {
+            compiler::ScopesInitPhase::LoadDeclaration(program->GlobalClassScope(), name);
+            local = Scope::FindLocal(name, options);
+        }
+    }
     if (local != nullptr || foreignBindings_.empty()) {
         return local;
     }
@@ -830,9 +888,14 @@ Variable *GlobalScope::FindExplicit(util::StringView name, ResolveBindingOptions
     auto *binder = owner->Binder();
     GlobalScopeContext global(binder, owner);
     Binder::ExportLookup lookup(binder);
-    auto *target = binder->GetExternalProgram(specifier->Parent()->AsImportDeclaration());
+    auto *import = specifier->Parent()->AsImportDeclaration();
+    auto *target = binder->GetExternalProgram(import);
     if (target != nullptr) {
         binder->BindImportSpecifier(target, specifier, lookup);
+    } else {
+        auto *source = import->Source();
+        auto module = source->IsModuleName() ? source->AsModuleName()->Name() : source->AsStringLiteral()->Str();
+        binder->ThrowError(source->Start(), diagnostic::IMPORTED_MODULE_NOT_FOUND, {module});
     }
     auto *binding = Scope::FindLocal(name, options);
     return binding == nullptr ? RecoverImport(binder, specifier) : binding;
@@ -852,6 +915,16 @@ void Binder::BindImportSpecifier(parser::Program *target, ir::AstNode *specifier
 
 void Binder::BuildImportDeclaration(ir::ImportDeclaration *decl, ExportLookup &lookup)
 {
+    if (!decl->IsValid() && Program()->Declarations() != nullptr) {
+        // Keep unavailable imports in the lexical scope. Otherwise a prelude
+        // homonym can silently supply a different type in a public signature.
+        for (auto *specifier : decl->Specifiers()) {
+            if (auto *local = ir::ImportBinding(specifier)) {
+                TopScope()->DeferImport(local->Name(), specifier);
+            }
+        }
+        return;
+    }
     if (!decl->IsValid() || decl->Specifiers().empty()) {
         return;
     }

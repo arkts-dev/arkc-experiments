@@ -598,6 +598,50 @@ Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method)
     return method->TsType();
 }
 
+static PropertyType ModuleMemberKind(const ir::AstNode *node, bool inNamespace = false)
+{
+    if (node->IsMethodDefinition()) {
+        return PropertyType::STATIC_METHOD;
+    }
+    if (node->IsClassProperty()) {
+        return PropertyType::STATIC_FIELD;
+    }
+    return inNamespace && !node->IsTSTypeAliasDeclaration() ? PropertyType::INSTANCE_DECL : PropertyType::STATIC_DECL;
+}
+
+varbinder::LocalVariable *ObjectMemberQuery::FindBinding(ObjectType const *object, PropertyType kind,
+                                                        util::StringView name)
+{
+    // Enumerating exports here would parse every declaration for a single qualified lookup.
+    auto *owner = object->Variable();
+    if (owner != nullptr && owner->Declaration() != nullptr && owner->Declaration()->IsModuleNamespaceDecl()) {
+        auto *view = owner->Declaration()->AsModuleNamespaceDecl();
+        if (auto *module = view->Target(); module != nullptr && module->Declarations() != nullptr) {
+            for (auto *child : view->ChildBindings()) {
+                if (child->Name() == name) {
+                    return kind == PropertyType::STATIC_DECL ? child : nullptr;
+                }
+            }
+            auto *binding = checker_->Binder()->FindNamedExport(module, name);
+            return binding != nullptr && ModuleMemberKind(binding->Declaration()->Node()) == kind
+                       ? binding->AsLocalVariable()
+                       : nullptr;
+        }
+    }
+    auto *decl = object->GetDeclNode();
+    if (decl != nullptr && decl->IsClassDefinition() && decl->AsClassDefinition()->IsModule() &&
+        decl->Scope() != nullptr && decl->Scope()->DeclaringProgram()->Declarations() != nullptr) {
+        auto *binding = decl->Scope()->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
+        bool ns = decl->AsClassDefinition()->IsNamespaceTransformed();
+        return binding != nullptr && ModuleMemberKind(binding->Declaration()->Node(), ns) == kind
+                   ? binding->AsLocalVariable()
+                   : nullptr;
+    }
+    const auto &bindings = Bindings(object, kind);
+    auto found = bindings.find(name);
+    return found == bindings.end() ? nullptr : found->second;
+}
+
 // Populate the public view on first use, in the same builder as class
 // members. Publishing one snapshot per exported name copies the whole map.
 void ObjectMemberQuery::DeclareModuleMembers(ObjectType const *owner)
@@ -606,10 +650,7 @@ void ObjectMemberQuery::DeclareModuleMembers(ObjectType const *owner)
     if (auto *module = view->Target()) {
         for (auto [name, variable] : checker_->Binder()->GetNamedExports(module)) {
             auto *node = variable->Declaration()->Node();
-            auto kind = node->IsMethodDefinition() ? PropertyType::STATIC_METHOD
-                        : node->IsClassProperty()  ? PropertyType::STATIC_FIELD
-                                                   : PropertyType::STATIC_DECL;
-            Insert(owner, kind, variable->AsLocalVariable(), name);
+            Insert(owner, ModuleMemberKind(node), variable->AsLocalVariable(), name);
         }
     }
     if (auto *ns = view->Namespace()) {
