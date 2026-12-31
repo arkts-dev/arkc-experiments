@@ -700,6 +700,9 @@ ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration)
     if (auto *existing = variable->TsType(); existing != nullptr) {
         return existing->IsObjectType() ? existing->AsObjectType() : nullptr;
     }
+    if (declaration->Scope() == nullptr) {
+        checker->Binder()->BindImportedType(declaration, variable->GetScope());
+    }
     auto flags = declaration->IsClassDefinition() ? ObjectFlags::CLASS : ObjectFlags::INTERFACE;
     auto *type = CreateObjectTypeOrBuiltin(checker, declaration, flags);
     type->SetVariable(variable);

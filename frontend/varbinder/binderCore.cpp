@@ -255,7 +255,8 @@ void Binder::ResolveReference(ir::AstNode *childNode)
         case ir::AstNodeType::VARIABLE_DECLARATOR:
             return BuildVarDeclarator(childNode->AsVariableDeclarator());
         case ir::AstNodeType::CLASS_DEFINITION:
-            return BuildClassDefinition(childNode->AsClassDefinition());
+            RegisterRecord(childNode->AsClassDefinition());
+            return ResolveObjectDeclaration(childNode);
         case ir::AstNodeType::CLASS_PROPERTY:
             return BuildClassProperty(childNode->AsClassProperty());
         case ir::AstNodeType::BLOCK_STATEMENT: {

@@ -168,6 +168,7 @@ protected:
 
 private:
     parser::Program *program_ {};
+    bool bindingImportedType_ {};
 
 public:
     bool AllowInterfaceRedeclaration()
@@ -219,6 +220,7 @@ public:
      * Same as previous, just uses varbinder from ctx->Binder()
      */
     static void RunExternalNode(ir::AstNode *node, parser::Program *ctx);
+    static void InitImportedType(ir::AstNode *declaration, parser::Program *program);
 
     /**
      * Run scope initialization on program.
@@ -238,10 +240,7 @@ private:
 
     void AddGlobalDeclaration(ir::AstNode *node);
 
-    varbinder::Decl *BindClassName([[maybe_unused]] ir::ClassDefinition *identNode)
-    {
-        return nullptr;
-    }
+    void InitInterfaceScope(ir::TSInterfaceDeclaration *decl);
 
     void DeclareClassMethod(ir::MethodDefinition *method);
     void MaybeAddOverload(ir::MethodDefinition *method, ir::Identifier *methodName, varbinder::Variable *found,

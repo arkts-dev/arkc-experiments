@@ -297,8 +297,6 @@ void Binder::ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
 
 void Binder::ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
 {
-    RegisterRecord(decl);
-
     for (auto *extend : decl->Extends()) {
         ResolveReference(extend);
     }
@@ -334,16 +332,27 @@ void Binder::ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
     }
 }
 
-void Binder::BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
+void Binder::ResolveObjectDeclaration(ir::AstNode *declaration)
 {
-    if (decl->TypeParams() != nullptr) {
-        auto typeParamScopeCtx = LexicalScope<LocalScope>::Enter(this, decl->TypeParams()->Scope());
-        ResolveReferences(decl->TypeParams());
-        ResolveInterfaceDeclaration(decl);
+    if (declaration->Scope() == nullptr) {
+        ES2PANDA_ASSERT(CanDeferMembers(GetScope()));
         return;
     }
-
-    ResolveInterfaceDeclaration(decl);
+    auto resolve = [this, declaration]() {
+        if (declaration->IsClassDefinition()) {
+            ResolveClassDefinition(declaration->AsClassDefinition());
+        } else {
+            ResolveInterfaceDeclaration(declaration->AsTSInterfaceDeclaration());
+        }
+    };
+    auto *params = declaration->IsClassDefinition() ? declaration->AsClassDefinition()->TypeParams()
+                                                     : declaration->AsTSInterfaceDeclaration()->TypeParams();
+    if (params == nullptr) {
+        return resolve();
+    }
+    auto scope = LexicalScope<LocalScope>::Enter(this, params->Scope());
+    ResolveReferences(params);
+    resolve();
 }
 
 bool Binder::CanDeferMembers(const Scope *scope) const
@@ -355,8 +364,21 @@ bool Binder::CanDeferMembers(const Scope *scope) const
            program->GetImportInfo().ReferencesABC() && !GetContext()->IsCompilationInput(program);
 }
 
+void Binder::BindImportedType(ir::AstNode *declaration, Scope *owner)
+{
+    ES2PANDA_ASSERT(declaration->Scope() == nullptr && CanDeferMembers(owner));
+    auto *program = owner->DeclaringProgram();
+    GlobalScopeContext global(this, program);
+    auto lexical = LexicalScope<Scope>::Enter(this, owner);
+    compiler::ScopesInitPhase::InitImportedType(declaration, program);
+    ResolveObjectDeclaration(declaration);
+}
+
 void Binder::BindMethod(ir::MethodDefinition *method)
 {
+    if (auto *base = method->BaseOverloadMethod()) {
+        method = base;
+    }
     if (method->Function()->Scope() != nullptr) {
         return;
     }
@@ -456,20 +478,6 @@ void Binder::BuildMemberExpression(ir::MemberExpression *memberExpr)
     }
 }
 
-void Binder::BuildClassDefinition(ir::ClassDefinition *classDef)
-{
-    RegisterRecord(classDef);
-
-    if (classDef->TypeParams() != nullptr) {
-        auto scopeCtx = LexicalScope<LocalScope>::Enter(this, classDef->TypeParams()->Scope());
-        ResolveReferences(classDef->TypeParams());
-        BuildClassDefinitionImpl(classDef);
-        return;
-    }
-
-    BuildClassDefinitionImpl(classDef);
-}
-
 LocalScope *Binder::ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope)
 {
     ResolveReferences(prop);
@@ -481,7 +489,7 @@ LocalScope *Binder::ResolvePropertyReference(ir::ClassProperty *prop, ClassScope
     return scope->InstanceFieldScope();
 }
 
-void Binder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
+void Binder::ResolveClassDefinition(ir::ClassDefinition *classDef)
 {
     auto classCtx = LexicalScope<ClassScope>::Enter(this, classDef->Scope()->AsClassScope());
 
@@ -562,7 +570,8 @@ void Binder::HandleCustomNodes(ir::AstNode *childNode)
             return BuildTypeReference(childNode->AsTypeReference());
         }
         case ir::AstNodeType::TS_INTERFACE_DECLARATION: {
-            return BuildInterfaceDeclaration(childNode->AsTSInterfaceDeclaration());
+            RegisterRecord(childNode->AsTSInterfaceDeclaration());
+            return ResolveObjectDeclaration(childNode);
         }
         case ir::AstNodeType::TS_ENUM_DECLARATION: {
             return ResolveEnumDeclaration(childNode->AsTSEnumDeclaration());

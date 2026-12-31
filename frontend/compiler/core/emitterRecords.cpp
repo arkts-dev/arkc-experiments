@@ -512,7 +512,7 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, const p
         if (external != traverseExternals) {  // #28197
             continue;
         }
-        GenClassRecord(dependencies, classDecl, external);
+        GenClassRecord(dependencies, owner, classDecl, external);
     }
 
     for (auto *interfaceDecl : records.InterfaceDeclarations()) {
@@ -520,7 +520,7 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, const p
         if (external != traverseExternals) {  // #28197
             continue;
         }
-        GenInterfaceRecord(dependencies, interfaceDecl, external);
+        GenInterfaceRecord(dependencies, owner, interfaceDecl, external);
     }
 }
 
@@ -631,13 +631,17 @@ void Emitter::GenSyntheticRuntimeTypeRecord(detail::EmitterDependencies *depende
 
 void Emitter::GenMethodDefinition(detail::EmitterDependencies *dependencies, ir::MethodDefinition const *method, bool external)
 {
+    if (method->BaseOverloadMethod() != nullptr) {
+        return;  // A linked declaration is still in the body and is emitted with its group.
+    }
     GenFunction(dependencies, method->Function(), external);
     for (auto *overload : method->Overloads()) {
         GenFunction(dependencies, overload->Function(), external);
     }
 }
 
-void Emitter::GenInterfaceRecord(detail::EmitterDependencies *dependencies, const ir::TSInterfaceDeclaration *interfaceDecl, bool external)
+void Emitter::GenInterfaceRecord(detail::EmitterDependencies *dependencies, const parser::Program *owner,
+                                 const ir::TSInterfaceDeclaration *interfaceDecl, bool external)
 {
     if (dependencies->IsNotRequired(ToAssemblerType(interfaceDecl), external)) {
         return;
@@ -645,12 +649,15 @@ void Emitter::GenInterfaceRecord(detail::EmitterDependencies *dependencies, cons
     auto interfaceRecord = pandasm::Record(ToAssemblerType(interfaceDecl), Program()->lang);
 
     interfaceRecord.metadata->SetAccessFlags(ACC_PUBLIC | ACC_ABSTRACT | ACC_INTERFACE);
-    interfaceRecord.sourceFile =
-        NormalizePathSeparators(interfaceDecl->Scope()->DeclaringProgram()->GetCachedRelativeFilePath(Context()));
+    interfaceRecord.sourceFile = NormalizePathSeparators(owner->GetCachedRelativeFilePath(Context()));
 
-    for (const auto *prop : interfaceDecl->Body()->Body()) {
-        if (prop->IsMethodDefinition()) {
-            GenMethodDefinition(dependencies, prop->AsMethodDefinition(), external);
+    // A runtime descriptor can require an external record without any member lookup.
+    ES2PANDA_ASSERT(external || interfaceDecl->Scope() != nullptr);
+    if (interfaceDecl->Scope() != nullptr) {
+        for (const auto *prop : interfaceDecl->Body()->Body()) {
+            if (prop->IsMethodDefinition()) {
+                GenMethodDefinition(dependencies, prop->AsMethodDefinition(), external);
+            }
         }
     }
 
@@ -695,7 +702,8 @@ static uint32_t GetAccessFlags(const ir::ClassDefinition *classDef)
     return accessFlags;
 }
 
-void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef, bool external)
+void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const parser::Program *owner,
+                             const ir::ClassDefinition *classDef, bool external)
 {
     if (dependencies->IsNotRequired(ToAssemblerType(classDef), external)) {
         return;
@@ -713,13 +721,15 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const ir
         accessFlags |= ACC_ENUM;
     }
     classRecord.metadata->SetAccessFlags(accessFlags);
-    classRecord.sourceFile =
-        NormalizePathSeparators(classDef->Scope()->DeclaringProgram()->GetCachedRelativeFilePath(Context()));
-    for (const auto *prop : classDef->Body()) {
-        if (prop->IsClassProperty()) {
-            GenClassField(dependencies, prop->AsClassProperty(), classRecord, external);
-        } else if (prop->IsMethodDefinition()) {
-            GenMethodDefinition(dependencies, prop->AsMethodDefinition(), external);
+    classRecord.sourceFile = NormalizePathSeparators(owner->GetCachedRelativeFilePath(Context()));
+    ES2PANDA_ASSERT(external || classDef->Scope() != nullptr);
+    if (classDef->Scope() != nullptr) {
+        for (const auto *prop : classDef->Body()) {
+            if (prop->IsClassProperty()) {
+                GenClassField(dependencies, prop->AsClassProperty(), classRecord, external);
+            } else if (prop->IsMethodDefinition()) {
+                GenMethodDefinition(dependencies, prop->AsMethodDefinition(), external);
+            }
         }
     }
 

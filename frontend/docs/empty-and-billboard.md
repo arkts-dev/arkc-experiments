@@ -1,9 +1,10 @@
 # Where the memory goes when compiling an empty ArkTS file
 
-See the [compact AST measurements](#compact-ast-measurements) for the
-current node sizes and the [Release comparison](#release-comparison)
-for the effect on time and peak RSS. The original measurements below
-describe revision `2bd08b2ec`.
+See [binding imported types on first use](#binding-imported-types-on-first-use)
+for the latest scope counts, [compact AST measurements](#compact-ast-measurements)
+for node sizes and the [Release comparison](#release-comparison) for the
+effect of compact nodes on time and peak RSS. The original measurements
+below describe revision `2bd08b2ec`.
 
 A zero-byte file produces one instruction. Its own AST has nine nodes
 (760 bytes). The compiler also builds 94,606 nodes from the declarations
@@ -142,6 +143,74 @@ key and function identifier with identical spelling and starting offset.
 At `2bd08b2ec` only 26 pairs shared a non-null binding.
 [Fixing scope initialization](#identifiers-type-references-and-parameters)
 made both identifiers refer to the same declaration.
+
+### Binding imported types on first use
+
+The [binder](../varbinder/binder.cpp) publishes each imported class or
+interface in its module or namespace. It registers the binary name for
+collision checks and emission. Neither step needs the member list. The
+[first type query](../checker/ets/typeCreation.cpp) creates the scopes
+and binds the members in the declaring module. A method signature still
+waits for its own query. Aliases share the original declaration.
+
+This applies to declarations supplied by the selected ABC, including
+classes produced by enum lowering. Sources and standalone declaration
+files still require diagnostics. Namespace scopes stay available for
+qualified lookup. Parsing and enum lowering still process imported syntax.
+
+An instrumented Release build counted declaration scopes and entries in
+their seven member tables. The counts exclude module and namespace
+containers. All imported types had a binary name and **none** had a
+member scope at the end of identifier resolution. These are counts at
+the end of compilation, compared with `169eaf5b5`.
+
+| Input | Class scopes | Interface scopes | Lowered enum scopes | Member bindings |
+| --- | ---: | ---: | ---: | ---: |
+| Empty file | 208 → 52 | 72 → 28 | 5 → 0 | 2,582 → 865 |
+| ArkUI3 Billboard demo | 964 → 125 | 403 → 53 | 254 → 14 | 16,590 → 2,404 |
+| ArkUI3 UI framework | 411 → 177 | 125 → 69 | 94 → 43 | 7,990 → 4,042 |
+
+The empty build requested 78 of 209 types declared directly in modules
+and two of 76 in namespaces. The checker still built the same 26 imported
+signatures. Skipping 205 types avoided 1,640 scope objects just for the
+class scopes and their seven member scopes.
+
+Release with BCO O1 and `--thread=0`, one warm-up pair and ten measured
+pairs per input, alternating which compiler ran first. Times are median
+wall times. Memory is median peak RSS. The same nine ABCs and eight
+declaration indexes were produced byte for byte. All eight ArkUI3
+outputs also matched with `--thread=3`.
+
+| Input | Before ms | After ms | Speedup | Before MiB | After MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Empty file | 21.53 | 20.75 | 1.04× | 21.43 | 21.17 |
+| ArkUI3 Billboard demo | 101.31 | 91.02 | 1.11× | 50.68 | 48.12 |
+| ArkUI3 Media demo | 88.56 | 81.72 | 1.08× | 44.72 | 42.68 |
+| ArkUI3 Preso demo | 573.33 | 564.23 | 1.02× | 93.38 | 91.16 |
+| ArkUI3 Chat app | 571.39 | 562.27 | 1.02× | 89.63 | 87.10 |
+| ArkUI3 UI demo | 758.47 | 752.40 | 1.01× | 104.56 | 102.70 |
+| ArkUI3 QR library | 333.37 | 328.82 | 1.01× | 41.49 | 41.16 |
+| ArkUI3 Graphics library | 465.21 | 461.07 | 1.01× | 60.73 | 60.34 |
+| ArkUI3 UI framework | 2,744.72 | 2,737.21 | 1.00× | 212.05 | 211.31 |
+
+Peak RSS fell in all 90 pairs. Billboard and Media were faster in every
+pair. For the UI framework, paired times ranged from 19.85 ms faster to
+21.40 ms slower. Its median difference is small relative to that spread.
+
+First use moves some binding into the checker. The following times in
+milliseconds come from 11 separate pairs with `--dump-perf-metrics`.
+The last row is the median of per-run sums.
+
+| Phase | Empty file | Billboard |
+| --- | ---: | ---: |
+| Scope initialization | 1.86 → 0.64 | 8.82 → 3.18 |
+| Enum lowering | 0.12 → 0.08 | 3.82 → 2.19 |
+| Identifier resolution | 0.54 → 0.31 | 12.80 → 9.42 |
+| Checker | 0.66 → 1.14 | 3.73 → 5.02 |
+| Combined | 3.21 → 2.17 | 29.09 → 19.85 |
+
+Arena use fell by 312,816 bytes for the empty file and 2,792,144 bytes
+for Billboard. The empty file still pays for parsing the imported AST.
 
 ### Why the checker builds exactly 26 imported signatures
 
@@ -521,6 +590,14 @@ objects. Adding them to the resident page totals would double-count
 their storage.
 
 ## Verification
+
+The lazy binding change passed 429 FastVerify frontend C++ tests in
+21 executables, the module, ABI and plugin checks, and 505 interpreter
+targets. The frontend suites and CTS 7.0 reproduced the counts below
+with zero new failures. The clean ArkUI3 run passed all 185 checks in
+54 packages, including the memo binary and CDP tests.
+
+### Compact AST verification
 
 FastVerify passed 427 frontend C++ tests in 21 executables, the ABI and
 option checks, assembler tests, plugin tests and the stackless interpreter

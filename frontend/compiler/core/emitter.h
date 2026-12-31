@@ -166,7 +166,8 @@ private:
     void EmitRecordTable(detail::EmitterDependencies *dependencies, const parser::Program *owner,
                          bool programIsExternal, bool traverseExternals);
     void GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, checker::RuntimeType const &view);
-    void GenClassRecord(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef, bool external);
+    void GenClassRecord(detail::EmitterDependencies *dependencies, const parser::Program *owner,
+                        const ir::ClassDefinition *classDef, bool external);
     pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, std::string &baseName);
     pandasm::AnnotationData GenCustomAnnotation(detail::EmitterDependencies *dependencies, ir::AnnotationUsage *anno, std::string &baseName);
     std::string EmitAnnotationArray(const std::string &baseName, const ir::ClassProperty *prop, const ir::Expression *value);
@@ -174,7 +175,8 @@ private:
                                  bool external);
     void GenCustomAnnotationRecord(detail::EmitterDependencies *dependencies, const ir::AnnotationDeclaration *annoDecl, std::string &baseName, bool external);
     void GenEnumRecord(const ir::TSEnumDeclaration *enumDecl, bool external);
-    void GenInterfaceRecord(detail::EmitterDependencies *dependencies, const ir::TSInterfaceDeclaration *interfaceDecl, bool external);
+    void GenInterfaceRecord(detail::EmitterDependencies *dependencies, const parser::Program *owner,
+                            const ir::TSInterfaceDeclaration *interfaceDecl, bool external);
     void EmitDefaultFieldValue(pandasm::Field &classField, ir::Expression const *init, checker::Type const *type);
     void GenClassField(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external);
 

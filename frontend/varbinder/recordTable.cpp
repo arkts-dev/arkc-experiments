@@ -60,7 +60,7 @@ static util::StringView RecordName(const ir::AstNode *node, const ir::Identifier
 
 void Binder::RegisterRecord(ir::ClassDefinition *definition)
 {
-    auto *program = definition->Scope()->DeclaringProgram();
+    auto *program = definition->Scope() == nullptr ? Program() : definition->Scope()->DeclaringProgram();
     if (definition->InternalName().Empty()) {
         definition->SetInternalName(definition->IsGlobal() ? util::StringView(program->ModuleName())
                                                            : RecordName(definition, definition->Ident(), Allocator()));
@@ -73,7 +73,8 @@ void Binder::RegisterRecord(ir::TSInterfaceDeclaration *declaration)
     if (declaration->InternalName().Empty()) {
         declaration->SetInternalName(RecordName(declaration, declaration->Id(), Allocator()));
     }
-    declaration->Scope()->DeclaringProgram()->Records().interfaces_.insert(declaration);
+    auto *program = declaration->Scope() == nullptr ? Program() : declaration->Scope()->DeclaringProgram();
+    program->Records().interfaces_.insert(declaration);
 }
 
 void Binder::RegisterRecord(ir::AnnotationDeclaration *declaration)

@@ -257,6 +257,9 @@ std::vector<MethodDefinition *> ConstructorsInOrder(ClassDefinition const *defin
             return;
         }
         auto *method = node->AsMethodDefinition();
+        if (method->BaseOverloadMethod() != nullptr) {
+            return;  // A linked constructor is already included with its group.
+        }
         result.push_back(method);
         auto const &overloads = method->Overloads();
         result.insert(result.end(), overloads.begin(), overloads.end());

@@ -354,8 +354,13 @@ void ScopesInitPhase::VisitStructDeclaration(ir::StructDeclaration *structDecl)
 
 void ScopesInitPhase::VisitClassDeclaration(ir::ClassDeclaration *classDecl)
 {
-    Iterate(classDecl);
-    BindClassDefinition(classDecl->Definition());
+    auto *def = classDecl->Definition();
+    // Modules and namespaces publish their names before imports are resolved.
+    // An imported type needs only its name until someone requests its type.
+    if (def->IsModule() || !Binder()->CanDeferMembers(GetScope())) {
+        Iterate(classDecl);
+    }
+    BindClassDefinition(def);
 }
 
 void ScopesInitPhase::VisitAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl)
@@ -504,6 +509,18 @@ void ScopesInitPhase::RunExternalNode(ir::AstNode *node, parser::Program *ctx)
     auto scopesPhase = ScopesInitPhase();
     scopesPhase.SetProgram(ctx);
     scopesPhase.CallNode(node);
+}
+
+void ScopesInitPhase::InitImportedType(ir::AstNode *declaration, parser::Program *program)
+{
+    ScopesInitPhase phase;
+    phase.SetProgram(program);
+    phase.bindingImportedType_ = true;
+    if (declaration->IsClassDefinition()) {
+        phase.VisitClassDefinition(declaration->AsClassDefinition());
+    } else {
+        phase.InitInterfaceScope(declaration->AsTSInterfaceDeclaration());
+    }
 }
 
 bool ScopesInitPhase::Perform()
@@ -702,6 +719,14 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
             auto pos = previous->Start().index > methodName->Start().index ? previous->Start() : methodName->Start();
             Binder()->ThrowRedeclaration(pos, methodName->Name(), varbinder::DeclType::FUNC);
         }
+        if (bindingImportedType_) {
+            // The producer has checked the group. Link its signatures without
+            // changing the parsed member list or reparenting syntax during checking.
+            ES2PANDA_ASSERT(method->Overloads().empty());
+            found->Declaration()->Node()->AsMethodDefinition()->LinkOverload(method);
+            BindMethodName(method, found);
+            return;
+        }
         AddOverload(method, found);
 
         // default params overloads
@@ -800,9 +825,9 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
         Binder()->ThrowLocalRedeclaration(methodName->Start(), result->Name());
     }
 
-    // Generated methods always need scopes. Only the initial pass may
-    // publish a method group before binding its parameter lists.
-    if (Context() == nullptr || method->Function()->HasBody() || !Binder()->CanDeferMembers(curScope)) {
+    // Generated methods always need scopes. Imported signatures bind on first use.
+    bool const imported = bindingImportedType_ || (Context() != nullptr && Binder()->CanDeferMembers(curScope));
+    if (!imported || method->Function()->HasBody()) {
         Iterate(method);
     }
     DeclareClassMethod(method);
@@ -839,17 +864,22 @@ void ScopesInitPhase::VisitTSTypeParameter(ir::TSTypeParameter *typeParam)
 
 void ScopesInitPhase::VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *interfaceDecl)
 {
-    {
-        auto typeParamsCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), interfaceDecl->TypeParams());
-        CallNode(interfaceDecl->TypeParams());
-        CallNode(interfaceDecl->Extends());
-        auto localScope = LexicalScopeCreateOrEnter<varbinder::ClassScope>(Binder(), interfaceDecl);
-        CallNode(interfaceDecl->Body());
-        CallNodeAnnotations(interfaceDecl);
-        BindScopeNode(localScope.GetScope(), interfaceDecl);
+    if (!Binder()->CanDeferMembers(GetScope())) {
+        InitInterfaceScope(interfaceDecl);
     }
     auto name = interfaceDecl->Id()->Name();
     AddOrGetDecl<varbinder::InterfaceDecl>(Binder(), name, interfaceDecl, interfaceDecl->Start(), name, interfaceDecl);
+}
+
+void ScopesInitPhase::InitInterfaceScope(ir::TSInterfaceDeclaration *decl)
+{
+    auto typeParamsCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), decl->TypeParams());
+    CallNode(decl->TypeParams());
+    CallNode(decl->Extends());
+    auto localScope = LexicalScopeCreateOrEnter<varbinder::ClassScope>(Binder(), decl);
+    CallNode(decl->Body());
+    CallNodeAnnotations(decl);
+    BindScopeNode(localScope.GetScope(), decl);
 }
 
 void ScopesInitPhase::VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
@@ -936,7 +966,9 @@ void ScopesInitPhase::VisitClassDefinition(ir::ClassDefinition *classDef)
 
     IterateNoTParams(classDef);
 
-    FilterOverloads(classDef->BodyForUpdate());
+    if (!bindingImportedType_) {
+        FilterOverloads(classDef->BodyForUpdate());
+    }
     auto *classScope = classCtx.GetScope();
     BindScopeNode(classScope, classDef);
 }
@@ -954,7 +986,9 @@ void ScopesInitPhase::VisitTSInterfaceBody(ir::TSInterfaceBody *interfBody)
             }
         }
     }
-    FilterOverloads(interfBody->Body());
+    if (!bindingImportedType_) {
+        FilterOverloads(interfBody->Body());
+    }
 }
 
 void ScopesInitPhase::VisitClassProperty(ir::ClassProperty *classProp)

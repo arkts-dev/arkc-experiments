@@ -6106,6 +6106,68 @@ TEST_F(GlobalObjectTypeTest, LoopAssignmentInvalidatesConditionNarrowing)
     EXPECT_TRUE(Checker()->IsAnyError());
 }
 
+TEST_F(GlobalObjectTypeTest, UnusedImportedTypesPublishNamesWithoutBindingMembers)
+{
+    ASSERT_TRUE(CheckSource("empty.ets", "module empty"));
+    auto *prelude = Checker()->Binder()->TopScope()->Prelude();
+    for (auto name : {"ArrayBuffer", "ArrayBufferView"}) {
+        auto *variable = prelude->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
+        ASSERT_NE(variable, nullptr);
+        auto *decl = variable->Declaration()->Node();
+        ASSERT_TRUE(decl->IsClassDefinition() || decl->IsTSInterfaceDeclaration());
+        EXPECT_EQ(decl->Scope(), nullptr);
+        EXPECT_EQ(variable->TsType(), nullptr);
+        size_t methods = 0;
+        decl->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsMethodDefinition()) {
+                ++methods;
+                EXPECT_EQ(node->AsMethodDefinition()->Id()->Variable(), nullptr);
+                EXPECT_EQ(node->AsMethodDefinition()->Function()->Scope(), nullptr);
+            }
+        });
+        EXPECT_GT(methods, 0U);
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, FirstImportedTypeUsePreservesOverloadSyntax)
+{
+    ir::ClassDefinition *date = nullptr;
+    std::vector<ir::AstNode *> members;
+    ASSERT_TRUE(CheckSource("dates.ets", R"(
+        function dates(): Date[] { return [new Date(0 as long), new Date()]; }
+    )", [&](public_lib::Context *context) {
+        auto *prelude = context->parserProgram->Binder()->TopScope()->Prelude();
+        auto *var = prelude->FindLocal("Date", varbinder::ResolveBindingOptions::ALL);
+        ASSERT_NE(var, nullptr);
+        date = var->Declaration()->Node()->AsClassDefinition();
+        ASSERT_EQ(date->Scope(), nullptr);
+        EXPECT_TRUE(date->InternalName().Is("std.core.Date"));
+        members.assign(date->Body().begin(), date->Body().end());
+    }));
+    ASSERT_NE(date, nullptr);
+    ASSERT_NE(date->Scope(), nullptr);
+    ASSERT_EQ(members.size(), date->Body().size());
+    varbinder::Variable *ctor = nullptr;
+    size_t constructors = 0;
+    for (size_t i = 0; i < members.size(); ++i) {
+        auto *member = members[i];
+        EXPECT_EQ(date->Body()[i], member);
+        EXPECT_EQ(member->Parent(), date);
+        if (!member->IsMethodDefinition() || !member->AsMethodDefinition()->IsConstructor()) {
+            continue;
+        }
+        auto *method = member->AsMethodDefinition();
+        if (constructors++ == 0) {
+            ctor = method->Id()->Variable();
+            ASSERT_NE(ctor, nullptr);
+        }
+        EXPECT_EQ(method->Id()->Variable(), ctor);
+        EXPECT_NE(method->Function()->Scope(), nullptr);
+    }
+    EXPECT_GT(constructors, 1U);
+    EXPECT_EQ(ir::ConstructorsInOrder(date).size(), constructors);
+}
+
 TEST_F(GlobalObjectTypeTest, LoweringLeavesUnusedBuiltinMethodsUnchanged)
 {
     std::vector<std::pair<ir::ScriptFunction *, checker::Signature const *>> methods;

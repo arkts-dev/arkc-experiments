@@ -155,7 +155,7 @@ void MethodDefinition::Dump(ir::AstDumper *dumper) const
                  {"optional", HasAnyModifier(ir::ModifierFlags::OPTIONAL)},
                  {"computed", IsComputed()},
                  {"value", Value()},
-                 {"overloads", Overloads()}});
+                 {"overloads", Overloads(), [this](AstNode *node) { return node->Parent() == this; }}});
 }
 
 static void DumpModifierPrefix(const ir::MethodDefinition *m, ir::SrcDumper *dumper)
@@ -345,7 +345,9 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
         return;
     }
     for (auto method : Overloads()) {
-        method->Dump(dumper);
+        if (method->Parent() == this) {
+            method->Dump(dumper);
+        }
     }
 }
 
@@ -415,6 +417,13 @@ void MethodDefinition::AddOverload(MethodDefinition *overload)
 {
     OverloadsForUpdate().push_back(overload);
     AttachOverload(overload);
+}
+
+void MethodDefinition::LinkOverload(MethodDefinition *overload)
+{
+    ES2PANDA_ASSERT(overload->Parent() == Parent() && overload->BaseOverloadMethod() == nullptr);
+    OverloadsForUpdate().push_back(overload);
+    overload->baseOverloadMethod_ = this;
 }
 
 void MethodDefinition::ClearOverloads()

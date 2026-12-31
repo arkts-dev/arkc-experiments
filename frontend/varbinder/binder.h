@@ -158,6 +158,7 @@ public:
     void IdentifierAnalysis();
     void LookupTypeReference(ir::Identifier *ident);
     bool CanDeferMembers(const Scope *scope) const;
+    void BindImportedType(ir::AstNode *declaration, Scope *owner);
     void BindMethod(ir::MethodDefinition *method);
 
     // Lifted lambdas already have bound bodies.
@@ -192,13 +193,12 @@ private:
     void VisitScriptFunctionWithPotentialTypeParams(ir::ScriptFunction *func);
     void VisitScriptFunction(ir::ScriptFunction *func);
     void HandleCustomNodes(ir::AstNode *childNode);
-    void BuildClassDefinition(ir::ClassDefinition *classDef);
+    void ResolveObjectDeclaration(ir::AstNode *declaration);
     void BuildObjectExpression(ir::ObjectExpression *obj);
     void BuildTypeReference(ir::TypeReference *typeRef);
     void BuildClassProperty(const ir::ClassProperty *prop);
     void LookupIdentReference(ir::Identifier *ident);
     void LookupTypeArgumentReferences(ir::TypeReference *typeRef);
-    void BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
     void BuildMemberExpression(ir::MemberExpression *memberExpr);
     void BuildAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl);
     void BuildAnnotationUsage(ir::AnnotationUsage *annoUsage);
@@ -213,7 +213,7 @@ private:
     void RegisterRecord(ir::AnnotationDeclaration *declaration);
     void BuildMethodDefinition(ir::MethodDefinition *method);
     void ResolveMethodDefinition(ir::MethodDefinition *method);
-    void BuildClassDefinitionImpl(ir::ClassDefinition *classDef);
+    void ResolveClassDefinition(ir::ClassDefinition *classDef);
     void InitImplicitThisParam();
     struct ExportLookup;
     void BuildProgram();

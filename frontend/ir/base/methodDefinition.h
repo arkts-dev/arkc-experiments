@@ -147,6 +147,7 @@ public:
     }
 
     void AddOverload(MethodDefinition *overload);
+    void LinkOverload(MethodDefinition *overload);
     void ClearOverloads();
 
     void SetAsyncPairMethod(MethodDefinition *const asyncPairMethod);

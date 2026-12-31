@@ -2683,6 +2683,13 @@ export class Reader<T> {
     echo<U extends T>(x: U): U { return x; }
     unused(x: T): T { return x; }
 }
+export namespace Nested {
+    export class Token { value: int = 37; }
+    export interface Source<T> { getValue(): T; }
+    export class Box implements Source<Token> {
+        getValue(): Token { return new Token(); }
+    }
+}
 export function twice(): int { return read() * 2; }
 """)
     run(*args[:-2], "--emit-declaration", "--simultaneous", f"--output={lib}")
@@ -2697,6 +2704,20 @@ console.log(new B().greet() + twice() + read());
 """)
     run(*args)
     execute(app, lib, expected="28")
+
+    # First use from another module must bind both the heritage clause and
+    # the return type in Nested, even with homonyms in both outer scopes.
+    entry.write_text("""module app
+import {Nested as N} from "@test/lib/b";
+class Token {}
+interface Source<T> {}
+function main(): void {
+    const box: N.Source<N.Token> = new N.Box();
+    console.log(box.getValue().value, new N.Box().getValue().value);
+}
+""")
+    run(*args)
+    execute(app, lib, expected="37 37")
 
     # A fully qualified module name still needs its parent for relative imports.
     opts["dependencies"]["@test/lib.b"] = {"path": str(lib)}
