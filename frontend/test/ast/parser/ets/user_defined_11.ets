@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 
-class /* @@ label */number{
+class number{
   a : string = "15";
 }
-
-
-/* @@@ label Error Syntax error ESY0295: 'number' is a predefined type and cannot be used as an identifier. */

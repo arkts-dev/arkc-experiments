@@ -121,7 +121,7 @@ ir::TypeNode *Parser::ParseFunctionType(TypeAnnotationParsingOptions *options)
         // Keep the enclosing delimiter or initializer intact. A colon often introduces
         // a return type written as in a function declaration.
         if (token.Type() == lexer::TokenType::PUNCTUATOR_COLON ||
-            (!token.NewLine() && (token.IsLiteral() || lexer::Token::IsBuiltinType(token.KeywordType())))) {
+            (!token.NewLine() && token.IsLiteral())) {
             SkipInvalidTypeTail();
         }
         return AllocBrokenType({startLoc, Lexer()->GetToken().Start()});
@@ -255,7 +255,7 @@ ir::TypeNode *Parser::ParsePotentialFunctionalType(TypeAnnotationParsingOptions 
 std::pair<ir::TypeNode *, bool> Parser::GetTypeAnnotationFromToken(TypeAnnotationParsingOptions *options)
 {
     const auto &token = Lexer()->GetToken();
-    if (lexer::Token::IsBuiltinType(token.KeywordType()) || token.Type() == lexer::TokenType::LITERAL_IDENT) {
+    if (token.Type() == lexer::TokenType::LITERAL_IDENT) {
         return {ParseTypeReference(options), true};
     }
 
@@ -401,8 +401,7 @@ ir::TypeNode *Parser::ParseThisType(TypeAnnotationParsingOptions *options)
 ir::TypeNode *Parser::CreateErrorForWrongArrayType(lexer::SourcePosition &startPos)
 {
     auto const &token = Lexer()->GetToken();
-    if (token.IsLiteral() || lexer::Token::IsBuiltinType(token.KeywordType()) ||
-        token.Type() == lexer::TokenType::PUNCTUATOR_MINUS) {
+    if (token.IsLiteral() || token.Type() == lexer::TokenType::PUNCTUATOR_MINUS) {
         LogError(diagnostic::UNSUPPORTED_INDEXED_ACCESS_TYPE, {}, startPos);
         SkipInvalidTypeTail();
         Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
@@ -512,7 +511,7 @@ bool Parser::ConsumeReadonlyTypeModifier(TypeAnnotationParsingOptions options)
     auto type = next.Type();
     // In new readonly() the parentheses start the constructor arguments.
     bool construct = (options & TypeAnnotationParsingOptions::POTENTIAL_NEW_ARRAY) != 0;
-    bool startsType = next.IsLiteral() || lexer::Token::IsBuiltinType(type) || type == TT::KEYW_UNDEFINED ||
+    bool startsType = next.IsLiteral() || type == TT::KEYW_UNDEFINED ||
                       type == TT::KEYW_THIS || type == TT::PUNCTUATOR_AT ||
                       (!construct && (type == TT::PUNCTUATOR_LEFT_PARENTHESIS ||
                                       type == TT::PUNCTUATOR_LEFT_SQUARE_BRACKET));

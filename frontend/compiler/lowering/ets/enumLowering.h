@@ -16,9 +16,10 @@
 #ifndef ES2PANDA_COMPILER_ENUM_PRE_CHECK_LOWERING_H
 #define ES2PANDA_COMPILER_ENUM_PRE_CHECK_LOWERING_H
 
+#include "checker/constantValue.h"
 #include "checker/types/ets/enumType.h"
 #include "compiler/lowering/phase.h"
-#include "ir/ets/builtinType.h"
+#include "generated/tokenType.h"
 
 namespace ark::es2panda::compiler {
 
@@ -105,7 +106,8 @@ private:
     ir::AstNode *LowerInferredEnum(ir::TSEnumDeclaration *enumDecl, const DeclarationFlags &flags);
     template <EnumType TYPE>
     ir::AstNode *LowerEnumAs(ir::TSEnumDeclaration *decl, const DeclarationFlags &flags);
-    ir::AstNode *LowerAnnotatedEnum(ir::TSEnumDeclaration *enumDecl, const DeclarationFlags &flags);
+    ir::AstNode *LowerAnnotatedEnum(ir::TSEnumDeclaration *enumDecl, const DeclarationFlags &flags,
+                                    lexer::TokenType base);
     void LowerDeclarations(ir::AstNode *owner);
     ArenaAllocator *Allocator();
 
@@ -115,6 +117,7 @@ private:
 private:
     public_lib::Context *context_ {nullptr};
     parser::Program *program_ {nullptr};
+    std::optional<checker::constant::EnumBindings> bindings_;
     varbinder::Binder *varbinder_ {nullptr};
 };
 

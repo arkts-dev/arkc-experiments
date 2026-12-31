@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 17,
+                        "program": "array_expression_implicit_cast_assignment.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 21,
+                        "program": "array_expression_implicit_cast_assignment.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,

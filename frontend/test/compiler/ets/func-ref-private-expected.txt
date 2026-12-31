@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 17,
+                            "program": "func-ref-private.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 20,
+                            "program": "func-ref-private.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 21,
@@ -613,8 +628,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 24,
+                                  "program": "func-ref-private.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 27,
+                                  "program": "func-ref-private.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 16,
@@ -643,8 +673,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 32,
+                              "program": "func-ref-private.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 36,
+                              "program": "func-ref-private.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 16,

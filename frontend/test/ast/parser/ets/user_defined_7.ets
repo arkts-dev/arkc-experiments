@@ -18,5 +18,4 @@ interface /* @@ label1 */double {
 /* @@ label4 */}
 
 
-/* @@@ label1 Error Syntax error ESY0295: 'double' is a predefined type and cannot be used as an identifier. */
 /* @@@ label2 Error Syntax error ESY0180: An interface member cannot have an initializer. */

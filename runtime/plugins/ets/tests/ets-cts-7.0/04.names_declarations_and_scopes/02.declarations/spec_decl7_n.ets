@@ -14,11 +14,9 @@
  */
 
 /*---
-desc: Declarations must be distinguishable in a declaration space.
+desc: A module variable hides the type name in its own annotation.
 tags: [compile-only, negative]
-expected_out: 'Syntax error ESY0295: ''number'' is a predefined type and cannot be used as an identifier.'
+expected_out: "Semantic error ESE936923: 'number' names a value and cannot be used as a type."
 ---*/
-
-// CTE: Name of the declaration clashes with the predefined type or standard library entity name.
 
 let number: number = 1.0

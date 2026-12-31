@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 19,
+                        "program": "invalidCallInstruction.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 22,
+                        "program": "invalidCallInstruction.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -1154,8 +1169,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 35,
+                                    "column": 17,
+                                    "program": "invalidCallInstruction.ets"
+                                  },
+                                  "end": {
+                                    "line": 35,
+                                    "column": 21,
+                                    "program": "invalidCallInstruction.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 35,
@@ -1192,8 +1222,23 @@
                               "expression": false,
                               "params": [],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 35,
+                                      "column": 29,
+                                      "program": "invalidCallInstruction.ets"
+                                    },
+                                    "end": {
+                                      "line": 35,
+                                      "column": 33,
+                                      "program": "invalidCallInstruction.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 35,

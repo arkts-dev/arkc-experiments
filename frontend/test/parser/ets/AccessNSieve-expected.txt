@@ -64,8 +64,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 23,
+                    "program": "AccessNSieve.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 26,
+                    "program": "AccessNSieve.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -134,8 +149,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 23,
+                    "program": "AccessNSieve.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 26,
+                    "program": "AccessNSieve.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -204,8 +234,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 29,
+                    "program": "AccessNSieve.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 32,
+                    "program": "AccessNSieve.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 19,
@@ -276,8 +321,23 @@
             "typeAnnotation": {
               "type": "TSArrayType",
               "elementType": {
-                "type": "BuiltinType",
-                "name": "boolean",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "boolean",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 19,
+                      "program": "AccessNSieve.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 26,
+                      "program": "AccessNSieve.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 20,
@@ -367,8 +427,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 19,
+                        "program": "AccessNSieve.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 23,
+                        "program": "AccessNSieve.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 22,
@@ -691,8 +766,23 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "BuiltinType",
-                                "name": "boolean",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "boolean",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 32,
+                                      "program": "AccessNSieve.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 39,
+                                      "program": "AccessNSieve.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -879,8 +969,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 28,
+                            "program": "AccessNSieve.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 31,
+                            "program": "AccessNSieve.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 26,
@@ -909,8 +1014,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 26,
+                        "column": 34,
+                        "program": "AccessNSieve.ets"
+                      },
+                      "end": {
+                        "line": 26,
+                        "column": 37,
+                        "program": "AccessNSieve.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 26,
@@ -949,8 +1069,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 16,
+                                  "program": "AccessNSieve.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 19,
+                                  "program": "AccessNSieve.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -1032,8 +1167,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 17,
+                                    "program": "AccessNSieve.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 20,
+                                    "program": "AccessNSieve.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 29,
@@ -1355,8 +1505,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 33,
+                                    "column": 17,
+                                    "program": "AccessNSieve.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 20,
+                                    "program": "AccessNSieve.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 33,
@@ -1609,8 +1774,23 @@
                                           }
                                         },
                                         "typeAnnotation": {
-                                          "type": "BuiltinType",
-                                          "name": "int",
+                                          "type": "TypeReference",
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "int",
+                                            "loc": {
+                                              "start": {
+                                                "line": 35,
+                                                "column": 21,
+                                                "program": "AccessNSieve.ets"
+                                              },
+                                              "end": {
+                                                "line": 35,
+                                                "column": 24,
+                                                "program": "AccessNSieve.ets"
+                                              }
+                                            }
+                                          },
                                           "loc": {
                                             "start": {
                                               "line": 35,
@@ -2191,8 +2371,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 44,
+                        "column": 26,
+                        "program": "AccessNSieve.ets"
+                      },
+                      "end": {
+                        "line": 44,
+                        "column": 29,
+                        "program": "AccessNSieve.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 44,
@@ -2231,8 +2426,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 45,
+                                  "column": 14,
+                                  "program": "AccessNSieve.ets"
+                                },
+                                "end": {
+                                  "line": 45,
+                                  "column": 17,
+                                  "program": "AccessNSieve.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 45,
@@ -2314,8 +2524,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 46,
+                                    "column": 17,
+                                    "program": "AccessNSieve.ets"
+                                  },
+                                  "end": {
+                                    "line": 46,
+                                    "column": 20,
+                                    "program": "AccessNSieve.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 46,
@@ -2512,8 +2737,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 47,
+                                        "column": 14,
+                                        "program": "AccessNSieve.ets"
+                                      },
+                                      "end": {
+                                        "line": 47,
+                                        "column": 17,
+                                        "program": "AccessNSieve.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 47,
@@ -2958,8 +3198,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 53,
+                        "column": 17,
+                        "program": "AccessNSieve.ets"
+                      },
+                      "end": {
+                        "line": 53,
+                        "column": 21,
+                        "program": "AccessNSieve.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 53,
@@ -2998,8 +3253,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 54,
+                                  "column": 14,
+                                  "program": "AccessNSieve.ets"
+                                },
+                                "end": {
+                                  "line": 54,
+                                  "column": 17,
+                                  "program": "AccessNSieve.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 54,
@@ -3523,8 +3793,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 59,
+                        "column": 18,
+                        "program": "AccessNSieve.ets"
+                      },
+                      "end": {
+                        "line": 59,
+                        "column": 22,
+                        "program": "AccessNSieve.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 59,

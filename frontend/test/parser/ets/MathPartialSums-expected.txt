@@ -64,8 +64,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 23,
+                    "program": "MathPartialSums.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 26,
+                    "program": "MathPartialSums.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -134,8 +149,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 23,
+                    "program": "MathPartialSums.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 26,
+                    "program": "MathPartialSums.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -204,8 +234,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "double",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "double",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 29,
+                    "program": "MathPartialSums.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 35,
+                    "program": "MathPartialSums.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 19,
@@ -274,8 +319,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 18,
+                    "program": "MathPartialSums.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 21,
+                    "program": "MathPartialSums.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 20,
@@ -369,8 +429,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 29,
+                            "program": "MathPartialSums.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 32,
+                            "program": "MathPartialSums.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 22,
@@ -399,8 +474,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "double",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "double",
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 35,
+                        "program": "MathPartialSums.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 41,
+                        "program": "MathPartialSums.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 22,
@@ -439,8 +529,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -520,8 +625,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 24,
@@ -601,8 +721,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 25,
@@ -682,8 +817,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 26,
@@ -763,8 +913,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -844,8 +1009,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 28,
@@ -925,8 +1105,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 29,
@@ -1006,8 +1201,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 30,
@@ -1087,8 +1297,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 31,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 31,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 31,
@@ -1168,8 +1393,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 20,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 26,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 33,
@@ -1281,8 +1521,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 14,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 20,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 34,
@@ -1362,8 +1617,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 35,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 35,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 35,
@@ -1443,8 +1713,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 36,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 36,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 36,
@@ -1524,8 +1809,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 37,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 37,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 37,
@@ -1605,8 +1905,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 38,
+                                  "column": 13,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 38,
+                                  "column": 19,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 38,
@@ -1686,8 +2001,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 39,
+                                  "column": 14,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 39,
+                                  "column": 20,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 39,
@@ -1769,8 +2099,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "long",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "long",
+                                "loc": {
+                                  "start": {
+                                    "line": 41,
+                                    "column": 17,
+                                    "program": "MathPartialSums.ets"
+                                  },
+                                  "end": {
+                                    "line": 41,
+                                    "column": 21,
+                                    "program": "MathPartialSums.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 41,
@@ -4291,8 +4636,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 72,
+                        "column": 24,
+                        "program": "MathPartialSums.ets"
+                      },
+                      "end": {
+                        "line": 72,
+                        "column": 28,
+                        "program": "MathPartialSums.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 72,
@@ -4331,8 +4691,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 73,
+                                  "column": 14,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 73,
+                                  "column": 20,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 73,
@@ -4414,8 +4789,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 74,
+                                    "column": 17,
+                                    "program": "MathPartialSums.ets"
+                                  },
+                                  "end": {
+                                    "line": 74,
+                                    "column": 20,
+                                    "program": "MathPartialSums.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 74,
@@ -5471,8 +5861,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 83,
+                        "column": 18,
+                        "program": "MathPartialSums.ets"
+                      },
+                      "end": {
+                        "line": 83,
+                        "column": 22,
+                        "program": "MathPartialSums.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 83,

@@ -4201,6 +4201,14 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     if (statement->IsReturnStatement()) {
         auto *ret = statement->AsReturnStatement();
         auto *argument = ret->Argument();
+        if (function->DiscardsArrowResult()) {
+            auto *value = Operand(argument, argument->TsType(), true);
+            if (value == nullptr) {
+                return false;
+            }
+            block.statements.emplace_back(tir::Evaluate {value});
+            return true;
+        }
         bool const escapes = ctx->unreachableExits.count(ret) == 0;
         auto *type = function->IsDeclaredAsync() || !escapes ? ret->ReturnType() : function->Signature()->ReturnType();
         auto *result = Operand(argument, type);

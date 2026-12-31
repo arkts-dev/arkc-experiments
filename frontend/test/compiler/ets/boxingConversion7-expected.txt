@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "char",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "char",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 8,
+                    "program": "boxingConversion7.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 12,
+                    "program": "boxingConversion7.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,

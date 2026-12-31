@@ -94,8 +94,23 @@
                           },
                           "optional": true,
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 23,
+                                  "program": "funcParamWithOptionalParam.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 26,
+                                  "program": "funcParamWithOptionalParam.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -124,8 +139,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "int",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 31,
+                              "program": "funcParamWithOptionalParam.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 34,
+                              "program": "funcParamWithOptionalParam.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
@@ -167,8 +197,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 37,
+                        "program": "funcParamWithOptionalParam.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 41,
+                        "program": "funcParamWithOptionalParam.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,

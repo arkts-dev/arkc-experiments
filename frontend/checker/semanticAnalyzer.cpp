@@ -74,7 +74,6 @@
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/builtinType.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
@@ -1025,13 +1024,6 @@ checker::Type *NodeChecker::Check(ir::ParameterExpression *expr)
     ES2PANDA_ASSERT(!expr->IsOptional() ||
                     checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), expr->TsType()));
     return expr->TsType();
-}
-
-checker::Type *NodeChecker::Check(ir::BuiltinType *node)
-{
-    Checker *checker = GetChecker();
-    checker->CheckAnnotations(node);
-    return checker::TypeResolver(checker).Resolve(node);
 }
 
 checker::Type *NodeChecker::Check(ir::StructDeclaration *node)
@@ -5434,6 +5426,10 @@ static Type *CheckReturnOperand(Checker *checker, ir::ScriptFunction *function, 
     auto *annotation = function->ReturnTypeAnnotation();
     auto *expected = function->GetPreferredReturnType();
     auto *argument = statement->Argument();
+    if (function->DiscardsArrowResult()) {
+        checker->Analyzer().CheckNode(argument);
+        return checker->GlobalUndefinedType();
+    }
     if (annotation == nullptr && expected == nullptr) {
         return argument != nullptr ? static_cast<Type *>(checker->Analyzer().CheckNode(argument))
                                    : checker->GlobalUndefinedType();
@@ -5920,12 +5916,12 @@ checker::Type *NodeChecker::Check(ir::TSArrayType *node)
 
 static bool ValueFitsTargetType(lexer::Number number, const ir::TypeNode *target)
 {
-    if (!target->IsBuiltinType() || !std::isfinite(number.GetDouble())) {
+    if (!std::isfinite(number.GetDouble())) {
         return true;
     }
 
     using TT = lexer::TokenType;
-    const auto keyword = target->AsBuiltinType()->Keyword();
+    const auto keyword = target->BoundBuiltin();
     switch (keyword) {
         case TT::KEYW_FLOAT:
             return number.CanGetValue<float>();

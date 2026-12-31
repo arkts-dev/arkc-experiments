@@ -244,8 +244,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "double",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 31,
+                                "program": "constructor_test.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 37,
+                                "program": "constructor_test.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 21,
@@ -291,8 +306,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "char",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "char",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 43,
+                                "program": "constructor_test.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 47,
+                                "program": "constructor_test.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 21,
@@ -338,8 +368,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 53,
+                                "program": "constructor_test.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 56,
+                                "program": "constructor_test.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 21,
@@ -489,8 +534,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 29,
+                                "program": "constructor_test.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 32,
+                                "program": "constructor_test.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 24,
@@ -888,8 +948,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 34,
+                                "column": 31,
+                                "program": "constructor_test.ets"
+                              },
+                              "end": {
+                                "line": 34,
+                                "column": 34,
+                                "program": "constructor_test.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 34,

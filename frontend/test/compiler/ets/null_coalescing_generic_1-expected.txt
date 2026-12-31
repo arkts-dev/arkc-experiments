@@ -895,8 +895,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 39,
+                        "program": "null_coalescing_generic_1.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 43,
+                        "program": "null_coalescing_generic_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 24,

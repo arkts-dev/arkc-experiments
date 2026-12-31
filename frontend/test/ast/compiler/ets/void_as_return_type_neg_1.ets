@@ -18,4 +18,4 @@ async function foo():Promise<void>{
 }
 
 
-/* @@? 17:12 Error Syntax error ESY0227: Unexpected token 'void'. */
+/* @@? 17:12 Error Semantic error ESE134683: 'void' names a type and cannot be used as a value. */

@@ -54,8 +54,23 @@
                   "type": "FunctionType",
                   "params": [],
                   "returnType": {
-                    "type": "BuiltinType",
-                    "name": "void",
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "void",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 16,
+                          "program": "116100.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 20,
+                          "program": "116100.ets"
+                        }
+                      }
+                    },
                     "loc": {
                       "start": {
                         "line": 16,

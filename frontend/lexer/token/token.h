@@ -133,7 +133,6 @@ public:
     [[nodiscard]] bool IsPropNameLiteral() const noexcept;
     [[nodiscard]] std::string_view ToString() const noexcept;
     bool IsKeyword() const;
-    static bool IsBuiltinType(TokenType keyword);
 
     static bool IsBinaryToken(TokenType type);
     static bool IsBitwiseOperator(TokenType type);

@@ -134,8 +134,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 18,
+                        "program": "callMethodWithNullableParam.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 22,
+                        "program": "callMethodWithNullableParam.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -404,8 +419,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 18,
+                        "program": "callMethodWithNullableParam.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 22,
+                        "program": "callMethodWithNullableParam.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,

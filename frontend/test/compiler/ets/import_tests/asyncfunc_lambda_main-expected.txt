@@ -412,8 +412,23 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 32,
+                              "program": "asyncfunc_lambda_main.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 36,
+                              "program": "asyncfunc_lambda_main.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 22,
@@ -1079,8 +1094,23 @@
                               "expression": false,
                               "params": [],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 30,
+                                      "column": 20,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    },
+                                    "end": {
+                                      "line": 30,
+                                      "column": 24,
+                                      "program": "asyncfunc_lambda_main.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 30,

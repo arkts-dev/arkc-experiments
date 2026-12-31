@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 18,
+                        "program": "lambdaExpressionWithoutBlockStatementVoid.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 22,
+                        "program": "lambdaExpressionWithoutBlockStatementVoid.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -114,8 +129,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 18,
+                                    "program": "lambdaExpressionWithoutBlockStatementVoid.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 22,
+                                    "program": "lambdaExpressionWithoutBlockStatementVoid.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -152,8 +182,23 @@
                               "expression": true,
                               "params": [],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 29,
+                                      "program": "lambdaExpressionWithoutBlockStatementVoid.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 33,
+                                      "program": "lambdaExpressionWithoutBlockStatementVoid.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -171,8 +216,8 @@
                                 "type": "BlockStatement",
                                 "statements": [
                                   {
-                                    "type": "ExpressionStatement",
-                                    "expression": {
+                                    "type": "ReturnStatement",
+                                    "argument": {
                                       "type": "CallExpression",
                                       "callee": {
                                         "type": "MemberExpression",

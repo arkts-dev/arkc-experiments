@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 19,
+                    "program": "getter_setter_access_modifiers.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 22,
+                    "program": "getter_setter_access_modifiers.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -102,8 +117,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 21,
+                    "program": "getter_setter_access_modifiers.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 24,
+                    "program": "getter_setter_access_modifiers.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -179,8 +209,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 25,
+                        "program": "getter_setter_access_modifiers.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 28,
+                        "program": "getter_setter_access_modifiers.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,
@@ -287,8 +332,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 25,
+                                "program": "getter_setter_access_modifiers.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 28,
+                                "program": "getter_setter_access_modifiers.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 21,
@@ -436,8 +496,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 27,
+                            "program": "getter_setter_access_modifiers.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 30,
+                            "program": "getter_setter_access_modifiers.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 22,
@@ -540,8 +615,23 @@
                     "expression": false,
                     "params": [],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 27,
+                            "program": "getter_setter_access_modifiers.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 30,
+                            "program": "getter_setter_access_modifiers.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 23,
@@ -831,8 +921,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 19,
+                    "program": "getter_setter_access_modifiers.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 22,
+                    "program": "getter_setter_access_modifiers.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 27,
@@ -901,8 +1006,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 28,
+                    "column": 21,
+                    "program": "getter_setter_access_modifiers.ets"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 24,
+                    "program": "getter_setter_access_modifiers.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 28,
@@ -978,8 +1098,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 31,
+                        "column": 25,
+                        "program": "getter_setter_access_modifiers.ets"
+                      },
+                      "end": {
+                        "line": 31,
+                        "column": 28,
+                        "program": "getter_setter_access_modifiers.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 31,
@@ -1166,8 +1301,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 25,
+                                "program": "getter_setter_access_modifiers.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 28,
+                                "program": "getter_setter_access_modifiers.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 35,
@@ -1427,8 +1577,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 39,
+                            "column": 27,
+                            "program": "getter_setter_access_modifiers.ets"
+                          },
+                          "end": {
+                            "line": 39,
+                            "column": 30,
+                            "program": "getter_setter_access_modifiers.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 39,
@@ -1643,8 +1808,23 @@
                     "expression": false,
                     "params": [],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 43,
+                            "column": 27,
+                            "program": "getter_setter_access_modifiers.ets"
+                          },
+                          "end": {
+                            "line": 43,
+                            "column": 30,
+                            "program": "getter_setter_access_modifiers.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 43,

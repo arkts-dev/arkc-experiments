@@ -92,8 +92,23 @@
                       "type": "FunctionType",
                       "params": [],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 26,
+                              "program": "lambda_unresolved_ref_1.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 30,
+                              "program": "lambda_unresolved_ref_1.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
@@ -135,8 +150,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 33,
+                        "program": "lambda_unresolved_ref_1.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 37,
+                        "program": "lambda_unresolved_ref_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -178,8 +208,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 25,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 29,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -216,8 +261,23 @@
                               "expression": false,
                               "params": [],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 36,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 40,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -859,8 +919,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 30,
+                        "program": "lambda_unresolved_ref_1.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 34,
+                        "program": "lambda_unresolved_ref_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 23,
@@ -902,8 +977,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 20,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 24,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 24,
@@ -940,8 +1030,23 @@
                               "expression": false,
                               "params": [],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 31,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 35,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 24,
@@ -1482,8 +1587,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 30,
+                        "column": 31,
+                        "program": "lambda_unresolved_ref_1.ets"
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 35,
+                        "program": "lambda_unresolved_ref_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 30,
@@ -1525,8 +1645,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 31,
+                                    "column": 20,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 31,
+                                    "column": 24,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 31,
@@ -1563,8 +1698,23 @@
                               "expression": false,
                               "params": [],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 31,
+                                      "column": 31,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 31,
+                                      "column": 35,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 31,
@@ -1769,8 +1919,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 9,
+                                  "program": "lambda_unresolved_ref_1.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 12,
+                                  "program": "lambda_unresolved_ref_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 34,
@@ -2092,8 +2257,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 39,
+                        "column": 17,
+                        "program": "lambda_unresolved_ref_1.ets"
+                      },
+                      "end": {
+                        "line": 39,
+                        "column": 21,
+                        "program": "lambda_unresolved_ref_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 39,
@@ -2134,8 +2314,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "short",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "short",
+                                "loc": {
+                                  "start": {
+                                    "line": 40,
+                                    "column": 11,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 40,
+                                    "column": 16,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 40,
@@ -2315,8 +2510,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "short",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "short",
+                                    "loc": {
+                                      "start": {
+                                        "line": 41,
+                                        "column": 17,
+                                        "program": "lambda_unresolved_ref_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 41,
+                                        "column": 22,
+                                        "program": "lambda_unresolved_ref_1.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 41,
@@ -2345,8 +2555,23 @@
                               }
                             ],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 41,
+                                    "column": 27,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 41,
+                                    "column": 31,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 41,
@@ -2401,8 +2626,23 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "short",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "short",
+                                      "loc": {
+                                        "start": {
+                                          "line": 41,
+                                          "column": 38,
+                                          "program": "lambda_unresolved_ref_1.ets"
+                                        },
+                                        "end": {
+                                          "line": 41,
+                                          "column": 43,
+                                          "program": "lambda_unresolved_ref_1.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 41,
@@ -2431,8 +2671,23 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 41,
+                                      "column": 46,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 41,
+                                      "column": 50,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 41,
@@ -3080,8 +3335,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "short",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "short",
+                                "loc": {
+                                  "start": {
+                                    "line": 51,
+                                    "column": 14,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 51,
+                                    "column": 19,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 51,
@@ -3261,8 +3531,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "short",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "short",
+                                    "loc": {
+                                      "start": {
+                                        "line": 52,
+                                        "column": 17,
+                                        "program": "lambda_unresolved_ref_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 52,
+                                        "column": 22,
+                                        "program": "lambda_unresolved_ref_1.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 52,
@@ -3291,8 +3576,23 @@
                               }
                             ],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 52,
+                                    "column": 27,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 52,
+                                    "column": 31,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 52,
@@ -3347,8 +3647,23 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "short",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "short",
+                                      "loc": {
+                                        "start": {
+                                          "line": 52,
+                                          "column": 38,
+                                          "program": "lambda_unresolved_ref_1.ets"
+                                        },
+                                        "end": {
+                                          "line": 52,
+                                          "column": 43,
+                                          "program": "lambda_unresolved_ref_1.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 52,
@@ -3377,8 +3692,23 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 52,
+                                      "column": 46,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 52,
+                                      "column": 50,
+                                      "program": "lambda_unresolved_ref_1.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 52,

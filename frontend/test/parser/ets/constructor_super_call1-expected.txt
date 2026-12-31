@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 20,
+                            "program": "constructor_super_call1.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 23,
+                            "program": "constructor_super_call1.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -319,8 +334,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 20,
+                            "program": "constructor_super_call1.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 23,
+                            "program": "constructor_super_call1.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 21,

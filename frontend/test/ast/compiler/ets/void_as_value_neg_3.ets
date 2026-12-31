@@ -18,4 +18,4 @@ function foo<T>(x: T) {}
 foo<void>(void) 
 
 
-/* @@? 18:11 Error Syntax error ESY0227: Unexpected token 'void'. */
+/* @@? 18:11 Error Semantic error ESE134683: 'void' names a type and cannot be used as a value. */

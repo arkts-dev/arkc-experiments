@@ -527,9 +527,8 @@ ir::Identifier *Parser::ExpectIdentifier()
         ident = AllocNode<ir::Identifier>(token.Ident(), Allocator());
         ident->SetRange(range);
     } else {
-        auto const &error = lexer::Token::IsBuiltinType(token.Type()) ? diagnostic::PREDEFINED_TYPE_AS_IDENTIFIER
-                            : token.IsKeyword()                       ? diagnostic::KEYWORD_AS_IDENTIFIER
-                                                                     : diagnostic::EXPECTED_IDENTIFIER_GOT_TOKEN;
+        auto const &error = token.IsKeyword() ? diagnostic::KEYWORD_AS_IDENTIFIER
+                                              : diagnostic::EXPECTED_IDENTIFIER_GOT_TOKEN;
         LogError(error, {token.ToString()}, range.start);
         ident = AllocBrokenExpression(range);
         if (lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET)) {

@@ -599,8 +599,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 23,
+                                    "program": "generic_resolve.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 27,
+                                    "program": "generic_resolve.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 22,
@@ -637,8 +652,23 @@
                               "expression": false,
                               "params": [],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 34,
+                                      "program": "generic_resolve.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 38,
+                                      "program": "generic_resolve.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -1130,8 +1160,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 39,
+                        "program": "generic_resolve.ets"
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 43,
+                        "program": "generic_resolve.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 29,

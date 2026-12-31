@@ -23,8 +23,23 @@
         "type": "FunctionType",
         "params": [],
         "returnType": {
-          "type": "BuiltinType",
-          "name": "void",
+          "type": "TypeReference",
+          "name": {
+            "type": "Identifier",
+            "name": "void",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 24,
+                "program": "functionPointerArray.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 28,
+                "program": "functionPointerArray.ets"
+              }
+            }
+          },
           "loc": {
             "start": {
               "line": 16,
@@ -134,8 +149,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 18,
+                        "program": "functionPointerArray.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 22,
+                        "program": "functionPointerArray.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -515,8 +545,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 18,
+                        "program": "functionPointerArray.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 22,
+                        "program": "functionPointerArray.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 24,

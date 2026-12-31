@@ -92,8 +92,23 @@
                       "type": "FunctionType",
                       "params": [],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 27,
+                              "program": "assign-func.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 31,
+                              "program": "assign-func.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
@@ -314,8 +329,23 @@
               "type": "FunctionType",
               "params": [],
               "returnType": {
-                "type": "BuiltinType",
-                "name": "void",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "void",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 29,
+                      "program": "assign-func.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 33,
+                      "program": "assign-func.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 21,

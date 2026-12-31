@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 20,
+                        "program": "calling_superclass_methods.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 24,
+                        "program": "calling_superclass_methods.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 19,

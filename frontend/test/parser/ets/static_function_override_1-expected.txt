@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 20,
+                        "program": "static_function_override_1.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 24,
+                        "program": "static_function_override_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -371,8 +386,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 20,
+                        "program": "static_function_override_1.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 24,
+                        "program": "static_function_override_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,

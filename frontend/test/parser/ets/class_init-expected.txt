@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 20,
+                    "program": "class_init.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 23,
+                    "program": "class_init.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,

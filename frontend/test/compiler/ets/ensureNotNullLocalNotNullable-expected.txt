@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 19,
+                        "program": "ensureNotNullLocalNotNullable.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 23,
+                        "program": "ensureNotNullLocalNotNullable.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -114,8 +129,23 @@
                             "type": "UnionType",
                             "types": [
                               {
-                                "type": "BuiltinType",
-                                "name": "int",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 11,
+                                      "program": "ensureNotNullLocalNotNullable.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 14,
+                                      "program": "ensureNotNullLocalNotNullable.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 17,

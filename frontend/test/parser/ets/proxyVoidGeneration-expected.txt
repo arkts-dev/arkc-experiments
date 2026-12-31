@@ -167,8 +167,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 38,
+                        "program": "proxyVoidGeneration.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 42,
+                        "program": "proxyVoidGeneration.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -495,8 +510,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 29,
+                        "program": "proxyVoidGeneration.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 33,
+                        "program": "proxyVoidGeneration.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,

@@ -25,7 +25,6 @@
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/builtinType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -88,15 +87,10 @@ static void LowerArrowBody(public_lib::Context *ctx, ir::ScriptFunction *functio
         return;
     }
     auto *value = function->Body()->AsExpression();
-    auto *annotation = function->ReturnTypeAnnotation();
+    // Whether the result is discarded depends on the binding of the return type.
     ArenaVector<ir::Statement *> statements(ctx->Allocator()->Adapter());
-    if (annotation != nullptr && annotation->IsBuiltinType() &&
-        annotation->AsBuiltinType()->Keyword() == lexer::TokenType::KEYW_VOID) {
-        statements.push_back(ctx->AllocNode<ir::ExpressionStatement>(value));
-    } else {
-        statements.push_back(ctx->AllocNode<ir::ReturnStatement>(value));
-        function->AddFlag(ir::ScriptFunctionFlags::HAS_RETURN);
-    }
+    statements.push_back(ctx->AllocNode<ir::ReturnStatement>(value));
+    function->AddFlag(ir::ScriptFunctionFlags::HAS_RETURN);
     statements.front()->SetRange(value->Range());
     auto *body = ctx->AllocNode<ir::BlockStatement>(ctx->Allocator(), std::move(statements));
     ES2PANDA_ASSERT(body != nullptr);
@@ -169,7 +163,8 @@ static ir::MethodDefinition *IndexMethod(public_lib::Context *ctx, ir::IndexSign
     ir::TypeNode *result;
     if (setter) {
         parameter(key.Is("value") ? "item" : "value", index->ValueType());
-        result = ctx->AllocNode<ir::BuiltinType>(lexer::TokenType::KEYW_VOID, allocator);
+        auto *name = ctx->AllocNode<ir::Identifier>("void", allocator, ir::Identifier::Lookup::PRELUDE);
+        result = ctx->AllocNode<ir::TypeReference>(name, nullptr, allocator);
     } else {
         result = index->ValueType()->Clone(allocator, nullptr);
     }

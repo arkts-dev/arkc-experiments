@@ -1096,8 +1096,23 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 28,
+                              "column": 31,
+                              "program": "await_keyword.ets"
+                            },
+                            "end": {
+                              "line": 28,
+                              "column": 35,
+                              "program": "await_keyword.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 28,
@@ -1837,8 +1852,23 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "BuiltinType",
-                      "name": "void",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "void",
+                        "loc": {
+                          "start": {
+                            "line": 33,
+                            "column": 27,
+                            "program": "await_keyword.ets"
+                          },
+                          "end": {
+                            "line": 33,
+                            "column": 31,
+                            "program": "await_keyword.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 33,
@@ -2237,8 +2267,23 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "BuiltinType",
-                      "name": "void",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "void",
+                        "loc": {
+                          "start": {
+                            "line": 40,
+                            "column": 38,
+                            "program": "await_keyword.ets"
+                          },
+                          "end": {
+                            "line": 40,
+                            "column": 42,
+                            "program": "await_keyword.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 40,

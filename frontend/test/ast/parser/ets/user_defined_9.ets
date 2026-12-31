@@ -18,4 +18,4 @@ class /* @@ label */string{
 }
 
 
-/* @@@ label Error Syntax error ESY0295: 'string' is a predefined type and cannot be used as an identifier. */
+/* @@? 17:16 Error Semantic error ESE0318: Type 'String' is not assignable to type 'string'. */

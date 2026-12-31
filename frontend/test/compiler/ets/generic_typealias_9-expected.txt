@@ -41,8 +41,23 @@
               }
             },
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "float",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "float",
+                "loc": {
+                  "start": {
+                    "line": 15,
+                    "column": 38,
+                    "program": "generic_typealias_9.ets"
+                  },
+                  "end": {
+                    "line": 15,
+                    "column": 43,
+                    "program": "generic_typealias_9.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 15,
@@ -245,8 +260,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 18,
+                        "program": "generic_typealias_9.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 22,
+                        "program": "generic_typealias_9.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -391,8 +421,23 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "float",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "float",
+                                      "loc": {
+                                        "start": {
+                                          "line": 18,
+                                          "column": 40,
+                                          "program": "generic_typealias_9.ets"
+                                        },
+                                        "end": {
+                                          "line": 18,
+                                          "column": 45,
+                                          "program": "generic_typealias_9.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 18,

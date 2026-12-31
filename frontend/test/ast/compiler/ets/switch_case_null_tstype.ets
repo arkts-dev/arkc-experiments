@@ -25,6 +25,6 @@ switch (arg){
 
 /* @@? 17:5 Error Syntax error ESY0105: A variable declaration requires a type or an initializer. */
 /* @@? 17:7 Error Syntax error ESY0227: Unexpected token 'null'. */
+/* @@? 17:12 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 17:15 Error Syntax error ESY0072: Invalid assignment target. */
-/* @@? 17:12 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 22:10 Error Semantic error ESE395839: A class cannot be used as a value. */

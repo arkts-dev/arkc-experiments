@@ -32,7 +32,6 @@
 #include "ir/ets/module.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/builtinType.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
@@ -278,7 +277,11 @@ ir::TypeNode *MetadataDeserializationPhase::CreateBuiltinType(const Metadata::Bu
 {
     auto *allocator = Context()->Allocator();
     using TT = lexer::TokenType;
-    auto builtin = [&](TT keyword) { return Context()->AllocNode<ir::BuiltinType>(keyword, allocator); };
+    auto prelude = [&](util::StringView spelling) {
+        auto *name = Context()->AllocNode<ir::Identifier>(spelling, allocator, ir::Identifier::Lookup::PRELUDE);
+        return Context()->AllocNode<ir::TypeReference>(name, nullptr, allocator);
+    };
+    auto builtin = [&](TT kind) { return prelude(lexer::TokenToString(kind)); };
     switch (kind) {
         case Metadata::BuiltinTypeKind_boolean:
             return builtin(TT::KEYW_BOOLEAN);
@@ -307,7 +310,7 @@ ir::TypeNode *MetadataDeserializationPhase::CreateBuiltinType(const Metadata::Bu
         case Metadata::BuiltinTypeKind_object:
             return builtin(TT::KEYW_OBJECT);
         case Metadata::BuiltinTypeKind_never:
-            return builtin(TT::KEYW_NEVER);
+            return prelude(util::StringView(compiler::Signatures::BUILTIN_NEVER_CLASS));
         default:
             break;
     }

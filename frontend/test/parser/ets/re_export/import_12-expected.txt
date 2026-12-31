@@ -151,8 +151,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 19,
+                        "program": "import_12.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 23,
+                        "program": "import_12.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,

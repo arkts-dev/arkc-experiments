@@ -14,17 +14,22 @@
  */
 
 /*---
-desc: 22148. Incorrect processing of circular inheritance. Extend Object class.
-assert: >-
-    The extends clause must not appear in the definition of the class Object, or a compile-time error occurs,
-    because it is the primordial class and has no direct superclass.
-tags: [compile-only, negative]
-expected_out: "Syntax error ESY0295: 'Object' is a predefined type and cannot be used as an identifier."
+desc: Module bindings shadow names from the standard scope.
 ---*/
 
-class A {
+let String = true
+function Record(): int { return 42 }
+interface Object {}
+class Impl implements Object {}
+let Array = 6666
 
-}
-
-class Object extends A {
+function main(): void {
+    arktest.assertTrue(String)
+    arktest.assertEQ(Record(), 42)
+    let local: object = new Impl()
+    arktest.assertTrue(local instanceof Object)
+    arktest.assertFalse(new object() instanceof Object)
+    arktest.assertEQ(Array, 6666)
+    let values: int[] = [1, 2]
+    arktest.assertEQ(values.length, 2)
 }

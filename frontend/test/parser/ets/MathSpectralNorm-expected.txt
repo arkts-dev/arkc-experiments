@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 25,
+                            "program": "MathSpectralNorm.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 31,
+                            "program": "MathSpectralNorm.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -136,8 +151,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 36,
+                            "program": "MathSpectralNorm.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 42,
+                            "program": "MathSpectralNorm.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -166,8 +196,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "double",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "double",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 45,
+                        "program": "MathSpectralNorm.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 51,
+                        "program": "MathSpectralNorm.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -593,8 +638,23 @@
                     "typeAnnotation": {
                       "type": "TSArrayType",
                       "elementType": {
-                        "type": "BuiltinType",
-                        "name": "double",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 26,
+                              "program": "MathSpectralNorm.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 32,
+                              "program": "MathSpectralNorm.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 21,
@@ -656,8 +716,23 @@
                     "typeAnnotation": {
                       "type": "TSArrayType",
                       "elementType": {
-                        "type": "BuiltinType",
-                        "name": "double",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 39,
+                              "program": "MathSpectralNorm.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 45,
+                              "program": "MathSpectralNorm.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 21,
@@ -700,8 +775,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 50,
+                        "program": "MathSpectralNorm.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 54,
+                        "program": "MathSpectralNorm.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,
@@ -742,8 +832,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 17,
+                                    "program": "MathSpectralNorm.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 20,
+                                    "program": "MathSpectralNorm.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 22,
@@ -940,8 +1045,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "double",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "double",
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 14,
+                                        "program": "MathSpectralNorm.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 20,
+                                        "program": "MathSpectralNorm.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 23,
@@ -1023,8 +1143,23 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "int",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 19,
+                                          "program": "MathSpectralNorm.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 22,
+                                          "program": "MathSpectralNorm.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 24,
@@ -1682,8 +1817,23 @@
                     "typeAnnotation": {
                       "type": "TSArrayType",
                       "elementType": {
-                        "type": "BuiltinType",
-                        "name": "double",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 27,
+                              "program": "MathSpectralNorm.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 33,
+                              "program": "MathSpectralNorm.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 31,
@@ -1745,8 +1895,23 @@
                     "typeAnnotation": {
                       "type": "TSArrayType",
                       "elementType": {
-                        "type": "BuiltinType",
-                        "name": "double",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 40,
+                              "program": "MathSpectralNorm.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 46,
+                              "program": "MathSpectralNorm.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 31,
@@ -1789,8 +1954,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 31,
+                        "column": 51,
+                        "program": "MathSpectralNorm.ets"
+                      },
+                      "end": {
+                        "line": 31,
+                        "column": 55,
+                        "program": "MathSpectralNorm.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 31,
@@ -1831,8 +2011,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 17,
+                                    "program": "MathSpectralNorm.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 20,
+                                    "program": "MathSpectralNorm.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 32,
@@ -2029,8 +2224,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "double",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "double",
+                                    "loc": {
+                                      "start": {
+                                        "line": 33,
+                                        "column": 14,
+                                        "program": "MathSpectralNorm.ets"
+                                      },
+                                      "end": {
+                                        "line": 33,
+                                        "column": 20,
+                                        "program": "MathSpectralNorm.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 33,
@@ -2112,8 +2322,23 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "int",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 34,
+                                          "column": 19,
+                                          "program": "MathSpectralNorm.ets"
+                                        },
+                                        "end": {
+                                          "line": 34,
+                                          "column": 22,
+                                          "program": "MathSpectralNorm.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 34,
@@ -2771,8 +2996,23 @@
                     "typeAnnotation": {
                       "type": "TSArrayType",
                       "elementType": {
-                        "type": "BuiltinType",
-                        "name": "double",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 41,
+                              "column": 28,
+                              "program": "MathSpectralNorm.ets"
+                            },
+                            "end": {
+                              "line": 41,
+                              "column": 34,
+                              "program": "MathSpectralNorm.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 41,
@@ -2834,8 +3074,23 @@
                     "typeAnnotation": {
                       "type": "TSArrayType",
                       "elementType": {
-                        "type": "BuiltinType",
-                        "name": "double",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 41,
+                              "column": 41,
+                              "program": "MathSpectralNorm.ets"
+                            },
+                            "end": {
+                              "line": 41,
+                              "column": 47,
+                              "program": "MathSpectralNorm.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 41,
@@ -2897,8 +3152,23 @@
                     "typeAnnotation": {
                       "type": "TSArrayType",
                       "elementType": {
-                        "type": "BuiltinType",
-                        "name": "double",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 41,
+                              "column": 54,
+                              "program": "MathSpectralNorm.ets"
+                            },
+                            "end": {
+                              "line": 41,
+                              "column": 60,
+                              "program": "MathSpectralNorm.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 41,
@@ -2941,8 +3211,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 41,
+                        "column": 65,
+                        "program": "MathSpectralNorm.ets"
+                      },
+                      "end": {
+                        "line": 41,
+                        "column": 69,
+                        "program": "MathSpectralNorm.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 41,
@@ -3307,8 +3592,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 46,
+                            "column": 34,
+                            "program": "MathSpectralNorm.ets"
+                          },
+                          "end": {
+                            "line": 46,
+                            "column": 37,
+                            "program": "MathSpectralNorm.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 46,
@@ -3337,8 +3637,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "double",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "double",
+                    "loc": {
+                      "start": {
+                        "line": 46,
+                        "column": 40,
+                        "program": "MathSpectralNorm.ets"
+                      },
+                      "end": {
+                        "line": 46,
+                        "column": 46,
+                        "program": "MathSpectralNorm.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 46,
@@ -3377,8 +3692,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 47,
+                                  "column": 12,
+                                  "program": "MathSpectralNorm.ets"
+                                },
+                                "end": {
+                                  "line": 47,
+                                  "column": 15,
+                                  "program": "MathSpectralNorm.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 47,
@@ -3445,8 +3775,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "double",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "double",
+                                "loc": {
+                                  "start": {
+                                    "line": 49,
+                                    "column": 12,
+                                    "program": "MathSpectralNorm.ets"
+                                  },
+                                  "end": {
+                                    "line": 49,
+                                    "column": 18,
+                                    "program": "MathSpectralNorm.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 49,
@@ -3564,8 +3909,23 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "double",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "double",
+                                    "loc": {
+                                      "start": {
+                                        "line": 49,
+                                        "column": 27,
+                                        "program": "MathSpectralNorm.ets"
+                                      },
+                                      "end": {
+                                        "line": 49,
+                                        "column": 33,
+                                        "program": "MathSpectralNorm.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 49,
@@ -3658,8 +4018,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "double",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "double",
+                                "loc": {
+                                  "start": {
+                                    "line": 51,
+                                    "column": 12,
+                                    "program": "MathSpectralNorm.ets"
+                                  },
+                                  "end": {
+                                    "line": 51,
+                                    "column": 18,
+                                    "program": "MathSpectralNorm.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 51,
@@ -3777,8 +4152,23 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "double",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "double",
+                                    "loc": {
+                                      "start": {
+                                        "line": 51,
+                                        "column": 27,
+                                        "program": "MathSpectralNorm.ets"
+                                      },
+                                      "end": {
+                                        "line": 51,
+                                        "column": 33,
+                                        "program": "MathSpectralNorm.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 51,
@@ -3871,8 +4261,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "double",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "double",
+                                "loc": {
+                                  "start": {
+                                    "line": 53,
+                                    "column": 12,
+                                    "program": "MathSpectralNorm.ets"
+                                  },
+                                  "end": {
+                                    "line": 53,
+                                    "column": 18,
+                                    "program": "MathSpectralNorm.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 53,
@@ -3990,8 +4395,23 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "double",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "double",
+                                    "loc": {
+                                      "start": {
+                                        "line": 53,
+                                        "column": 27,
+                                        "program": "MathSpectralNorm.ets"
+                                      },
+                                      "end": {
+                                        "line": 53,
+                                        "column": 33,
+                                        "program": "MathSpectralNorm.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 53,
@@ -4082,8 +4502,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 54,
+                                  "column": 14,
+                                  "program": "MathSpectralNorm.ets"
+                                },
+                                "end": {
+                                  "line": 54,
+                                  "column": 20,
+                                  "program": "MathSpectralNorm.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 54,
@@ -4163,8 +4598,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 55,
+                                  "column": 13,
+                                  "program": "MathSpectralNorm.ets"
+                                },
+                                "end": {
+                                  "line": 55,
+                                  "column": 19,
+                                  "program": "MathSpectralNorm.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 55,
@@ -5736,8 +6186,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 76,
+                    "column": 7,
+                    "program": "MathSpectralNorm.ets"
+                  },
+                  "end": {
+                    "line": 76,
+                    "column": 10,
+                    "program": "MathSpectralNorm.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 76,
@@ -5806,8 +6271,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 77,
+                    "column": 7,
+                    "program": "MathSpectralNorm.ets"
+                  },
+                  "end": {
+                    "line": 77,
+                    "column": 10,
+                    "program": "MathSpectralNorm.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 77,
@@ -5876,8 +6356,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "double",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "double",
+                "loc": {
+                  "start": {
+                    "line": 78,
+                    "column": 37,
+                    "program": "MathSpectralNorm.ets"
+                  },
+                  "end": {
+                    "line": 78,
+                    "column": 43,
+                    "program": "MathSpectralNorm.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 78,
@@ -5953,8 +6448,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 80,
+                        "column": 17,
+                        "program": "MathSpectralNorm.ets"
+                      },
+                      "end": {
+                        "line": 80,
+                        "column": 21,
+                        "program": "MathSpectralNorm.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 80,
@@ -5993,8 +6503,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 81,
+                                  "column": 16,
+                                  "program": "MathSpectralNorm.ets"
+                                },
+                                "end": {
+                                  "line": 81,
+                                  "column": 22,
+                                  "program": "MathSpectralNorm.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 81,
@@ -6076,8 +6601,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 83,
+                                    "column": 17,
+                                    "program": "MathSpectralNorm.ets"
+                                  },
+                                  "end": {
+                                    "line": 83,
+                                    "column": 20,
+                                    "program": "MathSpectralNorm.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 83,
@@ -6871,8 +7411,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 91,
+                        "column": 18,
+                        "program": "MathSpectralNorm.ets"
+                      },
+                      "end": {
+                        "line": 91,
+                        "column": 22,
+                        "program": "MathSpectralNorm.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 91,

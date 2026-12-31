@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 18,
+                        "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 22,
+                        "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -132,8 +147,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 15,
+                                        "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 18,
+                                        "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -179,8 +209,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 23,
+                                        "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 26,
+                                        "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -209,8 +254,23 @@
                               }
                             ],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 31,
+                                    "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 34,
+                                    "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -265,8 +325,23 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "int",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 40,
+                                          "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 43,
+                                          "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -312,8 +387,23 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "int",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 48,
+                                          "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 51,
+                                          "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -342,8 +432,23 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "int",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 54,
+                                      "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 57,
+                                      "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -513,8 +618,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 24,
+                                  "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 27,
+                                  "program": "lambdaExpressionWithoutBlockStatementWithFunctionParameters.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 18,

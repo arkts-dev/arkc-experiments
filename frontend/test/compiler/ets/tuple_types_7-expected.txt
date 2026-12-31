@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 18,
+                        "program": "tuple_types_7.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 22,
+                        "program": "tuple_types_7.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -114,8 +129,23 @@
                             "type": "Tuple",
                             "types": [
                               {
-                                "type": "BuiltinType",
-                                "name": "number",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "number",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 13,
+                                      "program": "tuple_types_7.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 19,
+                                      "program": "tuple_types_7.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -130,8 +160,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "string",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "string",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 21,
+                                      "program": "tuple_types_7.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 27,
+                                      "program": "tuple_types_7.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -308,8 +353,23 @@
                             "type": "Tuple",
                             "types": [
                               {
-                                "type": "BuiltinType",
-                                "name": "number",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "number",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 13,
+                                      "program": "tuple_types_7.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 19,
+                                      "program": "tuple_types_7.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 19,
@@ -324,8 +384,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "string",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "string",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 21,
+                                      "program": "tuple_types_7.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 27,
+                                      "program": "tuple_types_7.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 19,

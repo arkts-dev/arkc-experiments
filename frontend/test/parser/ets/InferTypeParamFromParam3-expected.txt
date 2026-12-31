@@ -1316,8 +1316,23 @@
                         }
                       },
                       "default": {
-                        "type": "BuiltinType",
-                        "name": "string",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 41,
+                              "program": "InferTypeParamFromParam3.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 47,
+                              "program": "InferTypeParamFromParam3.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 21,

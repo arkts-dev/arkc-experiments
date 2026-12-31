@@ -64,8 +64,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 16,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 19,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -118,8 +133,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 20,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 23,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -172,8 +202,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 20,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 23,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 19,
@@ -226,8 +271,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 20,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 23,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 20,
@@ -280,8 +340,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 20,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 23,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 21,
@@ -334,8 +409,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 20,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 23,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 22,
@@ -388,8 +478,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "boolean",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "boolean",
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 16,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 23,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 23,
@@ -442,8 +547,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "boolean",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "boolean",
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 20,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 27,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 24,
@@ -496,8 +616,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 20,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 23,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 25,
@@ -550,8 +685,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 20,
+                    "program": "unary_operations.ets"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 23,
+                    "program": "unary_operations.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 26,

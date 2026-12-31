@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 20,
+                        "program": "method_empty.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 24,
+                        "program": "method_empty.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -195,8 +210,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 21,
+                                "program": "method_empty.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 24,
+                                "program": "method_empty.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 19,
@@ -225,8 +255,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "void",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "void",
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 27,
+                            "program": "method_empty.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 31,
+                            "program": "method_empty.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 19,
@@ -376,8 +421,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 20,
+                            "program": "method_empty.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 26,
+                            "program": "method_empty.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 21,
@@ -406,8 +466,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 29,
+                        "program": "method_empty.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 33,
+                        "program": "method_empty.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,

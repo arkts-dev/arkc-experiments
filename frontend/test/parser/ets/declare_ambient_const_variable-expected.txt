@@ -151,8 +151,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 19,
+                        "program": "declare_ambient_const_variable.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 22,
+                        "program": "declare_ambient_const_variable.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,

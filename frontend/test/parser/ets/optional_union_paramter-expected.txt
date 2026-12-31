@@ -595,8 +595,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 20,
+                        "program": "optional_union_paramter.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 24,
+                        "program": "optional_union_paramter.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,

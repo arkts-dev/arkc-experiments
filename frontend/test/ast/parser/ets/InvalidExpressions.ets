@@ -66,7 +66,7 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 24:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 24:22 Error Syntax error ESY0128: Expected a default value after '='. */
 /* @@? 27:8 Error Syntax error ESY0072: Invalid assignment target. */
-/* @@? 27:10 Error Syntax error ESY0227: Unexpected token 'int'. */
+/* @@? 27:10 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 28:7 Error Syntax error ESY0053: Invalid target for '++' or '--'. */
 /* @@? 30:5 Error Syntax error ESY0071: Invalid operand for a prefix operator. */
 /* @@? 30:8 Error Syntax error ESY0072: Invalid assignment target. */

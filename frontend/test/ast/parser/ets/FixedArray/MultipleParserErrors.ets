@@ -171,18 +171,14 @@ function main(): void {
 /* @@? 34:5 Error Syntax error ESY0201: Only access modifiers and 'native' are allowed on a constructor. */
 /* @@? 37:33 Error Syntax error ESY0227: Unexpected token 'rethrows'. */
 /* @@? 37:33 Error Semantic error ESE0143: Cannot resolve name 'rethrows'. */
-/* @@? 39:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 39:14 Error Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier. */
 /* @@? 39:24 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 39:24 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 39:24 Error Syntax error ESY0227: Unexpected token 'int'. */
-/* @@? 39:27 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 39:29 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 39:31 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
+/* @@? 39:27 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 41:1 Error Semantic error ESE0143: Cannot resolve name 'type'. */
 /* @@? 41:6 Error Syntax error ESY0227: Unexpected token '123'. */
 /* @@? 41:10 Error Syntax error ESY0072: Invalid assignment target. */
-/* @@? 41:12 Error Syntax error ESY0227: Unexpected token 'int'. */
+/* @@? 41:12 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 43:6 Error Syntax error ESY0316: The keyword 'null' cannot be used as an identifier. */
 /* @@? 45:6 Error Syntax error ESY0316: The keyword 'this' cannot be used as an identifier. */
 /* @@? 47:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */

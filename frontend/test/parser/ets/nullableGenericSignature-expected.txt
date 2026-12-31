@@ -203,8 +203,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "boolean",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "boolean",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 23,
+                              "program": "nullableGenericSignature.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 30,
+                              "program": "nullableGenericSignature.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
@@ -246,8 +261,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "boolean",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "boolean",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 33,
+                        "program": "nullableGenericSignature.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 40,
+                        "program": "nullableGenericSignature.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -936,8 +966,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "boolean",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "boolean",
+                    "loc": {
+                      "start": {
+                        "line": 26,
+                        "column": 32,
+                        "program": "nullableGenericSignature.ets"
+                      },
+                      "end": {
+                        "line": 26,
+                        "column": 39,
+                        "program": "nullableGenericSignature.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 26,
@@ -1081,8 +1126,23 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "boolean",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "boolean",
+                                  "loc": {
+                                    "start": {
+                                      "line": 27,
+                                      "column": 34,
+                                      "program": "nullableGenericSignature.ets"
+                                    },
+                                    "end": {
+                                      "line": 27,
+                                      "column": 41,
+                                      "program": "nullableGenericSignature.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 27,

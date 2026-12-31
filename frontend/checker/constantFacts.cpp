@@ -18,8 +18,10 @@
 #include "checker/constantOperations.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "generated/diagnostic.h"
+#include "generated/keywords.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classProperty.h"
-#include "ir/ets/builtinType.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/conditionalExpression.h"
@@ -27,6 +29,8 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/unaryExpression.h"
+#include "ir/module/importDeclaration.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsAsExpression.h"
 #include "libarkbase/utils/small_vector.h"
@@ -216,13 +220,13 @@ static constant::Evaluation EvaluateOperation(ArenaAllocator *allocator, const i
 
 static const ir::TypeNode *DeclaredType(const ir::Expression *expr);
 static std::optional<lexer::Number> DeclaredNumber(Checker *checker, const lexer::Number &number,
-                                                    const ir::TypeNode *type, const lexer::SourcePosition &position);
+                                                    lexer::TokenType type, const lexer::SourcePosition &position);
 
 void Checker::CheckConstant(ir::Expression *expr)
 {
     if (expr->IsNumberLiteral()) {
         if (auto *declared = DeclaredType(expr)) {
-            DeclaredNumber(this, expr->AsNumberLiteral()->Number(), declared, declared->Start());
+            DeclaredNumber(this, expr->AsNumberLiteral()->Number(), declared->BoundBuiltin(), declared->Start());
         }
         return;
     }
@@ -259,7 +263,7 @@ void Checker::CheckConstant(ir::Expression *expr)
     // The operator has already selected its width. Only now can the result receive context.
     if (auto *number = std::get_if<lexer::Number>(&*value)) {
         auto *declared = DeclaredType(expr);
-        if (declared != nullptr && !DeclaredNumber(this, *number, declared, declared->Start())) {
+        if (declared != nullptr && !DeclaredNumber(this, *number, declared->BoundBuiltin(), declared->Start())) {
             return;
         }
         auto *expected = ExpectedType(expr);
@@ -277,13 +281,72 @@ void Checker::CheckConstant(ir::Expression *expr)
     }
 }
 
-static Rank NumericRank(const ir::TypeNode *type)
+static lexer::TokenType TypeSpelling(const ir::TypeNode *type)
 {
-    if (type == nullptr || !type->IsBuiltinType()) {
-        return Rank::INVALID;
+    if (type == nullptr || !type->IsTypeReference() || type->AsTypeReference()->IsQualified() ||
+        type->AsTypeReference()->TypeArguments() != nullptr) {
+        return lexer::TokenType::LITERAL_IDENT;
     }
+    return lexer::ClassifyIdentifier(type->AsTypeReference()->TargetName()->Name().Utf8()).keyword;
+}
+
+constant::EnumBindings::EnumBindings(const parser::Program *program)
+{
+    auto addRoot = [this](const parser::Program *target) {
+        if (target != nullptr && target->HasModuleDeclaration()) {
+            auto path = target->ModuleName();
+            imports_.insert(path.substr(0, path.find('.')));
+        }
+    };
+    addRoot(program);
+    for (auto *stmt : program->Ast()->Statements()) {
+        if (!stmt->IsImportDeclaration()) {
+            continue;
+        }
+        auto *import = stmt->AsImportDeclaration();
+        if (import->IsModuleImport()) {
+            addRoot(import->Target());
+            continue;
+        }
+        for (auto *spec : import->Specifiers()) {
+            if (auto *local = ir::ImportBinding(spec)) {
+                imports_.insert(local->Name().Utf8());
+            }
+        }
+    }
+}
+
+lexer::TokenType constant::EnumBindings::Builtin(const ir::TypeNode *type, const varbinder::Scope *scope) const
+{
     using TT = lexer::TokenType;
-    switch (type->AsBuiltinType()->Keyword()) {
+    auto kind = TypeSpelling(type);
+    if (kind == TT::LITERAL_IDENT || scope == nullptr) {
+        return TT::LITERAL_IDENT;
+    }
+    auto *id = type->AsTypeReference()->TargetName();
+    if (id->LookupOrigin() == ir::Identifier::Lookup::PRELUDE) {
+        return kind;
+    }
+    return scope->FindLexical(id).variable == nullptr && imports_.count(id->Name().Utf8()) == 0 ? kind
+                                                                                               : TT::LITERAL_IDENT;
+}
+
+static lexer::TokenType DependencyBuiltin(const ir::TypeNode *type)
+{
+    if (type == nullptr || !type->IsTypeReference() || type->AsTypeReference()->IsQualified() ||
+        type->AsTypeReference()->TypeArguments() != nullptr) {
+        return lexer::TokenType::LITERAL_IDENT;
+    }
+    auto *var = FindLexicalBinding(type->AsTypeReference()->TargetName());
+    auto *decl = var == nullptr ? nullptr : var->Declaration();
+    return decl != nullptr && decl->IsIntrinsicTypeDecl() ? decl->AsIntrinsicTypeDecl()->Builtin()
+                                                         : lexer::TokenType::LITERAL_IDENT;
+}
+
+static Rank NumericRank(lexer::TokenType kind)
+{
+    using TT = lexer::TokenType;
+    switch (kind) {
         case TT::KEYW_BYTE:
             return Rank::INT8;
         case TT::KEYW_SHORT:
@@ -318,7 +381,7 @@ static const ir::TypeNode *DeclaredType(const ir::Expression *expr)
 }
 
 static std::optional<lexer::Number> DeclaredNumber(Checker *checker, const lexer::Number &number,
-                                                    const ir::TypeNode *type, const lexer::SourcePosition &position)
+                                                    lexer::TokenType type, const lexer::SourcePosition &position)
 {
     auto rank = NumericRank(type);
     if (rank == Rank::INVALID || (rank >= Rank::FLOAT && number.IsReal())) {
@@ -349,8 +412,9 @@ static bool CanBeConstant(const ir::Expression *expr)
     return expr->IsLiteral() || expr->IsIdentifier() || expr->IsTSAsExpression() || IsOperation(expr);
 }
 
-template <typename Read>
-static constant::Evaluation EvaluateSyntax(Checker *checker, const ir::Expression *expr, const Read &read)
+template <typename Read, typename Resolve>
+static constant::Evaluation EvaluateSyntax(Checker *checker, const ir::Expression *expr, const Read &read,
+                                           const Resolve &resolve)
 {
     if (IsOperation(expr)) {
         return EvaluateOperation(checker->Allocator(), expr, read);
@@ -359,7 +423,7 @@ static constant::Evaluation EvaluateSyntax(Checker *checker, const ir::Expressio
         auto *cast = expr->AsTSAsExpression();
         auto operand = read(cast->Expr());
         if (operand && std::holds_alternative<lexer::Number>(*operand)) {
-            return {constant::Convert(std::get<lexer::Number>(*operand), NumericRank(cast->TypeAnnotation()))};
+            return {constant::Convert(std::get<lexer::Number>(*operand), NumericRank(resolve(cast->TypeAnnotation())))};
         }
         return {};
     }
@@ -367,7 +431,8 @@ static constant::Evaluation EvaluateSyntax(Checker *checker, const ir::Expressio
 }
 
 // Enum signatures precede binding. A name read needs a real binding and stays in the constructor.
-static std::optional<constant::Value> ClosedValue(Checker *checker, const ir::Expression *expr, bool &invalid)
+static std::optional<constant::Value> ClosedValue(Checker *checker, const ir::Expression *expr, bool &invalid,
+                                                   const constant::EnumBindings &bindings)
 {
     if (!IsOperation(expr) && !expr->IsTSAsExpression()) {
         return constant::FromLiteral(expr);
@@ -381,8 +446,11 @@ static std::optional<constant::Value> ClosedValue(Checker *checker, const ir::Ex
     const ir::Expression *previous = nullptr;
     std::optional<constant::Value> value;
     for (;;) {
-        auto result = EvaluateSyntax(checker, step, [&](const auto *part) {
-            return part == previous ? value : ClosedValue(checker, part, invalid);
+        auto read = [&](const auto *part) {
+            return part == previous ? value : ClosedValue(checker, part, invalid, bindings);
+        };
+        auto result = EvaluateSyntax(checker, step, read, [&bindings](const auto *type) {
+            return bindings.Builtin(type, ir::EnclosingScope(type));
         });
         if (result.error != nullptr) {
             checker->LogError(*result.error, {}, step->Start());
@@ -397,14 +465,15 @@ static std::optional<constant::Value> ClosedValue(Checker *checker, const ir::Ex
     }
 }
 
-bool Checker::PrepareEnumValue(const ir::Expression *expr, const ir::TypeNode *base)
+bool Checker::PrepareEnumValue(const ir::Expression *expr, lexer::TokenType base,
+                               const constant::EnumBindings &bindings)
 {
     bool invalid = false;
-    auto value = ClosedValue(this, expr, invalid);
+    auto value = ClosedValue(this, expr, invalid, bindings);
     if (!value) {
         return !invalid;
     }
-    if (auto *number = std::get_if<lexer::Number>(&*value); number && number->IsInteger() && base != nullptr) {
+    if (auto *number = std::get_if<lexer::Number>(&*value); number && number->IsInteger()) {
         // Check the integer range without widening the next successor. The enum checks
         // membership in its base type at each initializer, including floating-point values.
         if (!DeclaredNumber(this, *number, base, expr->Start())) {
@@ -434,7 +503,7 @@ void constant::Checks::ObserveDependency(ir::AstNode *node)
         }
     } else if (expr->IsTSAsExpression()) {
         auto *cast = expr->AsTSAsExpression();
-        if (!CanBeConstant(cast->Expr()) || NumericRank(cast->TypeAnnotation()) == Rank::INVALID) {
+        if (!CanBeConstant(cast->Expr()) || NumericRank(TypeSpelling(cast->TypeAnnotation())) == Rank::INVALID) {
             return;
         }
     } else if (expr->IsConditionalExpression()) {
@@ -450,7 +519,7 @@ void constant::Checks::ObserveDependency(ir::AstNode *node)
         auto *parent = expr->Parent();
         bool const alias = expr->IsIdentifier() && parent != nullptr && parent->IsVariableDeclarator() &&
                            parent->AsVariableDeclarator()->Init() == expr;
-        if (!alias && NumericRank(DeclaredType(expr)) == Rank::INVALID) {
+        if (!alias && NumericRank(TypeSpelling(DeclaredType(expr))) == Rank::INVALID) {
             return;
         }
     }
@@ -480,7 +549,8 @@ public:
 
     void Check(const ir::Expression *expr)
     {
-        auto result = EvaluateSyntax(checker_, expr, [this](const auto *part) { return Read(part); });
+        auto result = EvaluateSyntax(checker_, expr, [this](const auto *part) { return Read(part); },
+                                     DependencyBuiltin);
         if (result.error != nullptr) {
             checker_->LogError(*result.error, {}, expr->Start());
         }
@@ -490,7 +560,8 @@ public:
         }
         if (auto *number = std::get_if<lexer::Number>(&*value)) {
             if (auto *declared = DeclaredType(expr)) {
-                auto converted = DeclaredNumber(checker_, *number, declared, declared->Start());
+                auto converted =
+                    DeclaredNumber(checker_, *number, DependencyBuiltin(declared), declared->Start());
                 if (!converted) {
                     return;
                 }

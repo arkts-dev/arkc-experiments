@@ -135,8 +135,23 @@ After phase CheckerPhase:
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "boolean",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "boolean",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 25,
+                        "program": "instanceof_object_long.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 32,
+                        "program": "instanceof_object_long.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,
@@ -175,8 +190,23 @@ After phase CheckerPhase:
                           }
                         },
                         "right": {
-                          "type": "BuiltinType",
-                          "name": "long",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "long",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 25,
+                                "program": "instanceof_object_long.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 29,
+                                "program": "instanceof_object_long.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 21,

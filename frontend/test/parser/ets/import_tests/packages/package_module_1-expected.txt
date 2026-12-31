@@ -64,8 +64,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "double",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "double",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 19,
+                    "program": "package_module_1.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 25,
+                    "program": "package_module_1.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,
@@ -159,8 +174,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "float",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "float",
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 24,
+                            "program": "package_module_1.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 29,
+                            "program": "package_module_1.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 18,
@@ -189,8 +219,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "float",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "float",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 32,
+                        "program": "package_module_1.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 37,
+                        "program": "package_module_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -345,8 +390,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "double",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 24,
+                                "program": "package_module_1.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 30,
+                                "program": "package_module_1.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 22,
@@ -375,8 +435,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 33,
+                            "program": "package_module_1.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 39,
+                            "program": "package_module_1.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 22,

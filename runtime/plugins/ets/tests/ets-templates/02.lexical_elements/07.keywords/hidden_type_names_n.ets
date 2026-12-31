@@ -13,15 +13,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ---*/
 
-{% for kwd in keywords %}
+{% for name in keywords %}
 /*---
-desc: Names and aliases of predefined types are hard keywords, and cannot be used as identifiers
+desc: A local value hides a standard type in an annotation.
 tags: [negative, compile-only]
-params: '{{kwd}}'
-expected_out: "Syntax error ESY0295: '{{kwd}}' is a predefined type and cannot be used as an identifier."
+params: '{{name}}'
+expected_out: "Semantic error ESE936923: '{{name}}' names a value and cannot be used as a type."
 ---*/
 function foo() {
-  let {{kwd}} = 0;
+    let {{name}} = 0
+    let x: {{name}} = {{name}}
 }
 
 {% endfor %}

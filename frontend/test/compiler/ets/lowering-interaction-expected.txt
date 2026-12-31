@@ -482,8 +482,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 17,
+                    "program": "lowering-interaction.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 20,
+                    "program": "lowering-interaction.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 24,

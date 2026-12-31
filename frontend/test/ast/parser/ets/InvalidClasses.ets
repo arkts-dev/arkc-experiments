@@ -115,5 +115,5 @@ interface I1 {
 /* @@? 72:13 Error Syntax error ESY0119: An interface field requires a type annotation. */
 /* @@? 72:14 Error Syntax error ESY0138: Expected a type. */
 /* @@? 78:8 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 78:8 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 78:8 Error Semantic error ESE134683: 'number' names a type and cannot be used as a value. */
 /* @@? 79:1 Error Syntax error ESY0227: Unexpected token '}'. */

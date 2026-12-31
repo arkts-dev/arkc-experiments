@@ -30,7 +30,6 @@
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
-#include "ir/ets/builtinType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
@@ -544,7 +543,7 @@ ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties
         if (memberName->IsErrorPlaceHolder()) {
             return AllocBrokenStatement(memberName->Range());
         }
-    } else if (token.Type() == lexer::TokenType::LITERAL_IDENT || lexer::Token::IsBuiltinType(token.Type()) ||
+    } else if (token.Type() == lexer::TokenType::LITERAL_IDENT ||
                (token.IsKeyword() && (next == lexer::LEX_CHAR_COLON ||
                                       (next == lexer::LEX_CHAR_LEFT_PAREN && token.Type() != lexer::TokenType::KEYW_NEW)))) {
         memberName = ExpectIdentifier();
@@ -785,21 +784,7 @@ ir::TypeReference *Parser::ParseTypeName(TypeAnnotationParsingOptions *options)
 
 ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
 {
-    const auto keyword = Lexer()->GetToken().KeywordType();
-    ir::TypeNode *reference;
-    if (lexer::Token::IsBuiltinType(keyword)) {
-        auto range = Lexer()->GetToken().Loc();
-        Lexer()->NextToken();
-        if (StartsTypeArguments(*options)) {
-            auto argumentOptions = *options;
-            std::ignore = ParseTypeParameterInstantiation(&argumentOptions);
-            LogError(diagnostic::NON_GENERIC_TYPE, {lexer::TokenToString(keyword)}, range.start);
-        }
-        reference = AllocNode<ir::BuiltinType>(keyword, Allocator());
-        reference->SetRange(range);
-    } else {
-        reference = ParseTypeName(options);
-    }
+    auto *reference = ParseTypeName(options);
     // Arguments apply to the complete name. Consume an invalid suffix for
     // recovery without binding it as a new lexical name.
     while (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD)) {

@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 22,
+                    "program": "access_modifier_3.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 25,
+                    "program": "access_modifier_3.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,

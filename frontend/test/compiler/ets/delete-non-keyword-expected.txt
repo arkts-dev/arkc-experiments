@@ -95,8 +95,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 22,
+                                  "program": "delete-non-keyword.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 25,
+                                  "program": "delete-non-keyword.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 18,

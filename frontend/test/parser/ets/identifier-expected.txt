@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 19,
+                    "program": "identifier.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 22,
+                    "program": "identifier.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -102,8 +117,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 24,
+                    "program": "identifier.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 27,
+                    "program": "identifier.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -156,8 +186,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 20,
+                    "program": "identifier.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 23,
+                    "program": "identifier.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 19,

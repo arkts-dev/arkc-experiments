@@ -14,9 +14,8 @@
  */
 
 /*---
-desc: 03.08.04 never Type
+desc: A class, its parameter and its field can each be named never.
 name: 03.types/08.reference_types/04.never_type/useNeverAsClassNameAndGenericType
-tags: [negative, compile-only]
 ---*/
 
 class never<never> {
@@ -25,5 +24,6 @@ class never<never> {
 
 function main() {
     let a = new never<string>();
-    a.never = "";
+    a.never = "stored";
+    arktest.assertEQ(a.never, "stored");
 }

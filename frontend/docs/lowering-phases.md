@@ -72,7 +72,7 @@ children before their parents. One traversal handles these source forms.
 | Interface property | Getter and, for writable properties, setter. Only a written question mark supplies optional defaults. A required property whose type contains `undefined` still needs an implementation. |
 | `c?.f(arg())` | A temporary holds the receiver. The nullish arm yields `undefined`. Only the other arm evaluates the selector and arguments. |
 | `let [a, b]: T = expr` | One temporary of type `T` checks and evaluates `expr`. Destructuring reads the result. |
-| Expression-bodied arrow | A block with a return, or an expression statement for an explicit primitive `void` result. |
+| Expression-bodied arrow | A block with a return. If the explicit result annotation binds to the standard `void`, checking and TIR preserve the effects of the expression and discard its value. |
 
 `DefaultParametersLowering` moves initializers into a callee prologue.
 Omission supplies `undefined`. Initializers run in parameter order and can
@@ -84,8 +84,12 @@ the temporaries introduced above. Declaration lint and metadata loading
 precede [enum lowering](../compiler/lowering/ets/enumLowering.cpp).
 
 An enum becomes a final class extending `std.core.Enum`. Its static readonly
-instances carry a name, ordinal and payload. A declared base or an
-initializer evaluable without looking up any names supplies the base type.
+instances carry a name, ordinal and payload. An explicit base must name a
+supported standard type. Otherwise a constant integer or string initializer
+determines the base. Numeric casts can contribute to a constant only when
+the target still names the standard type. Enum lowering checks lexical
+bindings and the names introduced by imports before the binder resolves
+those imports. Only initializers see the enum's own members.
 On a left-associated chain only the previous result is needed. An omitted
 first value starts at zero.
 Subsequent implicit values use the preceding integer expression's arithmetic

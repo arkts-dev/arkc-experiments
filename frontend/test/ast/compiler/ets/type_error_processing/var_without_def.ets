@@ -25,7 +25,11 @@ function foo() {
 }
 
 
+/* @@? 16:1 Error Semantic error ESE0143: Cannot resolve name 'a'. */
+/* @@? 17:1 Error Semantic error ESE0143: Cannot resolve name 'a'. */
+/* @@? 18:1 Error Semantic error ESE0143: Cannot resolve name 'a'. */
+/* @@? 20:1 Error Semantic error ESE0143: Cannot resolve name 'c'. */
 /* @@? 21:9 Error Semantic error ESE0143: Cannot resolve name 'a'. */
 /* @@? 21:17 Error Semantic error ESE0143: Cannot resolve name 'c'. */
-/* @@? 24:5 Error Syntax error ESY0227: Unexpected token 'void'. */
+/* @@? 24:5 Error Semantic error ESE134683: 'void' names a type and cannot be used as a value. */
 /* @@? 24:18 Error Semantic error ESE0143: Cannot resolve name 'asyncGenerator'. */

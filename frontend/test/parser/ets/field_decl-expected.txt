@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 17,
+                    "program": "field_decl.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 20,
+                    "program": "field_decl.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -102,8 +117,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "char",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "char",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 19,
+                    "program": "field_decl.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 23,
+                    "program": "field_decl.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -172,8 +202,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "char",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "char",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 19,
+                    "program": "field_decl.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 23,
+                    "program": "field_decl.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 19,
@@ -242,8 +287,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "boolean",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "boolean",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 16,
+                    "program": "field_decl.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 23,
+                    "program": "field_decl.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 20,
@@ -296,8 +356,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "short",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "short",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 9,
+                    "program": "field_decl.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 14,
+                    "program": "field_decl.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 21,
@@ -350,8 +425,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "long",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "long",
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 16,
+                    "program": "field_decl.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 20,
+                    "program": "field_decl.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 22,
@@ -420,8 +510,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "float",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "float",
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 26,
+                    "program": "field_decl.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 31,
+                    "program": "field_decl.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 23,
@@ -490,8 +595,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "double",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "double",
+                "loc": {
+                  "start": {
+                    "line": 24,
+                    "column": 32,
+                    "program": "field_decl.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 38,
+                    "program": "field_decl.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 24,
@@ -560,8 +680,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "byte",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "byte",
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 26,
+                    "program": "field_decl.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 30,
+                    "program": "field_decl.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 25,

@@ -487,8 +487,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 33,
+                        "program": "null.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 37,
+                        "program": "null.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,
@@ -606,8 +621,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 18,
+                        "program": "null.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 22,
+                        "program": "null.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 24,

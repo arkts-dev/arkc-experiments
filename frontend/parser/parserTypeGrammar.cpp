@@ -492,7 +492,7 @@ ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiation(TypeAn
         }
         auto const &token = Lexer()->GetToken();
         LogError(diagnostic::TOKEN_MISMATCH, {">", token.ToString()});
-        if (!token.NewLine() && (token.IsLiteral() || lexer::Token::IsBuiltinType(token.KeywordType()))) {
+        if (!token.NewLine() && token.IsLiteral()) {
             SkipInvalidTypeTail();
             ParsePunctuatorGreaterThan(false);
         }

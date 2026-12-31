@@ -323,8 +323,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 12,
+                        "program": "methodOverrideCovariantReturnType.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 16,
+                        "program": "methodOverrideCovariantReturnType.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,
@@ -734,8 +749,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 21,
+                        "program": "methodOverrideCovariantReturnType.ets"
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 25,
+                        "program": "methodOverrideCovariantReturnType.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 28,
@@ -1500,8 +1530,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 42,
+                                "column": 12,
+                                "program": "methodOverrideCovariantReturnType.ets"
+                              },
+                              "end": {
+                                "line": 42,
+                                "column": 15,
+                                "program": "methodOverrideCovariantReturnType.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 42,

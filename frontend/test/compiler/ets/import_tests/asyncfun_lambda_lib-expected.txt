@@ -838,8 +838,23 @@
                       "type": "FunctionType",
                       "params": [],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 33,
+                              "program": "asyncfun_lambda_lib.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 37,
+                              "program": "asyncfun_lambda_lib.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 18,
@@ -881,8 +896,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 40,
+                        "program": "asyncfun_lambda_lib.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 44,
+                        "program": "asyncfun_lambda_lib.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -1182,8 +1212,23 @@
               "type": "FunctionType",
               "params": [],
               "returnType": {
-                "type": "BuiltinType",
-                "name": "void",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "void",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 30,
+                      "program": "asyncfun_lambda_lib.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 34,
+                      "program": "asyncfun_lambda_lib.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 19,

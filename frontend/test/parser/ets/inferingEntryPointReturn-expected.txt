@@ -97,8 +97,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "boolean",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "boolean",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 12,
+                                    "program": "inferingEntryPointReturn.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 19,
+                                    "program": "inferingEntryPointReturn.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 17,

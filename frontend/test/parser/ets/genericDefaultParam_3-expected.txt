@@ -186,8 +186,23 @@
                         }
                       },
                       "default": {
-                        "type": "BuiltinType",
-                        "name": "number",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "number",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 19,
+                              "program": "genericDefaultParam_3.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 25,
+                              "program": "genericDefaultParam_3.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 16,

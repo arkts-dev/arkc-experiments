@@ -116,8 +116,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "float",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "float",
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 20,
+                                        "program": "lambda_infer_type_param2.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 25,
+                                        "program": "lambda_infer_type_param2.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -146,8 +161,23 @@
                               }
                             ],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "float",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "float",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 30,
+                                    "program": "lambda_infer_type_param2.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 35,
+                                    "program": "lambda_infer_type_param2.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -239,8 +269,23 @@
                                         }
                                       },
                                       "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "float",
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "float",
+                                          "loc": {
+                                            "start": {
+                                              "line": 17,
+                                              "column": 54,
+                                              "program": "lambda_infer_type_param2.ets"
+                                            },
+                                            "end": {
+                                              "line": 17,
+                                              "column": 59,
+                                              "program": "lambda_infer_type_param2.ets"
+                                            }
+                                          }
+                                        },
                                         "loc": {
                                           "start": {
                                             "line": 17,

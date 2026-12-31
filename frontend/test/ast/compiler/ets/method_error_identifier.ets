@@ -21,10 +21,11 @@ class BindFuncExpr {
 }
 
 
-/* @@? 16:1 Error Syntax error ESY0227: Unexpected token 'void'. */
+/* @@? 16:1 Error Semantic error ESE134683: 'void' names a type and cannot be used as a value. */
 /* @@? 16:6 Error Syntax error ESY0227: Unexpected token 'function'. */
 /* @@? 16:15 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 19:5 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 19:21 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */
 /* @@? 20:5 Error Semantic error ESE0351: The name 'callback1' is already declared in this scope. */
+/* @@? 20:17 Error Semantic error ESE0143: Cannot resolve name 'callback1'. */
 /* @@? 20:30 Error Syntax error ESY0320: ArkTS does not support function expressions. Use an arrow function. */

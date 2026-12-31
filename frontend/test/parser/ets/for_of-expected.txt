@@ -50,8 +50,23 @@
             "typeAnnotation": {
               "type": "TSArrayType",
               "elementType": {
-                "type": "BuiltinType",
-                "name": "int",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "int",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 8,
+                      "program": "for_of.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 11,
+                      "program": "for_of.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 17,
@@ -141,8 +156,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 18,
+                        "program": "for_of.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 22,
+                        "program": "for_of.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -697,8 +727,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "string",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "string",
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 20,
+                        "program": "for_of.ets"
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 26,
+                        "program": "for_of.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 28,

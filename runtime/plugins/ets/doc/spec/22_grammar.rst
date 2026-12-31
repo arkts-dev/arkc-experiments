@@ -19,8 +19,7 @@ Grammar Summary
 
     type:
         annotationUsage?
-        ( builtinType
-        | 'null' | 'undefined' | 'this'
+        ( 'null' | 'undefined' | 'this'
         | typeReference
         | 'readonly'? arrayType
         | 'readonly'? tupleType
@@ -29,12 +28,6 @@ Grammar Summary
         | unionType
         )
         | '(' type ')'
-        ;
-
-    builtinType:
-        'bigint' | 'boolean' | 'byte' | 'char' | 'double' | 'float'
-        | 'int' | 'long' | 'never' | 'number' | 'object' | 'short'
-        | 'string' | 'void'
         ;
 
     typeReference:

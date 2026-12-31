@@ -51,6 +51,12 @@ is visible, `std.core.String` still selects the standard class. An explicit
 that declares its own `std`. Once lookup finds a name, a wrong kind or a missing
 member is an error. Lookup never retries in an outer scope.
 
+Lowercase type names follow the same rule. A type parameter `string`
+hides the predefined type in `function id<string>(s: string): string`.
+A parameter `int` in `function f(int: int): int` is visible in the body.
+The signature still uses the enclosing type. A field named `int` requires
+a receiver and does not change lexical lookup.
+
 Language operations retain their standard meanings. For example, declaring
 `Array` affects a written `Array<T>` and leaves `T[]` unchanged.
 

@@ -32,7 +32,6 @@
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/builtinType.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"

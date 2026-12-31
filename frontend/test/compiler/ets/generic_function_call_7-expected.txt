@@ -348,8 +348,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 18,
+                        "program": "generic_function_call_7.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 22,
+                        "program": "generic_function_call_7.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,
@@ -409,8 +424,23 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 9,
+                                    "program": "generic_function_call_7.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 12,
+                                    "program": "generic_function_call_7.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 21,

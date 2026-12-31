@@ -69,8 +69,3 @@ bool Token::IsShiftOperator(TokenType type)
 {
 %    genSwitch['type', Tokens::tokens, 'shift']
 }
-
-bool Token::IsBuiltinType(TokenType keyword)
-{
-%    genSwitch['keyword', Keywords::keywords, 'builtin_type']
-}

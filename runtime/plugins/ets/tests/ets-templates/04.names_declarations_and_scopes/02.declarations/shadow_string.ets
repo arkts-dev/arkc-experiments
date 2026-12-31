@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,11 +14,15 @@
  */
 
 /*---
-desc: Declarations must be distinguishable in a declaration space.
-tags: [compile-only, negative]
-expected_out: 'Syntax error ESY0295: ''String'' is a predefined type and cannot be used as an identifier.'
+desc: A local String shadows the standard class and leaves the type of string literals unchanged.
 ---*/
 
-// CTE: Name of the declaration clashes with the predefined type or standard library entity name.
+class String {}
 
-let String = true
+function main(): void {
+    let local: String = new String()
+    let text: string = "hello"
+    arktest.assertTrue(local instanceof String)
+    arktest.assertFalse(text instanceof String)
+    arktest.assertTrue(text instanceof std.core.String)
+}

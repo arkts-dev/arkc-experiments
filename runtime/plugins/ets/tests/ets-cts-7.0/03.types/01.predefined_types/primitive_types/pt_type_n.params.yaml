@@ -13,19 +13,5 @@
 
 ---
 keywords:
-  - boolean
-  - byte
-  - char
-  - double
-  - float
-  - int
-  - long
-  - number
-  - short
   - undefined
   - 'null'
-  - void
-  - bigint
-  - never
-  - object
-  - string

@@ -56,18 +56,53 @@ static bool HasUnresolvedRecursiveAlias(const Type *type)
     return hasUnresolvedRecursiveAlias;
 }
 
+static Type *ResolveBuiltin(Checker *checker, lexer::TokenType keyword)
+{
+    using TT = lexer::TokenType;
+    switch (keyword) {
+        case TT::KEYW_BYTE:
+            return checker->GlobalByteBuiltinType();
+        case TT::KEYW_SHORT:
+            return checker->GlobalShortBuiltinType();
+        case TT::KEYW_INT:
+            return checker->GlobalIntBuiltinType();
+        case TT::KEYW_LONG:
+            return checker->GlobalLongBuiltinType();
+        case TT::KEYW_FLOAT:
+            return checker->GlobalFloatBuiltinType();
+        case TT::KEYW_NUMBER:
+        case TT::KEYW_DOUBLE:
+            return checker->GlobalDoubleBuiltinType();
+        case TT::KEYW_BOOLEAN:
+            return checker->GlobalBooleanBuiltinType();
+        case TT::KEYW_CHAR:
+            return checker->GlobalCharBuiltinType();
+        case TT::KEYW_STRING:
+            return checker->GlobalBuiltinStringType();
+        case TT::KEYW_OBJECT:
+            return checker->GlobalObjectType();
+        case TT::KEYW_BIGINT:
+            return checker->GlobalBuiltinBigIntType();
+        case TT::KEYW_VOID:
+            return checker->GlobalUndefinedType();
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
+}
+
 Type *Checker::ResolveIntrinsicType(ir::TypeReference *reference)
 {
     using Names = compiler::Signatures;
     auto *ident = reference->TargetName();
     auto name = ident->Variable()->Name();
     auto *args = reference->TypeArguments();
-    if (name == Names::ANY_TYPE_NAME) {
+    auto builtin = ident->Variable()->Declaration()->AsIntrinsicTypeDecl()->Builtin();
+    if (builtin != lexer::TokenType::LITERAL_IDENT || name == Names::ANY_TYPE_NAME) {
         if (args != nullptr) {
             LogError(diagnostic::NON_GENERIC_TYPE, {name}, ident->Start());
             return GlobalTypeError();
         }
-        return GlobalAnyType();
+        return name == Names::ANY_TYPE_NAME ? GlobalAnyType() : ResolveBuiltin(this, builtin);
     }
     if (args == nullptr || args->Params().size() != 1) {
         LogError(diagnostic::BUILTIN_TYPE_ARGUMENT_COUNT, {name}, ident->Start());

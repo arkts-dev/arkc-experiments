@@ -169,8 +169,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 17,
+                            "program": "import_function_overload.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 20,
+                            "program": "import_function_overload.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 18,
@@ -199,8 +214,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 23,
+                        "program": "import_function_overload.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 26,
+                        "program": "import_function_overload.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -374,8 +404,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 12,
+                                  "program": "import_function_overload.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 15,
+                                  "program": "import_function_overload.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -472,8 +517,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 12,
+                                  "program": "import_function_overload.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 15,
+                                  "program": "import_function_overload.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 24,

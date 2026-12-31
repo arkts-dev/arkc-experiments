@@ -31,3 +31,17 @@ keywords:
     - Awaited
     - ReturnType
     - NonNullable
+    - bigint
+    - boolean
+    - byte
+    - char
+    - double
+    - float
+    - int
+    - long
+    - never
+    - number
+    - object
+    - short
+    - string
+    - void

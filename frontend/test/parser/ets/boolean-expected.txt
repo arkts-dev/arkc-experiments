@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "boolean",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "boolean",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 8,
+                    "program": "boolean.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 15,
+                    "program": "boolean.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,

@@ -62,8 +62,9 @@ keywords:
   - { name: 'undefined', token: KEYW_UNDEFINED }
   - { name: 'while', token: KEYW_WHILE }
 
-  # These type keywords have a fixed meaning even if the corresponding
-  # standard class is hidden.
+# These names lex as ordinary identifiers. The tag also identifies their
+# standard bindings when creating the implicit scope.
+contextual:
   - { name: 'bigint', token: KEYW_BIGINT, flags: [builtin_type] }
   - { name: 'boolean', token: KEYW_BOOLEAN, flags: [builtin_type] }
   - { name: 'byte', token: KEYW_BYTE, flags: [builtin_type] }
@@ -72,15 +73,13 @@ keywords:
   - { name: 'float', token: KEYW_FLOAT, flags: [builtin_type] }
   - { name: 'int', token: KEYW_INT, flags: [builtin_type] }
   - { name: 'long', token: KEYW_LONG, flags: [builtin_type] }
-  - { name: 'never', token: KEYW_NEVER, flags: [builtin_type] }
   - { name: 'number', token: KEYW_NUMBER, flags: [builtin_type] }
   - { name: 'object', token: KEYW_OBJECT, flags: [builtin_type] }
   - { name: 'short', token: KEYW_SHORT, flags: [builtin_type] }
   - { name: 'string', token: KEYW_STRING, flags: [builtin_type] }
-  - { name: 'void', token: KEYW_VOID, flags: [builtin_type, unary] }
+  - { name: 'void', token: KEYW_VOID, flags: [builtin_type] }
 
-# The lexer returns an identifier. A grammar production can recognize the tag.
-contextual:
+  # Other words have a grammatical role only in certain productions.
   - { name: 'catch', token: KEYW_CATCH }
   - { name: 'declare', token: KEYW_DECLARE }
   - { name: 'finally', token: KEYW_FINALLY }

@@ -19,7 +19,7 @@ module escaped_keywords;
 function test() {
     let /* @@ first */\u0066inal = 1;
     let /* @@ middle */funct\u0069on = 2;
-    let /* @@ prefix */in\u0074 = 3;
+    let /* @@ prefix */le\u0074 = 3;
     let /* @@ last */clas\u{73} = 4;
 }
 

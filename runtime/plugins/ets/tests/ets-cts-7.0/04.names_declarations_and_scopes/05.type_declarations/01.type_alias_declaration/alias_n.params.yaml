@@ -31,7 +31,9 @@ cases:
 
     - defs: |-
           type int = Int;
-      expected_out: "Syntax error ESY0295: 'int' is a predefined type and cannot be used as an identifier."
+      use: |-
+          let n: int = "wrong";
+      expected_out: "Semantic error ESE0318: Type 'String' is not assignable to type 'Int'."
 
     - defs: |-
           interface Weight {}

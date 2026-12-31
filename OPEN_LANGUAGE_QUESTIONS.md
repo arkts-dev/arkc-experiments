@@ -2233,17 +2233,23 @@ Calling `initModule` still grants no names.
 
 ## 99. Which names are intrinsic, and what must survive compilation?
 
-**Decision.** The reserved type words are `bigint`, `boolean`, `byte`,
+**Decision.** The standard type names `bigint`, `boolean`, `byte`,
 `char`, `double`, `float`, `int`, `long`, `never`, `number`, `object`,
-`short`, `string` and `void`. They cannot name declarations, parameters,
-members, import aliases or selectors. Unicode escapes do not quote a
-keyword. This replaces the earlier exception for values and properties.
+`short`, `string` and `void` are ordinary identifiers in every position.
+This supersedes their previous classification as reserved words.
+Escaping a letter makes no difference to lookup.
 
-`string`, `number`, `bigint` and `object` denote the standard String,
-double, BigInt and Object types directly. They have no exported aliases.
-For example, `new object()` constructs the standard Object even inside
-a class named `Object`. The boot library alone declares the runtime
-class `std.core.never` under its existing binary name.
+A field `int: int` uses the standard type unless a lexical binding
+hides it. Fields require a receiver. A local `let int = 1` hides the
+standard type, so a later `let x: int` is an error. A declaration
+`class string {}` makes `new string()` construct that class.
+A string literal still has the standard string type.
+
+The implicit standard scope supplies `string`, `number`, `bigint` and
+`object` directly. They denote the standard String, double, BigInt
+and Object types without introducing exported library aliases.
+The standard declaration `std.core.never` denotes the bottom type.
+An unrelated declaration named `never` has no such property.
 
 Library declarations such as `String`, `Number`, `Int`, `Array` and
 `Object` follow ordinary lookup, including in type parameter lists.
@@ -2277,7 +2283,7 @@ requires a standalone direct call. In `initModule().run()` the callee
 is resolved like any other function. `yield` is an ordinary identifier.
 
 An explicit [enum base](runtime/plugins/ets/doc/spec/11_enums.rst)
-must use `byte`, `short`, `int`, `long`, `float`, `double`, `number` or
+must select the standard binding of `byte`, `short`, `int`, `long`, `float`, `double`, `number` or
 `string`. A named type such as `String` or `String.Item` cannot select
 the enum representation by spelling.
 

@@ -28,6 +28,12 @@ struct IdentifierKind {
     TokenType keyword;
 };
 
+inline constexpr TokenType BUILTIN_TYPES[] = {
+% Keywords::keywords.select { |word| word.flags&.include? 'builtin_type' }.each do |word|
+    TokenType::<%= word.token %>,
+% end
+};
+
 // Both plain and escaped identifiers reach this lookup after the complete spelling is known.
 inline IdentifierKind ClassifyIdentifier(std::string_view name)
 {

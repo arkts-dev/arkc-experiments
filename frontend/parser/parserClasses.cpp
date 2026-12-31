@@ -811,13 +811,6 @@ ir::ClassDefinition *Parser::ParseClassDefinition(ir::ClassDefinitionModifiers m
 {
     Lexer()->NextToken();
 
-    // The boot library supplies the runtime class std.core.never. Its
-    // declaration is the only place where this type keyword names a class.
-    auto &name = Lexer()->GetToken();
-    if (name.Type() == lexer::TokenType::KEYW_NEVER && GetProgram()->ModuleName() == "std.core" &&
-        util::Helpers::IsStdLib(GetProgram())) {
-        name.SetTokenType(lexer::TokenType::LITERAL_IDENT);
-    }
     ir::Identifier *identNode = ParseDeclaredTypeName();
     ir::TSTypeParameterDeclaration *typeParamDecl = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {

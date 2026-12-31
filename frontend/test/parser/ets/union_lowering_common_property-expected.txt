@@ -64,8 +64,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "string",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "string",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 13,
+                    "program": "union_lowering_common_property.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 19,
+                    "program": "union_lowering_common_property.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -285,8 +300,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "string",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "string",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 13,
+                    "program": "union_lowering_common_property.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 19,
+                    "program": "union_lowering_common_property.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 21,
@@ -623,8 +653,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 26,
+                        "column": 36,
+                        "program": "union_lowering_common_property.ets"
+                      },
+                      "end": {
+                        "line": 26,
+                        "column": 40,
+                        "program": "union_lowering_common_property.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 26,
@@ -735,8 +780,23 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "string",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "string",
+                                  "loc": {
+                                    "start": {
+                                      "line": 27,
+                                      "column": 32,
+                                      "program": "union_lowering_common_property.ets"
+                                    },
+                                    "end": {
+                                      "line": 27,
+                                      "column": 38,
+                                      "program": "union_lowering_common_property.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 27,

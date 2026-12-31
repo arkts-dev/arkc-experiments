@@ -299,8 +299,23 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "void",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "void",
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 20,
+                                        "program": "launch_function_returning_void.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 24,
+                                        "program": "launch_function_returning_void.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 21,

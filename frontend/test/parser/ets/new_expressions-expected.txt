@@ -223,8 +223,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 18,
+                        "program": "new_expressions.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 22,
+                        "program": "new_expressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 24,

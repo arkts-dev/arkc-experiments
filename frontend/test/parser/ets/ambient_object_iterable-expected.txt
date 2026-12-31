@@ -151,8 +151,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 18,
+                        "program": "ambient_object_iterable.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 22,
+                        "program": "ambient_object_iterable.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -287,8 +302,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 10,
+                                  "program": "ambient_object_iterable.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 13,
+                                  "program": "ambient_object_iterable.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 21,

@@ -92,8 +92,23 @@
                       "type": "FunctionType",
                       "params": [],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "boolean",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "boolean",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 29,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 36,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
@@ -156,8 +171,23 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "BuiltinType",
-                        "name": "boolean",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "boolean",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 47,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 54,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
@@ -277,8 +307,23 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "BuiltinType",
-                              "name": "boolean",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "boolean",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 28,
+                                    "program": "methodOverrideAsyncMethod.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 35,
+                                    "program": "methodOverrideAsyncMethod.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -421,8 +466,23 @@
                     "expression": false,
                     "params": [],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "boolean",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "boolean",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 19,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 26,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 21,
@@ -607,8 +667,23 @@
                       "type": "FunctionType",
                       "params": [],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "boolean",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "boolean",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 35,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 42,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 25,
@@ -671,8 +746,23 @@
                     "type": "TSTypeParameterInstantiation",
                     "params": [
                       {
-                        "type": "BuiltinType",
-                        "name": "boolean",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "boolean",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 53,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 60,
+                              "program": "methodOverrideAsyncMethod.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 25,
@@ -792,8 +882,23 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "BuiltinType",
-                              "name": "boolean",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "boolean",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 28,
+                                    "program": "methodOverrideAsyncMethod.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 35,
+                                    "program": "methodOverrideAsyncMethod.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -936,8 +1041,23 @@
                     "expression": false,
                     "params": [],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "boolean",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "boolean",
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 19,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 26,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 29,

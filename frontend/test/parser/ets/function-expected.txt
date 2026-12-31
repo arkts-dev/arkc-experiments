@@ -412,8 +412,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 45,
+                            "program": "function.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 48,
+                            "program": "function.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 21,
@@ -626,8 +641,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 29,
+                            "program": "function.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 32,
+                            "program": "function.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 25,
@@ -1111,8 +1141,23 @@
                     }
                   },
                   "typeAnnotation": {
-                    "type": "BuiltinType",
-                    "name": "int",
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 34,
+                          "column": 18,
+                          "program": "function.ets"
+                        },
+                        "end": {
+                          "line": 34,
+                          "column": 21,
+                          "program": "function.ets"
+                        }
+                      }
+                    },
                     "loc": {
                       "start": {
                         "line": 34,

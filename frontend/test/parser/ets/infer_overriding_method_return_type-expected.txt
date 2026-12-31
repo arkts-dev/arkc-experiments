@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "number",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "number",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 24,
+                        "program": "infer_overriding_method_return_type.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 30,
+                        "program": "infer_overriding_method_return_type.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,

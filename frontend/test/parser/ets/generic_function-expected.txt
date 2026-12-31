@@ -149,8 +149,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 38,
+                        "program": "generic_function.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 41,
+                        "program": "generic_function.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -507,8 +522,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 64,
+                        "program": "generic_function.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 67,
+                        "program": "generic_function.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,

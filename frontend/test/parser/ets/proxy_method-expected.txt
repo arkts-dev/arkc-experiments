@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "string",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 12,
+                            "program": "proxy_method.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 18,
+                            "program": "proxy_method.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -137,8 +152,23 @@
                     },
                     "optional": true,
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "string",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 24,
+                            "program": "proxy_method.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 30,
+                            "program": "proxy_method.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,

@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "number",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "number",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 13,
+                    "program": "package_module_1.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 19,
+                    "program": "package_module_1.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -102,8 +117,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "number",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "number",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 13,
+                    "program": "package_module_1.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 19,
+                    "program": "package_module_1.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 20,
@@ -330,8 +360,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 12,
+                                  "program": "package_module_1.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 18,
+                                  "program": "package_module_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 24,
@@ -411,8 +456,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 12,
+                                  "program": "package_module_1.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 18,
+                                  "program": "package_module_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 25,
@@ -492,8 +552,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 12,
+                                  "program": "package_module_1.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 18,
+                                  "program": "package_module_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 26,
@@ -573,8 +648,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 12,
+                                  "program": "package_module_1.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 18,
+                                  "program": "package_module_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -654,8 +744,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 12,
+                                  "program": "package_module_1.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 18,
+                                  "program": "package_module_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 28,
@@ -752,8 +857,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "string",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "string",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 12,
+                                  "program": "package_module_1.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 18,
+                                  "program": "package_module_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 29,

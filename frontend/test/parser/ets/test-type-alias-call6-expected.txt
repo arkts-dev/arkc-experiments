@@ -41,8 +41,23 @@
               }
             },
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 18,
+                    "program": "test-type-alias-call6.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 21,
+                    "program": "test-type-alias-call6.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,
@@ -71,8 +86,23 @@
           }
         ],
         "returnType": {
-          "type": "BuiltinType",
-          "name": "int",
+          "type": "TypeReference",
+          "name": {
+            "type": "Identifier",
+            "name": "int",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 26,
+                "program": "test-type-alias-call6.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 29,
+                "program": "test-type-alias-call6.ets"
+              }
+            }
+          },
           "loc": {
             "start": {
               "line": 16,
@@ -414,8 +444,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 37,
+                            "program": "test-type-alias-call6.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 40,
+                            "program": "test-type-alias-call6.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 22,

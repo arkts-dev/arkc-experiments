@@ -189,35 +189,35 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
             return;
         }
         if (type->IsBooleanType()) {
-            ss << "boolean";
+            PrintName("boolean", nullptr, ss);
             return;
         }
         if (type->IsByteType()) {
-            ss << "byte";
+            PrintName("byte", nullptr, ss);
             return;
         }
         if (type->IsCharType()) {
-            ss << "char";
+            PrintName("char", nullptr, ss);
             return;
         }
         if (type->IsDoubleType()) {
-            ss << "double";
+            PrintName("double", nullptr, ss);
             return;
         }
         if (type->IsFloatType()) {
-            ss << "float";
+            PrintName("float", nullptr, ss);
             return;
         }
         if (type->IsIntType()) {
-            ss << "int";
+            PrintName("int", nullptr, ss);
             return;
         }
         if (type->IsLongType()) {
-            ss << "long";
+            PrintName("long", nullptr, ss);
             return;
         }
         if (type->IsNeverType()) {
-            ss << "never";
+            PrintName(compiler::Signatures::BUILTIN_NEVER_CLASS, nullptr, ss);
             return;
         }
         if (type->IsNullType()) {
@@ -229,11 +229,11 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
             return;
         }
         if (type->IsShortType()) {
-            ss << "short";
+            PrintName("short", nullptr, ss);
             return;
         }
         if (type->IsVoidType()) {
-            ss << "void";
+            PrintName("void", nullptr, ss);
             return;
         }
         if (type->IsWildcardType()) {

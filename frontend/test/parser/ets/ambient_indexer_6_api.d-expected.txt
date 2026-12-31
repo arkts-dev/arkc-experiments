@@ -177,8 +177,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "number",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "number",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 5,
+                            "program": "ambient_indexer_6_api.d.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 16,
+                            "program": "ambient_indexer_6_api.d.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -207,8 +222,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "string",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "string",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 5,
+                        "program": "ambient_indexer_6_api.d.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 16,
+                        "program": "ambient_indexer_6_api.d.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -329,8 +359,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "number",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "number",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 5,
+                            "program": "ambient_indexer_6_api.d.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 16,
+                            "program": "ambient_indexer_6_api.d.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -376,8 +421,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "string",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 5,
+                            "program": "ambient_indexer_6_api.d.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 16,
+                            "program": "ambient_indexer_6_api.d.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -406,8 +466,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 5,
+                        "program": "ambient_indexer_6_api.d.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 16,
+                        "program": "ambient_indexer_6_api.d.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,

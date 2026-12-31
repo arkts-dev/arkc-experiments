@@ -209,8 +209,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "int",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 21,
+                                      "program": "infer_imported_function_return_type.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 24,
+                                      "program": "infer_imported_function_return_type.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 19,

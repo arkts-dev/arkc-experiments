@@ -79,7 +79,7 @@ source code in |LANG|.
    ========================= =========================
 
 .. note::
-   The keywords ``number`` and ``double`` denote the same type.
+   The standard names ``number`` and ``double`` denote the same type.
 
 .. index::
    user-defined type
@@ -134,11 +134,11 @@ Predefined types include the following:
    bigint
    array
 
-The type keywords ``string``, ``bigint`` and ``object`` denote the
-standard classes ``std.core.String``, ``std.core.BigInt`` and
-``std.core.Object`` directly. Both ``number`` and ``double`` denote
-the same floating-point type. None of these lowercase spellings
-introduces a library declaration that can be imported or shadowed.
+The standard scope supplies the names ``string``, ``bigint`` and
+``object`` for the classes ``std.core.String``, ``std.core.BigInt``
+and ``std.core.Object``. The names ``number`` and ``double`` denote
+the same floating-point type. A nearer declaration can hide any of
+these names. The types of literals are independent of these bindings.
 
 The capitalized names of standard declarations follow ordinary name
 resolution. For example, the standard library declares ``Int`` as a
@@ -236,8 +236,7 @@ The syntax of *type* is presented below:
 
     type:
         annotationUsageWithParentheses?
-        ( builtinType
-        | 'null' | 'undefined' | 'this'
+        ( 'null' | 'undefined' | 'this'
         | typeReference
         | 'readonly'? arrayType
         | 'readonly'? tupleType
@@ -246,12 +245,6 @@ The syntax of *type* is presented below:
         | unionType
         )
         | '(' type ')'
-        ;
-
-    builtinType:
-        'bigint' | 'boolean' | 'byte' | 'char' | 'double' | 'float'
-        | 'int' | 'long' | 'never' | 'number' | 'object' | 'short'
-        | 'string' | 'void'
         ;
 
 The usage of annotations is discussed in :ref:`Using Annotations`.
@@ -264,7 +257,7 @@ The usage of types is represented by the example below:
 .. code-block:: typescript
    :linenos:
 
-    let n: number   // A type keyword
+    let n: number   // A name from the standard scope
     let o: Object   // An ordinary name from the standard scope
     let a: number[] // Using array type
     let t: [number, number] // Using tuple type

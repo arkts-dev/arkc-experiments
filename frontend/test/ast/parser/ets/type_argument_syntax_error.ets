@@ -26,10 +26,8 @@ const a4 = (f<number>)<number>;
 /* @@? 16:12 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 16:12 Error Syntax error ESY0227: Unexpected token '>'. */
 /* @@? 16:18 Error Syntax error ESY0227: Unexpected token ','. */
-
-
 /* @@? 16:13 Error Syntax error ESY103145: Call signatures are not supported in object types. */
-/* @@? 21:22 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 21:22 Error Semantic error ESE134683: 'number' names a type and cannot be used as a value. */
 /* @@? 21:29 Error Syntax error ESY0227: Unexpected token ';'. */
-/* @@? 22:24 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 22:24 Error Semantic error ESE134683: 'number' names a type and cannot be used as a value. */
 /* @@? 22:31 Error Syntax error ESY0227: Unexpected token ';'. */

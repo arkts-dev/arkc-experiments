@@ -163,8 +163,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 18,
+                                    "program": "non-const-lambda-with-scopes.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 22,
+                                    "program": "non-const-lambda-with-scopes.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -482,8 +497,23 @@
                                             }
                                           },
                                           "typeAnnotation": {
-                                            "type": "BuiltinType",
-                                            "name": "int",
+                                            "type": "TypeReference",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "int",
+                                              "loc": {
+                                                "start": {
+                                                  "line": 25,
+                                                  "column": 21,
+                                                  "program": "non-const-lambda-with-scopes.ets"
+                                                },
+                                                "end": {
+                                                  "line": 25,
+                                                  "column": 24,
+                                                  "program": "non-const-lambda-with-scopes.ets"
+                                                }
+                                              }
+                                            },
                                             "loc": {
                                               "start": {
                                                 "line": 25,
@@ -660,8 +690,23 @@
                                           "type": "FunctionType",
                                           "params": [],
                                           "returnType": {
-                                            "type": "BuiltinType",
-                                            "name": "void",
+                                            "type": "TypeReference",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "void",
+                                              "loc": {
+                                                "start": {
+                                                  "line": 28,
+                                                  "column": 22,
+                                                  "program": "non-const-lambda-with-scopes.ets"
+                                                },
+                                                "end": {
+                                                  "line": 28,
+                                                  "column": 26,
+                                                  "program": "non-const-lambda-with-scopes.ets"
+                                                }
+                                              }
+                                            },
                                             "loc": {
                                               "start": {
                                                 "line": 28,

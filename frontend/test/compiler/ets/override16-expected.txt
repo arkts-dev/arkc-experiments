@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 16,
+                        "program": "override16.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 19,
+                        "program": "override16.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -403,8 +418,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "float",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "float",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 9,
+                        "program": "override16.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 14,
+                        "program": "override16.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 23,

@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 17,
+                            "program": "function_implicit_return_type8.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 20,
+                            "program": "function_implicit_return_type8.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -208,8 +223,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 10,
+                                  "program": "function_implicit_return_type8.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 16,
+                                  "program": "function_implicit_return_type8.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 19,

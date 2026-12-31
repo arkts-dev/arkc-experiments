@@ -97,8 +97,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "number",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "number",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 14,
+                                    "program": "arrayLiteralReassign.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 20,
+                                    "program": "arrayLiteralReassign.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 17,

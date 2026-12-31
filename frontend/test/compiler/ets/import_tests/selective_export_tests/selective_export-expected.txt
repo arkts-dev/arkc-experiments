@@ -64,8 +64,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "string",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "string",
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 18,
+                    "program": "selective_export.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 24,
+                    "program": "selective_export.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 23,
@@ -141,8 +156,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 25,
+                        "column": 20,
+                        "program": "selective_export.ets"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 24,
+                        "program": "selective_export.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 25,
@@ -411,8 +441,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 27,
+                        "program": "selective_export.ets"
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 31,
+                        "program": "selective_export.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 29,
@@ -842,8 +887,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 23,
+                        "program": "selective_export.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 27,
+                        "program": "selective_export.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -961,8 +1021,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 26,
+                        "program": "selective_export.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 30,
+                        "program": "selective_export.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,

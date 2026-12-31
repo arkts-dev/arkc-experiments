@@ -14,10 +14,22 @@
  */
 
 #include "ir/astNode.h"
+#include "ir/ets/typeReference.h"
+#include "ir/expressions/identifier.h"
+#include "varbinder/declaration.h"
+#include "varbinder/variable.h"
 #include "typeNode.h"
 #include "opaqueTypeNode.h"
 
 namespace ark::es2panda::ir {
+
+lexer::TokenType TypeNode::BoundBuiltin() const
+{
+    auto *target = IsTypeReference() ? AsTypeReference()->TargetName()->Variable() : nullptr;
+    auto *decl = target == nullptr ? nullptr : target->Declaration();
+    return decl != nullptr && decl->IsIntrinsicTypeDecl() ? decl->AsIntrinsicTypeDecl()->Builtin()
+                                                        : lexer::TokenType::LITERAL_IDENT;
+}
 
 TypeNode *TypeNode::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {

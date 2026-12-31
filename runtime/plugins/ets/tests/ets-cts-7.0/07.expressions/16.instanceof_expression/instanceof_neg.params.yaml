@@ -15,38 +15,16 @@
 cases:
     - expr: void
       types:
-          - expected_out: |-
-                Syntax error ESY0227: Unexpected token 'void'.
-            type: Any
-
-          - expected_out: |-
-                Syntax error ESY0227: Unexpected token 'void'.
-                Warning W1001506: the value of the instanceof expression is known at compile-time as true
-            type: 'null'
-
-          - expected_out: |-
-                Syntax error ESY0227: Unexpected token 'void'.
-                Warning W1001506: the value of the instanceof expression is known at compile-time as true
-            type: undefined
-
-          - expected_out: |-
-                Syntax error ESY0227: Unexpected token 'void'.
-                Warning W1001506: the value of the instanceof expression is known at compile-time as true
-            type: Object
-
-          - expected_out: |-
-                Syntax error ESY0227: Unexpected token 'void'.
-                Warning W1001506: the value of the instanceof expression is known at compile-time as true
-            type: never
-
-          - expected_out: |-
-                Syntax error ESY0227: Unexpected token 'void'.
-                Warning W1001506: the value of the instanceof expression is known at compile-time as true
-            type: void
+          - { type: Any, expected_out: &void_expr "Semantic error ESE134683: 'void' names a type and cannot be used as a value." }
+          - { type: 'null', expected_out: *void_expr }
+          - { type: undefined, expected_out: *void_expr }
+          - { type: Object, expected_out: *void_expr }
+          - { type: never, expected_out: *void_expr }
+          - { type: void, expected_out: *void_expr }
 
     - expr: never
       types:
-          - { type: Any, expected_out: &never_expr "Syntax error ESY0227: Unexpected token 'never'." }
+          - { type: Any, expected_out: &never_expr "Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type." }
           - { type: 'null', expected_out: *never_expr }
           - { type: undefined, expected_out: *never_expr }
           - { type: Object, expected_out: *never_expr }

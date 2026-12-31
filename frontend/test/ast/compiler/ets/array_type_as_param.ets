@@ -22,5 +22,5 @@ function main(){
     foo(number[])
 }
 
-/* @@? 21:16 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 22:9 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 21:22 Error Syntax error ESY15348: An element access requires an index. */
+/* @@? 22:15 Error Syntax error ESY15348: An element access requires an index. */

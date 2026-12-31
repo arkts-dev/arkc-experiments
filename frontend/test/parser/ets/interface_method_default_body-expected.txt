@@ -54,8 +54,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 10,
+                        "program": "interface_method_default_body.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 14,
+                        "program": "interface_method_default_body.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -206,8 +221,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 10,
+                        "program": "interface_method_default_body.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 14,
+                        "program": "interface_method_default_body.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,
@@ -325,8 +355,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 10,
+                        "program": "interface_method_default_body.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 14,
+                        "program": "interface_method_default_body.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 22,
@@ -588,8 +633,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 26,
+                        "column": 10,
+                        "program": "interface_method_default_body.ets"
+                      },
+                      "end": {
+                        "line": 26,
+                        "column": 14,
+                        "program": "interface_method_default_body.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 26,
@@ -858,8 +918,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 18,
+                        "program": "interface_method_default_body.ets"
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 22,
+                        "program": "interface_method_default_body.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 29,

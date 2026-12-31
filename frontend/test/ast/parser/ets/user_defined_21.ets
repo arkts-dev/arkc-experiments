@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 
-class /* @@ label */bigint{
+class bigint{
   a : string = "15";
 }
-
-
-/* @@@ label Error Syntax error ESY0295: 'bigint' is a predefined type and cannot be used as an identifier. */

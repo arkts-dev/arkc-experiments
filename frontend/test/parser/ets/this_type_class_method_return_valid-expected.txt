@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 15,
+                            "program": "this_type_class_method_return_valid.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 18,
+                            "program": "this_type_class_method_return_valid.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,

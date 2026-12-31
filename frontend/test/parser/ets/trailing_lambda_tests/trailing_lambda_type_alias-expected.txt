@@ -23,8 +23,23 @@
         "type": "FunctionType",
         "params": [],
         "returnType": {
-          "type": "BuiltinType",
-          "name": "void",
+          "type": "TypeReference",
+          "name": {
+            "type": "Identifier",
+            "name": "void",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 20,
+                "program": "trailing_lambda_type_alias.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 24,
+                "program": "trailing_lambda_type_alias.ets"
+              }
+            }
+          },
           "loc": {
             "start": {
               "line": 16,
@@ -197,8 +212,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 25,
+                        "program": "trailing_lambda_type_alias.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 29,
+                        "program": "trailing_lambda_type_alias.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -365,8 +395,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 18,
+                        "program": "trailing_lambda_type_alias.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 22,
+                        "program": "trailing_lambda_type_alias.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 23,

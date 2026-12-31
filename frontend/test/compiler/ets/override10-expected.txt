@@ -137,8 +137,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 9,
+                            "program": "override10.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 12,
+                            "program": "override10.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -167,8 +182,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 15,
+                        "program": "override10.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 18,
+                        "program": "override10.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -565,8 +595,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 18,
+                            "program": "override10.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 21,
+                            "program": "override10.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 21,
@@ -595,8 +640,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 24,
+                        "program": "override10.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 27,
+                        "program": "override10.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,

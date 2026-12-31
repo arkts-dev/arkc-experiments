@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 15,
+                    "program": "AccessFannkuch.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 18,
+                    "program": "AccessFannkuch.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -317,8 +332,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 22,
+                    "program": "AccessFannkuch.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 25,
+                    "program": "AccessFannkuch.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 22,
@@ -412,8 +442,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 24,
+                            "program": "AccessFannkuch.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 27,
+                            "program": "AccessFannkuch.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 24,
@@ -442,8 +487,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 30,
+                        "program": "AccessFannkuch.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 33,
+                        "program": "AccessFannkuch.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 24,
@@ -484,8 +544,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 19,
+                                    "program": "AccessFannkuch.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 22,
+                                    "program": "AccessFannkuch.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -635,8 +710,23 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 31,
+                                        "program": "AccessFannkuch.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 34,
+                                        "program": "AccessFannkuch.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 26,
@@ -729,8 +819,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 20,
+                                    "program": "AccessFannkuch.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 23,
+                                    "program": "AccessFannkuch.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 28,
@@ -880,8 +985,23 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 28,
+                                        "column": 32,
+                                        "program": "AccessFannkuch.ets"
+                                      },
+                                      "end": {
+                                        "line": 28,
+                                        "column": 35,
+                                        "program": "AccessFannkuch.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 28,
@@ -974,8 +1094,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 20,
+                                    "program": "AccessFannkuch.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 23,
+                                    "program": "AccessFannkuch.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 30,
@@ -1125,8 +1260,23 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 30,
+                                        "column": 32,
+                                        "program": "AccessFannkuch.ets"
+                                      },
+                                      "end": {
+                                        "line": 30,
+                                        "column": 35,
+                                        "program": "AccessFannkuch.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 30,
@@ -1219,8 +1369,23 @@
                           "typeAnnotation": {
                             "type": "TSArrayType",
                             "elementType": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 22,
+                                    "program": "AccessFannkuch.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 25,
+                                    "program": "AccessFannkuch.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 32,
@@ -1370,8 +1535,23 @@
                               "type": "TSTypeParameterInstantiation",
                               "params": [
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 32,
+                                        "column": 34,
+                                        "program": "AccessFannkuch.ets"
+                                      },
+                                      "end": {
+                                        "line": 32,
+                                        "column": 37,
+                                        "program": "AccessFannkuch.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 32,
@@ -1462,8 +1642,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 28,
+                                  "program": "AccessFannkuch.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 31,
+                                  "program": "AccessFannkuch.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 33,
@@ -1543,8 +1738,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 16,
+                                  "program": "AccessFannkuch.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 19,
+                                  "program": "AccessFannkuch.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 34,
@@ -1690,8 +1900,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 36,
+                                    "column": 21,
+                                    "program": "AccessFannkuch.ets"
+                                  },
+                                  "end": {
+                                    "line": 36,
+                                    "column": 24,
+                                    "program": "AccessFannkuch.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 36,
@@ -1993,8 +2218,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 37,
+                                  "column": 16,
+                                  "program": "AccessFannkuch.ets"
+                                },
+                                "end": {
+                                  "line": 37,
+                                  "column": 19,
+                                  "program": "AccessFannkuch.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 37,
@@ -2585,8 +2825,23 @@
                                           }
                                         },
                                         "typeAnnotation": {
-                                          "type": "BuiltinType",
-                                          "name": "int",
+                                          "type": "TypeReference",
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "int",
+                                            "loc": {
+                                              "start": {
+                                                "line": 45,
+                                                "column": 29,
+                                                "program": "AccessFannkuch.ets"
+                                              },
+                                              "end": {
+                                                "line": 45,
+                                                "column": 32,
+                                                "program": "AccessFannkuch.ets"
+                                              }
+                                            }
+                                          },
                                           "loc": {
                                             "start": {
                                               "line": 45,
@@ -2921,8 +3176,23 @@
                                         }
                                       },
                                       "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "int",
+                                          "loc": {
+                                            "start": {
+                                              "line": 47,
+                                              "column": 33,
+                                              "program": "AccessFannkuch.ets"
+                                            },
+                                            "end": {
+                                              "line": 47,
+                                              "column": 36,
+                                              "program": "AccessFannkuch.ets"
+                                            }
+                                          }
+                                        },
                                         "loc": {
                                           "start": {
                                             "line": 47,
@@ -3002,8 +3272,23 @@
                                         }
                                       },
                                       "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "int",
+                                          "loc": {
+                                            "start": {
+                                              "line": 48,
+                                              "column": 24,
+                                              "program": "AccessFannkuch.ets"
+                                            },
+                                            "end": {
+                                              "line": 48,
+                                              "column": 27,
+                                              "program": "AccessFannkuch.ets"
+                                            }
+                                          }
+                                        },
                                         "loc": {
                                           "start": {
                                             "line": 48,
@@ -3203,8 +3488,23 @@
                                               }
                                             },
                                             "typeAnnotation": {
-                                              "type": "BuiltinType",
-                                              "name": "int",
+                                              "type": "TypeReference",
+                                              "name": {
+                                                "type": "Identifier",
+                                                "name": "int",
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 51,
+                                                    "column": 25,
+                                                    "program": "AccessFannkuch.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 51,
+                                                    "column": 28,
+                                                    "program": "AccessFannkuch.ets"
+                                                  }
+                                                }
+                                              },
                                               "loc": {
                                                 "start": {
                                                   "line": 51,
@@ -3499,8 +3799,23 @@
                                                     }
                                                   },
                                                   "typeAnnotation": {
-                                                    "type": "BuiltinType",
-                                                    "name": "int",
+                                                    "type": "TypeReference",
+                                                    "name": {
+                                                      "type": "Identifier",
+                                                      "name": "int",
+                                                      "loc": {
+                                                        "start": {
+                                                          "line": 53,
+                                                          "column": 35,
+                                                          "program": "AccessFannkuch.ets"
+                                                        },
+                                                        "end": {
+                                                          "line": 53,
+                                                          "column": 38,
+                                                          "program": "AccessFannkuch.ets"
+                                                        }
+                                                      }
+                                                    },
                                                     "loc": {
                                                       "start": {
                                                         "line": 53,
@@ -4614,8 +4929,23 @@
                                         }
                                       },
                                       "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "int",
+                                          "loc": {
+                                            "start": {
+                                              "line": 68,
+                                              "column": 28,
+                                              "program": "AccessFannkuch.ets"
+                                            },
+                                            "end": {
+                                              "line": 68,
+                                              "column": 31,
+                                              "program": "AccessFannkuch.ets"
+                                            }
+                                          }
+                                        },
                                         "loc": {
                                           "start": {
                                             "line": 68,
@@ -4728,8 +5058,23 @@
                                         }
                                       },
                                       "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "int",
+                                          "loc": {
+                                            "start": {
+                                              "line": 69,
+                                              "column": 24,
+                                              "program": "AccessFannkuch.ets"
+                                            },
+                                            "end": {
+                                              "line": 69,
+                                              "column": 27,
+                                              "program": "AccessFannkuch.ets"
+                                            }
+                                          }
+                                        },
                                         "loc": {
                                           "start": {
                                             "line": 69,
@@ -4862,8 +5207,23 @@
                                               }
                                             },
                                             "typeAnnotation": {
-                                              "type": "BuiltinType",
-                                              "name": "int",
+                                              "type": "TypeReference",
+                                              "name": {
+                                                "type": "Identifier",
+                                                "name": "int",
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 71,
+                                                    "column": 28,
+                                                    "program": "AccessFannkuch.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 71,
+                                                    "column": 31,
+                                                    "program": "AccessFannkuch.ets"
+                                                  }
+                                                }
+                                              },
                                               "loc": {
                                                 "start": {
                                                   "line": 71,
@@ -5746,8 +6106,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 84,
+                        "column": 19,
+                        "program": "AccessFannkuch.ets"
+                      },
+                      "end": {
+                        "line": 84,
+                        "column": 23,
+                        "program": "AccessFannkuch.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 84,
@@ -6241,8 +6616,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 90,
+                        "column": 18,
+                        "program": "AccessFannkuch.ets"
+                      },
+                      "end": {
+                        "line": 90,
+                        "column": 22,
+                        "program": "AccessFannkuch.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 90,

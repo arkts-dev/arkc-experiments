@@ -64,8 +64,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 17,
+                    "program": "type_cast.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 20,
+                    "program": "type_cast.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -134,8 +149,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "double",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "double",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 16,
+                    "program": "type_cast.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 22,
+                    "program": "type_cast.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -188,8 +218,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 17,
+                    "program": "type_cast.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 20,
+                    "program": "type_cast.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 19,
@@ -258,8 +303,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "char",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "char",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 18,
+                    "program": "type_cast.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 22,
+                    "program": "type_cast.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 20,
@@ -312,8 +372,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "byte",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "byte",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 18,
+                    "program": "type_cast.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 22,
+                    "program": "type_cast.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 21,
@@ -366,8 +441,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "float",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "float",
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 8,
+                    "program": "type_cast.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 13,
+                    "program": "type_cast.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 22,

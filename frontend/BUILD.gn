@@ -205,7 +205,6 @@ libes2panda_sources = [
   "ir/ets/newClassInstanceExpression.cpp",
   "ir/ets/nullishTypes.cpp",
   "ir/ets/parameterExpression.cpp",
-  "ir/ets/builtinType.cpp",
   "ir/ets/reExportDeclaration.cpp",
   "ir/ets/structDeclaration.cpp",
   "ir/ets/tuple.cpp",

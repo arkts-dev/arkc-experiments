@@ -249,14 +249,19 @@ ir::TypeNode *EnumLoweringPhase::CreateType(EnumLoweringPhase::EnumType enumType
                                             ir::ClassDefinition *parent)
 {
     if (enumDecl->TypeAnnotation() != nullptr) {
-        return enumDecl->TypeAnnotation()->Clone(Allocator(), parent);
+        auto *name = enumDecl->TypeAnnotation()->AsTypeReference()->TargetName();
+        auto *payload = PreludeType(context_, name->Name());
+        payload->TargetName()->SetRange(name->Range());
+        payload->SetRange(enumDecl->TypeAnnotation()->Range());
+        payload->SetParent(parent);
+        return payload;
     }
     // Only integer and string enums can omit the underlying type.
     switch (enumType) {
         case EnumType::INT:
-            return AllocNode<ir::BuiltinType>(lexer::TokenType::KEYW_INT, Allocator());
+            return PreludeType(context_, "int");
         case EnumType::LONG:
-            return AllocNode<ir::BuiltinType>(lexer::TokenType::KEYW_LONG, Allocator());
+            return PreludeType(context_, "long");
         case EnumType::STRING:
             return PreludeType(context_, STRING_REFERENCE_TYPE);
         default:
@@ -346,7 +351,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
 {
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
 
-    auto *const intTypeAnnotation = AllocNode<ir::BuiltinType>(ORDINAL_TYPE, Allocator());
+    auto *const intTypeAnnotation = PreludeType(context_, lexer::TokenToString(ORDINAL_TYPE));
     auto *const inputOrdinalParam = MakeFunctionParam(context_, PARAM_ORDINAL, intTypeAnnotation);
     params.push_back(inputOrdinalParam);
 
@@ -517,6 +522,14 @@ ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)
         }
     }
     auto *checker = context_->GetChecker();
+    if (!bindings_) {
+        bindings_.emplace(program_);
+    }
+    // The base is outside the enum member scope. Casts inside initializers
+    // also see the enum members.
+    auto const flags = GetDeclFlags(decl);
+    auto *outer = flags.isTopLevel ? program_->GlobalClassScope() : ir::EnclosingScope(decl->Parent());
+    auto base = bindings_->Builtin(decl->TypeAnnotation(), outer);
     bool runtimeInitializer = false;
     bool invalid = false;
     const ir::TSEnumMember *previous = nullptr;
@@ -536,16 +549,15 @@ ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)
             }
         }
         if (auto *init = member->Init()) {
-            invalid |= !checker->PrepareEnumValue(init, decl->TypeAnnotation());
+            invalid |= !checker->PrepareEnumValue(init, base, *bindings_);
             runtimeInitializer |= !checker->ConstantValue(init).has_value();
         }
         previous = member;
     }
-    auto const flags = GetDeclFlags(decl);
     if (invalid || !flags.IsValid()) {
         return decl;
     }
-    return decl->TypeAnnotation() != nullptr ? LowerAnnotatedEnum(decl, flags) : LowerInferredEnum(decl, flags);
+    return decl->TypeAnnotation() != nullptr ? LowerAnnotatedEnum(decl, flags, base) : LowerInferredEnum(decl, flags);
 }
 
 template <EnumLoweringPhase::EnumType TYPE>
@@ -558,34 +570,30 @@ ir::AstNode *EnumLoweringPhase::LowerEnumAs(ir::TSEnumDeclaration *decl, const D
     return CreateEnumClass<TYPE>(decl, flags);
 }
 
-ir::AstNode *EnumLoweringPhase::LowerAnnotatedEnum(ir::TSEnumDeclaration *decl, const DeclarationFlags &flags)
+ir::AstNode *EnumLoweringPhase::LowerAnnotatedEnum(ir::TSEnumDeclaration *decl, const DeclarationFlags &flags,
+                                                    lexer::TokenType base)
 {
-    const auto *type = decl->TypeAnnotation();
-    // Enum layout is chosen before name resolution. Only explicit type
-    // keywords can select it, never a spelling inside a named type.
     using TT = lexer::TokenType;
-    if (type->IsBuiltinType()) {
-        switch (type->AsBuiltinType()->Keyword()) {
-            case TT::KEYW_BYTE:
-                return LowerEnumAs<BYTE>(decl, flags);
-            case TT::KEYW_SHORT:
-                return LowerEnumAs<SHORT>(decl, flags);
-            case TT::KEYW_INT:
-                return LowerEnumAs<INT>(decl, flags);
-            case TT::KEYW_LONG:
-                return LowerEnumAs<LONG>(decl, flags);
-            case TT::KEYW_FLOAT:
-                return LowerEnumAs<FLOAT>(decl, flags);
-            case TT::KEYW_DOUBLE:
-            case TT::KEYW_NUMBER:
-                return LowerEnumAs<DOUBLE>(decl, flags);
-            case TT::KEYW_STRING:
-                return LowerEnumAs<STRING>(decl, flags);
-            default:
-                break;
-        }
+    switch (base) {
+        case TT::KEYW_BYTE:
+            return LowerEnumAs<BYTE>(decl, flags);
+        case TT::KEYW_SHORT:
+            return LowerEnumAs<SHORT>(decl, flags);
+        case TT::KEYW_INT:
+            return LowerEnumAs<INT>(decl, flags);
+        case TT::KEYW_LONG:
+            return LowerEnumAs<LONG>(decl, flags);
+        case TT::KEYW_FLOAT:
+            return LowerEnumAs<FLOAT>(decl, flags);
+        case TT::KEYW_DOUBLE:
+        case TT::KEYW_NUMBER:
+            return LowerEnumAs<DOUBLE>(decl, flags);
+        case TT::KEYW_STRING:
+            return LowerEnumAs<STRING>(decl, flags);
+        default:
+            break;
     }
-    LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, type->Start());
+    LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, decl->TypeAnnotation()->Start());
     return decl;
 }
 
@@ -649,6 +657,7 @@ void EnumLoweringPhase::LowerDeclarations(ir::AstNode *owner)
 bool EnumLoweringPhase::PerformForProgram(parser::Program *program)
 {
     program_ = program;
+    bindings_.reset();
     if (DE()->IsAnyError()) {
         // Recovery can retain an illegal local 'const enum' in a block.
         program->Ast()->TransformChildrenRecursivelyPostorder([this](ir::AstNode *node) {

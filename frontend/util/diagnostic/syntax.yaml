@@ -696,10 +696,6 @@ syntax:
   id: 107812
   message: "Parenthesize the type assertion before this operator."
 
-- name: PREDEFINED_TYPE_AS_IDENTIFIER
-  id: 295
-  message: "'{}' is a predefined type and cannot be used as an identifier."
-
 - name: PRIVATE_INTERFACE_METHOD_WITHOUT_BODY
   id: 32
   message: "A private interface method requires a body."

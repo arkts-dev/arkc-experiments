@@ -372,7 +372,6 @@ void Parser::ApplyAnnotationsToSpecificNodeType(ir::AstNode *node, ArenaVector<i
         case ir::AstNodeType::MODULE:
             ApplyAnnotationsToNamespace(node->AsModule(), annotations);
             break;
-        case ir::AstNodeType::BUILTIN_TYPE:
         case ir::AstNodeType::TYPE_REFERENCE:
         case ir::AstNodeType::TS_ARRAY_TYPE:
         case ir::AstNodeType::TUPLE:

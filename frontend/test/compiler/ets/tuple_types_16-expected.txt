@@ -86,8 +86,23 @@
           }
         ],
         "returnType": {
-          "type": "BuiltinType",
-          "name": "void",
+          "type": "TypeReference",
+          "name": {
+            "type": "Identifier",
+            "name": "void",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 33,
+                "program": "tuple_types_16.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 37,
+                "program": "tuple_types_16.ets"
+              }
+            }
+          },
           "loc": {
             "start": {
               "line": 16,
@@ -149,8 +164,23 @@
         "type": "FunctionType",
         "params": [],
         "returnType": {
-          "type": "BuiltinType",
-          "name": "void",
+          "type": "TypeReference",
+          "name": {
+            "type": "Identifier",
+            "name": "void",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 20,
+                "program": "tuple_types_16.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 24,
+                "program": "tuple_types_16.ets"
+              }
+            }
+          },
           "loc": {
             "start": {
               "line": 17,
@@ -511,8 +541,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 18,
+                        "program": "tuple_types_16.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 22,
+                        "program": "tuple_types_16.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,

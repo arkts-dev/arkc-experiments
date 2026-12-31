@@ -14,15 +14,15 @@
 --- # List of predefined types
 
 default_value:
-  - { type: byte, expected: "Syntax error ESY0295: 'byte' is a predefined type and cannot be used as an identifier." }
-  - { type: short, expected: "Syntax error ESY0295: 'short' is a predefined type and cannot be used as an identifier." }
-  - { type: int, expected: "Syntax error ESY0295: 'int' is a predefined type and cannot be used as an identifier." }
-  - { type: long, expected: "Syntax error ESY0295: 'long' is a predefined type and cannot be used as an identifier." }
-  - { type: float, expected: "Syntax error ESY0295: 'float' is a predefined type and cannot be used as an identifier." }
-  - { type: double, expected: "Syntax error ESY0295: 'double' is a predefined type and cannot be used as an identifier." }
-  - { type: char, expected: "Syntax error ESY0295: 'char' is a predefined type and cannot be used as an identifier." }
-  - { type: boolean, expected: "Syntax error ESY0295: 'boolean' is a predefined type and cannot be used as an identifier." }
+  - { type: byte, expected: "Semantic error ESE936923: 'byte' names a value and cannot be used as a type." }
+  - { type: short, expected: "Semantic error ESE936923: 'short' names a value and cannot be used as a type." }
+  - { type: int, expected: "Semantic error ESE936923: 'int' names a value and cannot be used as a type." }
+  - { type: long, expected: "Semantic error ESE936923: 'long' names a value and cannot be used as a type." }
+  - { type: float, expected: "Semantic error ESE936923: 'float' names a value and cannot be used as a type." }
+  - { type: double, expected: "Semantic error ESE936923: 'double' names a value and cannot be used as a type." }
+  - { type: char, expected: "Semantic error ESE936923: 'char' names a value and cannot be used as a type." }
+  - { type: boolean, expected: "Semantic error ESE936923: 'boolean' names a value and cannot be used as a type." }
   - { type: "null", expected: "Syntax error ESY0316: The keyword 'null' cannot be used as an identifier." }
-  - { type: void, expected: "Syntax error ESY0295: 'void' is a predefined type and cannot be used as an identifier." }
+  - { type: void, expected: "Semantic error ESE936923: 'void' names a value and cannot be used as a type." }
   - { type: undefined, expected: "Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier." }
-  - { type: bigint, expected: "Syntax error ESY0295: 'bigint' is a predefined type and cannot be used as an identifier." }
+  - { type: bigint, expected: "Semantic error ESE936923: 'bigint' names a value and cannot be used as a type." }

@@ -144,8 +144,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "string",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "string",
+                "loc": {
+                  "start": {
+                    "line": 28,
+                    "column": 11,
+                    "program": "package_module_2.ets"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 17,
+                    "program": "package_module_2.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 28,
@@ -349,8 +364,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "number",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "number",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 13,
+                    "program": "package_module_2.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 19,
+                    "program": "package_module_2.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 19,
@@ -426,8 +456,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "number",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "number",
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 17,
+                        "program": "package_module_2.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 23,
+                        "program": "package_module_2.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 22,
@@ -466,8 +511,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 20,
+                                  "program": "package_module_2.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 26,
+                                  "program": "package_module_2.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 23,

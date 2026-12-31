@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 21,
+                        "program": "abstractNewClassInstanceExpression.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 25,
+                        "program": "abstractNewClassInstanceExpression.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -592,8 +607,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 27,
+                        "column": 25,
+                        "program": "abstractNewClassInstanceExpression.ets"
+                      },
+                      "end": {
+                        "line": 27,
+                        "column": 29,
+                        "program": "abstractNewClassInstanceExpression.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 27,

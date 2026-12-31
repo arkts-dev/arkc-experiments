@@ -18,7 +18,7 @@ desc: >-
     The switch expression type must be of type char, byte, short, int, long, Char, Byte, Short, Int, Long, string,
     or enum.
 tags: [negative, compile-only]
-expected_out: "Syntax error ESY0227: Unexpected token 'void'."
+expected_out: "Semantic error ESE134683: 'void' names a type and cannot be used as a value."
 ---*/
 
 function main(): void {

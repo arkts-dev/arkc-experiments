@@ -20,8 +20,23 @@
         }
       },
       "typeAnnotation": {
-        "type": "BuiltinType",
-        "name": "int",
+        "type": "TypeReference",
+        "name": {
+          "type": "Identifier",
+          "name": "int",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 10,
+              "program": "test_type_alias9.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 13,
+              "program": "test_type_alias9.ets"
+            }
+          }
+        },
         "loc": {
           "start": {
             "line": 16,
@@ -71,8 +86,23 @@
         "elementType": {
           "type": "TSArrayType",
           "elementType": {
-            "type": "BuiltinType",
-            "name": "double",
+            "type": "TypeReference",
+            "name": {
+              "type": "Identifier",
+              "name": "double",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 15,
+                  "program": "test_type_alias9.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 21,
+                  "program": "test_type_alias9.ets"
+                }
+              }
+            },
             "loc": {
               "start": {
                 "line": 17,

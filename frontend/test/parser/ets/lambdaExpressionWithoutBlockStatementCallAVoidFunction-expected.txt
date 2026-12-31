@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 23,
+                        "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 27,
+                        "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -190,8 +205,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 18,
+                        "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 22,
+                        "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -233,8 +263,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 22,
+                                    "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 26,
+                                    "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -271,8 +316,23 @@
                               "expression": true,
                               "params": [],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 33,
+                                      "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 37,
+                                      "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 19,
@@ -290,8 +350,8 @@
                                 "type": "BlockStatement",
                                 "statements": [
                                   {
-                                    "type": "ExpressionStatement",
-                                    "expression": {
+                                    "type": "ReturnStatement",
+                                    "argument": {
                                       "type": "CallExpression",
                                       "callee": {
                                         "type": "Identifier",

@@ -266,8 +266,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "number",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "number",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 27,
+                              "program": "lambdaAsFunctionParam.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 33,
+                              "program": "lambdaAsFunctionParam.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
@@ -609,8 +624,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 18,
+                        "program": "lambdaAsFunctionParam.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 22,
+                        "program": "lambdaAsFunctionParam.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 22,
@@ -672,8 +702,23 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "BuiltinType",
-                                    "name": "number",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
+                                      "loc": {
+                                        "start": {
+                                          "line": 23,
+                                          "column": 19,
+                                          "program": "lambdaAsFunctionParam.ets"
+                                        },
+                                        "end": {
+                                          "line": 23,
+                                          "column": 25,
+                                          "program": "lambdaAsFunctionParam.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 23,
@@ -838,8 +883,23 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "number",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 13,
+                                          "program": "lambdaAsFunctionParam.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 19,
+                                          "program": "lambdaAsFunctionParam.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 24,
@@ -885,8 +945,23 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "number",
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 24,
+                                          "program": "lambdaAsFunctionParam.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 30,
+                                          "program": "lambdaAsFunctionParam.ets"
+                                        }
+                                      }
+                                    },
                                     "loc": {
                                       "start": {
                                         "line": 24,
@@ -915,8 +990,23 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "number",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "number",
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 33,
+                                      "program": "lambdaAsFunctionParam.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 39,
+                                      "program": "lambdaAsFunctionParam.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 24,

@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 17,
+                        "program": "selective_export_with_alias.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 21,
+                        "program": "selective_export_with_alias.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -167,8 +182,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "string",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "string",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 10,
+                    "program": "selective_export_with_alias.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 16,
+                    "program": "selective_export_with_alias.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,

@@ -117,8 +117,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 18,
+                        "program": "generics_type_param_constraint_4.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 22,
+                        "program": "generics_type_param_constraint_4.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,

@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 18,
+                            "program": "async_overload.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 21,
+                            "program": "async_overload.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -464,8 +479,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 36,
+                                "program": "async_overload.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 39,
+                                "program": "async_overload.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 21,
@@ -923,8 +953,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 23,
+                            "program": "async_overload.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 26,
+                            "program": "async_overload.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 26,
@@ -1298,8 +1343,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 41,
+                                "program": "async_overload.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 44,
+                                "program": "async_overload.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 30,
@@ -1588,8 +1648,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 34,
+                        "column": 18,
+                        "program": "async_overload.ets"
+                      },
+                      "end": {
+                        "line": 34,
+                        "column": 22,
+                        "program": "async_overload.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 34,

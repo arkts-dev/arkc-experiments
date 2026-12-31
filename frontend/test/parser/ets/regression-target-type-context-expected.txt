@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 23,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 29,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -136,8 +151,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 37,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 43,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -183,8 +213,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 51,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 57,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -230,8 +275,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 65,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 71,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -277,8 +337,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 79,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 85,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -324,8 +399,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 93,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 99,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -371,8 +461,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 107,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 113,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -522,8 +627,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 15,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 21,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -569,8 +689,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 29,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 35,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -616,8 +751,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 43,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 49,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -663,8 +813,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 57,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 63,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -710,8 +875,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 71,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 77,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -757,8 +937,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 85,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 91,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -804,8 +999,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 99,
+                            "program": "regression-target-type-context.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 105,
+                            "program": "regression-target-type-context.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -834,8 +1044,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "boolean",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "boolean",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 109,
+                        "program": "regression-target-type-context.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 116,
+                        "program": "regression-target-type-context.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,
@@ -985,8 +1210,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 14,
+                        "program": "regression-target-type-context.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 18,
+                        "program": "regression-target-type-context.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 24,
@@ -1025,8 +1265,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "boolean",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "boolean",
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 15,
+                                  "program": "regression-target-type-context.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 22,
+                                  "program": "regression-target-type-context.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 25,
@@ -1348,8 +1603,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "double",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "double",
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 16,
+                        "program": "regression-target-type-context.ets"
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 22,
+                        "program": "regression-target-type-context.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 28,
@@ -1858,8 +2128,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "double",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "double",
+                    "loc": {
+                      "start": {
+                        "line": 37,
+                        "column": 18,
+                        "program": "regression-target-type-context.ets"
+                      },
+                      "end": {
+                        "line": 37,
+                        "column": 24,
+                        "program": "regression-target-type-context.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 37,
@@ -1898,8 +2183,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 38,
+                                  "column": 13,
+                                  "program": "regression-target-type-context.ets"
+                                },
+                                "end": {
+                                  "line": 38,
+                                  "column": 19,
+                                  "program": "regression-target-type-context.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 38,

@@ -25,7 +25,7 @@ function foo(...^number: FixedArray<int>): int {
 /* @@? 16:41 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 16:42 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 16:44 Error Syntax error ESY0227: Unexpected token 'int'. */
+/* @@? 16:44 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 16:48 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 17:5 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
-
-/* @@? 17:12 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 17:12 Error Semantic error ESE134683: 'number' names a type and cannot be used as a value. */

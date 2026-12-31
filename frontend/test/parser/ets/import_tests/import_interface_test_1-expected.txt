@@ -54,8 +54,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 12,
+                        "program": "import_interface_test_1.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 15,
+                        "program": "import_interface_test_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,

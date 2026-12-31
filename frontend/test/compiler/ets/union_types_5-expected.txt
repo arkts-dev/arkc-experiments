@@ -523,8 +523,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 10,
+                    "program": "union_types_5.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 13,
+                    "program": "union_types_5.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 23,
@@ -744,8 +759,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 10,
+                    "program": "union_types_5.ets"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 13,
+                    "program": "union_types_5.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 26,
@@ -2876,8 +2906,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 49,
+                        "column": 18,
+                        "program": "union_types_5.ets"
+                      },
+                      "end": {
+                        "line": 49,
+                        "column": 22,
+                        "program": "union_types_5.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 49,

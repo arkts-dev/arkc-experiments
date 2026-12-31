@@ -151,8 +151,23 @@
                               "type": "FunctionType",
                               "params": [],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 30,
+                                      "program": "lambda_cast_infer_type_void.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 34,
+                                      "program": "lambda_cast_infer_type_void.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -245,8 +260,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 26,
+                                    "program": "lambda_cast_infer_type_void.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 30,
+                                    "program": "lambda_cast_infer_type_void.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 18,

@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 21,
+                        "program": "if.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 25,
+                        "program": "if.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -111,8 +126,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "boolean",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "boolean",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 17,
+                                  "program": "if.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 24,
+                                  "program": "if.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -192,8 +222,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 17,
+                                  "program": "if.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 20,
+                                  "program": "if.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -240,8 +285,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 27,
+                                  "program": "if.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 30,
+                                  "program": "if.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -1524,8 +1584,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "boolean",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "boolean",
+                              "loc": {
+                                "start": {
+                                  "line": 45,
+                                  "column": 17,
+                                  "program": "if.ets"
+                                },
+                                "end": {
+                                  "line": 45,
+                                  "column": 24,
+                                  "program": "if.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 45,

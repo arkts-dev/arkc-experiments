@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 12,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 16,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -111,8 +126,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "boolean",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "boolean",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 23,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -336,8 +366,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "byte",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "byte",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 20,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -417,8 +462,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "byte",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "byte",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 20,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -642,8 +702,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "short",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "short",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 21,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -723,8 +798,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "short",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "short",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 21,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 24,
@@ -1044,8 +1134,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "char",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "char",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 20,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -1269,8 +1374,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 19,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 29,
@@ -1686,8 +1806,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "long",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "long",
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 20,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 33,
@@ -1911,8 +2046,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "float",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "float",
+                              "loc": {
+                                "start": {
+                                  "line": 35,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 35,
+                                  "column": 21,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 35,
@@ -1992,8 +2142,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "float",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "float",
+                              "loc": {
+                                "start": {
+                                  "line": 36,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 36,
+                                  "column": 21,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 36,
@@ -2217,8 +2382,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 38,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 38,
+                                  "column": 22,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 38,
@@ -2540,8 +2720,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "boolean",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "boolean",
+                        "loc": {
+                          "start": {
+                            "line": 42,
+                            "column": 25,
+                            "program": "boxingUnboxingExpressions.ets"
+                          },
+                          "end": {
+                            "line": 42,
+                            "column": 32,
+                            "program": "boxingUnboxingExpressions.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 42,
@@ -2570,8 +2765,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 42,
+                        "column": 35,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 42,
+                        "column": 39,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 42,
@@ -2752,8 +2962,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 43,
+                        "column": 35,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 43,
+                        "column": 39,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 43,
@@ -2889,8 +3114,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "byte",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "byte",
+                        "loc": {
+                          "start": {
+                            "line": 44,
+                            "column": 22,
+                            "program": "boxingUnboxingExpressions.ets"
+                          },
+                          "end": {
+                            "line": 44,
+                            "column": 26,
+                            "program": "boxingUnboxingExpressions.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 44,
@@ -2919,8 +3159,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 44,
+                        "column": 29,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 44,
+                        "column": 33,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 44,
@@ -3101,8 +3356,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 45,
+                        "column": 29,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 45,
+                        "column": 33,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 45,
@@ -3238,8 +3508,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "short",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "short",
+                        "loc": {
+                          "start": {
+                            "line": 46,
+                            "column": 23,
+                            "program": "boxingUnboxingExpressions.ets"
+                          },
+                          "end": {
+                            "line": 46,
+                            "column": 28,
+                            "program": "boxingUnboxingExpressions.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 46,
@@ -3268,8 +3553,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 46,
+                        "column": 31,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 46,
+                        "column": 35,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 46,
@@ -3450,8 +3750,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 47,
+                        "column": 31,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 47,
+                        "column": 35,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 47,
@@ -3587,8 +3902,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "char",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "char",
+                        "loc": {
+                          "start": {
+                            "line": 48,
+                            "column": 22,
+                            "program": "boxingUnboxingExpressions.ets"
+                          },
+                          "end": {
+                            "line": 48,
+                            "column": 26,
+                            "program": "boxingUnboxingExpressions.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 48,
@@ -3617,8 +3947,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 48,
+                        "column": 29,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 48,
+                        "column": 33,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 48,
@@ -3799,8 +4144,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 49,
+                        "column": 29,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 49,
+                        "column": 33,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 49,
@@ -3936,8 +4296,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 50,
+                            "column": 25,
+                            "program": "boxingUnboxingExpressions.ets"
+                          },
+                          "end": {
+                            "line": 50,
+                            "column": 28,
+                            "program": "boxingUnboxingExpressions.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 50,
@@ -3966,8 +4341,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 50,
+                        "column": 31,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 50,
+                        "column": 35,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 50,
@@ -4148,8 +4538,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 51,
+                        "column": 31,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 51,
+                        "column": 35,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 51,
@@ -4285,8 +4690,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "long",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "long",
+                        "loc": {
+                          "start": {
+                            "line": 52,
+                            "column": 22,
+                            "program": "boxingUnboxingExpressions.ets"
+                          },
+                          "end": {
+                            "line": 52,
+                            "column": 26,
+                            "program": "boxingUnboxingExpressions.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 52,
@@ -4315,8 +4735,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 52,
+                        "column": 29,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 52,
+                        "column": 33,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 52,
@@ -4497,8 +4932,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 53,
+                        "column": 29,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 53,
+                        "column": 33,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 53,
@@ -4634,8 +5084,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "float",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "float",
+                        "loc": {
+                          "start": {
+                            "line": 54,
+                            "column": 23,
+                            "program": "boxingUnboxingExpressions.ets"
+                          },
+                          "end": {
+                            "line": 54,
+                            "column": 28,
+                            "program": "boxingUnboxingExpressions.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 54,
@@ -4664,8 +5129,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 54,
+                        "column": 31,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 54,
+                        "column": 35,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 54,
@@ -4846,8 +5326,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 55,
+                        "column": 31,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 55,
+                        "column": 35,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 55,
@@ -4983,8 +5478,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 56,
+                            "column": 24,
+                            "program": "boxingUnboxingExpressions.ets"
+                          },
+                          "end": {
+                            "line": 56,
+                            "column": 30,
+                            "program": "boxingUnboxingExpressions.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 56,
@@ -5013,8 +5523,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 56,
+                        "column": 33,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 56,
+                        "column": 37,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 56,
@@ -5195,8 +5720,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 57,
+                        "column": 33,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 57,
+                        "column": 37,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 57,
@@ -5314,8 +5854,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 59,
+                        "column": 16,
+                        "program": "boxingUnboxingExpressions.ets"
+                      },
+                      "end": {
+                        "line": 59,
+                        "column": 20,
+                        "program": "boxingUnboxingExpressions.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 59,
@@ -5596,8 +6151,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "byte",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "byte",
+                              "loc": {
+                                "start": {
+                                  "line": 62,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 62,
+                                  "column": 20,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 62,
@@ -5919,8 +6489,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "short",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "short",
+                              "loc": {
+                                "start": {
+                                  "line": 65,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 65,
+                                  "column": 21,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 65,
@@ -6968,8 +7553,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "float",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "float",
+                              "loc": {
+                                "start": {
+                                  "line": 74,
+                                  "column": 16,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                },
+                                "end": {
+                                  "line": 74,
+                                  "column": 21,
+                                  "program": "boxingUnboxingExpressions.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 74,

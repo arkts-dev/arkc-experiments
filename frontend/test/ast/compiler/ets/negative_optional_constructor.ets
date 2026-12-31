@@ -22,6 +22,6 @@ class A {
 /* @@? 17:64 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 17:64 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 17:65 Error Syntax error ESY0121: Expected a field type annotation. */
-/* @@? 17:66 Error Syntax error ESY0295: 'number' is a predefined type and cannot be used as an identifier. */
 /* @@? 17:72 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 27:77 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
+/* @@? 17:72 Error Syntax error ESY0121: Expected a field type annotation. */
+/* @@? 28:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

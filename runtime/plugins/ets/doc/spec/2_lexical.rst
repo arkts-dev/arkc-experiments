@@ -310,7 +310,9 @@ The following words are reserved::
     public    return       static      super       switch      this
     throw     true         try         typeof      undefined   while
 
-The following :ref:`type keywords <Predefined Types>` are also reserved::
+The following :ref:`predefined type names <Predefined Types>` are ordinary
+identifiers. They may also name variables, fields, methods, type
+parameters, import aliases and user-defined types::
 
     bigint    boolean      byte        char        double      float
     int       long         never       number      object      short
@@ -336,10 +338,16 @@ In ``get size()`` the same word introduces an accessor.
         get size(): int { return this.get() }
     }
 
-Ordinary names such as ``String``, ``Int``, ``Any``, ``Array`` and
-``FixedArray`` follow lexical lookup, even when the standard scope
-supplies them. A declaration named ``String`` cannot change the
-meaning of ``string``.
+For example, the name of the field below requires a receiver. It does
+not hide the standard type in the field annotation. The parameter of
+``read`` is a lexical binding and hides the standard type in the body.
+
+.. code-block:: typescript
+
+    class Entry { int: int = 42 }
+    function read(int: Entry): int {
+        return int.int
+    }
 
 |
 

@@ -1821,8 +1821,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 18,
+                        "program": "union_types_merging.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 22,
+                        "program": "union_types_merging.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -2840,8 +2855,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "object",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "object",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 41,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 47,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 20,

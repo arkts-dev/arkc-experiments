@@ -131,8 +131,23 @@
               "type": "FunctionType",
               "params": [],
               "returnType": {
-                "type": "BuiltinType",
-                "name": "number",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "number",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 16,
+                      "program": "package_module_2.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 22,
+                      "program": "package_module_2.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 19,

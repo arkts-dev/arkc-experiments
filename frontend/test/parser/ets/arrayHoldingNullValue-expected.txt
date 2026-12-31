@@ -53,8 +53,23 @@
                 {
                   "type": "TSArrayType",
                   "elementType": {
-                    "type": "BuiltinType",
-                    "name": "int",
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 8,
+                          "program": "arrayHoldingNullValue.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 11,
+                          "program": "arrayHoldingNullValue.ets"
+                        }
+                      }
+                    },
                     "loc": {
                       "start": {
                         "line": 16,
@@ -155,8 +170,23 @@
                 {
                   "type": "TSArrayType",
                   "elementType": {
-                    "type": "BuiltinType",
-                    "name": "double",
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 8,
+                          "program": "arrayHoldingNullValue.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 14,
+                          "program": "arrayHoldingNullValue.ets"
+                        }
+                      }
+                    },
                     "loc": {
                       "start": {
                         "line": 17,
@@ -392,8 +422,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 18,
+                        "program": "arrayHoldingNullValue.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 22,
+                        "program": "arrayHoldingNullValue.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,
@@ -437,8 +482,23 @@
                               {
                                 "type": "TSArrayType",
                                 "elementType": {
-                                  "type": "BuiltinType",
-                                  "name": "float",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "float",
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 14,
+                                        "program": "arrayHoldingNullValue.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 19,
+                                        "program": "arrayHoldingNullValue.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 21,
@@ -566,8 +626,23 @@
                               {
                                 "type": "TSArrayType",
                                 "elementType": {
-                                  "type": "BuiltinType",
-                                  "name": "char",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "char",
+                                    "loc": {
+                                      "start": {
+                                        "line": 22,
+                                        "column": 12,
+                                        "program": "arrayHoldingNullValue.ets"
+                                      },
+                                      "end": {
+                                        "line": 22,
+                                        "column": 16,
+                                        "program": "arrayHoldingNullValue.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 22,

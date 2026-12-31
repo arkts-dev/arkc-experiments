@@ -26,8 +26,8 @@ for (i in 50) {
   a += 10
 }
 /* @@? 20:9 Error Syntax error ESY0212: A loop using an existing variable cannot add a type annotation. */
-/* @@? 20:11 Error Syntax error ESY0230: Expected ';', got 'double'. */
-/* @@? 20:11 Error Syntax error ESY0227: Unexpected token 'double'. */
+/* @@? 20:11 Error Syntax error ESY0230: Expected ';', got 'identifier'. */
+/* @@? 20:11 Error Semantic error ESE134683: 'double' names a type and cannot be used as a value. */
 /* @@? 20:18 Error Syntax error ESY0230: Expected ';', got 'identifier'. */
 /* @@? 20:18 Error Semantic error ESE0143: Cannot resolve name 'of'. */
 /* @@? 20:21 Error Syntax error ESY0230: Expected ')', got 'identifier'. */

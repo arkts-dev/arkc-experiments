@@ -35,7 +35,6 @@
 #include "ir/brokenTypeNode.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/nullishTypes.h"
-#include "ir/ets/builtinType.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
@@ -137,6 +136,16 @@ static bool IsInstanceofTarget(const ir::AstNode *node)
            parent->AsBinaryExpression()->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF;
 }
 
+static bool IsStandardNever(const varbinder::Variable *variable)
+{
+    if (!variable->Name().Is(compiler::Signatures::BUILTIN_NEVER_CLASS) || !variable->Declaration()->IsClassDecl()) {
+        return false;
+    }
+    auto *decl = variable->Declaration()->Node();
+    return decl->IsClassDefinition() && decl->AsClassDefinition()->InternalName().Is(compiler::Signatures::BUILTIN_NEVER) &&
+           util::Helpers::IsStdLib(decl->Program());
+}
+
 static Type *ResolveNamedType(Checker *checker, ir::TypeReference *reference)
 {
     // Select the declaration before visiting its arguments. A recursive
@@ -164,6 +173,13 @@ static Type *ResolveNamedType(Checker *checker, ir::TypeReference *reference)
     if (variable->Declaration()->IsIntrinsicTypeDecl()) {
         return checker->ResolveIntrinsicType(reference);
     }
+    if (IsStandardNever(variable)) {
+        if (arguments != nullptr) {
+            checker->LogError(diagnostic::NON_GENERIC_TYPE, {name->Name()}, name->Start());
+            return checker->GlobalTypeError();
+        }
+        return checker->GlobalNeverType();
+    }
     if (variable->Declaration()->IsTypeAliasDecl()) {
         auto *alias = variable->Declaration()->Node()->AsTSTypeAliasDeclaration();
         if (IsOwnAliasConstraint(reference, alias)) {
@@ -186,42 +202,6 @@ static Type *ResolveNamedType(Checker *checker, ir::TypeReference *reference)
         return checker->GlobalTypeError();
     }
     return base;
-}
-
-static Type *ResolveBuiltin(Checker *checker, lexer::TokenType keyword)
-{
-    using TT = lexer::TokenType;
-    switch (keyword) {
-        case TT::KEYW_BYTE:
-            return checker->GlobalByteBuiltinType();
-        case TT::KEYW_SHORT:
-            return checker->GlobalShortBuiltinType();
-        case TT::KEYW_INT:
-            return checker->GlobalIntBuiltinType();
-        case TT::KEYW_LONG:
-            return checker->GlobalLongBuiltinType();
-        case TT::KEYW_FLOAT:
-            return checker->GlobalFloatBuiltinType();
-        case TT::KEYW_NUMBER:
-        case TT::KEYW_DOUBLE:
-            return checker->GlobalDoubleBuiltinType();
-        case TT::KEYW_BOOLEAN:
-            return checker->GlobalBooleanBuiltinType();
-        case TT::KEYW_CHAR:
-            return checker->GlobalCharBuiltinType();
-        case TT::KEYW_STRING:
-            return checker->GlobalBuiltinStringType();
-        case TT::KEYW_OBJECT:
-            return checker->GlobalObjectType();
-        case TT::KEYW_BIGINT:
-            return checker->GlobalBuiltinBigIntType();
-        case TT::KEYW_NEVER:
-            return checker->GlobalNeverType();
-        case TT::KEYW_VOID:
-            return checker->GlobalUndefinedType();
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
 }
 
 static Type *ResolveNode(Checker *checker, ir::UndefinedType *node)
@@ -364,9 +344,6 @@ Type *TypeResolver::Resolve(ir::TypeNode *node)
             return ResolveNode(checker, node->AsUnionType());
         case ir::AstNodeType::FUNCTION_TYPE:
             return ResolveNode(checker, node->AsFunctionType());
-        case ir::AstNodeType::BUILTIN_TYPE:
-            node->SetTsType(ResolveBuiltin(checker, node->AsBuiltinType()->Keyword()));
-            return node->TsType();
         case ir::AstNodeType::UNDEFINED_TYPE:
             return ResolveNode(checker, node->AsUndefinedType());
         case ir::AstNodeType::NULL_TYPE:

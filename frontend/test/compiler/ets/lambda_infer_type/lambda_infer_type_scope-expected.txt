@@ -123,8 +123,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 13,
+                            "program": "lambda_infer_type_scope.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 19,
+                            "program": "lambda_infer_type_scope.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,

@@ -219,8 +219,23 @@
         }
       },
       "typeAnnotation": {
-        "type": "BuiltinType",
-        "name": "double",
+        "type": "TypeReference",
+        "name": {
+          "type": "Identifier",
+          "name": "double",
+          "loc": {
+            "start": {
+              "line": 24,
+              "column": 31,
+              "program": "exports.ets"
+            },
+            "end": {
+              "line": 24,
+              "column": 37,
+              "program": "exports.ets"
+            }
+          }
+        },
         "loc": {
           "start": {
             "line": 24,
@@ -294,8 +309,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 15,
+                    "program": "exports.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 18,
+                    "program": "exports.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,
@@ -364,8 +394,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 17,
+                    "program": "exports.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 20,
+                    "program": "exports.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -441,8 +486,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 22,
+                        "program": "exports.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 26,
+                        "program": "exports.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 19,

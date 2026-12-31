@@ -149,6 +149,8 @@ public:
         return (Flags() & ir::ScriptFunctionFlags::ARROW) != 0;
     }
 
+    [[nodiscard]] bool DiscardsArrowResult() const;
+
     [[nodiscard]] bool IsOverload() const noexcept
     {
         return (Flags() & ir::ScriptFunctionFlags::OVERLOAD) != 0;

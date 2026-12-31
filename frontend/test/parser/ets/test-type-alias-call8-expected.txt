@@ -150,8 +150,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 37,
+                            "program": "test-type-alias-call8.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 40,
+                            "program": "test-type-alias-call8.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 19,

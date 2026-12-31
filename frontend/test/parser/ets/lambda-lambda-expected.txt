@@ -131,8 +131,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 16,
+                                        "column": 40,
+                                        "program": "lambda-lambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 16,
+                                        "column": 43,
+                                        "program": "lambda-lambda.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 16,
@@ -161,8 +176,23 @@
                               }
                             ],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 16,
+                                    "column": 48,
+                                    "program": "lambda-lambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 16,
+                                    "column": 52,
+                                    "program": "lambda-lambda.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 16,
@@ -204,8 +234,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 57,
+                              "program": "lambda-lambda.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 61,
+                              "program": "lambda-lambda.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 16,
@@ -247,8 +292,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 64,
+                        "program": "lambda-lambda.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 68,
+                        "program": "lambda-lambda.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -366,8 +426,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 18,
+                        "program": "lambda-lambda.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 22,
+                        "program": "lambda-lambda.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 19,
@@ -454,8 +529,23 @@
                                           }
                                         },
                                         "typeAnnotation": {
-                                          "type": "BuiltinType",
-                                          "name": "int",
+                                          "type": "TypeReference",
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "int",
+                                            "loc": {
+                                              "start": {
+                                                "line": 20,
+                                                "column": 25,
+                                                "program": "lambda-lambda.ets"
+                                              },
+                                              "end": {
+                                                "line": 20,
+                                                "column": 28,
+                                                "program": "lambda-lambda.ets"
+                                              }
+                                            }
+                                          },
                                           "loc": {
                                             "start": {
                                               "line": 20,
@@ -484,8 +574,23 @@
                                       }
                                     ],
                                     "returnType": {
-                                      "type": "BuiltinType",
-                                      "name": "void",
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "void",
+                                        "loc": {
+                                          "start": {
+                                            "line": 20,
+                                            "column": 33,
+                                            "program": "lambda-lambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 20,
+                                            "column": 37,
+                                            "program": "lambda-lambda.ets"
+                                          }
+                                        }
+                                      },
                                       "loc": {
                                         "start": {
                                           "line": 20,
@@ -527,8 +632,23 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 40,
+                                      "program": "lambda-lambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 44,
+                                      "program": "lambda-lambda.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 20,

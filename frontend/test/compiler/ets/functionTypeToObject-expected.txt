@@ -192,8 +192,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 16,
+                            "program": "functionTypeToObject.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 19,
+                            "program": "functionTypeToObject.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -239,8 +254,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 24,
+                            "program": "functionTypeToObject.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 27,
+                            "program": "functionTypeToObject.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -399,8 +429,23 @@
                             "type": "FunctionType",
                             "params": [],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 19,
+                                    "program": "functionTypeToObject.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 23,
+                                    "program": "functionTypeToObject.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -514,8 +559,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 18,
+                                        "program": "functionTypeToObject.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 21,
+                                        "program": "functionTypeToObject.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 21,
@@ -561,8 +621,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 26,
+                                        "program": "functionTypeToObject.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 29,
+                                        "program": "functionTypeToObject.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 21,
@@ -591,8 +666,23 @@
                               }
                             ],
                             "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "void",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 34,
+                                    "program": "functionTypeToObject.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 38,
+                                    "program": "functionTypeToObject.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 21,

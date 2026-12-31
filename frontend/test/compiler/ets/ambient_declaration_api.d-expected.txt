@@ -90,8 +90,23 @@
                     },
                     "optional": true,
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 26,
+                            "program": "ambient_declaration_api.d.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 29,
+                            "program": "ambient_declaration_api.d.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -138,8 +153,23 @@
                     },
                     "optional": true,
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "number",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "number",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 35,
+                            "program": "ambient_declaration_api.d.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 41,
+                            "program": "ambient_declaration_api.d.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -168,8 +198,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 45,
+                        "program": "ambient_declaration_api.d.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 49,
+                        "program": "ambient_declaration_api.d.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,

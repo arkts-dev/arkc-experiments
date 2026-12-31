@@ -54,8 +54,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 12,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 16,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -270,8 +285,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 21,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 25,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,
@@ -389,8 +419,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 21,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 25,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 24,
@@ -497,8 +542,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 21,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 24,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 25,
@@ -527,8 +587,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "void",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "void",
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 27,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 31,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 25,
@@ -648,8 +723,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "double",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 12,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 18,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 26,
@@ -678,8 +768,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "void",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "void",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 21,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 25,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 26,
@@ -992,8 +1097,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 32,
+                        "column": 21,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      },
+                      "end": {
+                        "line": 32,
+                        "column": 25,
+                        "program": "methodOverrideDifferentSignature.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 32,
@@ -1116,8 +1236,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 21,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 24,
+                                "program": "methodOverrideDifferentSignature.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 35,
@@ -1146,8 +1281,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "void",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "void",
+                        "loc": {
+                          "start": {
+                            "line": 35,
+                            "column": 27,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          },
+                          "end": {
+                            "line": 35,
+                            "column": 31,
+                            "program": "methodOverrideDifferentSignature.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 35,

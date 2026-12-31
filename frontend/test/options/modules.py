@@ -1199,6 +1199,10 @@ export namespace Inner { export class Item { n: int = 38 } }
         ("import { Item as I, Bin as B } from shapes.model", "new B<I>(new I())", "M.Bin<M.Item>", "v.value.n", 42),
         ("import module shapes.model", "new shapes.model.Inner.Item()", "M.Inner.Item", "v.n", 38),
         ("import * as S from shapes.model", "new S.Inner.Item()", "M.Inner.Item", "v.n", 38),
+        ("import { Item as string, Bin as number } from shapes.model",
+         "new number<string>(new string())", "M.Bin<M.Item>", "v.value.n", 42),
+        ("import { Item as void, Bin as never } from shapes.model",
+         "new never<void>(new void())", "M.Bin<M.Item>", "v.value.n", 42),
         ("import { Item as Any, Bin as FixedArray } from shapes.model",
          "new FixedArray<Any>(new Any())", "M.Bin<M.Item>", "v.value.n", 42),
         ("import { Item as Awaited, Bin as ReturnType } from shapes.model",
@@ -1210,6 +1214,7 @@ export namespace Inner { export class Item { n: int = 38 } }
          "new unknown<any>(new any())", "M.Bin<M.Item>", "v.value.n", 42),
         ("import { make as eval, Bin as arguments, Item as I } from shapes.model",
          "new arguments<I>(eval())", "M.Bin<M.Item>", "v.value.n", 42),
+        ("import * as Core from std.core\nexport class string {}", '"word"', "std.core.String", "v.length", 4),
         ("", '"word"', "std.core.String", "v.length", 4),
         ("", "42", "int", "v", 42),
         ("", "3n", "bigint", "v.toString()", 3),
@@ -1250,12 +1255,49 @@ function main(): void {{
             execute(app, library, model, expected=str(value))
 
 
+    # A function returning the bottom type cannot supply a value at runtime.
+    # Check the consumer's type without executing the throwing initializer.
+    for prefix, spelling in [("", "std.core.never"),
+                             ("import { never as Bottom } from std.core", "Bottom")]:
+        provider.write_text(f"""module shapes.provider
+{prefix}
+export class never {{}}
+function fail(): {spelling} {{ throw new Error() }}
+export default (fail())
+""")
+        configure([provider.name], {})
+        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration",
+            f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={api}")
+        assert f"export default const: {spelling};" in api.read_text(), api.read_text()
+        entry.write_text("""module app
+import item from shapes.provider
+function check(): string { return item }
+""")
+        for files, deps in [
+            ([provider.name], {}),
+            ([api.name], {}),
+            ([], {"shapes.provider": {"path": str(library)}}),
+            ([], {"shapes.provider": {"path": str(library), "declarations": str(index)}}),
+        ]:
+            configure([entry.name, *files], deps)
+            run(*args, f"--arktsconfig={cfg}", entry, f"--output={app}")
+
     # A homonym must never capture an inferred compiler type in the declaration.
     for name, make in [("FixedArray", "makeFixed"), ("Any", "makeAny")]:
         provider.write_text(f"""module shapes.provider
 import {{ {make} }} from shapes.model
 export class {name} {{}}
 export default ({make}())
+""")
+        configure([provider.name], model_dep)
+        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration", error="ESE936925")
+
+    for name, wrapper, expression in [("string", "String", '"word"'), ("int", "Int", "42")]:
+        provider.write_text(f"""module shapes.provider
+export class {name} {{}}
+export class {wrapper} {{}}
+export class std {{}}
+export default ({expression})
 """)
         configure([provider.name], model_dep)
         run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration", error="ESE936925")

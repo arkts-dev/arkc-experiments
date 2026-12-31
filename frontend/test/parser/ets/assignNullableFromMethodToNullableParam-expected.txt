@@ -451,8 +451,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 18,
+                        "program": "assignNullableFromMethodToNullableParam.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 22,
+                        "program": "assignNullableFromMethodToNullableParam.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 22,

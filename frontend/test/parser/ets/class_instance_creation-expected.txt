@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 21,
+                            "program": "class_instance_creation.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 24,
+                            "program": "class_instance_creation.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -392,8 +407,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "double",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 33,
+                                "program": "class_instance_creation.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 39,
+                                "program": "class_instance_creation.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 23,

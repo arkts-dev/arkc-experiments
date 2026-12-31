@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,17 +14,15 @@
  */
 
 /*---
-desc: Extend Object class.
-assert: >-
-    The extends clause must not appear in the definition of the class Object, or a compile-time error occurs,
-    because it is the primordial class and has no direct superclass.
-tags: [compile-only, negative]
-expected_out: "Syntax error ESY0295: 'Object' is a predefined type and cannot be used as an identifier."
+desc: A local class named Object can implement an interface.
 ---*/
 
-class A {
+interface MyInterface {}
 
-}
+class Object implements MyInterface {}
 
-final class Object extends A {
+function main(): void {
+    let local: object = new Object()
+    arktest.assertTrue(local instanceof MyInterface)
+    arktest.assertFalse(new object() instanceof MyInterface)
 }

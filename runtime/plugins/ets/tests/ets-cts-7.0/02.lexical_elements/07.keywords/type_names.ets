@@ -27,10 +27,12 @@ function identity<{{name}}>(value: {{name}}): {{name}} {
 }
 
 function main(): void {
-    let {{name}} = 2
     let box = new Box()
-    arktest.assertEQ(box.{{name}}, 1)
-    box.{{name}} = {{name}}
+    arktest.assertEQ(box.{{name}}, 1);
+    {
+        let {{name}} = 2
+        box.{{name}} = {{name}}
+    }
     arktest.assertEQ(box.{{name}}, 2)
     arktest.assertEQ(identity<string>("ok"), "ok")
 }

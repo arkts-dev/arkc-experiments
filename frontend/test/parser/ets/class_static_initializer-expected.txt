@@ -64,8 +64,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 16,
+                    "program": "class_static_initializer.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 19,
+                    "program": "class_static_initializer.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -600,8 +615,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 16,
+                    "program": "class_static_initializer.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 19,
+                    "program": "class_static_initializer.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 25,

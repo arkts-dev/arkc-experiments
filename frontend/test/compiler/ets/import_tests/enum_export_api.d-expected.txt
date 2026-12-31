@@ -78,8 +78,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 1,
+                    "program": "enum_export_api.d.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 1,
+                    "program": "enum_export_api.d.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,
@@ -173,8 +188,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 1,
+                            "program": "enum_export_api.d.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 1,
+                            "program": "enum_export_api.d.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -220,8 +250,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 1,
+                            "program": "enum_export_api.d.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 1,
+                            "program": "enum_export_api.d.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -484,8 +529,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 1,
+                        "program": "enum_export_api.d.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 1,
+                        "program": "enum_export_api.d.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -788,8 +848,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 1,
+                            "program": "enum_export_api.d.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 1,
+                            "program": "enum_export_api.d.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,

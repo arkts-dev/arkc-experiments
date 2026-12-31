@@ -492,8 +492,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 13,
+                    "program": "generics_class_recursive_type_1.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 16,
+                    "program": "generics_class_recursive_type_1.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 20,
@@ -1000,8 +1015,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 17,
+                            "program": "generics_class_recursive_type_1.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 20,
+                            "program": "generics_class_recursive_type_1.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 26,
@@ -1845,8 +1875,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 39,
+                        "column": 22,
+                        "program": "generics_class_recursive_type_1.ets"
+                      },
+                      "end": {
+                        "line": 39,
+                        "column": 26,
+                        "program": "generics_class_recursive_type_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 39,
@@ -2129,8 +2174,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 41,
+                        "column": 21,
+                        "program": "generics_class_recursive_type_1.ets"
+                      },
+                      "end": {
+                        "line": 41,
+                        "column": 25,
+                        "program": "generics_class_recursive_type_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 41,
@@ -2350,8 +2410,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 43,
+                        "column": 13,
+                        "program": "generics_class_recursive_type_1.ets"
+                      },
+                      "end": {
+                        "line": 43,
+                        "column": 16,
+                        "program": "generics_class_recursive_type_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 43,
@@ -2471,8 +2546,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 44,
+                            "column": 15,
+                            "program": "generics_class_recursive_type_1.ets"
+                          },
+                          "end": {
+                            "line": 44,
+                            "column": 18,
+                            "program": "generics_class_recursive_type_1.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 44,
@@ -2682,8 +2772,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "boolean",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "boolean",
+                    "loc": {
+                      "start": {
+                        "line": 45,
+                        "column": 16,
+                        "program": "generics_class_recursive_type_1.ets"
+                      },
+                      "end": {
+                        "line": 45,
+                        "column": 23,
+                        "program": "generics_class_recursive_type_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 45,
@@ -4349,8 +4454,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "boolean",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "boolean",
+                          "loc": {
+                            "start": {
+                              "line": 50,
+                              "column": 33,
+                              "program": "generics_class_recursive_type_1.ets"
+                            },
+                            "end": {
+                              "line": 50,
+                              "column": 40,
+                              "program": "generics_class_recursive_type_1.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 50,
@@ -4704,8 +4824,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "boolean",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "boolean",
+                          "loc": {
+                            "start": {
+                              "line": 51,
+                              "column": 41,
+                              "program": "generics_class_recursive_type_1.ets"
+                            },
+                            "end": {
+                              "line": 51,
+                              "column": 48,
+                              "program": "generics_class_recursive_type_1.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 51,
@@ -6582,8 +6717,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 72,
+                        "column": 12,
+                        "program": "generics_class_recursive_type_1.ets"
+                      },
+                      "end": {
+                        "line": 72,
+                        "column": 16,
+                        "program": "generics_class_recursive_type_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 72,

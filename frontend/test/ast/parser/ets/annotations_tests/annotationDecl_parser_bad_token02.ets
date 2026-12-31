@@ -22,4 +22,4 @@
 /* @@? 18:5 Error Semantic error ESE0143: Cannot resolve name 'testProperty2'. */
 /* @@? 18:5 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
 /* @@? 18:18 Error Syntax error ESY0224: Expected an identifier, got ':'. */
-/* @@? 18:20 Error Syntax error ESY0295: 'number' is a predefined type and cannot be used as an identifier. */
+/* @@? 18:20 Error Syntax error ESY1111: Missing type annotation for 'number'. */

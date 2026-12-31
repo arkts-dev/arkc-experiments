@@ -482,7 +482,7 @@ public:
     std::optional<constant::Value> AnnotationValue(const ir::Expression *expr) const;
     std::optional<lexer::Number> ConstantNumber(const ir::Expression *expr) const;
     bool CanNarrowConstant(const ir::Expression *expr, const Type *target) const;
-    bool PrepareEnumValue(const ir::Expression *expr, const ir::TypeNode *base);
+    bool PrepareEnumValue(const ir::Expression *expr, lexer::TokenType base, const constant::EnumBindings &bindings);
     void CheckConstant(ir::Expression *expr);
     void ForgetConstant(const ir::Expression *expr);
     constant::Checks &ConstantChecks(parser::Program *program)

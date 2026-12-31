@@ -231,6 +231,14 @@ void ScriptFunction::Iterate(const NodeTraverser &cb) const
     IterateAnnotations(cb);
 }
 
+bool ScriptFunction::DiscardsArrowResult() const
+{
+    // An explicit return in a block body still has to match the return type.
+    auto *annotation = ReturnTypeAnnotation();
+    return IsArrow() && (Flags() & ScriptFunctionFlags::EXPRESSION) != 0 && annotation != nullptr &&
+           annotation->BoundBuiltin() == lexer::TokenType::KEYW_VOID;
+}
+
 void ScriptFunction::SetReturnTypeAnnotation(TypeNode *node) noexcept
 {
     auto newNode = AsMutable()->AsScriptFunction();

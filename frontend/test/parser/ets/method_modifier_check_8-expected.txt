@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 27,
+                        "program": "method_modifier_check_8.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 31,
+                        "program": "method_modifier_check_8.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,

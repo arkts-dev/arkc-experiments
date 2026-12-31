@@ -15,13 +15,9 @@
 
 {% for word in keywords %}
 /*---
-desc: A reserved word cannot be a type alias name.
+desc: Null and undefined remain reserved in type alias declarations.
 tags: [negative, compile-only]
-{% if word in ["null", "undefined"] %}
 expected_out: "Syntax error ESY0316: The keyword '{{word}}' cannot be used as an identifier."
-{% else %}
-expected_out: "Syntax error ESY0295: '{{word}}' is a predefined type and cannot be used as an identifier."
-{% endif %}
 ---*/
 
 type {{word}} = Object;

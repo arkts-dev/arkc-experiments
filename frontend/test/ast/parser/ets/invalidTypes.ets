@@ -43,25 +43,28 @@ let var6: [a0: , a1: ];
 /* @@? 24:12 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 24:12 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 24:15 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 24:21 Error Syntax error ESY15348: An element access requires an index. */
 /* @@? 24:23 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 24:25 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 24:28 Error Syntax error ESY0227: Unexpected token 'string'. */
+/* @@? 24:34 Error Syntax error ESY15348: An element access requires an index. */
 /* @@? 24:36 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 26:12 Error Syntax error ESY0138: Expected a type. */
 /* @@? 26:12 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 26:12 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 26:15 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 26:21 Error Syntax error ESY15348: An element access requires an index. */
 /* @@? 26:23 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 26:25 Error Syntax error ESY0227: Unexpected token 'string'. */
+/* @@? 26:25 Error Semantic error ESE134683: 'string' names a type and cannot be used as a value. */
 /* @@? 26:31 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 28:18 Error Syntax error ESY771384: ArkTS does not support optional tuple elements. */
 /* @@? 30:18 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 30:18 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 30:20 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 30:23 Error Syntax error ESY0227: Unexpected token 'int'. */
+/* @@? 30:23 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 30:26 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 32:19 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 32:25 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 32:19 Error Syntax error ESY0229: Expected ',' or ']'. */
 /* @@? 35:21 Error Syntax error ESY0044: The 'this' type is not allowed here. */
 /* @@? 38:12 Error Semantic error ESE0371: Cannot find type 'a0'. */

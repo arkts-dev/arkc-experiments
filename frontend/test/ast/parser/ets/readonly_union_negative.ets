@@ -45,10 +45,10 @@ function main(): void {
     test_negative_7(() => {}, "test");
 }
 
-/* @@? 19:49 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
+/* @@? 19:33 Error Semantic error ESE936924: Cannot apply 'readonly' to 'Double'. Expected a resizable array or tuple type. */
 /* @@? 24:33 Error Semantic error ESE936924: Cannot apply 'readonly' to 'MyObject'. Expected a resizable array or tuple type. */
-/* @@? 28:50 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
-/* @@? 32:47 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
+/* @@? 28:33 Error Semantic error ESE936924: Cannot apply 'readonly' to 'Boolean'. Expected a resizable array or tuple type. */
+/* @@? 32:33 Error Semantic error ESE936924: Cannot apply 'readonly' to 'undefined'. Expected a resizable array or tuple type. */
 /* @@? 36:55 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
 /* @@? 41:5 Error Semantic error ESE0124: Expected 1 argument, got 2. */
 /* @@? 42:5 Error Semantic error ESE0124: Expected 1 argument, got 2. */

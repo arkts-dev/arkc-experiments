@@ -37,10 +37,14 @@ int = 10
 /* @@? 20:10 Error Semantic error ESE395839: A class cannot be used as a value. */
 /* @@? 20:10 Error Syntax error ESY0227: Unexpected token 'A'. */
 /* @@? 20:12 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 22:1 Error Semantic error ESE0143: Cannot resolve name 'functioew'. */
 /* @@? 22:11 Error Syntax error ESY0227: Unexpected token 'Nu'. */
+/* @@? 22:11 Error Semantic error ESE0143: Cannot resolve name 'Nu'. */
 /* @@? 23:1 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 23:1 Error Semantic error ESE0143: Cannot resolve name 'nt'. */
 /* @@? 24:1 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 24:2 Error Syntax error ESY0227: Unexpected token 'void'. */
+/* @@? 24:2 Error Semantic error ESE134683: 'void' names a type and cannot be used as a value. */
 /* @@? 24:7 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 24:8 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 24:8 Error Semantic error ESE0143: Cannot resolve name 'nt'. */
@@ -51,7 +55,7 @@ int = 10
 /* @@? 24:23 Error Syntax error ESY0227: Unexpected token 'A'. */
 /* @@? 24:23 Error Semantic error ESE395839: A class cannot be used as a value. */
 /* @@? 24:25 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 25:1 Error Syntax error ESY0227: Unexpected token 'int'. */
+/* @@? 25:1 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 26:1 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 26:3 Error Syntax error ESY0227: Unexpected token '=>'. */
 /* @@? 26:13 Error Syntax error ESY0112: Expected an identifier. */
@@ -68,6 +72,7 @@ int = 10
 /* @@? 26:32 Error Semantic error ESE0143: Cannot resolve name '_ew'. */
 /* @@? 26:36 Error Syntax error ESY0227: Unexpected token 'B'. */
 /* @@? 26:36 Error Semantic error ESE0002: Type 'B' has no call signatures. */
+/* @@? 26:38 Error Semantic error ESE0143: Cannot resolve name 'ô'. */
 /* @@? 26:40 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 27:2 Error Semantic error ESE0143: Cannot resolve name 'ó'. */
-/* @@? 74:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
+/* @@? 79:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

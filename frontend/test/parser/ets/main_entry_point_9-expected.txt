@@ -244,8 +244,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 25,
+                        "program": "main_entry_point_9.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 29,
+                        "program": "main_entry_point_9.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,

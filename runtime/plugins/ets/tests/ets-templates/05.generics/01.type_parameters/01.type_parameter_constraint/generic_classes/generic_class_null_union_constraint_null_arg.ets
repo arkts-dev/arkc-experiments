@@ -16,7 +16,7 @@
 /*---
 desc: Non-nullable return value of generics. it is not mandatory to return a non-empty value.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0227: Unexpected token 'void'."
+expected_out: "Semantic error ESE134683: 'void' names a type and cannot be used as a value."
 ---*/
 
 class A<T> {

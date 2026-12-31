@@ -98,8 +98,23 @@
                             "type": "UnionType",
                             "types": [
                               {
-                                "type": "BuiltinType",
-                                "name": "int",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 14,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 17,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -145,8 +160,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "boolean",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "boolean",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 29,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 36,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -294,8 +324,23 @@
                                 }
                               },
                               "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 29,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 32,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -550,8 +595,23 @@
                                 }
                               },
                               "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 29,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 32,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 20,
@@ -803,8 +863,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "boolean",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "boolean",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 29,
+                                    "program": "union_types_3.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 36,
+                                    "program": "union_types_3.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 22,
@@ -1269,8 +1344,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "boolean",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "boolean",
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 23,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 30,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -1721,8 +1811,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "boolean",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "boolean",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 23,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 30,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 29,
@@ -1737,8 +1842,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "int",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 33,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 36,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 29,
@@ -1753,8 +1873,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "double",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "double",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 39,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 45,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 29,
@@ -1899,8 +2034,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "boolean",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "boolean",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 29,
+                                    "program": "union_types_3.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 36,
+                                    "program": "union_types_3.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 30,
@@ -2043,8 +2193,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "boolean",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "boolean",
+                                  "loc": {
+                                    "start": {
+                                      "line": 31,
+                                      "column": 23,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 31,
+                                      "column": 30,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 31,
@@ -2059,8 +2224,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "int",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 31,
+                                      "column": 33,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 31,
+                                      "column": 36,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 31,
@@ -2075,8 +2255,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "double",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "double",
+                                  "loc": {
+                                    "start": {
+                                      "line": 31,
+                                      "column": 39,
+                                      "program": "union_types_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 31,
+                                      "column": 45,
+                                      "program": "union_types_3.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 31,

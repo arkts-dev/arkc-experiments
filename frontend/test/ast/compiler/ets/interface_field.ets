@@ -27,7 +27,7 @@ interface Todo {
 /* @@? 17:19 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 17:19 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 18:22 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 18:22 Error Syntax error ESY0227: Unexpected token 'string'. */
+/* @@? 18:22 Error Semantic error ESE134683: 'string' names a type and cannot be used as a value. */
 /* @@? 21:5 Error Syntax error ESY0224: Expected an identifier, got 'function'. */
 /* @@? 22:16 Error Semantic error ESE0062: An object literal requires a target type. */
 /* @@? 34:1 Error Syntax error ESY0228: Expected '}'. */

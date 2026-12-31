@@ -291,8 +291,23 @@
                 "type": "FunctionType",
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 28,
+                        "program": "lambda_infer_type_return_lambda_expression.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 32,
+                        "program": "lambda_infer_type_return_lambda_expression.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 23,

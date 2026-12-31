@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "byte",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "byte",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 8,
+                    "program": "boxingConversion6.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 12,
+                    "program": "boxingConversion6.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,

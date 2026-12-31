@@ -27,5 +27,5 @@ export namespace xml {
 /* @@? 17:3 Error Syntax error ESY0227: Unexpected token 'static'. */
 /* @@? 17:10 Error Syntax error ESY0227: Unexpected token 'a'. */
 /* @@? 17:13 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 17:13 Error Syntax error ESY0227: Unexpected token 'number'. */
+/* @@? 17:13 Error Semantic error ESE134683: 'number' names a type and cannot be used as a value. */
 /* @@? 22:3 Error Syntax error ESY0034: A namespace or class can have only one static block. */

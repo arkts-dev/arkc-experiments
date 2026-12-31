@@ -117,8 +117,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 18,
+                        "program": "callInterfaceMethodWithNullableParam.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 22,
+                        "program": "callInterfaceMethodWithNullableParam.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -396,8 +411,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 18,
+                        "program": "callInterfaceMethodWithNullableParam.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 22,
+                        "program": "callInterfaceMethodWithNullableParam.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,
@@ -666,8 +696,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 18,
+                        "program": "callInterfaceMethodWithNullableParam.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 22,
+                        "program": "callInterfaceMethodWithNullableParam.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 24,

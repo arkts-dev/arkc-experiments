@@ -41,8 +41,23 @@
               }
             },
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 19,
+                    "program": "lambda-type-inference-alias.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 22,
+                    "program": "lambda-type-inference-alias.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,
@@ -71,8 +86,23 @@
           }
         ],
         "returnType": {
-          "type": "BuiltinType",
-          "name": "void",
+          "type": "TypeReference",
+          "name": {
+            "type": "Identifier",
+            "name": "void",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 27,
+                "program": "lambda-type-inference-alias.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 31,
+                "program": "lambda-type-inference-alias.ets"
+              }
+            }
+          },
           "loc": {
             "start": {
               "line": 16,
@@ -307,8 +337,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 34,
+                        "program": "lambda-type-inference-alias.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 38,
+                        "program": "lambda-type-inference-alias.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 19,
@@ -426,8 +471,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 18,
+                        "program": "lambda-type-inference-alias.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 22,
+                        "program": "lambda-type-inference-alias.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 22,
@@ -507,8 +567,23 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "void",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 14,
+                                      "program": "lambda-type-inference-alias.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 18,
+                                      "program": "lambda-type-inference-alias.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 23,

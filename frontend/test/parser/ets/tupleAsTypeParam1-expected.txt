@@ -150,8 +150,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 28,
+                        "program": "tupleAsTypeParam1.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 32,
+                        "program": "tupleAsTypeParam1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -474,8 +489,23 @@
                             "type": "Tuple",
                             "types": [
                               {
-                                "type": "BuiltinType",
-                                "name": "number",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "number",
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 16,
+                                      "program": "tupleAsTypeParam1.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 22,
+                                      "program": "tupleAsTypeParam1.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 21,
@@ -490,8 +520,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "number",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "number",
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 24,
+                                      "program": "tupleAsTypeParam1.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 30,
+                                      "program": "tupleAsTypeParam1.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 21,
@@ -621,8 +666,23 @@
                             "type": "Tuple",
                             "types": [
                               {
-                                "type": "BuiltinType",
-                                "name": "number",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "number",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 17,
+                                      "program": "tupleAsTypeParam1.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 23,
+                                      "program": "tupleAsTypeParam1.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -637,8 +697,23 @@
                                 }
                               },
                               {
-                                "type": "BuiltinType",
-                                "name": "number",
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "number",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 25,
+                                      "program": "tupleAsTypeParam1.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 31,
+                                      "program": "tupleAsTypeParam1.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -822,8 +897,23 @@
                               "type": "Tuple",
                               "types": [
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "number",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "number",
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 10,
+                                        "program": "tupleAsTypeParam1.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 16,
+                                        "program": "tupleAsTypeParam1.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 23,
@@ -838,8 +928,23 @@
                                   }
                                 },
                                 {
-                                  "type": "BuiltinType",
-                                  "name": "number",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "number",
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 18,
+                                        "program": "tupleAsTypeParam1.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 24,
+                                        "program": "tupleAsTypeParam1.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 23,

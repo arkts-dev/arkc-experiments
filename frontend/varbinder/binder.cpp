@@ -18,6 +18,7 @@
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "es2panda.h"
+#include "generated/keywords.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -1295,13 +1296,18 @@ GlobalScope *Binder::BuildPrelude()
     }
     ExportLookup(this).InstallImports(scope, nullptr);
 
-    using Names = compiler::Signatures;
-    for (auto name : {Names::ANY_TYPE_NAME, Names::FIXED_ARRAY_TYPE_NAME, Names::VALUE_ARRAY_TYPE_NAME,
-                      Names::AWAITED_TYPE_NAME, Names::RETURN_TYPE_TYPE_NAME, Names::NON_NULLABLE_TYPE_NAME}) {
-        auto *decl = Allocator()->New<IntrinsicTypeDecl>(util::StringView(name));
+    auto install = [&](IntrinsicTypeDecl *decl) {
         auto *var = Allocator()->New<GlobalVariable>(decl, VariableFlags::TYPE);
         var->SetScope(scope);
         scope->InsertBinding(decl->Name(), var);
+    };
+    for (auto kind : lexer::BUILTIN_TYPES) {
+        install(Allocator()->New<IntrinsicTypeDecl>(util::StringView(lexer::TokenToString(kind)), kind));
+    }
+    using Names = compiler::Signatures;
+    for (auto name : {Names::ANY_TYPE_NAME, Names::FIXED_ARRAY_TYPE_NAME, Names::VALUE_ARRAY_TYPE_NAME,
+                      Names::AWAITED_TYPE_NAME, Names::RETURN_TYPE_TYPE_NAME, Names::NON_NULLABLE_TYPE_NAME}) {
+        install(Allocator()->New<IntrinsicTypeDecl>(util::StringView(name)));
     }
     return scope;
 }

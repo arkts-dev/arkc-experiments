@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "string",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 15,
+                            "program": "extended_conditional_expression_not_return_type.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 21,
+                            "program": "extended_conditional_expression_not_return_type.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -119,8 +134,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "boolean",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "boolean",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 24,
+                        "program": "extended_conditional_expression_not_return_type.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 31,
+                        "program": "extended_conditional_expression_not_return_type.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,

@@ -788,8 +788,23 @@
             "type": "TSTypeParameterInstantiation",
             "params": [
               {
-                "type": "BuiltinType",
-                "name": "number",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "number",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 28,
+                      "program": "generics_type_param_constraint_11.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 34,
+                      "program": "generics_type_param_constraint_11.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 20,

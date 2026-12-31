@@ -72,8 +72,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "string",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 14,
+                            "program": "lambda_optional_param_1.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 20,
+                            "program": "lambda_optional_param_1.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 17,
@@ -141,8 +156,23 @@
                           },
                           "optional": true,
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 35,
+                                  "program": "lambda_optional_param_1.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 41,
+                                  "program": "lambda_optional_param_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -171,8 +201,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "number",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "number",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 44,
+                              "program": "lambda_optional_param_1.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 50,
+                              "program": "lambda_optional_param_1.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
@@ -214,8 +259,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 52,
+                        "program": "lambda_optional_param_1.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 56,
+                        "program": "lambda_optional_param_1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,19 @@
  * limitations under the License.
  */
 
+{% for name in keywords %}
 /*---
-desc: Declarations must be distinguishable in a declaration space.
-tags: [compile-only, negative]
-expected_out: "Semantic error ESE0350: Class 'Record' conflicts with another kind of declaration."
+desc: A type alias can hide a standard type name.
+params: '{{name}}'
 ---*/
+class Item {
+    value: Int = 42
+}
 
-// CTE: Name of the declaration clashes with the predefined type or standard library entity name.
+type {{name}} = Item
 
-function Record() {}
+function main() {
+    let item: {{name}} = new {{name}}()
+    arktest.assertEQ(item.value, 42)
+}
+{% endfor %}

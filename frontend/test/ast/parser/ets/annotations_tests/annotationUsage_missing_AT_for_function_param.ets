@@ -31,34 +31,34 @@ function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: 
 /* @@? 19:20 Error Semantic error ESE0062: An object literal requires a target type. */
 /* @@? 19:42 Error Syntax error ESY0227: Unexpected token 'x'. */
 /* @@? 19:45 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 19:45 Error Syntax error ESY0227: Unexpected token 'int'. */
+/* @@? 19:45 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 19:48 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 19:50 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 22:20 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 22:20 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 22:20 Error Semantic error ESE0062: An object literal requires a target type. */
 /* @@? 22:42 Error Syntax error ESY0227: Unexpected token 'x'. */
-/* @@? 22:45 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 22:45 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 22:45 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 22:48 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 22:50 Error Syntax error ESY0227: Unexpected token 'MyAnno'. */
 /* @@? 22:50 Error Semantic error ESE0230: Expected '@' before the annotation name. */
 /* @@? 22:78 Error Syntax error ESY0227: Unexpected token 'y'. */
 /* @@? 22:81 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 22:81 Error Syntax error ESY0227: Unexpected token 'string'. */
+/* @@? 22:81 Error Semantic error ESE134683: 'string' names a type and cannot be used as a value. */
 /* @@? 22:87 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 22:89 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 25:20 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 25:20 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 25:20 Error Semantic error ESE0062: An object literal requires a target type. */
 /* @@? 25:42 Error Syntax error ESY0227: Unexpected token 'x'. */
-/* @@? 25:45 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 25:45 Error Syntax error ESY0038: A label must precede a loop. */
+/* @@? 25:45 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 25:48 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 25:50 Error Syntax error ESY0227: Unexpected token 'MyAnno'. */
 /* @@? 25:50 Error Semantic error ESE0230: Expected '@' before the annotation name. */
 /* @@? 25:78 Error Syntax error ESY0227: Unexpected token 'y'. */
 /* @@? 25:81 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 25:81 Error Syntax error ESY0227: Unexpected token 'string'. */
+/* @@? 25:81 Error Semantic error ESE134683: 'string' names a type and cannot be used as a value. */
 /* @@? 25:87 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 25:89 Error Syntax error ESY0227: Unexpected token '{'. */

@@ -170,8 +170,23 @@
                       "type": "FunctionType",
                       "params": [],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 49,
+                              "program": "generics_implicit_lambda1.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 53,
+                              "program": "generics_implicit_lambda1.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 22,
@@ -656,8 +671,23 @@
                       "type": "FunctionType",
                       "params": [],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 28,
+                              "column": 54,
+                              "program": "generics_implicit_lambda1.ets"
+                            },
+                            "end": {
+                              "line": 28,
+                              "column": 58,
+                              "program": "generics_implicit_lambda1.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 28,

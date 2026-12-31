@@ -11,8 +11,26 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
---- # Reserved type keywords
+--- # Names available in the standard scope
 keywords:
+    - Any
+    - BigInt
+    - Boolean
+    - Byte
+    - Char
+    - Double
+    - Float
+    - Int
+    - Long
+    - Number
+    - Object
+    - Short
+    - String
+    - FixedArray
+    - ValueArray
+    - Awaited
+    - ReturnType
+    - NonNullable
     - bigint
     - boolean
     - byte

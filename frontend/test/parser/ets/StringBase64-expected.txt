@@ -181,8 +181,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "char",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "char",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 33,
+                    "program": "StringBase64.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 37,
+                    "program": "StringBase64.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -2302,8 +2317,23 @@
             "typeAnnotation": {
               "type": "TSArrayType",
               "elementType": {
-                "type": "BuiltinType",
-                "name": "int",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "int",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 39,
+                      "program": "StringBase64.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 42,
+                      "program": "StringBase64.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 19,
@@ -2638,8 +2668,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 22,
+                                  "program": "StringBase64.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 25,
+                                  "program": "StringBase64.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 22,
@@ -2802,8 +2847,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 17,
+                                  "program": "StringBase64.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 20,
+                                  "program": "StringBase64.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -7915,8 +7975,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 48,
+                                  "column": 24,
+                                  "program": "StringBase64.ets"
+                                },
+                                "end": {
+                                  "line": 48,
+                                  "column": 27,
+                                  "program": "StringBase64.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 48,
@@ -7996,8 +8071,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 49,
+                                  "column": 24,
+                                  "program": "StringBase64.ets"
+                                },
+                                "end": {
+                                  "line": 49,
+                                  "column": 27,
+                                  "program": "StringBase64.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 49,
@@ -8079,8 +8169,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 50,
+                                    "column": 22,
+                                    "program": "StringBase64.ets"
+                                  },
+                                  "end": {
+                                    "line": 50,
+                                    "column": 25,
+                                    "program": "StringBase64.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 50,
@@ -8277,8 +8382,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "int",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 51,
+                                        "column": 21,
+                                        "program": "StringBase64.ets"
+                                      },
+                                      "end": {
+                                        "line": 51,
+                                        "column": 24,
+                                        "program": "StringBase64.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 51,
@@ -8573,8 +8693,23 @@
                                   }
                                 },
                                 "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "boolean",
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "boolean",
+                                    "loc": {
+                                      "start": {
+                                        "line": 52,
+                                        "column": 27,
+                                        "program": "StringBase64.ets"
+                                      },
+                                      "end": {
+                                        "line": 52,
+                                        "column": 34,
+                                        "program": "StringBase64.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 52,
@@ -9883,8 +10018,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 70,
+                    "column": 10,
+                    "program": "StringBase64.ets"
+                  },
+                  "end": {
+                    "line": 70,
+                    "column": 13,
+                    "program": "StringBase64.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 70,
@@ -9953,8 +10103,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 71,
+                    "column": 10,
+                    "program": "StringBase64.ets"
+                  },
+                  "end": {
+                    "line": 71,
+                    "column": 13,
+                    "program": "StringBase64.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 71,
@@ -10030,8 +10195,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 72,
+                        "column": 20,
+                        "program": "StringBase64.ets"
+                      },
+                      "end": {
+                        "line": 72,
+                        "column": 24,
+                        "program": "StringBase64.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 72,
@@ -10168,8 +10348,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 74,
+                                    "column": 22,
+                                    "program": "StringBase64.ets"
+                                  },
+                                  "end": {
+                                    "line": 74,
+                                    "column": 25,
+                                    "program": "StringBase64.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 74,
@@ -10638,8 +10833,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 77,
+                                    "column": 22,
+                                    "program": "StringBase64.ets"
+                                  },
+                                  "end": {
+                                    "line": 77,
+                                    "column": 25,
+                                    "program": "StringBase64.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 77,
@@ -11659,8 +11869,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 88,
+                        "column": 18,
+                        "program": "StringBase64.ets"
+                      },
+                      "end": {
+                        "line": 88,
+                        "column": 22,
+                        "program": "StringBase64.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 88,

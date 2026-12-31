@@ -16,4 +16,4 @@
 type bar /* @@ label */number;
 
 
-/* @@@ label Error Syntax error ESY0230: Expected '=', got 'number'. */
+/* @@@ label Error Syntax error ESY0230: Expected '=', got 'identifier'. */

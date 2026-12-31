@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 21,
+                            "program": "boxingConversion3.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 24,
+                            "program": "boxingConversion3.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -119,8 +134,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 27,
+                        "program": "boxingConversion3.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 31,
+                        "program": "boxingConversion3.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -256,8 +286,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "short",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "short",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 25,
+                            "program": "boxingConversion3.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 30,
+                            "program": "boxingConversion3.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -500,8 +545,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 18,
+                        "program": "boxingConversion3.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 22,
+                        "program": "boxingConversion3.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 24,
@@ -1073,8 +1133,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 31,
+                                  "column": 12,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 31,
+                                  "column": 15,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 31,
@@ -1188,8 +1263,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "double",
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 12,
+                                  "program": "boxingConversion3.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 18,
+                                  "program": "boxingConversion3.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 32,

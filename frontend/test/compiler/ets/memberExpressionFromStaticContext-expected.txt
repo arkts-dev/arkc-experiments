@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 18,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 22,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -190,8 +205,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 32,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 36,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -372,8 +402,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 31,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 35,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,
@@ -805,8 +850,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 27,
+                        "column": 18,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 27,
+                        "column": 22,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 27,
@@ -924,8 +984,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 32,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 36,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 28,
@@ -1106,8 +1181,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 30,
+                        "column": 31,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 35,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 30,
@@ -1827,8 +1917,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 41,
+                        "column": 18,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 41,
+                        "column": 22,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 41,
@@ -1946,8 +2051,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 42,
+                        "column": 32,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 42,
+                        "column": 36,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 42,
@@ -2128,8 +2248,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 44,
+                        "column": 31,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      },
+                      "end": {
+                        "line": 44,
+                        "column": 35,
+                        "program": "memberExpressionFromStaticContext.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 44,

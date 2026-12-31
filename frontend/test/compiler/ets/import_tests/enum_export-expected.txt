@@ -158,8 +158,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 23,
@@ -356,8 +371,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 23,
@@ -403,8 +433,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 23,
@@ -1550,8 +1595,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 23,
@@ -2596,8 +2656,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 23,
@@ -4318,8 +4393,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 27,

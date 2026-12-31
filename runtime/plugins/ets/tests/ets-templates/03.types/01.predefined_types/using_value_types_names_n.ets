@@ -16,13 +16,13 @@ limitations under the License.
 {% for i in default_value %}
 
 /*---
-desc: Predefined type name {{i.type}} using in name of the field.
+desc: A variable cannot use its own name as a type.
 tags: [negative, compile-only]
 expected_out: "{{i.expected}}"
 ---*/
 
 let {{i.type}}: {{i.type}};
-function main(): void {
+function main() {
     let {{i.type}}: {{i.type}};
 }
 

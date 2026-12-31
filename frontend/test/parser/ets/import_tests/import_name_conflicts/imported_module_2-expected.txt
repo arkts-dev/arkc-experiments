@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "float",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "float",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 8,
+                    "program": "imported_module_2.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 13,
+                    "program": "imported_module_2.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 21,
@@ -420,8 +435,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "float",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "float",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 19,
+                    "program": "imported_module_2.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 24,
+                    "program": "imported_module_2.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,
@@ -474,8 +504,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 15,
+                    "program": "imported_module_2.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 18,
+                    "program": "imported_module_2.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -551,8 +596,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 27,
+                        "column": 27,
+                        "program": "imported_module_2.ets"
+                      },
+                      "end": {
+                        "line": 27,
+                        "column": 30,
+                        "program": "imported_module_2.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 27,
@@ -720,8 +780,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 31,
+                            "column": 34,
+                            "program": "imported_module_2.ets"
+                          },
+                          "end": {
+                            "line": 31,
+                            "column": 37,
+                            "program": "imported_module_2.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 31,
@@ -750,8 +825,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 31,
+                        "column": 41,
+                        "program": "imported_module_2.ets"
+                      },
+                      "end": {
+                        "line": 31,
+                        "column": 44,
+                        "program": "imported_module_2.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 31,

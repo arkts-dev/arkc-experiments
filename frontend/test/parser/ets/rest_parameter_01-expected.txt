@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 18,
+                            "program": "rest_parameter_01.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 21,
+                            "program": "rest_parameter_01.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -136,8 +151,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 26,
+                            "program": "rest_parameter_01.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 29,
+                            "program": "rest_parameter_01.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -166,8 +196,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 32,
+                        "program": "rest_parameter_01.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 35,
+                        "program": "rest_parameter_01.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -322,8 +367,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 18,
+                                "program": "rest_parameter_01.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 21,
+                                "program": "rest_parameter_01.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 20,
@@ -372,8 +432,23 @@
                         "typeAnnotation": {
                           "type": "TSArrayType",
                           "elementType": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 29,
+                                  "program": "rest_parameter_01.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 32,
+                                  "program": "rest_parameter_01.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -416,8 +491,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 37,
+                            "program": "rest_parameter_01.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 40,
+                            "program": "rest_parameter_01.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,

@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 30,
+                        "column": 12,
+                        "program": "lambdaFunction1.ets"
+                      },
+                      "end": {
+                        "line": 30,
+                        "column": 15,
+                        "program": "lambdaFunction1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 30,
@@ -286,8 +301,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 34,
+                            "column": 38,
+                            "program": "lambdaFunction1.ets"
+                          },
+                          "end": {
+                            "line": 34,
+                            "column": 41,
+                            "program": "lambdaFunction1.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 34,
@@ -333,8 +363,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 34,
+                            "column": 46,
+                            "program": "lambdaFunction1.ets"
+                          },
+                          "end": {
+                            "line": 34,
+                            "column": 49,
+                            "program": "lambdaFunction1.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 34,
@@ -363,8 +408,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 34,
+                        "column": 52,
+                        "program": "lambdaFunction1.ets"
+                      },
+                      "end": {
+                        "line": 34,
+                        "column": 55,
+                        "program": "lambdaFunction1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 34,
@@ -512,8 +572,23 @@
                     }
                   },
                   "typeAnnotation": {
-                    "type": "BuiltinType",
-                    "name": "int",
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 34,
+                          "column": 12,
+                          "program": "lambdaFunction1.ets"
+                        },
+                        "end": {
+                          "line": 34,
+                          "column": 15,
+                          "program": "lambdaFunction1.ets"
+                        }
+                      }
+                    },
                     "loc": {
                       "start": {
                         "line": 34,
@@ -559,8 +634,23 @@
                     }
                   },
                   "typeAnnotation": {
-                    "type": "BuiltinType",
-                    "name": "int",
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 34,
+                          "column": 20,
+                          "program": "lambdaFunction1.ets"
+                        },
+                        "end": {
+                          "line": 34,
+                          "column": 23,
+                          "program": "lambdaFunction1.ets"
+                        }
+                      }
+                    },
                     "loc": {
                       "start": {
                         "line": 34,
@@ -589,8 +679,23 @@
                 }
               ],
               "returnType": {
-                "type": "BuiltinType",
-                "name": "int",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "int",
+                  "loc": {
+                    "start": {
+                      "line": 34,
+                      "column": 28,
+                      "program": "lambdaFunction1.ets"
+                    },
+                    "end": {
+                      "line": 34,
+                      "column": 31,
+                      "program": "lambdaFunction1.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 34,
@@ -807,8 +912,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 8,
+                    "program": "lambdaFunction1.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 11,
+                    "program": "lambdaFunction1.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,
@@ -864,8 +984,23 @@
               "type": "FunctionType",
               "params": [],
               "returnType": {
-                "type": "BuiltinType",
-                "name": "int",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "int",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 20,
+                      "program": "lambdaFunction1.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 23,
+                      "program": "lambdaFunction1.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 18,
@@ -993,8 +1128,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 21,
+                                  "program": "lambdaFunction1.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 24,
+                                  "program": "lambdaFunction1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -1040,8 +1190,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 29,
+                                  "program": "lambdaFunction1.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 32,
+                                  "program": "lambdaFunction1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -1070,8 +1235,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "int",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 37,
+                              "program": "lambdaFunction1.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 40,
+                              "program": "lambdaFunction1.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 23,
@@ -1113,8 +1293,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 43,
+                        "program": "lambdaFunction1.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 46,
+                        "program": "lambdaFunction1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 23,
@@ -1427,8 +1622,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 39,
+                        "column": 18,
+                        "program": "lambdaFunction1.ets"
+                      },
+                      "end": {
+                        "line": 39,
+                        "column": 22,
+                        "program": "lambdaFunction1.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 39,

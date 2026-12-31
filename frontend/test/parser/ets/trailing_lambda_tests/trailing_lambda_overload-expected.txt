@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 17,
+                            "program": "trailing_lambda_overload.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 20,
+                            "program": "trailing_lambda_overload.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -139,8 +154,23 @@
                       "type": "FunctionType",
                       "params": [],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 36,
+                              "program": "trailing_lambda_overload.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 40,
+                              "program": "trailing_lambda_overload.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 16,
@@ -182,8 +212,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 43,
+                        "program": "trailing_lambda_overload.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 46,
+                        "program": "trailing_lambda_overload.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -338,8 +383,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 17,
+                                "program": "trailing_lambda_overload.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 20,
+                                "program": "trailing_lambda_overload.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 20,
@@ -368,8 +428,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 23,
+                            "program": "trailing_lambda_overload.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 26,
+                            "program": "trailing_lambda_overload.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,

@@ -231,8 +231,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 18,
+                        "program": "import_extension.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 22,
+                        "program": "import_extension.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 19,

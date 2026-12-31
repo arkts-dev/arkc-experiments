@@ -132,8 +132,23 @@
             }
           },
           {
-            "type": "BuiltinType",
-            "name": "string",
+            "type": "TypeReference",
+            "name": {
+              "type": "Identifier",
+              "name": "string",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 28,
+                  "program": "tuple_types_18.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 34,
+                  "program": "tuple_types_18.ets"
+                }
+              }
+            },
             "loc": {
               "start": {
                 "line": 18,
@@ -244,8 +259,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 18,
+                        "program": "tuple_types_18.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 22,
+                        "program": "tuple_types_18.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,

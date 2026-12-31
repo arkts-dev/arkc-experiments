@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 12,
+                        "program": "alias2.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 16,
+                        "program": "alias2.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 23,
@@ -318,8 +333,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "int",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "int",
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 17,
+                    "program": "alias2.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 20,
+                    "program": "alias2.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 16,
@@ -395,8 +425,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 25,
+                        "program": "alias2.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 29,
+                        "program": "alias2.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,

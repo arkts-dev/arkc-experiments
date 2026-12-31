@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "string",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "string",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 13,
+                        "program": "main_entry_point_7.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 19,
+                        "program": "main_entry_point_7.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,
@@ -227,8 +242,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "int",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 12,
+                                "program": "main_entry_point_7.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 15,
+                                "program": "main_entry_point_7.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 25,
@@ -257,8 +287,23 @@
                       }
                     ],
                     "returnType": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 18,
+                            "program": "main_entry_point_7.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 21,
+                            "program": "main_entry_point_7.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 25,
@@ -573,8 +618,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 18,
+                        "program": "main_entry_point_7.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 22,
+                        "program": "main_entry_point_7.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,

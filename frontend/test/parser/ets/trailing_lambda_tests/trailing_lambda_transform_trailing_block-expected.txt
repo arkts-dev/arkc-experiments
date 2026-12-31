@@ -92,8 +92,23 @@
                       "type": "FunctionType",
                       "params": [],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 19,
+                              "program": "trailing_lambda_transform_trailing_block.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 23,
+                              "program": "trailing_lambda_transform_trailing_block.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 16,
@@ -135,8 +150,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 26,
+                        "program": "trailing_lambda_transform_trailing_block.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 29,
+                        "program": "trailing_lambda_transform_trailing_block.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -754,8 +784,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 12,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 15,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 32,
@@ -903,8 +948,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 12,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 15,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 34,

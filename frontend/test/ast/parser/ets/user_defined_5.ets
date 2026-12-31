@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 
-enum /* @@ label */double {
+enum double {
     A, B, C
 }
-
-
-/* @@@ label Error Syntax error ESY0295: 'double' is a predefined type and cannot be used as an identifier. */

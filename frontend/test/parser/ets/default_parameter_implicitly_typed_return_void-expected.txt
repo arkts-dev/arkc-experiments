@@ -89,8 +89,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "string",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 17,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 23,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -137,8 +152,23 @@
                     },
                     "optional": true,
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "string",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 29,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 35,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -185,8 +215,23 @@
                     },
                     "optional": true,
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "string",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 52,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 58,
+                            "program": "default_parameter_implicitly_typed_return_void.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 16,
@@ -607,8 +652,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 18,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 22,
+                        "program": "default_parameter_implicitly_typed_return_void.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 20,

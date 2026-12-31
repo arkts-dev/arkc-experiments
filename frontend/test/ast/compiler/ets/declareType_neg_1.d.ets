@@ -19,4 +19,3 @@ const type typeA = int;
 /* @@? 16:7 Error Syntax error ESY1111: Missing type annotation for 'type'. */
 /* @@? 16:12 Error Syntax error ESY0227: Unexpected token 'typeA'. */
 /* @@? 16:12 Error Syntax error ESY0331: An ambient declaration cannot include an implementation. */
-/* @@? 16:20 Error Syntax error ESY0227: Unexpected token 'int'. */

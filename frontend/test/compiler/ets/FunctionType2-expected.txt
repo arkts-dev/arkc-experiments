@@ -69,8 +69,23 @@
                     }
                   },
                   "typeAnnotation": {
-                    "type": "BuiltinType",
-                    "name": "int",
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 15,
+                          "program": "FunctionType2.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 18,
+                          "program": "FunctionType2.ets"
+                        }
+                      }
+                    },
                     "loc": {
                       "start": {
                         "line": 16,
@@ -116,8 +131,23 @@
                     }
                   },
                   "typeAnnotation": {
-                    "type": "BuiltinType",
-                    "name": "int",
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 23,
+                          "program": "FunctionType2.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 26,
+                          "program": "FunctionType2.ets"
+                        }
+                      }
+                    },
                     "loc": {
                       "start": {
                         "line": 16,
@@ -146,8 +176,23 @@
                 }
               ],
               "returnType": {
-                "type": "BuiltinType",
-                "name": "double",
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "double",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 31,
+                      "program": "FunctionType2.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 37,
+                      "program": "FunctionType2.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 16,
@@ -275,8 +320,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 23,
+                                  "program": "FunctionType2.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 26,
+                                  "program": "FunctionType2.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -322,8 +382,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 31,
+                                  "program": "FunctionType2.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 34,
+                                  "program": "FunctionType2.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -352,8 +427,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "double",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 39,
+                              "program": "FunctionType2.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 45,
+                              "program": "FunctionType2.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 18,
@@ -395,8 +485,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 48,
+                        "program": "FunctionType2.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 52,
+                        "program": "FunctionType2.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 18,
@@ -514,8 +619,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 18,
+                        "program": "FunctionType2.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 22,
+                        "program": "FunctionType2.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 22,

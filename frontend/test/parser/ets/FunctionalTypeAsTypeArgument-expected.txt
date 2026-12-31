@@ -131,8 +131,23 @@
                         }
                       ],
                       "returnType": {
-                        "type": "BuiltinType",
-                        "name": "void",
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "void",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 42,
+                              "program": "FunctionalTypeAsTypeArgument.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 46,
+                              "program": "FunctionalTypeAsTypeArgument.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 16,

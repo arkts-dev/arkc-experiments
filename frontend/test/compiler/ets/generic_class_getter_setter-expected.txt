@@ -119,8 +119,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "number",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "number",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 17,
+                        "program": "generic_class_getter_setter.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 23,
+                        "program": "generic_class_getter_setter.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -275,8 +290,23 @@
                           }
                         },
                         "typeAnnotation": {
-                          "type": "BuiltinType",
-                          "name": "number",
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "number",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 18,
+                                "program": "generic_class_getter_setter.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 24,
+                                "program": "generic_class_getter_setter.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 18,
@@ -573,8 +603,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 18,
+                        "program": "generic_class_getter_setter.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 22,
+                        "program": "generic_class_getter_setter.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,
@@ -613,8 +658,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 15,
+                                  "program": "generic_class_getter_setter.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 21,
+                                  "program": "generic_class_getter_setter.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 22,

@@ -48,8 +48,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "double",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "double",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 8,
+                    "program": "Point.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 14,
+                    "program": "Point.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
@@ -102,8 +117,23 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "BuiltinType",
-              "name": "double",
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "double",
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 8,
+                    "program": "Point.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 14,
+                    "program": "Point.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 18,
@@ -197,8 +227,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 20,
+                            "program": "Point.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 26,
+                            "program": "Point.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -244,8 +289,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 31,
+                            "program": "Point.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 37,
+                            "program": "Point.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -586,8 +646,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 12,
+                            "program": "Point.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 18,
+                            "program": "Point.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 25,
@@ -633,8 +708,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "double",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "double",
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 23,
+                            "program": "Point.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 29,
+                            "program": "Point.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 25,
@@ -663,8 +753,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 25,
+                        "column": 32,
+                        "program": "Point.ets"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 36,
+                        "program": "Point.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 25,

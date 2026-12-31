@@ -924,19 +924,33 @@ def check_distinct_diagnostics(root):
 
 def check_keyword_roles(root):
     words = "bigint boolean byte char double float int long never number object short string void"
-    declarations = (
-        "class $ {}", "type $ = int", "export type $ = int", "class C<$> {}", "function f($: int) {}",
-        "let $: int = 1", "class C { $: int = 42 }", "class C { $(): int { return 42 } }",
-        "enum E { $ = 1 }",
-    )
     for word in words.split():
-        for declaration in declarations:
-            source = declaration.replace("$", word)
-            output = compile_source(root / "reserved.ets", source, "--exit-before-phase=ScopesInitPhase")
-            assert codes(output) == ["ESY0295"], (source, output)
+        # Keep the annotation independent of the name being tested. A local
+        # named int also hides the built-in type in its own annotation.
         escaped = f"\\u{ord(word[0]):04x}{word[1:]}"
-        output = compile_source(root / "escaped.ets", f"class {escaped} {{}}")
-        assert codes(output) == ["ESY0271"], (word, output)
+        for spelling in (word, escaped):
+            source = f"""class C<{spelling}> {{
+    item: {word}
+    constructor(value: {word}) {{ this.item = value }}
+}}
+class Fields {{ {spelling}: int = 42 }}
+function read({spelling}: Fields): int {{ return {word}.{word} }}
+enum E {{ {spelling} = 1 }}
+namespace N {{ export class {spelling} {{}} }}
+function create(): N.{word} {{ return new N.{word}() }}
+"""
+            compile_source(root / "ordinary.ets", source, succeeds=True)
+            for declaration in ("class $ {}", "type $ = Int", "export type $ = Int",
+                                "let $: Int = 1", "class C { $(): Int { return 42 } }"):
+                compile_source(root / "declaration.ets", declaration.replace("$", spelling), succeeds=True)
+        for source in (f"function f({word}: Int) {{ let x: {word} = 1 }}",
+                       f"function f() {{ let {word} = 1; let x: {word} = 1 }}"):
+            output = compile_source(root / "hidden.ets", source)
+            assert codes(output) == ["ESE936923"], (source, output)
+        output = compile_source(root / "type_as_value.ets", f"function f() {{ let x = {word} }}")
+        # The runtime supplies never as a class. A class is also invalid here.
+        expected = "ESE395839" if word == "never" else "ESE134683"
+        assert codes(output) == [expected], (word, output)
 
     # A bad name must not hide the next declaration or create errors about missing bodies.
     for source in ("function f(class: int) {}", "function f(...false: FixedArray<int>) {}",
@@ -1018,7 +1032,6 @@ def check_parser_recovery(root):
         ("interface I { [Symbol.iterator]: int }", "ESY0228"),
         ("function f([Symbol.iterator]: int) {}", "ESY0224"),
         ("interface I { new(): I; foo(): int }", "ESY81515"),
-        ("type FixedArray = string<int>", "ESE0169"),
         ("class {}", "ESY0122"),
         ("interface {}", "ESY0122"),
         ("enum { x }", "ESY0122"),
@@ -1030,6 +1043,11 @@ def check_parser_recovery(root):
         ("class C { [Symbol.other](): int { return 1 } }", "ESY97170"),
         ("interface null {}", "ESY0316"),
     ]
+    # Genericity is a property of the selected type, established after binding.
+    source = 'type FixedArray = string<int>\nlet marker: int = "wrong"'
+    output = compile_source(root / "type_arguments.ets", source)
+    assert codes(output) == ["ESE0169", "ESE0318"], output
+    compile_source(root / "hidden_generic.ets", "class string<T> {}\ntype FixedArray = string<int>", succeeds=True)
     for index, (source, error) in enumerate(cases):
         path = root / f"grammar{index}.ets"
         source += '\nlet marker: int = "wrong"'
@@ -1469,13 +1487,24 @@ function g(a: A): void {
     assert "Expected 1 argument, got 0" in output, output
 
     for base, declaration in [("String", "class String {}"),
-                              ("String.Other", "namespace String { export class Other {} }")]:
+                              ("String.Other", "namespace String { export class Other {} }"),
+                              ("string", "class string {}"),
+                              ("string", "let string = 42"),
+                              ("string", "import { Object as string } from std.core")]:
         output = compile_source(root / "enum_base.ets", f'{declaration}\nenum Label: {base} {{ Value = "x" }}')
         assert codes(output) == ["ESE769229"], output
 
     for keyword in ["boolean", "int", "void", "string", "number", "bigint", "object", "never"]:
         output = compile_source(root / "builtin_argument.ets", f"function f(s: {keyword}<int>) {{}}")
         assert codes(output) == ["ESE0169"] and f"Type '{keyword}' is not generic." in output, output
+
+    for declaration in ["class int {}", "type int = string", "import { String as int } from std.core"]:
+        output = compile_source(root / "enum_cast.ets", f"{declaration}\nenum E {{ A = 1 as int, B }}")
+        assert codes(output) == ["ESE211578", "ESE545720"], output
+    output = compile_source(root / "enum_member.ets", "enum E { int = 2, A = 1 as int, B }")
+    assert codes(output) == ["ESE936923", "ESE545720"], output
+    output = compile_source(root / "explicit_return.ets", "function f() { const g = ():void => { return 1 } }")
+    assert codes(output) == ["ESE0091"], output
 
     compile_source(root / "enum_shadow.ets", "enum Enum { A = 1 }\nconst e: std.core.Enum = Enum.A", succeeds=True)
     output = compile_source(root / "enum_collision.ets", "enum Enum { A = 1 }\nclass Enum {}")

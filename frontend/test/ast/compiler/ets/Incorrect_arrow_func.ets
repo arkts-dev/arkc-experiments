@@ -16,5 +16,5 @@
 let f = ()=>int {}
 f()
 
-/* @@? 16:13 Error Syntax error ESY0227: Unexpected token 'int'. */
+/* @@? 16:13 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
 /* @@? 16:17 Error Syntax error ESY0227: Unexpected token '{'. */

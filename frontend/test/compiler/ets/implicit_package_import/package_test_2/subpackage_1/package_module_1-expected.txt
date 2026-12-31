@@ -95,8 +95,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 12,
+                                  "program": "package_module_1.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 18,
+                                  "program": "package_module_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -193,8 +208,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "number",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 12,
+                                  "program": "package_module_1.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 18,
+                                  "program": "package_module_1.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 20,

@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 18,
+                        "program": "forUpdateCharType.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 22,
+                        "program": "forUpdateCharType.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -209,8 +224,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "char",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "char",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 15,
+                                    "program": "forUpdateCharType.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 19,
+                                    "program": "forUpdateCharType.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 19,

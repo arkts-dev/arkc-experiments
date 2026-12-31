@@ -19,6 +19,7 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
@@ -496,6 +497,16 @@ std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstN
     auto lookup = [scope, site](util::StringView spelling) {
         return scope->FindLexical(spelling, site).variable;
     };
+    auto *binder = ctx_->GetChecker()->Binder();
+    if (decl == nullptr && name == compiler::Signatures::BUILTIN_NEVER_CLASS) {
+        // The bottom type is backed by an exported class. It can be named
+        // through a qualified path or an import when the short name is hidden.
+        auto *prelude = binder->TopScope()->Prelude();
+        auto *binding = prelude->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
+        if (binding != nullptr) {
+            decl = binding->Declaration()->Node();
+        }
+    }
     if (decl == nullptr) {
         auto *binding = lookup(name);
         if (binding == nullptr || !binding->Declaration()->IsIntrinsicTypeDecl()) {
@@ -506,8 +517,6 @@ std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstN
     if (decl->IsTSTypeParameter()) {
         return std::string(name);
     }
-    auto *binder = ctx_->GetChecker()->Binder();
-
     std::string suffix;
     for (auto *part = decl; part != nullptr; part = EnclosingNamespace(part)) {
         auto shortName = part == decl ? name : part->AsClassDefinition()->Ident()->Name().Utf8();
@@ -554,7 +563,10 @@ std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstN
         }
     }
     if (auto *builtin = BuiltinSpelling(ctx_->GetChecker()->GetGlobalTypesHolder(), decl)) {
-        return builtin;
+        auto *binding = lookup(builtin);
+        if (binding != nullptr && binding->Declaration()->IsIntrinsicTypeDecl()) {
+            return builtin;
+        }
     }
     ctx_->GetChecker()->LogError(diagnostic::UNNAMEABLE_EXPORT_TYPE, {name}, site->Start());
     return std::string(name);

@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_IR_TYPE_NODE_H
 #define ES2PANDA_IR_TYPE_NODE_H
 
+#include "generated/tokenType.h"
 #include "ir/expression.h"
 #include "ir/annotationAllowed.h"
 
@@ -33,6 +34,8 @@ public:
         return true;
     }
 
+    // Only the declaration selected by name resolution can denote a built-in type.
+    [[nodiscard]] lexer::TokenType BoundBuiltin() const;
     [[nodiscard]] TypeNode *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 protected:

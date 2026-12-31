@@ -1435,8 +1435,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 34,
+                        "column": 31,
+                        "program": "generics_instantiation_2.ets"
+                      },
+                      "end": {
+                        "line": 34,
+                        "column": 35,
+                        "program": "generics_instantiation_2.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 34,

@@ -71,8 +71,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 19,
+                        "program": "as_expression_unary_expression.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 22,
+                        "program": "as_expression_unary_expression.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,
@@ -111,8 +126,23 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "byte",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "byte",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 11,
+                                  "program": "as_expression_unary_expression.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 15,
+                                  "program": "as_expression_unary_expression.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -145,8 +175,23 @@
                               }
                             },
                             "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "byte",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "byte",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 24,
+                                    "program": "as_expression_unary_expression.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 28,
+                                    "program": "as_expression_unary_expression.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 17,

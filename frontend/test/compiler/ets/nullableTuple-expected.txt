@@ -23,8 +23,23 @@
         "type": "Tuple",
         "types": [
           {
-            "type": "BuiltinType",
-            "name": "number",
+            "type": "TypeReference",
+            "name": {
+              "type": "Identifier",
+              "name": "number",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 27,
+                  "program": "nullableTuple.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 33,
+                  "program": "nullableTuple.ets"
+                }
+              }
+            },
             "loc": {
               "start": {
                 "line": 16,
@@ -39,8 +54,23 @@
             }
           },
           {
-            "type": "BuiltinType",
-            "name": "string",
+            "type": "TypeReference",
+            "name": {
+              "type": "Identifier",
+              "name": "string",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 35,
+                  "program": "nullableTuple.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 41,
+                  "program": "nullableTuple.ets"
+                }
+              }
+            },
             "loc": {
               "start": {
                 "line": 16,
@@ -245,8 +275,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 18,
+                        "program": "nullableTuple.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 22,
+                        "program": "nullableTuple.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 19,

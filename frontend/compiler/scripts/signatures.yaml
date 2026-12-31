@@ -97,8 +97,6 @@ defines:
     ref: ARRAY
   - name: 'Any'
     ref: ANY_TYPE_NAME
-  - name: 'never'
-    ref: NEVER_TYPE_NAME
   - name: 'SOURCE'
     ref: SOURCE_POLICY
   - name: 'BYTECODE'
@@ -185,6 +183,9 @@ primitives:
     ref: PRIMITIVE_VOID
 
 builtins:
+  - name: never
+    package: PKG_STD_CORE
+    ref: BUILTIN_NEVER
   - name: Object
     package: PKG_STD_CORE
     ref: BUILTIN_OBJECT

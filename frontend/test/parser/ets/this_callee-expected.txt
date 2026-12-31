@@ -858,8 +858,23 @@
                       }
                     },
                     "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "int",
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 26,
+                            "program": "this_callee.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 29,
+                            "program": "this_callee.ets"
+                          }
+                        }
+                      },
                       "loc": {
                         "start": {
                           "line": 29,

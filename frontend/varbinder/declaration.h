@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_SCOPES_DECLARATION_H
 #define ES2PANDA_COMPILER_SCOPES_DECLARATION_H
 
+#include "generated/tokenType.h"
 #include "libarkbase/utils/span.h"
 #include "util/diagnosticEngine.h"
 #include "util/es2pandaMacros.h"
@@ -200,12 +201,23 @@ public:
 // A type supplied by the compiler has a binding but no source declaration.
 class IntrinsicTypeDecl final : public Decl {
 public:
-    explicit IntrinsicTypeDecl(util::StringView name) : Decl(name) {}
+    explicit IntrinsicTypeDecl(util::StringView name, lexer::TokenType builtin = lexer::TokenType::LITERAL_IDENT)
+        : Decl(name), builtin_(builtin)
+    {
+    }
+
+    lexer::TokenType Builtin() const noexcept
+    {
+        return builtin_;
+    }
 
     DeclType Type() const override
     {
         return DeclType::INTRINSIC_TYPE;
     }
+
+private:
+    const lexer::TokenType builtin_;
 };
 
 class TypeAliasDecl final : public Decl {

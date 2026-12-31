@@ -110,8 +110,23 @@
                         "type": "TSTypeParameterInstantiation",
                         "params": [
                           {
-                            "type": "BuiltinType",
-                            "name": "string",
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "string",
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 30,
+                                  "program": "main_entry_point_6.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 36,
+                                  "program": "main_entry_point_6.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 16,
@@ -167,8 +182,23 @@
                   }
                 ],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 40,
+                        "program": "main_entry_point_6.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 44,
+                        "program": "main_entry_point_6.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,

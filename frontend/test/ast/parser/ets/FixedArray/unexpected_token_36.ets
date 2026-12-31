@@ -32,12 +32,16 @@ export class AccessNSieve {
   }
 }
 
+/* @@? 23:28 Error Semantic error ESE461884: Expected element type 'Boolean|undefined' for a 'FixedArray' without an initializer, got 'Boolean'. */
 /* @@? 29:10 Error Semantic error ESE0143: Cannot resolve name 'le'. */
 /* @@? 29:13 Error Syntax error ESY0230: Expected ';', got 'identifier'. */
 /* @@? 29:13 Error Semantic error ESE0143: Cannot resolve name 'i'. */
 /* @@? 29:14 Error Syntax error ESY0230: Expected ';', got ':'. */
 /* @@? 29:14 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 29:16 Error Syntax error ESY0230: Expected ')', got 'int'. */
-/* @@? 29:16 Error Syntax error ESY0227: Unexpected token 'int'. */
+/* @@? 29:16 Error Syntax error ESY0230: Expected ')', got 'identifier'. */
+/* @@? 29:16 Error Semantic error ESE134683: 'int' names a type and cannot be used as a value. */
+/* @@? 29:25 Error Semantic error ESE0143: Cannot resolve name 'i'. */
+/* @@? 29:33 Error Semantic error ESE0143: Cannot resolve name 'i'. */
 /* @@? 29:36 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 29:38 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 30:28 Error Semantic error ESE0143: Cannot resolve name 'i'. */

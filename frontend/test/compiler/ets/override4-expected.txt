@@ -54,8 +54,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 9,
+                        "program": "override4.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 12,
+                        "program": "override4.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
@@ -271,8 +286,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 9,
+                        "program": "override4.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 12,
+                        "program": "override4.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,

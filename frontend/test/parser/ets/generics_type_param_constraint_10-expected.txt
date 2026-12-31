@@ -427,8 +427,23 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "BuiltinType",
-                  "name": "void",
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "void",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 18,
+                        "program": "generics_type_param_constraint_10.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 22,
+                        "program": "generics_type_param_constraint_10.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 21,
@@ -488,8 +503,23 @@
                           "type": "TSTypeParameterInstantiation",
                           "params": [
                             {
-                              "type": "BuiltinType",
-                              "name": "string",
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 9,
+                                    "program": "generics_type_param_constraint_10.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 15,
+                                    "program": "generics_type_param_constraint_10.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 22,
