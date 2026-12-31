@@ -1,5 +1,8 @@
 # Frontend memory audit
 
+The [follow-up audit](empty-and-billboard.md) measures the subsequent
+import, emitter, scope and type changes against this version.
+
 The largest saving on the UI framework came from sizing immutable TIR
 values by operation. In a project build the main defect was retaining
 declaration text across independent inputs.

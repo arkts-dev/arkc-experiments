@@ -6,7 +6,10 @@
   [ImportCache](../parser/program/ImportCache.h) owns the current buffer for
   each key. Publishing a declaration can replace its source. A compilation
   keeps its own reference to every buffer its programs borrow. Text or
-  metadata extracted from an ABC belongs only to that compilation.
+  metadata extracted from an ABC belongs only to that compilation. Parsing
+  releases the declaration indexes. Only compilations with registered
+  callable kinds keep ABC files open for physical signature checks. They
+  close the files after the last after-check hook.
 * [EHeap](../util/eheap.h) reserves address space and commits pages as the
   arena grows. Freeing a container does not rewind the bump pointer.
   `EAllocator::New` skips destruction. Use it for plain values and structures
@@ -32,7 +35,8 @@
   instruction. A reference returned by `BackID()` is for immediate use
   only. Interning can replace the storage or share it with another instruction.
 
-See the [memory audit](memory-audit.md) for measurements and experiments.
+See the [memory audit](memory-audit.md) and the
+[empty file and Billboard measurements](empty-and-billboard.md).
 
 ## Reading the counters
 

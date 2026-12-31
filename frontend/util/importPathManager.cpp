@@ -980,8 +980,12 @@ ImportPathManager::~ImportPathManager() = default;
 
 void ImportPathManager::ReleaseDeclarationIndexes()
 {
-    // Programs own the selected declarations. Keep the executable snapshot for
-    // plugins that check physical method signatures after type checking.
+    // Programs own the selected declarations. Only registered callable kinds
+    // need the executable snapshot for a later ABI check.
+    if (ctx_.callableKinds.empty()) {
+        CloseAbcFiles();
+        return;
+    }
     for (auto &[path, abc] : abcFiles_) {
         abc->index = nullptr;
         decltype(abc->buffer) {}.swap(abc->buffer);

@@ -83,6 +83,7 @@
 #include "test/utils/metadata_test.h"
 #include "util/eheap.h"
 #include "util/helpers.h"
+#include "util/importPathManager.h"
 #include "util/path.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
@@ -6448,6 +6449,25 @@ TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetains
     consumer.importCache.reset();
     EXPECT_TRUE(lifetime.expired());
     EXPECT_EQ(borrowed, "source");
+}
+
+TEST_F(GlobalObjectTypeTest, StandardDeclarationsSurviveClosingTheirAbcBeforeChecking)
+{
+    bool sawBinary = false;
+    auto beforeCheck = [&](public_lib::Context *ctx) {
+        auto *imports = ctx->parser->GetImportPathManager();
+        for (auto const &program : ctx->programs) {
+            auto const &info = program->GetImportInfo();
+            if (info.ReferencesABC()) {
+                sawBinary = true;
+                EXPECT_EQ(imports->GetAbcFile(info), nullptr);
+                EXPECT_FALSE(program->SourceCode().empty());
+            }
+        }
+    };
+    ASSERT_TRUE(CheckSource("imports.ets", "function size(s: string): int { return s.length; }", beforeCheck));
+    EXPECT_TRUE(sawBinary);
+    EXPECT_FALSE(Checker()->IsAnyError());
 }
 
 TEST_F(GlobalObjectTypeTest, ImportBuffersExpireWithTheirLastReader)

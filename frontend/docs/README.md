@@ -4,6 +4,7 @@
 - `docs/cheatsheet.md`: practical compile/run/disasm cheat sheet.
 - [Frontend memory](memory.md) describes arena ownership, buffer lifetimes and per-store metrics.
 - [Memory audit](memory-audit.md) compares layouts, lifetimes and Release measurements with the previous frontend.
+- [Empty file and Billboard](empty-and-billboard.md) breaks down the cost of standard declarations, scopes and signature construction.
 - [AST ownership](ast-ownership.md) covers phase boundaries, structural edits, semantic facts and lifetimes.
 - [AST verification](ast-verification.md) reports interpreter coverage, object sizes and paired compiler measurements.
 - [Type judgments and erased dispatch](type-judgments.md): source relations, conversions and Ark bridge contracts.
