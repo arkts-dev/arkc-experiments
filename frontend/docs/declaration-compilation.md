@@ -144,6 +144,10 @@ and checks for a runtime linkage failure.
   `--declarations-only` on the common sources, the platform headers
   and the platform index if present. Clients read the resulting ETSD.
   Other exclusion patterns do not identify platform declarations.
+* The platform implementation also depends on its own common ETSD.
+  The Linux client imports the modules that define its shared types.
+  Importing the common package index here would bring the declarations of
+  the platform classes into the compilation that defines those same classes.
 * Ninja tracks the platform files as inputs even if no common source
   imports them. `--source-depfile` records additional source dependencies.
   Ninja 1.11 cannot represent an apostrophe in a depfile path. The compiler

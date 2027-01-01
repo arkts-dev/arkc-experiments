@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const { mkdtempSync, writeFileSync, statSync, rmSync, mkdirSync, readFileSync } = require('node:fs')
 const { tmpdir } = require('node:os')
-const { join, resolve } = require('node:path')
+const { dirname, join, resolve } = require('node:path')
 const register = require('./declaration-build.cjs')
 const { configureDependencies } = require('./compiler-driver.js')
 const sdk = resolve(process.argv[2], 'node_modules/@idlizer/ui2abc/dest/node_modules/@koalaui')
@@ -16,25 +16,29 @@ async function generate(buffered, platform = false) {
     const ninja = createNinja()
     const targets = []
     const rootConfig = { projectRoot: root, config: { targets } }
-    const image = name => join(root, name, 'common.abc')
-    async function unit(name, input, dependency) {
+    const image = (name, id = 'common') => join(root, name, id, id + '.abc')
+    async function unit(name, input, dependency, id = 'common') {
+        const common = id === 'common'
+        const packageName = common ? name : name + '/platform'
         const dependencies = dependency ? [{ internal: { targetId: dependency } }] : []
-        const target = { targetId: name, targetKind: 'single-target', dependencies }
+        const target = { targetId: packageName, targetKind: 'single-target', dependencies }
         targets.push(target)
-        const deps = await resolveDependencies({ rootConfig, target, platformId: 'common' })
-        const dir = join(root, name)
-        mkdirSync(dir, { recursive: true })
-        const configPath = join(dir, 'ui2abcconfig.json')
+        const deps = await resolveDependencies({ rootConfig, target, platformId: id })
+        const output = image(name, id)
+        const dir = common ? join(root, name) : dirname(output)
+        mkdirSync(dirname(output), { recursive: true })
+        const configPath = join(dirname(output), 'ui2abcconfig.json')
         const paths = { numbers: [join(root, 'numbers')], api: [join(root, 'api')] }
-        const compilerOptions = { package: name, baseUrl: dir, paths }
-        const exclude = platform && name === 'numbers' ? [join(dir, 'platform/**/*')] : undefined
+        const compilerOptions = { package: packageName, baseUrl: dir, paths }
+        const exclude = platform && packageName === 'numbers' ? [join(dir, 'platform/**/*')] : undefined
         const content = JSON.stringify({ compilerOptions, exclude })
         if (buffered) ninja.fs.writeFileSync(configPath, content)
         else writeFileSync(configPath, content)
-        const output = image(name)
         const driver = { kind: 'libarkts', command: process.execPath, args: [join(__dirname, 'compiler-driver.js')] }
+        const sourceFiles = [join(dir, input)]
+        if (exclude) sourceFiles.push(join(dir, 'types.ets'))
         register(assert.fail, escapeNinjaPath, ninja, join(dir, 'build.ninja'), {
-            compilerDriver: driver, configPath, sourceFiles: [join(dir, input)], simultaneous: true,
+            compilerDriver: driver, configPath, sourceFiles, simultaneous: true,
             outputAbcPath: output, extraArgs: '', dependencyStampPaths: deps.map(dep => image(dep.name) + '.stamp'),
         })
         return output
@@ -42,9 +46,10 @@ async function generate(buffered, platform = false) {
     const lib = await unit('numbers', 'index.ets')
     const api = await unit('api', 'index.ets', 'numbers')
     const app = await unit('app', 'client.ets', 'api')
+    const implementation = platform && await unit('numbers', 'detail.ets', undefined, 'linux')
     ninja.root(join(root, 'build.ninja'))
     ninja.dump()
-    return { lib, api, app, rule: readFileSync(join(root, 'app/build.ninja'), 'utf8') }
+    return { lib, api, app, implementation, rule: readFileSync(join(root, 'app/build.ninja'), 'utf8') }
 }
 
 async function test() {
@@ -53,7 +58,7 @@ async function test() {
     assert.doesNotMatch(rule, /--dependencies/)
     const config = JSON.parse(readFileSync(app + '.config.json', 'utf8'))
     assert.deepEqual(config.compilerOptions.dependencies.numbers, { path: lib + '.etsd' })
-    const build = () => execFileSync('ninja', [app], { cwd: root, encoding: 'utf8' })
+    const build = (target = app) => execFileSync('ninja', [target], { cwd: root, encoding: 'utf8' })
     const write = (value, { type = 'int', field = 'int' } = {}) => writeFileSync(join(root, 'numbers/index.ets'),
         `export function answer(): ${type} { return ${value} }
          export class Box { value?: ${field} }`)
@@ -139,15 +144,24 @@ async function test() {
     writeFileSync(join(root, 'api/index.ets'), 'export { read, Box } from "numbers"')
     writeFileSync(join(root, 'app/client.ets'), `import { read, Box } from "api"
         function main(): void { console.log(read(new Box())) }`)
+    writeFileSync(join(root, 'numbers/types.ets'), 'export class Box { value: int = 42 }')
     for (const buffered of [true, false]) {
         // The SDK test package imports a header directly, without a platform index.
         if (!buffered) rmSync(index)
         const path = buffered ? 'numbers/platform' : './platform/detail'
-        writeFileSync(join(root, 'numbers/index.ets'), `export class Box {}
+        writeFileSync(join(root, 'numbers/index.ets'), `export { Box } from "./types"
             export * from "${path}"`)
         declare('int')
         writeFileSync(spare, 'export class Extra { value: int }')
-        await generate(buffered, true)
+        const { implementation } = await generate(buffered, true)
+        writeFileSync(join(root, 'numbers/linux/detail.ets'), `import { Box } from "numbers/types"
+            export function read(x: Box): int { return x.value }`)
+        // The SDK supplies no dependency stamp for the target's own common unit.
+        rmSync(lib + '.etsd')
+        build(implementation)
+        const linux = JSON.parse(read(implementation + '.config.json'))
+        assert.deepEqual(linux.compilerOptions.dependencies.numbers, { path: lib + '.etsd' })
+        assert.match(build(implementation), /no work to do/)
         build()
         const cfg = JSON.parse(read(app + '.config.json'))
         assert.deepEqual(cfg.compilerOptions.dependencies.numbers, { path: lib + '.etsd' })

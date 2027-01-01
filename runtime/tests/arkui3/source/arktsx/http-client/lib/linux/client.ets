@@ -51,16 +51,16 @@ import {
 } from "arktsx.io"
 import {
     BinaryHttpResponse,
-    BinaryReader,
     HttpClientError,
     HttpClientErrorCode,
     HttpClientInterface,
     HttpResponse,
     HttpStreamInterface,
     RequestOptions,
-    StringUploadSource,
     UploadSource,
-} from '../common'
+} from 'arktsx.http-client/types'
+import { BinaryReader } from 'arktsx.http-client/binary-reader'
+import { StringUploadSource } from 'arktsx.http-client/upload'
 import {
     CurlCompletionHandler,
     RawSocketHandler,

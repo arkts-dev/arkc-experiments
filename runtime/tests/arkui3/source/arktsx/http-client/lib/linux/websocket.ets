@@ -16,7 +16,7 @@
 import { DirectBuffer, DataBuffer } from 'arktsx.io'
 import { Libc } from 'arktsx.libc'
 import { Curl, CurlEasy, CurlCode, CurlMCode, CurlInfo, CurlOption, CurlWS } from 'arktsx.curl'
-import { WebSocketStreamInterface } from '../common'
+import { WebSocketStreamInterface } from 'arktsx.http-client/types'
 import { HttpClient, Constants } from './client'
 import { CurlCompletionHandler, RawSocketHandler } from './types'
 
