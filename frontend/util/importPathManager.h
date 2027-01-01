@@ -28,9 +28,9 @@
 #include <memory>
 #include <unordered_map>
 
-namespace ark::panda_file {
-class File;
-}  // namespace ark::panda_file
+namespace Metadata {
+struct DeclarationIndex;
+}
 
 namespace ark::es2panda {
 class ArkTsConfig;
@@ -62,8 +62,6 @@ class Program;
 // Source-level modules:
 using SourceProgram = ProgramAdapter<util::ModuleKind::MODULE>;
 using SourceDeclarationProgram = ProgramAdapter<util::ModuleKind::SOURCE_DECL>;
-// Based on the loaded metadata from abc file
-using MetadataBasedProgram = ProgramAdapter<util::ModuleKind::METADATA_DECL>;
 // Internal, generated modules (for caching purpose):
 using LowDeclarationProgram = ProgramAdapter<util::ModuleKind::CACHE_DECL>;
 
@@ -83,9 +81,6 @@ inline bool IsAbsolute(const std::string &path)
 class ImportPathManager;
 
 class ImportInfo final {
-private:
-    static constexpr std::string_view ABC_SUFFIX = ".abc";
-
 public:
     ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource,
                const ArkTsConfig::ExternalModuleData *dependency = nullptr);
@@ -107,11 +102,6 @@ public:
     }
 
     std::string_view OhmUrl() const;
-
-    bool ReferencesABC() const
-    {
-        return (extModuleData_ != nullptr) && Helpers::EndsWith(extModuleData_->Path(), ABC_SUFFIX);
-    }
 
     bool IsCompiled() const
     {
@@ -152,11 +142,6 @@ public:
         return buffer_ != nullptr ? std::get_if<parser::CompiledModule>(&buffer_->contents) : nullptr;
     }
 
-    const std::vector<uint8_t> &Metadata() const
-    {
-        return std::get<std::vector<uint8_t>>(buffer_->contents);
-    }
-
     bool IsValid() const;
 
 private:
@@ -187,16 +172,13 @@ public:
 
 class ImportPathManager final {
 public:
-    static constexpr std::string_view ANNOTATION_MODULE_DECLARATION =
-        "Larkruntime/annotation/ModuleDeclaration;";  // CC-OFF(G.NAM.03-CPP) project code style
-    static constexpr std::string_view ABC_SUFFIX = ImportInfo::ABC_SUFFIX;
+    static constexpr std::string_view ABC_SUFFIX = ".abc";
     static constexpr std::string_view SUFFIX = ".ets";
     static constexpr std::string_view D_SUFFIX = ".d.ets";
     static constexpr std::string_view CACHE_SUFFIX = ".etscache";
-    static constexpr std::string_view STDLIB_ABC_SUFFIX = "etsstdlib.abc";
 
     // NOLINTNEXTLINE(readability-identifier-naming)
-    static constexpr size_t extensionsSize = 9;
+    static constexpr size_t extensionsSize = 8;
     // declaration file must follow source file according to spec
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr std::array<std::string_view, extensionsSize> supportedExtensions = {
@@ -258,7 +240,6 @@ public:
     }
 
     const ProjectSources &Sources() const;
-    const panda_file::File *GetAbcFile(const ImportInfo &info) const;
     const ProjectSources::Module *ModuleForFile(std::string_view path) const;
     const ProjectSources::Module *FindModule(std::string_view name) const;
 
@@ -269,7 +250,6 @@ public:
 
     [[nodiscard]] bool LoadStandardLibrary();
     void ReleaseDeclarationIndexes();
-    void CloseAbcFiles();
 
     const ArenaVector<parser::Program *> &Prelude() const
     {
@@ -311,7 +291,7 @@ private:
 
     template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES = true>
     parser::Program *LoadProgram(ImportInfo *info, std::string_view requiredName = {});
-    parser::Program *FindOrReadAbcDeclaration(ImportInfo *info);
+    parser::Program *LoadDeclaration(ImportInfo *info);
     void LookupEtscacheFile(ImportInfo *importInfo);
 
     void LookupSourceFile(ImportInfo *importInfo);
@@ -338,9 +318,13 @@ private:
     mutable lexer::SourcePosition srcPos_ {};
     mutable std::unordered_map<std::string, std::string> resolvedFiles_;
     std::map<std::string, std::string_view, CompareByLength> binaryRoots_;
-    struct AbcFile;
-    AbcFile *OpenDependency(const ArkTsConfig::ExternalModuleData &dependency);
-    std::unordered_map<std::string, std::unique_ptr<AbcFile>> abcFiles_;
+    struct InterfaceFile {
+        std::shared_ptr<const std::string> storage;
+        const Metadata::DeclarationIndex *index {};
+    };
+    bool MissingInterface(const std::string &path) const;
+    const InterfaceFile *OpenDependency(const ArkTsConfig::ExternalModuleData &dependency);
+    std::unordered_map<std::string, InterfaceFile> interfaces_;
 };
 
 }  // namespace ark::es2panda::util

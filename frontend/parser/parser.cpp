@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "compiler/metadata/deserialization.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -341,7 +340,7 @@ void Parser::ParseSource(Program *program)
         auto *clauses = compiled->entry->clauses();
         if (nextDeclaration_ != compiled->entry->members()->size() ||
             (clauses != nullptr && declarations->requests.size() != clauses->size())) {
-            LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()}, start);
+            LogError(diagnostic::INVALID_COMPILED_INTERFACE, {program->GetImportInfo().LibraryPath()}, start);
         }
     }
 
@@ -377,7 +376,7 @@ bool Parser::ParseIndexedRequest()
     Lexer()->NextToken();
     auto *source = ParseModuleRequest();
     if (source == nullptr || !Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON)) {
-        LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
+        LogError(diagnostic::INVALID_COMPILED_INTERFACE, {program->GetImportInfo().LibraryPath()});
         requests.push_back({source, nullptr});
     } else {
         requests.push_back({source, GetImportPathManager()->ResolveImport(program, *source)});
@@ -2266,18 +2265,18 @@ ir::Module *Parser::ParseDeclarationUnit(Program *program, std::string_view name
                 (statement->IsModule() || statement->IsClassDeclaration() || statement->IsTSInterfaceDeclaration() ||
                  statement->IsTSEnumDeclaration() || statement->IsAnnotationDeclaration()) != range.record ||
                 statement->End().index > range.end) {
-                LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
+                LogError(diagnostic::INVALID_COMPILED_INTERFACE, {program->GetImportInfo().LibraryPath()});
                 return nullptr;
             }
             statements.emplace_back(statement);
         }
         if (range.firstChild != 0 && nextDeclaration_ != members->Get(range.firstChild - 1U)->subtree_end()) {
-            LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
+            LogError(diagnostic::INVALID_COMPILED_INTERFACE, {program->GetImportInfo().LibraryPath()});
             return nullptr;
         }
     }
     if (statements.empty()) {
-        LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
+        LogError(diagnostic::INVALID_COMPILED_INTERFACE, {program->GetImportInfo().LibraryPath()});
         return nullptr;
     }
     auto range = lexer::SourceRange {statements.front()->Start(), statements.back()->End()};

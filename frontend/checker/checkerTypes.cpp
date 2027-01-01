@@ -414,8 +414,7 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         varbinder::GlobalScopeContext global(Binder(), extProg);
         FlowScope flow(Analyzer());
 
-        CheckProgram(extProg, Binder()->GetContext()->IsCompilationInput(extProg) ||
-                                  extProg->template Is<util::ModuleKind::METADATA_DECL>());
+        CheckProgram(extProg, Binder()->GetContext()->IsCompilationInput(extProg));
     });
 
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
@@ -444,7 +443,7 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
     }
 
     // Source imports still need signature checks when their bodies are skipped.
-    // The selected ABC already contains producer-checked declarations.
+    // Compiled interfaces were checked by their producers.
     if (!Binder()->CanDeferMembers(program->GlobalScope())) {
         ExportCheck(this, program).Run();
     }

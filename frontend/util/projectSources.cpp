@@ -62,7 +62,8 @@ bool ProjectSources::Collect(const ArkTsConfig &config, const std::vector<std::s
     // One file may be selected by several patterns, or passed through a symlink.
     for (const auto &file : files) {
         auto path = ark::os::GetAbsolutePath(file);
-        if (!config.Check(!path.empty() && ark::os::file::File::IsRegularFile(path), diagnostic::FILE_NOT_FOUND,
+        if (!config.Check(!util::Helpers::EndsWith(path, ".abc"), diagnostic::BYTECODE_AS_SOURCE, {file}) ||
+            !config.Check(!path.empty() && ark::os::file::File::IsRegularFile(path), diagnostic::FILE_NOT_FOUND,
                           {file})) {
             return false;
         }

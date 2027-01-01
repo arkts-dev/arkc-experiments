@@ -14,8 +14,6 @@
  */
 
 #include "compiler/lowering/plugin_phase.h"
-#include "parser/parser.h"
-#include "util/importPathManager.h"
 #include "util/plugin.h"
 
 namespace ark::es2panda::compiler {
@@ -35,9 +33,6 @@ bool PluginPhase::Perform()
                 }
             }
         }
-    }
-    if (stage_ == Stage::CHECKED) {
-        ctx->parser->GetImportPathManager()->CloseAbcFiles();
     }
     // Close registration before binding or typed body construction starts.
     ctx->state = stage_ == Stage::PARSED ? Stage::BINDING : Stage::LOWERING;

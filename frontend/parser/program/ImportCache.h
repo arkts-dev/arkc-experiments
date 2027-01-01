@@ -23,7 +23,6 @@
 #include <string_view>
 #include <unordered_map>
 #include <variant>
-#include <vector>
 
 namespace Metadata {
 struct Module;
@@ -41,9 +40,7 @@ enum class ModuleKind : uint8_t {
     SOURCE_DECL,
     CACHE_DECL,
     // Value 5 is retired.
-    SIMULT_MAIN = 6,
-
-    METADATA_DECL
+    SIMULT_MAIN = 6
 };
 
 }  // namespace ark::es2panda::util
@@ -64,18 +61,16 @@ struct CompiledModule {
 struct ImportBuffer final {
     ImportBuffer(util::ModuleKind sourceKind, std::string sourcePath, std::string text);
     ImportBuffer(std::string sourcePath, CompiledModule module);
-    ImportBuffer(std::string abcPath, std::vector<uint8_t> metadata);
     std::string_view Source() const;
 
     util::ModuleKind const kind;
     std::string const path;
-    std::variant<std::string, CompiledModule, std::vector<uint8_t>> const contents;
+    std::variant<std::string, CompiledModule> const contents;
 };
 
 using ImportBufferPtr = std::shared_ptr<ImportBuffer const>;
 
-// Only source files and published declarations are reusable across inputs.
-// Declarations extracted from an ABC belong to that input's provider.
+// ETSD snapshots belong to one compilation, outside the source cache.
 class ImportCache final {
 public:
     ImportBufferPtr Find(std::string_view key) const;

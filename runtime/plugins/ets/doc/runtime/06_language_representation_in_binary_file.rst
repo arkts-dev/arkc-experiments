@@ -548,9 +548,9 @@ Namespaces And Modules
 
 A module has an abstract :ref:`Class <RT Class>` whose fully qualified name
 is the module name. Its access flags include ``ACC_MODULE``. The ABC export
-index lists the module classes defined in that file. When the compiler
-embeds declarations for binary imports, it stores the declaration text in
-the ``arkruntime.annotation.ModuleDeclaration`` annotation on the module class.
+index lists the module classes defined in that file. The compiler publishes
+declarations for separate compilation in a standalone ``.etsd`` file.
+The runtime links the executable without reading this file.
 
 A namespace has its own abstract class with the unqualified name of the
 namespace. The empty ``arkruntime.annotation.Module`` annotation identifies

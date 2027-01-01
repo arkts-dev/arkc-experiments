@@ -19,6 +19,7 @@
 #include "util/arktsconfig.h"
 #include "util/diagnostic.h"
 #include "util/diagnosticEngine.h"
+#include "util/helpers.h"
 #include "util/options.h"
 #include "util/path.h"
 #include "util/ustring.h"
@@ -123,8 +124,7 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
 
     simultaneousSources_ = parser.GetRemainder();
     if (IsDeclarationsOnly()) {
-        if (GetDeclarationOutput().empty() || WasSetOutput() || IsParseOnly() || IsIncremental() ||
-            IsGenStdlib() || IsEmitDeclaration() || IsEmitMetadata()) {
+        if (GetDeclarationOutput().empty() || WasSetOutput() || IsParseOnly() || IsIncremental() || IsGenStdlib()) {
             diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS,
                                             {"Use '--declarations-only' with '--declaration-output' and without "
                                              "bytecode, incremental, standard library or parse-only options."});
@@ -342,6 +342,11 @@ bool Options::ParseArktsConfig()
         return false;
     }
     if (WasSetStdlib()) {
+        if (Helpers::EndsWith(GetStdlib(), ".abc")) {
+            diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS,
+                                            {"Use the standard library's '.etsd' file with '--stdlib'."});
+            return false;
+        }
         config->FixupWithStdlibOption(GetStdlib());
     }
     config->FixupWithoutStdlibOption();

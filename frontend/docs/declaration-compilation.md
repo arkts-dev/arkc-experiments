@@ -56,11 +56,12 @@ the client compiles successfully.
 The [Release comparison](compiled-interface-measurements.md) records
 compiler time, peak RSS and both output sizes for this change.
 
-Use the ETSD path as the dependency's `path`. Explicit ABC inputs,
-the older `declarations` key paired with an ABC and the experimental
-metadata flags still select legacy code paths. Those paths can read
-bytecode or embed metadata. The standard library and ArkUI3 builds
-use standalone interfaces.
+Set the dependency's `path` to its ETSD file. Rebuild libraries that
+only supplied declarations inside ABC. Remove the old `declarations`
+key and replace `--emit-declaration` or `--emit-metadata` with
+`--declaration-output=<path>`. Remove `--read-metadata` from clients.
+The compiler rejects those flags and ABC inputs. It never consults an
+executable to check a memo entry or to fill in a missing declaration.
 
 ```sh
 es2panda --extension=ets --arktsconfig=library.json --output=lib.abc \

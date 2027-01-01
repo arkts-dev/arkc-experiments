@@ -17,12 +17,7 @@
 #define ES2PANDA_COMPILER_RUNTIME_TYPE_ENCODING_H
 #include "assembly-type.h"
 
-namespace ark::panda_file {
-class File;
-}
-
 namespace ark::es2panda::checker {
-class Signature;
 struct RuntimeType;
 }
 namespace ark::es2panda::compiler {
@@ -30,8 +25,5 @@ namespace ark::es2panda::compiler {
 // grammar belongs to the assembler; never reproduce it on semantic types.
 pandasm::Type EncodeRuntimeType(checker::RuntimeType const &type);
 
-// Check a proposed binary implementation against the same ABC snapshot
-// that supplied the source declaration. The return type is part of the key.
-bool HasMethodEntry(panda_file::File const &file, checker::Signature const *source);
 }  // namespace ark::es2panda::compiler
 #endif

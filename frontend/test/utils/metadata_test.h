@@ -18,37 +18,23 @@
 
 #include "checker_test.h"
 
-#include <memory>
 #include <string>
 
 namespace test::utils {
 
-using namespace ark;
-using namespace ark::es2panda;
+void ReadSingleModule(const std::string &path, std::string *text);
 
 class MetadataTest : public CheckerTest {
 public:
-    MetadataTest() = default;
-
-    ~MetadataTest() override = default;
-
     void SetUp() override;
+    void TearDown() override;
 
 protected:
-    const static std::string execDir;
-    const static std::string workingDir;
-    const static std::string configName;
+    void ConfigureLibrary(const std::string &path);
+    void Compile(const std::string &source, const std::string &abc, const std::string &interfacePath = {});
+    void CompileLibToImport(const std::string &source, const std::string &abc);
 
-    template <bool METADATA_EMITTING_ENABLED = true, bool METADATA_READING_ENABLED = true>
-    static void Compile(const std::string &sourceFilePath, const std::string &abcPath);
-
-    static void CompileLibToImport(const std::string &sourceFilePath, const std::string &abcFilename);
-
-    std::unique_ptr<pandasm::Program> RunCheckerWithMetadata(const std::string &sourceFilePath);
-
-private:
-    NO_COPY_SEMANTIC(MetadataTest);
-    NO_MOVE_SEMANTIC(MetadataTest);
+    std::string workingDir;
 };
 
 }  // namespace test::utils

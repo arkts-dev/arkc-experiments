@@ -6568,14 +6568,12 @@ TEST_F(GlobalObjectTypeTest, ImportCachesAreIsolatedAndRetainBorrowedBuffers)
     EXPECT_EQ(usage.count, 1U);
     EXPECT_EQ(usage.used, std::string_view("declaration").size());
     EXPECT_GE(usage.capacity, usage.used);
-    auto *metadata =
-        first.KeepImport(std::make_shared<parser::ImportBuffer>("module.abc", std::vector<uint8_t> {1, 2, 3}));
     sources.Clear();
     EXPECT_EQ(sources.SourceUsage().used, 0U);
     EXPECT_EQ(sources.Find("module"), nullptr);
     EXPECT_EQ(std::get<std::string>(original->contents), "original");
     EXPECT_EQ(std::get<std::string>(promoted->contents), "declaration");
-    EXPECT_EQ(std::get<std::vector<uint8_t>>(metadata->contents), (std::vector<uint8_t> {1, 2, 3}));
+    EXPECT_EQ(std::get<std::string>(duplicate->contents), "duplicate");
 }
 
 TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetainsThem)
@@ -6600,35 +6598,34 @@ TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetains
 
 TEST_F(GlobalObjectTypeTest, StandardDeclarationsAreAvailableWithoutOpeningBytecode)
 {
-    bool sawBinary = false;
-    std::shared_ptr<const std::string> storage;
+    parser::ImportBufferPtr retained;
+    std::weak_ptr<const std::string> storage;
     std::string_view borrowed;
     size_t moduleCount = 0;
     auto beforeCheck = [&](public_lib::Context *ctx) {
-        auto *imports = ctx->parser->GetImportPathManager();
         for (auto const &program : ctx->programs) {
             auto const &info = program->GetImportInfo();
             if (info.IsCompiled()) {
-                sawBinary = true;
                 EXPECT_TRUE(util::Helpers::EndsWith(info.LibraryPath(), ".etsd"));
-                EXPECT_EQ(imports->GetAbcFile(info), nullptr);
                 EXPECT_FALSE(program->SourceCode().empty());
                 const auto *module = info.Interface();
                 ASSERT_NE(module, nullptr);
-                if (!storage) {
+                if (!retained) {
+                    retained = std::make_shared<parser::ImportBuffer>(std::string(info.LibraryPath()), *module);
                     storage = module->storage;
                     borrowed = program->SourceCode();
                 }
-                EXPECT_EQ(storage, module->storage);
-                const auto offset = storage->find(program->SourceCode());
+                EXPECT_EQ(storage.lock(), module->storage);
+                const auto offset = module->storage->find(program->SourceCode());
                 ASSERT_NE(offset, std::string::npos);
-                EXPECT_EQ(program->SourceCode().data(), storage->data() + offset);
+                EXPECT_EQ(program->SourceCode().data(), module->storage->data() + offset);
                 ++moduleCount;
             }
         }
     };
     ASSERT_TRUE(CheckSource("imports.ets", "function size(s: string): int { return s.length; }", beforeCheck));
-    EXPECT_TRUE(sawBinary);
+    ASSERT_NE(retained, nullptr);
+    EXPECT_EQ(retained->Source().data(), borrowed.data());
     EXPECT_GT(moduleCount, 1U);
     EXPECT_NE(borrowed.find("module "), std::string_view::npos);
     EXPECT_FALSE(Checker()->IsAnyError());
@@ -6638,7 +6635,7 @@ TEST_F(GlobalObjectTypeTest, ImportBuffersExpireWithTheirLastReader)
 {
     auto session = std::make_shared<parser::ImportCache>();
     std::weak_ptr<parser::ImportBuffer const> source;
-    std::weak_ptr<parser::ImportBuffer const> extracted;
+    std::weak_ptr<parser::ImportBuffer const> declaration;
     {
         public_lib::Context input;
         input.importCache = session;
@@ -6646,14 +6643,14 @@ TEST_F(GlobalObjectTypeTest, ImportBuffersExpireWithTheirLastReader)
         source = buffer;
         input.KeepImport(std::move(buffer));
         session->Store("module", util::ModuleKind::CACHE_DECL, "", "declaration");
-        auto abc = std::make_shared<parser::ImportBuffer>(util::ModuleKind::CACHE_DECL, "lib.abc", "extracted");
-        extracted = abc;
-        input.KeepImport(std::move(abc));
+        auto header = std::make_shared<parser::ImportBuffer>(util::ModuleKind::SOURCE_DECL, "lib.d.ets", "header");
+        declaration = header;
+        input.KeepImport(std::move(header));
         EXPECT_FALSE(source.expired());
-        EXPECT_FALSE(extracted.expired());
+        EXPECT_FALSE(declaration.expired());
     }
     EXPECT_TRUE(source.expired());
-    EXPECT_TRUE(extracted.expired());
+    EXPECT_TRUE(declaration.expired());
     EXPECT_EQ(session->Find("module")->path, "module.ets");
     EXPECT_EQ(std::get<std::string>(session->Find("module")->contents), "declaration");
 }
@@ -7729,7 +7726,7 @@ function read(value: readonly Array<string>): string { return MetadataApi.echo(v
 function main(): void {}
 )";
     }
-    Compile<false, true>(consumer, workingDir + "readonly_consumer.abc");
+    Compile(consumer, workingDir + "readonly_consumer.abc");
 }
 
 }  // namespace ark::es2panda

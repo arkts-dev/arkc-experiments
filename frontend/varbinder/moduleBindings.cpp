@@ -73,18 +73,6 @@ void Binder::ThrowRedeclarationError(const lexer::SourcePosition &pos, const Var
     }
 }
 
-template <typename Visitor>
-static void ForEachExportedType(const parser::Program *program, Visitor visit)
-{
-    auto *scope = program->GlobalScope();
-    for (const auto &[name, var] : scope->Bindings()) {
-        auto *node = var->Declaration()->Node();
-        if (!util::Helpers::IsGlobalVar(var) && !scope->IsForeignBinding(name) && ir::IsExported(node)) {
-            visit(name, var);
-        }
-    }
-}
-
 static Variable *FindModuleBinding(parser::Program *program, util::StringView name, const ir::AstNode *alias = nullptr)
 {
     if (program->Declarations() != nullptr) {
@@ -909,9 +897,6 @@ static void LoadRuntimeAnnotations(parser::Program *program)
     }
     program->Binder()->BindNamespace(owner);
     auto *scope = owner->Scope()->AsClassScope();
-    if (program->Binder()->GetContext()->options->IsEmitDeclaration()) {
-        compiler::ScopesInitPhase::LoadDeclaration(scope, "ModuleDeclaration");
-    }
     for (std::string_view record : {compiler::Signatures::ARKRUNTIME_ANNOTATION_MODULE,
                                     compiler::Signatures::ARKRUNTIME_ANNOTATION_FUNCTIONAL_REFERENCE,
                                     compiler::Signatures::ARKRUNTIME_ANNOTATION_ASYNC}) {
@@ -1081,27 +1066,15 @@ void Binder::ExportLookup::VisitNames(parser::Program *target, Visit visit)
         if (program == nullptr || !visited.insert(program).second) {
             continue;
         }
-        if (program->Is<util::ModuleKind::METADATA_DECL>()) {
-            ForEachExportedType(program, [&](auto name, auto *) { visit(name, program, first); });
-            auto *global = program->GlobalClassScope();
-            for (auto *scope : {global->StaticFieldScope(), global->StaticMethodScope()}) {
-                for (auto const &[name, variable] : scope->Bindings()) {
-                    if (ir::IsExported(variable->Declaration()->Node())) {
-                        visit(name, program, first);
-                    }
-                }
-            }
-        } else {
-            for (auto name : program->Exports().named.direct) {
-                visit(name, program, first);
-            }
-            auto *module = program->GetImportInfo().Interface();
-            if (program->Declarations() != nullptr && module->entry->forwarded() != nullptr) {
-                for (auto *entry : *module->entry->forwarded()) {
-                    util::StringView name(entry->name()->string_view());
-                    if (entry->clause() != 0 && name != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
-                        visit(name, program, first);
-                    }
+        for (auto name : program->Exports().named.direct) {
+            visit(name, program, first);
+        }
+        auto *module = program->GetImportInfo().Interface();
+        if (program->Declarations() != nullptr && module->entry->forwarded() != nullptr) {
+            for (auto *entry : *module->entry->forwarded()) {
+                util::StringView name(entry->name()->string_view());
+                if (entry->clause() != 0 && name != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
+                    visit(name, program, first);
                 }
             }
         }

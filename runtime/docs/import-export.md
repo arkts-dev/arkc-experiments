@@ -84,9 +84,10 @@ an empty `arkruntime.annotation.Module` marker. Namespace records have
 `ACC_MODULE` clear and stay out of the index. Reflection recognizes both
 forms. ANI distinguishes them by the flag.
 
-For binary imports, `--emit-declaration` embeds the generated declaration
-text in `arkruntime.annotation.ModuleDeclaration` on each module record.
-The compiler also emits these declarations when building the standard library.
+For separate compilation, `--declaration-output=lib.etsd` publishes
+the public declarations and resolved exports. The compiler reads this
+file for imports, including standard library imports. Only the runtime
+needs the ABC. See [compiling a library](../../frontend/docs/declaration-compilation.md).
 
 ## 4. How variables are stored
 

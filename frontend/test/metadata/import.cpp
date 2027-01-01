@@ -13,55 +13,64 @@
  * limitations under the License.
  */
 
+#include "schemaMetadataGenerated.h"
+#include "test/utils/metadata_test.h"
+#include "varbinder/variableFlags.h"
+
+#include <fstream>
 #include <string>
 #include <vector>
-#include <regex>
-#include "assembly-function.h"
-#include "assembly-parser.h"
-#include "test/utils/metadata_test.h"
-#include "flatbuffers/flatbuffers.h"
-#include "schemaMetadataGenerated.h"
-#include "utils/assertions.h"
 
 namespace ark::es2panda::compiler::test {
 
-using namespace Metadata;
-using namespace metadata_test;
+using MetadataTestImport = ::test::utils::MetadataTest;
 
-class MetadataTestImport : public ::test::utils::MetadataTest {
-public:
-    MetadataTestImport() = default;
-    ~MetadataTestImport() override = default;
-
-private:
-    NO_COPY_SEMANTIC(MetadataTestImport);
-    NO_MOVE_SEMANTIC(MetadataTestImport);
-};
-
-TEST_F(MetadataTestImport, metadata_not_supported)
+TEST_F(MetadataTestImport, RejectBytecodeAsACompileTimeDependency)
 {
-    const auto testDataDir = std::string(TEST_DATA_PATH) + "import/" + test_info_->name();
+    const auto abc = workingDir + "lib.abc";
+    ASSERT_NO_FATAL_FAILURE(Compile(std::string(TEST_DATA_PATH) + "import/metadata_not_supported/lib.ets", abc));
+    ASSERT_NO_FATAL_FAILURE(ConfigureLibrary(abc));
+    EXPECT_FALSE(CheckSource("main.ets", R"(import { MyClass } from "lib")"));
+    EXPECT_EQ(GetAnyError().GetId(), diagnostic::COMPILED_DEPENDENCY_REQUIRED.Id());
+}
 
-    CompileLibToImport(testDataDir + "/lib.ets", workingDir + "lib.abc");
-    // Reading of metadata is disabled by default in `RunCheckerWithMetadata`
-    ASSERT_EQ(RunCheckerWithMetadata(testDataDir + "/main.ets"), nullptr);
-
-    ASSERT_EQ(GetAnyError().GetId(), diagnostic::UNSUPPORTED_METADATA_IMPORT.Id())
-        << "`UNSUPPORTED_IMPORT_WITH_METADATA` error should be reported as reading of metadata is not enabled";
+TEST_F(MetadataTestImport, FunctionReExportRequiresItsOriginalOverloads)
+{
+    flatbuffers::FlatBufferBuilder builder;
+    auto name = builder.CreateString("read");
+    auto provider = builder.CreateString("source");
+    auto kind = static_cast<uint8_t>(varbinder::DeclType::FUNC);
+    auto binding = Metadata::CreateReExport(builder, name, provider, name, kind, 0, 1);
+    auto exports = builder.CreateVector(&binding, 1);
+    auto members = builder.CreateVector(std::vector<flatbuffers::Offset<Metadata::Member>> {});
+    const std::string text = "'use static'\n\nmodule lib\nexport { read } from source;\n";
+    Metadata::BindingClause clause(text.find("export"), text.find("source"));
+    auto clauses = builder.CreateVectorOfStructs(&clause, 1);
+    auto module = Metadata::CreateModule(builder, builder.CreateString("lib"), builder.CreateString(text), exports,
+                                         members, clauses);
+    auto modules = builder.CreateVector(&module, 1);
+    auto index = Metadata::CreateDeclarationIndex(builder, modules, Metadata::InterfaceVersion_CURRENT);
+    Metadata::FinishDeclarationIndexBuffer(builder, index);
+    const auto api = workingDir + "lib.etsd";
+    std::ofstream(api, std::ios::binary).write(reinterpret_cast<const char *>(builder.GetBufferPointer()),
+                                              builder.GetSize());
+    ASSERT_NO_FATAL_FAILURE(ConfigureLibrary(api));
+    EXPECT_FALSE(CheckSource("main.ets", R"(import { read } from "lib")"));
+    EXPECT_EQ(GetAnyError().GetId(), diagnostic::INVALID_COMPILED_INTERFACE.Id());
 }
 
 TEST_F(MetadataTestImport, basic_calls)
 {
-    const auto testDataDir = std::string(TEST_DATA_PATH) + "import/" + test_info_->name();
-    CompileLibToImport(testDataDir + "/lib.ets", workingDir + "lib.abc");
-    Compile(testDataDir + "/main.ets", workingDir + "main.abc");
+    const auto dir = std::string(TEST_DATA_PATH) + "import/basic_calls/";
+    ASSERT_NO_FATAL_FAILURE(CompileLibToImport(dir + "lib.ets", workingDir + "lib.abc"));
+    Compile(dir + "main.ets", workingDir + "main.abc");
 }
 
 TEST_F(MetadataTestImport, complex_calls)
 {
-    const auto testDataDir = std::string(TEST_DATA_PATH) + "import/" + test_info_->name();
-    CompileLibToImport(testDataDir + "/lib.ets", workingDir + "lib.abc");
-    Compile(testDataDir + "/main.ets", workingDir + "main.abc");
+    const auto dir = std::string(TEST_DATA_PATH) + "import/complex_calls/";
+    ASSERT_NO_FATAL_FAILURE(CompileLibToImport(dir + "lib.ets", workingDir + "lib.abc"));
+    Compile(dir + "main.ets", workingDir + "main.abc");
 }
 
 }  // namespace ark::es2panda::compiler::test

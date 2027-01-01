@@ -120,10 +120,10 @@ passed 45 isolated launches each. The cause remains unresolved.
   field used to embed its generated accessors alongside the field, causing
   ESE0351. Affected old ABCs require rebuilding. Dispatch through an
   interface also works for an inherited protected field.
-  The separate `--read-metadata` format handled the class and enum
-  fixture. Both revisions failed on interfaces. The
-  [metadata writer](../compiler/metadata/serialization.cpp) still writes
-  an empty interface list.
+  At the time of this comparison, the experimental ABC metadata format
+  handled the class and enum fixture. Both revisions failed on interfaces.
+  [Standalone ETSD files](declaration-compilation.md) have since replaced
+  both ABC formats.
 * All 10,433 standard-library function signatures and all record declarations
   match. The one changed function, `BigInt.parseFromString`, keeps the
   error string in a local instead of loading it separately at five throw

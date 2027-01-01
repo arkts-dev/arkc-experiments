@@ -140,8 +140,8 @@ add_subdirectory(options)
 add_subdirectory(unit)
 add_subdirectory(metadata)
 
-set(FLATBUFFERS_CXX_FLAGS "-Wno-error")
-set(FLATBUFFERS_DIR "${PANDA_THIRD_PARTY_SOURCES_DIR}/flatbuffers")
-set(FLATBUFFERS_BIN_DIR "${CMAKE_BINARY_DIR}/third_party/flatbuffers")
-
-panda_target_include_directories(es2panda_metadata_test SYSTEM PRIVATE ${FLATBUFFERS_DIR}/include/ PRIVATE ${FLATBUFFERS_BIN_DIR}/generated/)
+foreach(target es2panda_test_support es2panda_metadata_test)
+    panda_target_include_directories(${target} SYSTEM PRIVATE
+        ${PANDA_THIRD_PARTY_SOURCES_DIR}/flatbuffers/include
+        ${CMAKE_BINARY_DIR}/third_party/flatbuffers/generated)
+endforeach()

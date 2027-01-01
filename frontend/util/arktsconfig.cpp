@@ -137,12 +137,7 @@ static constexpr auto MAIN_FILE = "mainFile";
 
 bool ArkTsConfig::ExternalModuleData::IsCompiled() const
 {
-    return util::Helpers::EndsWith(path_, ".etsd") || util::Helpers::EndsWith(path_, ".abc");
-}
-
-const std::string &ArkTsConfig::ExternalModuleData::Declarations() const
-{
-    return util::Helpers::EndsWith(path_, ".etsd") ? path_ : declarations_;
+    return util::Helpers::EndsWith(path_, ".etsd");
 }
 
 bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::JsonObject> *dependencies,
@@ -173,6 +168,10 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
         return false;
     }
     const auto normalizedPath = MakeAbsolute(*pathValue, baseUrl_);
+    if (!Check(!util::Helpers::EndsWith(normalizedPath, ".abc") && !data->get()->HasKey("declarations"),
+               diagnostic::COMPILED_DEPENDENCY_REQUIRED, {key})) {
+        return false;
+    }
     // A configured interface may be needed only by an unused public signature.
     if (!util::Helpers::EndsWith(normalizedPath, ".etsd") &&
         !Check(ark::os::file::File::IsRegularFile(normalizedPath), diagnostic::DEPENDENCY_FILE_NOT_FOUND,
@@ -183,22 +182,8 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
     auto mainFile = data->get()->GetValue<JsonObject::StringT>(MAIN_FILE);
     std::string mainFileValue = (mainFile == nullptr) ? "" : *mainFile;
 
-    std::string declarations;
-    if (data->get()->HasKey("declarations")) {
-        auto value = data->get()->GetValue<JsonObject::StringT>("declarations");
-        if (!Check(value != nullptr && !value->empty() && util::Helpers::EndsWith(normalizedPath, ".abc"),
-                   diagnostic::INVALID_CONFIG_ENTRY, {"declarations", key})) {
-            return false;
-        }
-        declarations = MakeAbsolute(*value, baseUrl_);
-        if (!Check(ark::os::file::File::IsRegularFile(declarations), diagnostic::DEPENDENCY_FILE_NOT_FOUND,
-                   {declarations, key, baseUrl_})) {
-            return false;
-        }
-    }
-
     auto res = dependenciesMap.try_emplace(key, normalizedPath, std::move(ohmUrlValue), std::move(mainFileValue),
-                                           ParseStringArray(data, ALIAS), std::move(declarations));
+                                           ParseStringArray(data, ALIAS));
     return Check(res.second, diagnostic::DUPLICATE_DEPENDENCY_KEY, {key});
 }
 
@@ -262,7 +247,7 @@ static std::string ValueOrEmptyString(const JsonObject::JsonObjPointer *json, co
 
 void ArkTsConfig::FixupWithStdlibOption(const std::string &stdlib)
 {
-    if (util::Helpers::EndsWith(stdlib, ".etsd") || util::Helpers::EndsWith(stdlib, ".abc")) {
+    if (util::Helpers::EndsWith(stdlib, ".etsd")) {
         for (auto package : util::Helpers::StdLib()) {
             dependencies_.insert_or_assign(std::string(package.name), ExternalModuleData(stdlib, "", ""));
         }

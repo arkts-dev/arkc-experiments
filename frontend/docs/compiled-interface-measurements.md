@@ -64,8 +64,7 @@ repointed the configs and traced `open`, `openat` and `openat2` in the
 compiler and its children. Each invocation opened between one and 30
 ETSD files. None read a dependency ABC or a source file outside the
 listed inputs. All nine outputs matched the timed runs.
-This result covers ETSD inputs. Legacy ABC configurations and the
-experimental metadata flags can still open executable files.
+The frontend rejects ABC dependencies and the retired metadata flags.
 
 ## What the parser did
 

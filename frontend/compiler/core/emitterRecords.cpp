@@ -779,16 +779,6 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const pa
     if (classDef->HasAnnotations()) {
         annotations = GenCustomAnnotations(dependencies, classDef->Annotations(), classRecord.name);
     }
-    auto const &declarations = Context()->moduleDeclarations;
-    if (auto found = declarations.find(classDef); found != declarations.end()) {
-        auto name = pandasm::Type::FromDescriptor(util::ImportPathManager::ANNOTATION_MODULE_DECLARATION).GetName();
-        std::replace(name.begin(), name.end(), '/', '.');
-        auto text = util::StringView(found->second).Mutf8();
-        pandasm::AnnotationData annotation(AddDependence(dependencies, name));
-        annotation.AddElement({"declaration", std::make_unique<pandasm::ScalarValue>(
-                                                  pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(text))});
-        annotations.emplace_back(std::move(annotation));
-    }
     if (classDef->ReferencedMethod().method != nullptr) {
         annotations.emplace_back(GenAnnotationFunctionalReference(dependencies, classDef));
     }

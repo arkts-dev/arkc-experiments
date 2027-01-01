@@ -382,7 +382,6 @@ void Emitter::AddLiteralBuffer(const LiteralBuffer &literals, uint32_t index)
 
 pandasm::Program *Emitter::DumpDebugInfo()
 {
-    prog_->metadata = std::move(context_->metadata);
 
     auto *prog = prog_;
     prog_ = nullptr;

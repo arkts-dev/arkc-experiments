@@ -35,8 +35,6 @@
 #include "compiler/lowering/plugin_phase.h"
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/metadata/deserialization.h"
-#include "compiler/metadata/serialization.h"
 #include "compiler/tir/build.h"
 #include "generated/diagnostic.h"
 #include "lexer/token/sourceLocation.h"
@@ -100,7 +98,6 @@ std::vector<Phase *> GetPhaseList()
         new DefaultParametersLowering,
         new ScopesInitPhase,
         new DeclarationLint,
-        new MetadataDeserializationPhase,
         new EnumLoweringPhase,
         new PrepareModuleDeclarations,
         new ResolveIdentifiers,
@@ -108,7 +105,6 @@ std::vector<Phase *> GetPhaseList()
         new CheckerPhase,
         new FieldAccessorPhase,
         new SemanticLint,
-        new MetadataSerializationPhase,
         new DeclGenPhase,
         new CallTargetPhase,
         new PluginPhase {public_lib::Stage::CHECKED},

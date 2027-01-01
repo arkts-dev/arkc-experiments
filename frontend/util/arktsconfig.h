@@ -71,12 +71,11 @@ public:
     class ExternalModuleData final {
     public:
         explicit ExternalModuleData(std::string path, std::string ohmUrl, std::string mainFile,
-                                    std::vector<std::string> alias = {}, std::string declarations = {})
+                                    std::vector<std::string> alias = {})
             : path_(std::move(path)),
               ohmUrl_(std::move(ohmUrl)),
               mainFile_(std::move(mainFile)),
-              alias_(std::move(alias)),
-              declarations_(std::move(declarations))
+              alias_(std::move(alias))
         {
         }
 
@@ -102,14 +101,11 @@ public:
             return alias_;
         }
 
-        const std::string &Declarations() const;
-
     private:
         std::string path_ {};
         std::string ohmUrl_ {};
         std::string mainFile_ {};
         std::vector<std::string> alias_;
-        std::string declarations_;
     };
 
     explicit ArkTsConfig(std::string_view configPath, util::DiagnosticEngine &de)

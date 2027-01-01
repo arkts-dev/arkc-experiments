@@ -17,6 +17,10 @@ arkts_config_error:
   id: 18
   message: "Dependency key '{}' must be relative."
 
+- name: COMPILED_DEPENDENCY_REQUIRED
+  id: 21
+  message: "Set the path of compiled dependency '{}' to its '.etsd' file."
+
 - name: CONFIG_EXTENDS_CYCLE
   id: 2
   message: "The configuration files form a cycle through 'extends'."

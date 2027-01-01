@@ -59,6 +59,39 @@ def syntax_counts(report):
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
+    cfg = root / "config.json"
+    # Even valid ArkTS text cannot turn an ABC path into a source dependency.
+    (root / "api.abc").write_text("export class Item {}\n")
+    (root / "app.ets").write_text('import { Item } from "./api.abc"\nfunction make(): Item { return new Item() }')
+    args = configure(["app.ets"])
+    run(*args, "app.ets", error="F0045")
+    run(*args, "api.abc", "--output=other.abc", error="F0045")
+    run(*args, "app.ets", "--stdlib=api.abc", error="F142054")
+    for flag in ("--emit-declaration", "--emit-metadata", "--read-metadata"):
+        run(*args, "app.ets", flag, error="F142054")
+    run(*configure(["api.abc"]), "--simultaneous", "--output=other.abc", error="F0045")
+    run(*configure(["app.ets"], {"api": "api.abc"}), "app.ets", error="EAC0021")
+    assert not (root / "other.abc").exists()
+
+    (root / "api.d.ets").write_text("module api\nexport class Item { constructor(); }\n")
+    run(*configure(["api.d.ets"]), "--declarations-only", "--declaration-output=api.etsd")
+    (root / "app.ets").write_text('''import { Item } from "api"
+import { Item as Other } from "@alias"
+function make(): Item { return new Other() }
+''')
+    args = configure(["app.ets"], {"api": "api.etsd"})
+    config = json.loads(cfg.read_text())
+    library = config["compilerOptions"]["dependencies"]["api"]
+    library["alias"] = ["@alias"]
+    cfg.write_text(json.dumps(config))
+    run(*args, "app.ets", "--output=app.abc")
+    library["declarations"] = "api.d.ets"
+    cfg.write_text(json.dumps(config))
+    run(*args, "app.ets", error="EAC0021")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
     cfg, index = root / "config.json", root / "api.etsd"
     only = ["--declarations-only", f"--declaration-output={index}"]
     api, box = "api.d.ets", "box.d.ets"

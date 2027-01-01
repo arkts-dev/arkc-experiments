@@ -389,10 +389,6 @@ semantic:
   id: 1024130
   message: "Expected module '{}' in '{}', but the file declares module '{}'."
 
-- name: IMPORTED_ENTRY_MISSING
-  id: 293856
-  message: "The binary for '{}' has no matching entry for '{}'."
-
 - name: IMPORTED_MODULE_NAME_REQUIRED
   id: 1024131
   message: "File '{}' has no module declaration. Use a quoted path with an explicit binding."
@@ -515,10 +511,6 @@ semantic:
   id: 346
   message: "Invalid operands in a binary constant expression."
 
-- name: INVALID_BINARY_METADATA
-  id: 702151
-  message: "Invalid binary metadata in '{}'. Recompile the library."
-
 - name: INVALID_BINARY_OPERANDS
   id: 105
   message: "Operator '{}' cannot be applied to types '{}' and '{}'."
@@ -530,6 +522,10 @@ semantic:
 - name: INVALID_CAST_CONVERSION
   id: 326
   message: "Cannot cast from '{}' to '{}'."
+
+- name: INVALID_COMPILED_INTERFACE
+  id: 702151
+  message: "Invalid or unsupported ArkTS interface '{}'. Recompile the library."
 
 - name: INVALID_DESTRUCTURING_SOURCE
   id: 324680
@@ -1296,10 +1292,6 @@ semantic:
   id: 45
   message: "Field '{}' is not declared in annotation '{}'."
 
-- name: UNKNOWN_CALLABLE_KIND
-  id: 293857
-  message: "The binary metadata contains an unknown callable kind '{}'."
-
 - name: UNKNOWN_FIXED_ARRAY_ELEMENT_CLASS
   id: 748216
   message: "Cannot determine the runtime array class for '{}'."
@@ -1561,6 +1553,8 @@ graveyard:
 - 173103
 - 201875
 - 225047
+- 293856
+- 293857
 - 593372
 - 593373
 - 602430

@@ -97,41 +97,20 @@ public:
     template <typename ProgVisitor, util::ModuleKind SUBMAP_KIND>
     static constexpr bool INVOCABLE = std::is_invocable_v<ProgVisitor, ProgramAdapter<SUBMAP_KIND> *>;
 
-    // Visits submaps selected by the following constraints:
-    // - explicitly specified 'KINDS_TO_VISIT';
-    // - callback parameter type;
-    // - explicitly requested metadata-based programs to include
-    //     can be included either by 'WITH_METADATA_PROGRAMS' flag or by mention in 'KINDS_TO_VISIT'
-    template <bool WITH_METADATA_PROGRAMS = false,
-              util::ModuleKind... KINDS_TO_VISIT, typename ProgramVisitor>
+    template <util::ModuleKind... KINDS_TO_VISIT, typename ProgramVisitor>
     void Visit(const ProgramVisitor &cb)
     {
-        static_assert(((INVOCABLE<ProgramVisitor, KINDS>) || ...), "Visitor isn't invocable for any kind of programs");
-        auto submapVisitor = [&cb](const auto &submap) {
-            // CC-OFFNXT(G.NAM.03-CPP) project codestyle
-            constexpr auto CUR_SUBMAP_KIND = GetModuleKindFromSubmapType<decltype(submap)>();
-            for (auto *prog : submap) {
-                ES2PANDA_ASSERT(prog->GetModuleKind() == CUR_SUBMAP_KIND);
-                if constexpr (INVOCABLE<ProgramVisitor, CUR_SUBMAP_KIND>) {
-                    // Invoke callback directly only if there are no metadata-based programs in the requested kinds,
-                    // or only metadata-based programs are being handled (it happens to load metadata itself)
-                    if constexpr (((sizeof...(KINDS_TO_VISIT) == 1) ||
-                                   ((KINDS_TO_VISIT != util::ModuleKind::METADATA_DECL) || ...)) &&
-                                  (sizeof...(KINDS_TO_VISIT) != 0)) {
-                        cb(prog);
-                        continue;
-                    }
-                    if (prog->IsMetadataLoadedIfApplicable()) {
-                        cb(prog);
-                    }
+        static_assert((INVOCABLE<ProgramVisitor, KINDS> || ...));
+        auto visit = [&cb](const auto &submap) {
+            constexpr auto KIND = GetModuleKindFromSubmapType<decltype(submap)>();
+            if constexpr (INVOCABLE<ProgramVisitor, KIND>) {
+                for (auto *program : submap) {
+                    ES2PANDA_ASSERT(program->GetModuleKind() == KIND);
+                    cb(program);
                 }
             }
         };
-        if constexpr (WITH_METADATA_PROGRAMS && ((KINDS_TO_VISIT != util::ModuleKind::METADATA_DECL) || ...)) {
-            VisitSubmaps<KINDS_TO_VISIT..., util::ModuleKind::METADATA_DECL>(submapVisitor);
-        } else {
-            VisitSubmaps<KINDS_TO_VISIT...>(submapVisitor);
-        }
+        VisitSubmaps<KINDS_TO_VISIT...>(visit);
     }
 
     void Add(Program *progToInsert);
@@ -216,8 +195,7 @@ protected:
 public:
     using ModuleKind = util::ModuleKind;
 
-    using ExternalDecls = ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL,
-                                            ModuleKind::CACHE_DECL, ModuleKind::METADATA_DECL>;
+    using ExternalDecls = ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL, ModuleKind::CACHE_DECL>;
 
     template <util::ModuleKind KIND = util::ModuleKind::MODULE>
     static ProgramAdapter<KIND> *New(const util::ImportInfo &importInfo, public_lib::Context *context);
@@ -369,7 +347,7 @@ public:
         sourceCode_ = sourceFile.source;
         sourceBase_ = EHeap::Sources().Register(this, sourceCode_.size());
         warningSuppressions_.clear();
-        // ABC declarations have a diagnostic name inside the binary. Disk caches are real files.
+        // A module inside an interface has a virtual diagnostic path.
         sourceFile_ = importInfo_.Kind() == util::ModuleKind::CACHE_DECL && importInfo_.IsCompiled()
                           ? util::Path::Virtual(sourceFile.filePath, Allocator())
                           : util::Path(sourceFile.filePath, Allocator());
@@ -451,12 +429,6 @@ public:
     bool IsASTLowered() const
     {
         return isASTlowered_;
-    }
-
-    // Returns true if not applicable
-    bool IsMetadataLoadedIfApplicable() const
-    {
-        return !Is<ModuleKind::METADATA_DECL>() || ast_ != nullptr;
     }
 
     bool IsBuiltSimultaneously() const;

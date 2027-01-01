@@ -21,11 +21,16 @@
 #include "libarkbase/os/filesystem.h"
 #include "path.h"
 #include "util/diagnosticEngine.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::util {
 
 std::optional<std::string> ReadSourceFile(const std::string &path, DiagnosticEngine &diagnostics)
 {
+    if (Helpers::EndsWith(path, ".abc")) {
+        diagnostics.LogDiagnostic(diagnostic::BYTECODE_AS_SOURCE, DiagnosticMessageParams {path});
+        return std::nullopt;
+    }
     std::ifstream input(path);
     if (!input) {
         diagnostics.LogDiagnostic(diagnostic::FILE_OPEN_FAILED, DiagnosticMessageParams {path});

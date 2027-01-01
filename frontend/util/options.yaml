@@ -143,11 +143,6 @@ options:
     default: ""
     description: Output path for generated static declaration files
 
-- name: emit-declaration
-  type: bool
-  default: false
-  description: Emit declaration to .abc file
-
 - name: declaration-output
   type: std::string
   default: ""
@@ -192,7 +187,7 @@ options:
 - name: stdlib
   type: std::string
   default: ""
-  description: Standard library source directory or ABC containing its declarations
+  description: Standard library interface (.etsd) or source directory
 
 - name: warn-implicit-module-name
   type: bool
@@ -377,11 +372,6 @@ options:
   default: true
   description: "(experimental) Use StringBuilder.concat instead of StringBuilder.append"
 
-- name: emit-metadata
-  type: bool
-  default: false
-  description: "(experimental) Emit metadata into abc file, to use it while importing the current module from other modules instead of using sources directly"
-
 - name: stackless-coros
   type: bool
   default: true
@@ -391,8 +381,3 @@ options:
   type: bool
   default: false
   description: "Enable incremental build. Together with 'simultaneous' flag, the compiler produces several abc files, one for each input module."
-
-- name: read-metadata
-  type: bool
-  default: false
-  description: "(experimental) Use metadata (if recorded) when importing the module with abc file provided"

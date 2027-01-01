@@ -123,20 +123,10 @@ struct ProgramsByKindSelector final {
     {
         bool result = true;
 
-        // 1. external declarations:
-        context->parserProgram->GetExternalDecls()->template Visit<false, PROGRAM_KINDS_TO_VISIT...>(
+        context->parserProgram->GetExternalDecls()->template Visit<PROGRAM_KINDS_TO_VISIT...>(
             [&cb, &result](auto *extProg) {
-                bool precondition = extProg->IsASTLowered();
-                if constexpr ((sizeof...(PROGRAM_KINDS_TO_VISIT) != 1) &&
-                              ((PROGRAM_KINDS_TO_VISIT == util::ModuleKind::METADATA_DECL) || ...)) {
-                    // Don't invoke callback for metadata-based programs if the metadata has not been loaded yet
-                    // except the case when invoking callback for the metadata-based programs only, to load them.
-                    precondition = precondition || !extProg->IsMetadataLoadedIfApplicable();
-                }
-                result &= precondition || ApplyProgramCallback(cb, extProg);
+                result &= extProg->IsASTLowered() || ApplyProgramCallback(cb, extProg);
             });
-
-        // 2. main program if match:
         if (((PROGRAM_KINDS_TO_VISIT == context->parserProgram->GetModuleKind()) || ...)) {
             result &= ApplyProgramCallback(cb, context->parserProgram);
         }
@@ -181,11 +171,9 @@ using PhaseForSourcePrograms = PhaseForSelectedPrograms<
     ProgramsByKindSelector<util::ModuleKind::MODULE, util::ModuleKind::SOURCE_DECL>>;
 using PhaseForAllPrograms = PhaseForSelectedPrograms<
     ProgramsByKindSelector<util::ModuleKind::MODULE, util::ModuleKind::SOURCE_DECL,
-                           util::ModuleKind::CACHE_DECL, util::ModuleKind::METADATA_DECL>>;
+                           util::ModuleKind::CACHE_DECL>>;
 
 using PhaseForProgramsToBeEmitted = PhaseForSelectedPrograms<ProgramsToBeEmittedSelector>;
-
-using PhaseForMetadataBasedPrograms = PhaseForSelectedPrograms<ProgramsByKindSelector<util::ModuleKind::METADATA_DECL>>;
 
 class PhaseManager final {
 public:

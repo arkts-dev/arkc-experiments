@@ -13,127 +13,102 @@
  * limitations under the License.
  */
 
-#include "assembler/assembly-program.h"
-#include "libarkbase/os/thread.h"
-#include "libarkbase/utils/span.h"
 #include "metadata_test.h"
+
+#include "assembler/assembly-program.h"
+#include "schemaMetadataGenerated.h"
 #include "test/utils/panda_executable_path_getter.h"
 #include "util/generateBin.h"
 #include "util/options.h"
 #include "util/plugin.h"
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <regex>
-#include <sstream>
 #include <vector>
 
 namespace test::utils {
 
+using namespace ark;
 using namespace ark::es2panda;
 
-static std::string GetExecDir()
+void ReadSingleModule(const std::string &path, std::string *text)
 {
-    const auto es2pandaPath = std::string(PandaExecutablePathGetter::Get()[0]);
-    const size_t lastSlashIdx = es2pandaPath.rfind('/');
-    ASSERT(lastSlashIdx != std::string::npos);
-    return es2pandaPath.substr(0, lastSlashIdx + 1);
+    std::ifstream input(path, std::ios::binary);
+    ASSERT_TRUE(input.good()) << path;
+    std::string bytes(std::istreambuf_iterator<char> {input}, {});
+    flatbuffers::Verifier verifier(reinterpret_cast<uint8_t const *>(bytes.data()), bytes.size());
+    ASSERT_TRUE(Metadata::VerifyDeclarationIndexBuffer(verifier)) << path;
+    const auto *index = Metadata::GetDeclarationIndex(bytes.data());
+    ASSERT_EQ(index->version(), Metadata::InterfaceVersion_CURRENT);
+    ASSERT_EQ(index->modules()->size(), 1U);
+    *text = index->modules()->Get(0)->text()->str();
 }
-
-static void AddDependencyToConfig(const std::string &configPath, const std::string &name, const std::string &path)
-{
-    std::fstream configFile(configPath, std::ios::in | std::ios::out);
-    std::ostringstream rawConfig;
-    rawConfig << configFile.rdbuf();
-
-    auto regex = std::regex(R"("dependencies": \{)");
-    auto replacement = R"("dependencies": {")" + name + R"(": { "path": ")" + path + "\" },";
-    auto config = std::regex_replace(rawConfig.str(), regex, replacement);
-    configFile.seekp(0, std::ios::beg);
-    configFile << config << std::endl;
-    configFile.close();
-}
-
-const std::string MetadataTest::execDir = GetExecDir();
-// Independent native executables run these fixtures concurrently. Their imports
-// and rewritten configs must never share a filesystem workspace. Keep the same
-// directory depth so the copied arktsconfig baseUrl retains its meaning.
-const std::string MetadataTest::workingDir = execDir + "metadata_test-" + std::to_string(os::thread::GetPid()) + "/";
-const std::string MetadataTest::configName = "arktsconfig.json";
 
 void MetadataTest::SetUp()
 {
-    EnableMetadataEmitting();
-    fs::create_directory(workingDir);
+    auto pattern = (std::filesystem::path(testing::TempDir()) / "arkts-interface-XXXXXX").string();
+    ASSERT_NE(::mkdtemp(pattern.data()), nullptr);
+    workingDir = pattern + "/";
     SetWorkingDir(workingDir);
-
-    auto newConfigPath = workingDir + configName;
-    fs::copy_file(execDir + configName, newConfigPath, fs::copy_options::overwrite_existing);
-    std::fstream configFile(newConfigPath, std::ios::in | std::ios::out);
-    std::ostringstream rawConfig;
-    rawConfig << configFile.rdbuf();
-
-    auto config = std::regex_replace(rawConfig.str(), std::regex(R"("baseUrl":\s*"\.\.")"), R"("baseUrl": "../..")");
-    configFile.seekp(0, std::ios::beg);
-    configFile << config << std::endl;
-    configFile.close();
+    ConfigureLibrary({});
 }
 
-template <bool METADATA_EMITTING_ENABLED, bool METADATA_READING_ENABLED>
-void MetadataTest::Compile(const std::string &sourceFilePath, const std::string &abcPath)
+void MetadataTest::TearDown()
 {
-    std::ifstream file(sourceFilePath);
-    std::string sourceCode((std::istreambuf_iterator(file)), std::istreambuf_iterator<char>());
-
-    auto diagnosticEngine = util::DiagnosticEngine();
-    auto options = std::make_unique<util::Options>(workingDir, diagnosticEngine);
-    const auto outputParam = "--output=" + abcPath;
-    const auto configParam = "--arktsconfig=" + workingDir + configName;
-    std::vector<char const *> args {"--extension=ets", outputParam.c_str(), configParam.c_str(),
-                                    sourceFilePath.c_str()};
-    if constexpr (METADATA_EMITTING_ENABLED) {
-        args.emplace_back("--emit-metadata");
+    if (!workingDir.empty()) {
+        std::filesystem::remove_all(workingDir);
     }
-    if constexpr (METADATA_READING_ENABLED) {
-        args.emplace_back("--read-metadata");
-    }
-    ASSERT_EQ(options->Parse(Span(&(*args.cbegin()), args.size())), true) << "Compilation options are failed to parse";
+}
 
-    Compiler compiler(options->GetThread(), {});
-    auto programs = compiler.Compile(SourceFile(sourceFilePath, sourceCode), *options.get(), diagnosticEngine);
-    ASSERT_NE(programs.find(abcPath), programs.end());
-    ASSERT_NE(programs.at(abcPath), nullptr);
-    auto report = [&diagnosticEngine](const diagnostic::DiagnosticKind &kind,
-                                      const util::DiagnosticMessageParams &params) {
-        diagnosticEngine.LogDiagnostic(kind, params);
+void MetadataTest::ConfigureLibrary(const std::string &path)
+{
+    auto executable = std::filesystem::path(PandaExecutablePathGetter::Get()[0]);
+    std::ofstream config(workingDir + "arktsconfig.json");
+    config << R"({"extends":)" << executable.parent_path() / "arktsconfig.json" << R"(,"compilerOptions":{)";
+    if (!path.empty()) {
+        config << R"("dependencies":{"lib":{"path":)" << std::filesystem::path(path) << "}}";
+    }
+    config << "}}";
+    ASSERT_TRUE(config.good());
+}
+
+void MetadataTest::Compile(const std::string &source, const std::string &abc, const std::string &interfacePath)
+{
+    std::ifstream input(source);
+    ASSERT_TRUE(input.good()) << source;
+    std::string code(std::istreambuf_iterator<char> {input}, {});
+    util::DiagnosticEngine diagnostics;
+    util::Options options(workingDir, diagnostics);
+    const auto output = "--output=" + abc;
+    const auto config = "--arktsconfig=" + workingDir + "arktsconfig.json";
+    const auto declaration = "--declaration-output=" + interfacePath;
+    std::vector<const char *> args {PandaExecutablePathGetter::Get()[0], output.c_str(), config.c_str()};
+    if (!interfacePath.empty()) {
+        args.push_back(declaration.c_str());
+    }
+    args.push_back(source.c_str());
+    ASSERT_TRUE(options.Parse({args.data(), args.size()}));
+
+    Compiler compiler(options.GetThread(), {});
+    auto programs = compiler.Compile(SourceFile(source, code), options, diagnostics);
+    ASSERT_NE(programs.find(abc), programs.end());
+    auto *program = programs.at(abc).get();
+    ASSERT_NE(program, nullptr);
+    EXPECT_TRUE(program->metadata.empty());
+    auto report = [&diagnostics](const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params) {
+        diagnostics.LogDiagnostic(kind, params);
     };
-
-    EXPECT_EQ(util::GenerateBinaryFile(programs[abcPath].get(), abcPath, *options, report), 0)
-        << "Generating program " << abcPath << " failed";
+    ASSERT_EQ(util::GenerateBinaryFile(program, abc, options, report), 0) << abc;
 }
 
-void MetadataTest::CompileLibToImport(const std::string &sourceFilePath, const std::string &abcFilename)
+void MetadataTest::CompileLibToImport(const std::string &source, const std::string &abc)
 {
-    Compile(sourceFilePath, abcFilename);
-    AddDependencyToConfig(workingDir + configName, "lib", abcFilename);
+    const auto api = abc + ".etsd";
+    ASSERT_NO_FATAL_FAILURE(Compile(source, abc, api));
+    ASSERT_TRUE(std::filesystem::remove(abc));
+    ConfigureLibrary(api);
 }
-
-std::unique_ptr<pandasm::Program> MetadataTest::RunCheckerWithMetadata(const std::string &sourceFilePath)
-{
-    const auto fileIfStream = std::ifstream(sourceFilePath);
-    EXPECT_EQ(fileIfStream.good(), true) << "Source file " << sourceFilePath << " not found.";
-    std::ostringstream sourceFileStream;
-    sourceFileStream << fileIfStream.rdbuf();
-    auto program = RunCheckerWithCustomFunc(fs::path(sourceFilePath).filename().string(), sourceFileStream.str(),
-                                            []([[maybe_unused]] ir::AstNode *ast) {});
-    // Callers assert success or expected rejection before inspecting the program.
-    return program;
-}
-
-template void MetadataTest::Compile<false, false>(const std::string &, const std::string &);
-template void MetadataTest::Compile<false, true>(const std::string &, const std::string &);
-template void MetadataTest::Compile<true, false>(const std::string &, const std::string &);
-template void MetadataTest::Compile<true, true>(const std::string &, const std::string &);
 
 }  // namespace test::utils

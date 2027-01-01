@@ -118,11 +118,9 @@ void DumpMemoryUsage(public_lib::Context *context,
             if (files.insert(&file).second) {
                 interfaces.Add(1, file.size(), file.capacity());
             }
-        } else if (auto *text = std::get_if<std::string>(&buffer->contents)) {
-            inputs.Add(1, text->size(), text->capacity());
         } else {
-            const auto &data = std::get<std::vector<uint8_t>>(buffer->contents);
-            inputs.Add(1, data.size(), data.capacity());
+            const auto &text = std::get<std::string>(buffer->contents);
+            inputs.Add(1, text.size(), text.capacity());
         }
     }
     inputs.Print(out, "imports.input_buffers");

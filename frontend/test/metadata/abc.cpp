@@ -13,52 +13,40 @@
  * limitations under the License.
  */
 
-#include <string>
-#include <vector>
-#include <regex>
-#include "assembly-function.h"
-#include "assembly-parser.h"
-#include "assembly-program.h"
 #include "abc2program/abc2program_driver.h"
 #include "test/utils/metadata_test.h"
-#include "flatbuffers/flatbuffers.h"
-#include "schemaMetadataGenerated.h"
-#include "utils/assertions.h"
+
+#include <filesystem>
+#include <string>
 
 namespace ark::es2panda::compiler::test {
 
-using namespace Metadata;
-using namespace metadata_test;
+using MetadataTestAbc = ::test::utils::MetadataTest;
 
-class MetadataTestAbc : public ::test::utils::MetadataTest {
-public:
-    MetadataTestAbc() = default;
-    ~MetadataTestAbc() override = default;
-
-private:
-    NO_COPY_SEMANTIC(MetadataTestAbc);
-    NO_MOVE_SEMANTIC(MetadataTestAbc);
-};
-
-TEST_F(MetadataTestAbc, abc2program)
+TEST_F(MetadataTestAbc, PublicApiLivesOnlyInTheInterface)
 {
-    const auto abcPath = workingDir + "app.abc";
-    Compile(std::string(TEST_DATA_PATH) + "abc/common.ets", abcPath);
+    const auto abc = workingDir + "app.abc";
+    const auto api = abc + ".etsd";
+    ASSERT_NO_FATAL_FAILURE(Compile(std::string(TEST_DATA_PATH) + "abc/common.ets", abc, api));
 
     abc2program::Abc2ProgramDriver driver;
-    ASSERT_EQ(driver.Compile(abcPath), true) << abcPath << " is failed to load by abc2program";
-    MetadataAssertions::AssertClassPresented(&(driver.GetProgram()), "MyClass");
+    ASSERT_TRUE(driver.Compile(abc));
+    EXPECT_TRUE(driver.GetProgram().metadata.empty());
+
+    std::string text;
+    ASSERT_NO_FATAL_FAILURE(::test::utils::ReadSingleModule(api, &text));
+    EXPECT_NE(text.find("export class MyClass {"), std::string::npos);
+    EXPECT_NE(text.find("constructor(p1: number, p2: string, p3: string);"), std::string::npos);
 }
 
-TEST_F(MetadataTestAbc, metadata_disabled)
+TEST_F(MetadataTestAbc, BytecodeAloneCarriesNoInterface)
 {
-    const auto abcPath = workingDir + "app.abc";
-    Compile<false>(std::string(TEST_DATA_PATH) + "abc/common.ets", abcPath);
-
+    const auto abc = workingDir + "app.abc";
+    ASSERT_NO_FATAL_FAILURE(Compile(std::string(TEST_DATA_PATH) + "abc/common.ets", abc));
+    EXPECT_FALSE(std::filesystem::exists(abc + ".etsd"));
     abc2program::Abc2ProgramDriver driver;
-    ASSERT_EQ(driver.Compile(abcPath), true) << abcPath << " is failed to load by abc2program";
-    ASSERT_EQ(GetRoot(driver.GetProgram().metadata.data()), nullptr)
-        << "Metadata shouldn't be emitted because it's disabled explicitly";
+    ASSERT_TRUE(driver.Compile(abc));
+    EXPECT_TRUE(driver.GetProgram().metadata.empty());
 }
 
 }  // namespace ark::es2panda::compiler::test

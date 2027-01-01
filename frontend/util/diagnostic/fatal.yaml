@@ -17,6 +17,10 @@ fatal:
   id: 22
   message: "Cannot write the binary output. {}"
 
+- name: BYTECODE_AS_SOURCE
+  id: 45
+  message: "Cannot read bytecode file '{}' as source. Configure the library's '.etsd' file as a dependency."
+
 - name: COLON_IN_MODULE_NAME
   id: 44
   message: "Module name '{}' cannot contain ':'."
@@ -129,10 +133,6 @@ fatal:
   id: 19
   message: "Unsupported import path '{}'."
 
-- name: UNSUPPORTED_METADATA_IMPORT
-  id: 64778
-  message: "Cannot import module '{}' with recorded metadata."
-
 - name: UNSUPPORTED_MODULE_OPTION
   id: 7
   message: "ArkTS does not support '--module'."
@@ -148,5 +148,6 @@ graveyard:
 - 24
 - 26
 - 27
+- 64778
 # See frontend/util/diagnostic/README.md before contributing.
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

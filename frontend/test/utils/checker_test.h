@@ -52,11 +52,6 @@ public:
 
     ~CheckerTest() override = default;
 
-    void EnableMetadataEmitting()
-    {
-        metadataEnabled_ = true;
-    }
-
     void SetDebugInfo(bool enabled)
     {
         options_->SetDebugInfo(enabled);
@@ -136,7 +131,6 @@ private:
     std::unique_ptr<ark::es2panda::SourceFile> input_;
     std::unique_ptr<parser_alias::Parser> parser_;
     std::unique_ptr<compiler_alias::Emitter> emitter_;
-    bool metadataEnabled_ = false;
 };
 
 }  // namespace test::utils

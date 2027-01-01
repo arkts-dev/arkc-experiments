@@ -40,9 +40,6 @@ bool CheckerTest::CheckSource(std::string_view fileName, std::string_view src, c
     if (!options_->Parse(ark::Span(&path, 1))) {
         return false;
     }
-    if (metadataEnabled_) {
-        options_->SetEmitMetadata(true);
-    }
     ark::Logger::ComponentMask mask {};
     mask.set(ark::Logger::Component::ES2PANDA);
     ark::Logger::InitializeStdLogging(options_->LogLevel(), mask);

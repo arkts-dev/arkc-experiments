@@ -63,7 +63,7 @@ std::string_view CompiledModule::ForwardedName(std::string_view provider, std::s
 ImportBuffer::ImportBuffer(util::ModuleKind sourceKind, std::string sourcePath, std::string text)
     : kind(sourceKind), path(std::move(sourcePath)), contents(std::move(text))
 {
-    ES2PANDA_ASSERT(kind != util::ModuleKind::METADATA_DECL && kind != util::ModuleKind::UNKNOWN);
+    ES2PANDA_ASSERT(kind != util::ModuleKind::UNKNOWN);
 }
 
 ImportBuffer::ImportBuffer(std::string sourcePath, CompiledModule module)
@@ -77,11 +77,6 @@ std::string_view ImportBuffer::Source() const
         return module->entry->text()->string_view();
     }
     return std::get<std::string>(contents);
-}
-
-ImportBuffer::ImportBuffer(std::string abcPath, std::vector<uint8_t> metadata)
-    : kind(util::ModuleKind::METADATA_DECL), path(std::move(abcPath)), contents(std::move(metadata))
-{
 }
 
 ImportBufferPtr ImportCache::Find(std::string_view key) const

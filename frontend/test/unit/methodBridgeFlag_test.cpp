@@ -16,12 +16,14 @@
 #include "assembler/assembly-emitter.h"
 #include "assembler/assembly-program.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/module.h"
 #include "ir/expressions/identifier.h"
 #include "libarkfile/method_data_accessor.h"
 #include "libarkfile/modifiers.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "test/utils/asm_test.h"
+#include "test/utils/metadata_test.h"
 
 #include <array>
 #include <cstddef>
@@ -128,7 +130,8 @@ protected:
     {
         auto binary = directory_ / "producer.abc";
         auto sourcePath = directory_ / "producer.ets";
-        std::array producerArgs {ES2PANDA_BIN_PATH, "--thread=0", "--emit-declaration"};
+        auto output = "--declaration-output=" + (directory_ / "producer.etsd").string();
+        std::array producerArgs {ES2PANDA_BIN_PATH, "--thread=0", output.c_str()};
         {
             std::ofstream file(sourcePath);
             ASSERT_TRUE(file.good());
@@ -137,15 +140,18 @@ protected:
         auto producer = GetProgram({producerArgs.data(), producerArgs.size()}, sourcePath.string(), producerSource);
         ASSERT_NE(producer, nullptr);
         ASSERT_TRUE(pandasm::AsmEmitter::Emit(binary.string(), *producer)) << pandasm::AsmEmitter::GetLastError();
+        ASSERT_TRUE(std::filesystem::remove(binary));
     }
 
     std::filesystem::path directory_;
 };
 
-TEST_F(MethodBridgeImportTest, EmbeddedDeclarationsExposeOnlySourceMethods)
+TEST_F(MethodBridgeImportTest, CompiledDeclarationsExposeOnlySourceMethods)
 {
     const auto sourcePath = (directory_ / "dummy.ets").string();
-    std::array args {ES2PANDA_BIN_PATH, "--emit-declaration=true", "--gen-stdlib=false"};
+    const auto api = (directory_ / "dummy.etsd").string();
+    const auto output = "--declaration-output=" + api;
+    std::array args {ES2PANDA_BIN_PATH, output.c_str(), "--gen-stdlib=false"};
     std::ofstream(directory_ / "api.d.ets") << R"(
         export interface External<T> { read(value: T): int; }
         export class ExternalReader implements External<int> { read(value: int): int; }
@@ -162,12 +168,9 @@ TEST_F(MethodBridgeImportTest, EmbeddedDeclarationsExposeOnlySourceMethods)
     ASSERT_NE(program, nullptr);
     auto record = program->recordTable.find("dummy");
     ASSERT_NE(record, program->recordTable.end());
-    const auto &annotations = record->second.metadata->GetAnnotations();
-    ASSERT_EQ(annotations.size(), 1U);
-    const auto &annotation = annotations.front();
-    ASSERT_EQ(annotation.GetName(), "arkruntime.annotation.ModuleDeclaration");
-    ASSERT_EQ(annotation.GetElements().size(), 1U);
-    auto text = annotation.GetElements().front().GetValue()->GetAsScalar()->GetValue<std::string>();
+    EXPECT_TRUE(record->second.metadata->GetAnnotations().empty());
+    std::string text;
+    ASSERT_NO_FATAL_FAILURE(::test::utils::ReadSingleModule(api, &text));
     EXPECT_EQ(text.find("'use static'"), 0U);
     EXPECT_NE(text.find("Specialized"), std::string::npos);
     EXPECT_NE(text.find("Reader"), std::string::npos);
@@ -193,7 +196,7 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
     )";
     ASSERT_NO_FATAL_FAILURE(CompileProducer(producerSource));
     auto configOption = "--arktsconfig=" + configPath.string();
-    std::array consumerArgs {ES2PANDA_BIN_PATH, "--thread=0", "--emit-declaration", configOption.c_str()};
+    std::array consumerArgs {ES2PANDA_BIN_PATH, "--thread=0", configOption.c_str()};
     constexpr std::string_view consumerSource = R"(
         module bridge.client
         import { B, Input, Plain } from "@bridge";
@@ -201,13 +204,13 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
         function call(value: Input<B>): int { return value.read(new B()); }
         function main(): int { return call(new Reader()); }
     )";
-    for (bool fromBinary : {true, false}) {
-        SCOPED_TRACE(fromBinary ? "ABC import" : "source import");
+    for (bool fromInterface : {true, false}) {
+        SCOPED_TRACE(fromInterface ? "ETSD import" : "source import");
         std::ofstream file(configPath);
         ASSERT_TRUE(file.good());
         file << R"({"extends":)" << baseConfig << R"(,"compilerOptions":{"baseUrl":".","cacheDir":"cache",)";
-        if (fromBinary) {
-            file << R"("dependencies":{"@bridge":{"path":"../producer.abc"}})";
+        if (fromInterface) {
+            file << R"("dependencies":{"@bridge":{"path":"../producer.etsd"}})";
         } else {
             file << R"("paths":{"@bridge":["../producer.ets"]})";
         }
@@ -242,7 +245,7 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
     }
 }
 
-TEST_F(MethodBridgeImportTest, SourceReferenceBindsBinaryMembers)
+TEST_F(MethodBridgeImportTest, SourceReferenceBindsCompiledMembers)
 {
     ASSERT_NO_FATAL_FAILURE(CompileProducer(R"(
         module cold.provider
@@ -255,7 +258,7 @@ TEST_F(MethodBridgeImportTest, SourceReferenceBindsBinaryMembers)
     auto baseConfig = std::filesystem::path(ES2PANDA_BIN_PATH).parent_path() / "arktsconfig.json";
     std::ofstream(configPath) << R"({"extends":)" << baseConfig
                               << R"(,"compilerOptions":{"baseUrl":".",)"
-                              << R"("dependencies":{"@provider":{"path":"producer.abc"}}}})";
+                              << R"("dependencies":{"@provider":{"path":"producer.etsd"}}}})";
     auto consumerPath = (directory_ / "client.ets").string();
     std::ofstream(consumerPath) << R"(
         module cold.client
@@ -272,21 +275,29 @@ TEST_F(MethodBridgeImportTest, SourceReferenceBindsBinaryMembers)
         auto *program = ctx->parserProgram;
         const auto &sources = program->GetExternalDecls()->Direct();
         ASSERT_EQ(sources.size(), 1U);
-        auto findFunction = [](parser::Program *owner, std::string_view name) {
-            auto *node = owner->Ast()->FindChild([name](auto *child) {
+        auto findFunction = [](ir::AstNode *unit, std::string_view name) {
+            auto *node = unit->FindChild([name](auto *child) {
                 return child->IsScriptFunction() && child->AsScriptFunction()->Id() != nullptr &&
                        child->AsScriptFunction()->Id()->Name().Is(name);
             });
             return node == nullptr ? nullptr : node->AsScriptFunction();
         };
         ir::ScriptFunction *fetch = nullptr;
-        program->GetExternalDecls()->Visit<false, util::ModuleKind::CACHE_DECL>([&](auto *dependency) {
-            if (dependency->ModuleName() == "cold.provider") {
-                fetch = findFunction(dependency, "fetch");
+        program->GetExternalDecls()->Visit<util::ModuleKind::CACHE_DECL>([&](auto *dependency) {
+            if (dependency->ModuleName() != "cold.provider") {
+                return;
+            }
+            auto *declarations = dependency->Declarations();
+            ASSERT_NE(declarations, nullptr);
+            for (auto *unit : declarations->units) {
+                if (auto *method = findFunction(unit, "fetch")) {
+                    EXPECT_EQ(fetch, nullptr);
+                    fetch = method;
+                }
             }
         });
         ASSERT_NE(fetch, nullptr);
-        auto *accept = findFunction(sources.begin()->second, "accept");
+        auto *accept = findFunction(sources.begin()->second->Ast(), "accept");
         ASSERT_NE(accept, nullptr);
         ASSERT_NE(accept->Signature(), nullptr);
         EXPECT_NE(fetch->Scope(), nullptr);

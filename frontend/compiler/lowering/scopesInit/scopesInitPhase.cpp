@@ -629,7 +629,7 @@ bool ScopesInitPhase::Perform()
     };
 
     using Kind = util::ModuleKind;
-    Context()->parserProgram->GetExternalDecls()->Visit<false, Kind::MODULE, Kind::SOURCE_DECL, Kind::CACHE_DECL>(
+    Context()->parserProgram->GetExternalDecls()->Visit<Kind::MODULE, Kind::SOURCE_DECL, Kind::CACHE_DECL>(
         runIfNecessary);
 
     runIfNecessary(Context()->parserProgram);

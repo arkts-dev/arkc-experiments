@@ -805,7 +805,7 @@ static UnsafeCallMembers AddUnsafeCall(public_lib::Context *ctx, ir::ClassDefini
 static checker::Signature const *PackArgumentsSignature(public_lib::Context *ctx)
 {
     auto *checker = ctx->GetChecker();
-    // The prelude owns this reserved binding in both source and ABC builds.
+    // The prelude owns this reserved binding for both source and compiled dependencies.
     // Starting there avoids any module, import, or local named stub.
     auto *prelude = checker->Binder()->TopScope()->Prelude();
     ES2PANDA_ASSERT(prelude != nullptr);

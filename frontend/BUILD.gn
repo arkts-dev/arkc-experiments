@@ -181,8 +181,6 @@ libes2panda_sources = [
   "compiler/lowering/resolveIdentifiers.cpp",
   "compiler/lowering/scopesInit/scopesInitPhase.cpp",
   "compiler/lowering/util.cpp",
-  "compiler/metadata/deserialization.cpp",
-  "compiler/metadata/serialization.cpp",
   "es2panda.cpp",
   "ir/astDump.cpp",
   "ir/astNode.cpp",

@@ -260,7 +260,7 @@ static void WriteSourceDependencies(public_lib::Context *context)
     };
     using Kind = util::ModuleKind;
     collect(context->parserProgram);
-    context->parserProgram->GetExternalDecls()->Visit<false, Kind::MODULE, Kind::SOURCE_DECL>(collect);
+    context->parserProgram->GetExternalDecls()->Visit<Kind::MODULE, Kind::SOURCE_DECL>(collect);
     std::string line;
     const auto &options = *context->options;
     AppendDepfilePath(line, options.IsDeclarationsOnly() ? options.GetDeclarationOutput() : options.GetOutput());

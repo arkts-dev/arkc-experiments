@@ -15,6 +15,7 @@
 
 #include "compiler/lowering/ets/declGenPhase.h"
 #include "checker/publishedBinding.h"
+#include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/srcDump.h"
 #include "parser/program/program.h"
@@ -82,6 +83,7 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
     // Build in key order so a change in source enumeration cannot invalidate clients.
     flatbuffers::FlatBufferBuilder builder;
     std::vector<flatbuffers::Offset<Metadata::Module>> modules;
+    modules.reserve(declarations.size());
     for (const auto &[name, declaration] : declarations) {
         auto key = builder.CreateSharedString(name);
         auto entries = WriteReExports(builder, declaration);
@@ -112,7 +114,7 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
     }
     auto index = Metadata::CreateDeclarationIndex(builder, builder.CreateVector(modules),
                                                    Metadata::InterfaceVersion_CURRENT);
-    builder.Finish(index, "ETSD");
+    Metadata::FinishDeclarationIndexBuffer(builder, index);
     auto bytes = builder.GetBufferSpan();
     return outputs.Write(path, {reinterpret_cast<const char *>(bytes.data()), bytes.size()});
 }
@@ -121,9 +123,8 @@ bool DeclGenPhase::Perform()
 {
     auto *context = Context();
     const auto *options = context->options;
-    const bool embed = options->IsEmitDeclaration();
     const auto &path = options->GetDeclarationOutput();
-    if (!embed && path.empty()) {
+    if (path.empty()) {
         return true;
     }
 
@@ -132,16 +133,15 @@ bool DeclGenPhase::Perform()
         if (!program->Is<util::ModuleKind::SIMULT_MAIN>() &&
             (program != context->parserProgram || !context->options->IsGenStdlib())) {
             Declaration decl {program, {}, {}};
-            decl.text = ir::Declgen(context).Generate(*program, path.empty() ? nullptr : &decl.index);
-            if (embed) {
-                context->moduleDeclarations.emplace(program->GlobalClass(), decl.text);
-            }
-            if (!path.empty()) {
-                declarations.emplace(program->ModuleName(), std::move(decl));
-            }
+            decl.text = ir::Declgen(context).Generate(*program, &decl.index);
+            declarations.emplace(program->ModuleName(), std::move(decl));
         }
     });
-    return path.empty() || WriteDeclarations(*context->outputs, path, declarations);
+    if (declarations.empty()) {
+        DE()->LogDiagnostic(diagnostic::NO_INPUT_FILES, util::DiagnosticMessageParams {});
+        return false;
+    }
+    return !DE()->IsAnyError() && WriteDeclarations(*context->outputs, path, declarations);
 }
 
 }  // namespace ark::es2panda::compiler

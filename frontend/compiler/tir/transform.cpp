@@ -21,7 +21,6 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/core/runtimeTypeEncoding.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/tir/transform.h"
 #include "ir/base/methodDefinition.h"
@@ -30,7 +29,7 @@
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
-#include "parser/parser.h"
+#include "parser/program/program.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
@@ -137,26 +136,6 @@ void PlannedCalls::InstallBody(public_lib::Context *ctx, ir::ScriptFunction *fun
                                 std::make_move_iterator(closures.end()));
 }
 
-static bool UsesCallableKind(checker::Signature const *signature)
-{
-    auto containsKind = [](checker::Type const *type) {
-        bool found = false;
-        type->IterateRecursively([&](auto *part) {
-            found |= part->IsArrowType() && part->AsArrowType()->ArrowSignature()->Kind() != nullptr;
-        });
-        return found;
-    };
-    if (signature->Kind() != nullptr || containsKind(signature->ReturnType())) {
-        return true;
-    }
-    for (auto *param : signature->Params()) {
-        if (containsKind(param->TsType())) {
-            return true;
-        }
-    }
-    return signature->HasRestParameter() && containsKind(signature->RestVar()->TsType());
-}
-
 tir::EntryLayout const *CreateEntryLayout(public_lib::Context *context, ir::ScriptFunction const *function,
                                           BodyTransforms const &transforms)
 {
@@ -245,21 +224,8 @@ bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransf
                 return false;
             }
             entries.emplace(function, layout);
-            signature = layout->Apply(signature);
         }
-        auto *owner = function->Scope()->DeclaringProgram();
-        if (owner == nullptr || !owner->GetImportInfo().ReferencesABC() ||
-            !UsesCallableKind(function->Signature())) {
-            return true;
-        }
-        auto *file = context->parser->GetImportPathManager()->GetAbcFile(owner->GetImportInfo());
-        if (file != nullptr && HasMethodEntry(*file, signature)) {
-            return true;
-        }
-        auto name = function->Id() != nullptr ? function->Id()->Name() : util::StringView("<anonymous>");
-        context->GetChecker()->LogError(diagnostic::IMPORTED_ENTRY_MISSING, {owner->ModuleName(), name},
-                                        function->Start());
-        return false;
+        return true;
     };
     bool valid = ProgramsToBeEmittedSelector::Apply(context, [&](parser::Program *program) {
         return !program->Ast()->IsAnyChild([&](ir::AstNode const *node) {
