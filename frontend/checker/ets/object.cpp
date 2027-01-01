@@ -1751,7 +1751,9 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig
     }
 
     if (classType->IsLiteralClass()) {
-        // Field construction forwards the inherited slots directly.
+        // The generated super call forwards inherited fields. Request its
+        // constructor before FieldAccessorPhase materializes the parameter list.
+        classType->SuperType()->ConstructSignatures(this);
         return;
     }
     auto candidates = classType->SuperType()->LookupConstructors(this, function);
