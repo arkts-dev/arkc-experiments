@@ -93,7 +93,9 @@ private:
     void RecordStore(FlowPoint point);
     void RecordOperationBounds(FlowPoint point);
     void RecordBound(FlowPoint point, varbinder::Variable const *variable, Type *type);
-    void KeepPathsTo(std::vector<FlowPoint> const &exits, bool commonGuards = true);
+    void KeepPathsTo(std::vector<FlowPoint> const &exits, std::vector<FlowPoint> *candidates = nullptr);
+    void RefineCommonGuards(FlowFacts &facts, std::vector<FlowPoint> const &exits,
+                            std::vector<FlowPoint> const &candidates) const;
 
     varbinder::Variable const *TypeInputAt(FlowPoint point) const
     {
@@ -117,7 +119,6 @@ private:
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
     std::vector<FlowPoint> points_;
     std::vector<bool> reachable_;
-    std::vector<bool> candidateObservations_;
     std::unordered_map<FlowPoint, varbinder::Variable const *> typeInputs_;
     std::unordered_map<FlowPoint, std::vector<std::pair<varbinder::Variable const *, Type *>>> typeBounds_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;

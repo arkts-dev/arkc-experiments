@@ -39,10 +39,48 @@ function replaceBetweenTestAndCopy(x: string | undefined): int {
     return saved ? select(x) : 0;
 }
 
+function exitAfterTest(x: string | undefined, repeat: boolean): int {
+    while (true) {
+        if (x === undefined) { return 0; }
+        if (!repeat) { break; }
+        repeat = false;
+        x = undefined;
+    }
+    return select(x);
+}
+
+function exitBeforeTest(x: string | undefined, skip: boolean): int {
+    while (true) {
+        if (skip) { break; }
+        if (x === undefined) { return 0; }
+        break;
+    }
+    return select(x);
+}
+
+function exitThroughFinally(x: string | undefined, replace: boolean): int {
+    while (true) {
+        if (x === undefined) { return 0; }
+        try {
+            if (replace) { break; }
+        } finally {
+            if (replace) { x = undefined; }
+        }
+        break;
+    }
+    return select(x);
+}
+
 function main() {
     arktest.assertEQ(read("v"), "v");
     arktest.assertEQ(read(undefined), "default");
     arktest.assertEQ(replaceBetweenTestAndRead("v", true), 2);
     arktest.assertEQ(replaceBetweenTestAndRead(undefined, false), 0);
     arktest.assertEQ(replaceBetweenTestAndCopy("v"), 2);
+    arktest.assertEQ(exitAfterTest("v", false), 1);
+    arktest.assertEQ(exitAfterTest("v", true), 0);
+    arktest.assertEQ(exitBeforeTest("v", false), 2);
+    arktest.assertEQ(exitBeforeTest(undefined, true), 2);
+    arktest.assertEQ(exitThroughFinally("v", false), 2);
+    arktest.assertEQ(exitThroughFinally("v", true), 2);
 }

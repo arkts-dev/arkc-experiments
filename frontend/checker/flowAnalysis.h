@@ -25,6 +25,41 @@
 
 namespace ark::es2panda::checker {
 
+// Check the inputs to all reachable targets. A visitor returning true proves
+// the path, false refutes it, and nullopt continues towards the entry.
+// Mark predecessors on arrival: a target can itself occur on a loop backedge.
+template <class Allowed, class Visit>
+bool AllPathsTo(ControlFlowGraph const &graph, FlowPoint entry, std::vector<FlowPoint> work, Allowed allowed,
+                Visit visit)
+{
+    if (work.empty()) {
+        return false;
+    }
+    auto const &predecessors = graph.Predecessors();
+    auto const &nodes = graph.Nodes();
+    std::vector<bool> visited(nodes.size());
+    while (!work.empty()) {
+        auto point = work.back();
+        work.pop_back();
+        if (point == entry) {
+            return false;
+        }
+        for (auto prior : predecessors[point]) {
+            if (visited[prior] || !allowed(prior, point)) {
+                continue;
+            }
+            visited[prior] = true;
+            auto result = visit(prior, nodes[prior]);
+            if (!result.has_value()) {
+                work.push_back(prior);
+            } else if (!*result) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 // Each analysis supplies a convergent domain and the effect of executing a
 // point. An absent input has no incoming execution. Reverse postorder keeps
 // a changing loop header ahead of later regions in the worklist.

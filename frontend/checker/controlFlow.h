@@ -19,6 +19,7 @@
 #include "libarkbase/utils/span.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -55,6 +56,7 @@ bool CanCompleteNormally(Checker const *checker, ir::Expression const *expressio
 
 enum class FlowOperation {
     NONE,
+    BRANCH,
     STATEMENT,
     STATEMENT_EXIT,
     DECLARATION,
@@ -95,7 +97,12 @@ using FlowPoint = size_t;
 class ControlFlowGraph final {
 public:
     struct Node final {
+        static constexpr std::uint32_t NO_CHECK = UINT32_MAX;
+
         FlowOperation const operation;
+        // Index in branches_ for a BRANCH, otherwise the first conditional
+        // edge. The outcome still depends on the current checker state.
+        std::uint32_t checkIndex;
         ir::AstNode const *const source;
         std::vector<FlowPoint> successors;
         // Present only for a completed, checked storage conversion. Bound

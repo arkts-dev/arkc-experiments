@@ -140,6 +140,17 @@ property remains the public declaration. Its generated getter and setter
 provide runtime dispatch and are omitted from embedded declarations.
 Explicitly written accessors remain visible.
 
+For a single result, [`FlowTypes::Project`](../checker/flowTypes.cpp)
+needs only guards that hold on every path to the requested exits. It
+picks one path from the entry to an exit. A guard missing from that path
+cannot be common. For each candidate, the checker [walks backwards](../checker/flowAnalysis.h)
+from all reachable exits. Every path must encounter the same test and
+outcome. Reaching the entry without that test or finding a [later write
+to a tested variable](../test/runtime/ets/smart_cast/write_after_guard.ets)
+on even one path rules out the guard. Copies of a `finally` block share
+the test's source identity. For separate results the checker propagates
+guards forward once and reads the facts at each exit.
+
 The checker matches each object literal method against the applied target
 signature. Missing overloads are diagnosed at the literal, including
 inherited abstract methods. A field-only implementation can use a unique

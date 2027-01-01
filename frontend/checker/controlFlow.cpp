@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
+#include "checker/flowAnalysis.h"
 #include "checker/flowState.h"
 #include "checker/flowTypes.h"
 #include "checker/literalValue.h"
@@ -494,7 +495,7 @@ private:
     FlowPoint Add(FlowOperation operation, ir::AstNode const *source, std::vector<FlowPoint> successors = {})
     {
         auto point = graph_->nodes_.size();
-        graph_->nodes_.push_back({operation, source, std::move(successors)});
+        graph_->nodes_.push_back({operation, ControlFlowGraph::Node::NO_CHECK, source, std::move(successors)});
         if (source != nullptr) {
             graph_->sourcePoints_[source].push_back(point);
         }
@@ -522,13 +523,23 @@ private:
                      std::variant<ControlFlowGraph::EdgeCondition, ControlFlowGraph::CallArgumentBoundary> condition)
     {
         Connect(from, to);
+        auto &index = graph_->nodes_[from].checkIndex;
+        if (index == ControlFlowGraph::Node::NO_CHECK) {
+            ES2PANDA_ASSERT(graph_->conditionalEdges_.size() < ControlFlowGraph::Node::NO_CHECK);
+            index = static_cast<std::uint32_t>(graph_->conditionalEdges_.size());
+        } else {
+            // The builder emits all checks for a point together.
+            ES2PANDA_ASSERT(graph_->conditionalEdges_.back().from == from);
+        }
         graph_->conditionalEdges_.push_back({from, to, condition});
     }
 
     FlowPoint Branch(ir::Expression const *expression, FlowPoint whenTrue, FlowPoint whenFalse,
                      ControlFlowGraph::BranchResult result)
     {
-        auto point = Add(FlowOperation::NONE, expression, {whenTrue, whenFalse});
+        auto point = Add(FlowOperation::BRANCH, expression, {whenTrue, whenFalse});
+        ES2PANDA_ASSERT(graph_->branches_.size() < ControlFlowGraph::Node::NO_CHECK);
+        graph_->nodes_[point].checkIndex = static_cast<std::uint32_t>(graph_->branches_.size());
         graph_->branches_.push_back({point, whenTrue, whenFalse, result});
         return point;
     }
@@ -1174,14 +1185,10 @@ bool ControlFlowGraph::Node::MayWrite(varbinder::Variable const *binding) const
 }
 
 ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
-    : nodes_ {{FlowOperation::NONE, nullptr, {}}, {FlowOperation::NONE, nullptr, {}}},
+    : nodes_ {{FlowOperation::NONE, Node::NO_CHECK, nullptr, {}}, {FlowOperation::NONE, Node::NO_CHECK, nullptr, {}}},
       function_(root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr),
       entry_(ControlFlowBuilder(this, checker == nullptr).Build(root, NORMAL_EXIT))
 {
-    std::sort(conditionalEdges_.begin(), conditionalEdges_.end(),
-              [](auto const &left, auto const &right) { return left.from < right.from; });
-    std::sort(branches_.begin(), branches_.end(),
-              [](auto const &left, auto const &right) { return left.point < right.point; });
     if (checker != nullptr) {
         Complete(checker, root);
     } else {
@@ -1350,17 +1357,15 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
                 continue;
             }
             hasFinalizer |= node.operation == FlowOperation::FINALLY_ENTRY;
-            auto edge = std::lower_bound(conditionalEdges_.begin(), conditionalEdges_.end(), point,
-                                         [](auto const &value, FlowPoint at) { return value.from < at; });
-            for (; edge != conditionalEdges_.end() && edge->from == point; ++edge) {
-                if (state[edge->to] != Visit::OUTSIDE) {
-                    checkEdge(*edge);
+            if (node.operation == FlowOperation::BRANCH) {
+                checkBranch(branches_[node.checkIndex]);
+            } else if (node.checkIndex != Node::NO_CHECK) {
+                auto edge = conditionalEdges_.begin() + node.checkIndex;
+                for (; edge != conditionalEdges_.end() && edge->from == point; ++edge) {
+                    if (state[edge->to] != Visit::OUTSIDE) {
+                        checkEdge(*edge);
+                    }
                 }
-            }
-            auto branch = std::lower_bound(branches_.begin(), branches_.end(), point,
-                                           [](auto const &value, FlowPoint at) { return value.point < at; });
-            if (branch != branches_.end() && branch->point == point) {
-                checkBranch(*branch);
             }
             for (auto next : node.successors) {
                 if (state[next] == Visit::PENDING && !IsDisabled(disabled, point, next)) {
@@ -1510,47 +1515,17 @@ bool ControlFlowGraph::MayWriteAfterCapture(ir::ScriptFunction const *function,
     return false;
 }
 
-// Walk every predecessor of a read until the visitor settles that path.
-// Reaching the function entry without evidence leaves the query unproved.
 template <class Visit>
 bool ControlFlowGraph::BeforeRead(ir::AstNode const *read, Visit visit) const
 {
-    auto const &points = PointsFor(read);
-    if (points.empty()) {
-        return false;
-    }
-    auto const &predecessors = Predecessors();
-    std::vector<FlowPoint> work;
-    for (auto point : points) {
+    std::vector<FlowPoint> reads;
+    for (auto point : PointsFor(read)) {
         if (reachable_[point] && nodes_[point].operation == FlowOperation::READ) {
-            if (point == entry_) {
-                return false;
-            }
-            work.insert(work.end(), predecessors[point].begin(), predecessors[point].end());
+            reads.push_back(point);
         }
     }
-    if (work.empty()) {
-        return false;
-    }
-    std::vector<bool> visited(nodes_.size());
-    while (!work.empty()) {
-        auto point = work.back();
-        work.pop_back();
-        if (visited[point] || !reachable_[point]) {
-            continue;
-        }
-        visited[point] = true;
-        if (auto result = visit(point, nodes_[point]); result.has_value()) {
-            if (!*result) {
-                return false;
-            }
-        } else if (point == entry_) {
-            return false;
-        } else {
-            work.insert(work.end(), predecessors[point].begin(), predecessors[point].end());
-        }
-    }
-    return true;
+    return AllPathsTo(*this, entry_, std::move(reads), [this](FlowPoint from, FlowPoint) { return reachable_[from]; },
+                      visit);
 }
 
 std::vector<FlowPoint> ControlFlowGraph::ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable,

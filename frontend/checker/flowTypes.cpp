@@ -70,6 +70,11 @@ static AssignedVariables ReadBindings(ir::AstNode const *root)
     return result;
 }
 
+static bool WritesInput(ControlFlowGraph::Node const &node, AssignedVariables const &inputs)
+{
+    return std::any_of(inputs.begin(), inputs.end(), [&](auto *input) { return node.MayWrite(input); });
+}
+
 static AssignedVariables InitializerInputs(Checker *checker, AssignedVariables const &inputs)
 {
     AssignedVariables dependencies;
@@ -106,9 +111,6 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
     auto const last = region != nullptr ? region->back() : nodes.size() - 1U;
     std::vector<std::optional<size_t>> generated(last - first_ + 1U);
     auto addObservation = [&](FlowPoint point) {
-        if (values != nullptr && !values->candidateObservations_.empty() && !values->candidateObservations_[point]) {
-            return;
-        }
         auto kind = nodes[point].operation;
         if (kind != FlowOperation::CONDITION_TRUE && kind != FlowOperation::CONDITION_FALSE) {
             return;
@@ -141,9 +143,7 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
         if (node.WrittenVariable() != nullptr || node.operation == FlowOperation::UNKNOWN_WRITE) {
             output.erase(std::remove_if(output.begin(), output.end(),
                                         [&](auto observation) {
-                                            auto const &inputs = observations_[observation].inputs;
-                                            return std::any_of(inputs.begin(), inputs.end(),
-                                                               [&](auto *input) { return node.MayWrite(input); });
+                                            return WritesInput(node, observations_[observation].inputs);
                                         }),
                          output.end());
         }
@@ -348,7 +348,7 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     std::sort(points_.begin(), points_.end());
 }
 
-void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits, bool commonGuards)
+void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits, std::vector<FlowPoint> *candidates)
 {
     // A type can reach an exit only through a point on one of its incoming
     // paths. In particular a terminal case body contributes nothing to a
@@ -375,12 +375,12 @@ void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits, bool commonGuar
                       reachable_[point] = next[point - first] != noPoint;
                       return !reachable_[point];
                   }), points_.end());
-    if (!commonGuards) {
+    if (candidates == nullptr) {
         return;
     }
-    // Every observation common to the exits occurs on this path. Include
-    // the same observation on other graph instances of a finalizer.
-    candidateObservations_.resize(reachable_.size());
+    // Every common guard occurs on this path. Use the first reachable
+    // instance of each guard so copies of a finalizer have the same identity
+    // and refinement order as in the forward analysis.
     auto const &nodes = graph_.Nodes();
     ES2PANDA_ASSERT(next[entry_ - first] != noPoint);
     for (auto point = entry_; next[point - first] != point; point = next[point - first]) {
@@ -388,11 +388,42 @@ void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits, bool commonGuar
         if (kind == FlowOperation::CONDITION_TRUE || kind == FlowOperation::CONDITION_FALSE) {
             for (auto instance : graph_.PointsFor(nodes[point].source)) {
                 if (nodes[instance].operation == kind && reachable_[instance]) {
-                    candidateObservations_[instance] = true;
+                    candidates->push_back(instance);
+                    break;
                 }
             }
         }
     }
+    std::sort(candidates->begin(), candidates->end());
+    candidates->erase(std::unique(candidates->begin(), candidates->end()), candidates->end());
+}
+
+void FlowTypes::RefineCommonGuards(FlowFacts &facts, std::vector<FlowPoint> const &exits,
+                                   std::vector<FlowPoint> const &candidates) const
+{
+    auto allowed = [this](FlowPoint from, FlowPoint to) {
+        return IsReachable(from) && (!allowed_ || allowed_(from, to));
+    };
+    std::vector<ConditionObservation> guards;
+    for (auto point : candidates) {
+        auto const &test = graph_.Nodes()[point];
+        auto inputs = ReadBindings(test.source);
+        // The last relevant event on each path must be the test itself.
+        auto visit = [&](FlowPoint, ControlFlowGraph::Node const &node) -> std::optional<bool> {
+            if (node.source == test.source && node.operation == test.operation) {
+                return true;
+            }
+            if ((node.WrittenVariable() != nullptr || node.operation == FlowOperation::UNKNOWN_WRITE) &&
+                WritesInput(node, inputs)) {
+                return false;
+            }
+            return std::nullopt;
+        };
+        if (AllPathsTo(graph_, entry_, exits, allowed, visit)) {
+            guards.push_back({test.source->AsExpression(), test.operation == FlowOperation::CONDITION_TRUE});
+        }
+    }
+    RefineConditions(checker_, graph_.Function(), facts, Span<ConditionObservation const>(guards));
 }
 
 static std::unordered_map<ir::SwitchCaseStatement const *, AssignedVariables> CollectCaseWrites(
@@ -589,11 +620,18 @@ void FlowTypes::ReachingTypes(Span<FlowPoint const> points, varbinder::Variable 
     std::map<std::pair<FlowPoint, varbinder::Variable const *>, size_t> indices;
     auto const &nodes = graph_.Nodes();
     auto const &predecessors = graph_.Predecessors();
+    auto splits = [&](FlowPoint point) {
+        auto const &successors = nodes[point].successors;
+        auto live = [&](FlowPoint next) {
+            return IsReachable(next) && (!allowed_ || allowed_(point, next));
+        };
+        return successors.size() > 1 && std::count_if(successors.begin(), successors.end(), live) > 1;
+    };
     auto demand = [&](FlowPoint at, varbinder::Variable const *binding) {
         // A reachable point with one predecessor must have arrived through
-        // that edge. Skip unchanged inputs along straight lines, but share
-        // the demand at branches so catch paths do not rescan a common prefix.
-        while (at != entry_ && predecessors[at].size() == 1 && nodes[at].successors.size() <= 1) {
+        // that edge. Share the demand only where paths split in this region.
+        // An impossible exception edge need not break a straight line.
+        while (at != entry_ && predecessors[at].size() == 1 && !splits(at)) {
             auto prior = predecessors[at].front();
             if (nodes[prior].MayWrite(binding) || TypeBoundAt(prior, binding) != nullptr) {
                 break;
@@ -732,7 +770,8 @@ void FlowTypes::Project(Checker *checker, ControlFlowGraph const &graph, FlowPoi
     if (reached.empty()) {
         return;
     }
-    values.KeepPathsTo(reached, !separate);
+    std::vector<FlowPoint> candidates;
+    values.KeepPathsTo(reached, separate ? nullptr : &candidates);
     values.CollectOperations(facts);
     if (!separate) {
         results[0] = std::move(facts);
@@ -751,20 +790,17 @@ void FlowTypes::Project(Checker *checker, ControlFlowGraph const &graph, FlowPoi
             values.PublishCover(results[0], variable, CreateUnionType(checker, Span<Type *const>(covers)));
         }
     }
+    if (!separate) {
+        values.RefineCommonGuards(results[0], reached, candidates);
+        return;
+    }
     FlowConditions conditions(checker, graph, entry, &values);
-    auto addGuards = [&](FlowFacts &result, std::vector<FlowPoint> const &points) {
+    for (size_t i = 0; i < indices.size(); ++i) {
         std::vector<ConditionObservation> guards;
-        for (auto *guard : conditions.CommonAt(points)) {
+        for (auto *guard : conditions.CommonAt({reached[i]})) {
             guards.push_back({guard->expression, guard->value});
         }
-        RefineConditions(checker, graph.Function(), result, Span<ConditionObservation const>(guards));
-    };
-    if (separate) {
-        for (size_t i = 0; i < indices.size(); ++i) {
-            addGuards(results[indices[i]], {reached[i]});
-        }
-    } else {
-        addGuards(results[0], reached);
+        RefineConditions(checker, graph.Function(), results[indices[i]], Span<ConditionObservation const>(guards));
     }
 }
 
@@ -813,7 +849,7 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
     if (exits.empty()) {
         return false;
     }
-    values.KeepPathsTo(exits, false);
+    values.KeepPathsTo(exits);
     auto const &nodes = graph->Nodes();
     return std::any_of(values.points_.begin(), values.points_.end(),
                        [&](auto point) { return nodes[point].MayWrite(binding); });
