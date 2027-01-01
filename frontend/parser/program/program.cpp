@@ -29,21 +29,18 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <utility>
 
 namespace ark::es2panda::parser {
 
-Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, varbinder::Binder *varbinder)
+Program::Program(const util::ImportInfo &importInfo, util::Path path, varbinder::Binder *varbinder)
     : compilation_(varbinder->GetContext()),
       importInfo_(importInfo),
-      allocator_(allocator),
-      sourceFile_(util::Path {allocator})
+      allocator_(compilation_->Allocator()),
+      sourceFile_(std::move(path))
 {
     SetBinder(varbinder);
-
-    // NOTE(dkofanov): #32416 remove 'SourceFile' in favor of 'ImportInfo`.
-    auto textView = importInfo_.Kind() == util::ModuleKind::UNKNOWN ? std::string_view {} : importInfo_.Source();
-    es2panda::SourceFile sf {importInfo_.TextSource(), textView, importInfo_.ResolvedSource(), false};
-    SetSource(sf);
+    SetSource(importInfo_.Kind() == util::ModuleKind::UNKNOWN ? std::string_view {} : importInfo_.Source());
 }
 
 std::string Program::RelativeFilePath(const public_lib::Context *context) const

@@ -44,6 +44,7 @@ public:
     explicit Path(const util::StringView &relativePath, const util::StringView &basePath, ArenaAllocator *allocator);
 
     static Path Virtual(std::string_view name, ArenaAllocator *allocator);
+    static Path FromCanonical(std::string_view path, ArenaAllocator *allocator);
 
     DEFAULT_COPY_SEMANTIC(Path);
     DEFAULT_MOVE_SEMANTIC(Path);

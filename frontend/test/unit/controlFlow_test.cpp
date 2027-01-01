@@ -33,7 +33,9 @@
 #include <cstddef>
 #include <gtest/gtest.h>
 #include <set>
+#include <unordered_map>
 #include <utility>
+#include <vector>
 
 using ControlFlowTest = test::utils::CheckerTest;
 
@@ -257,6 +259,26 @@ TEST_F(ControlFlowTest, NestedFinalizersReuseIdenticalContinuations)
         // continuation. Every unhandled exception shares the same exit.
         EXPECT_GT(entries, 0);
         EXPECT_LE(static_cast<std::size_t>(entries), 2U * depth + 1U);
+
+        // A return inside a finally has multiple executions but one exit.
+        // Querying a return during construction must not hide later points.
+        std::unordered_map<ir::AstNode const *, std::vector<checker::FlowPoint>> expected;
+        for (checker::FlowPoint i = 0; i < graph.Nodes().size(); ++i) {
+            if (auto *source = graph.Nodes()[i].source; source != nullptr) {
+                expected[source].push_back(i);
+            }
+        }
+        for (const auto &[source, occurrences] : expected) {
+            auto actual = graph.PointsFor(source);
+            EXPECT_TRUE(std::equal(actual.begin(), actual.end(), occurrences.begin(), occurrences.end()));
+            if (source->IsReturnStatement()) {
+                auto exits = std::count_if(actual.begin(), actual.end(), [&](checker::FlowPoint point) {
+                    return graph.Nodes()[point].operation == checker::FlowOperation::RETURN_EXIT;
+                });
+                EXPECT_EQ(exits, 1);
+            }
+        }
+        EXPECT_TRUE(graph.PointsFor(function).Empty());
     });
 }
 

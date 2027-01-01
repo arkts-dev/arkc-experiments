@@ -172,7 +172,6 @@ struct Context final {
     util::OutputFiles *outputs = nullptr;
     Stage state = Stage::INITIAL;
     const ProjectSources *project = nullptr;
-    std::vector<std::string> sourceFileNames;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:

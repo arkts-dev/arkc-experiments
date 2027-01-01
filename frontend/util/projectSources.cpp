@@ -56,18 +56,28 @@ static std::optional<lexer::ModuleHeader> ReadHeader(const std::string &path)
     return lexer::Lexer::ReadModuleHeader({reinterpret_cast<const char *>(data.Get()), size.Value()});
 }
 
-bool ProjectSources::Collect(const ArkTsConfig &config, const std::vector<std::string> &files,
-                             std::string_view inputPath, std::string_view input)
+bool ProjectSources::Collect(const ArkTsConfig &config)
+{
+    auto files = GetSourceList(config);
+    return Collect(config, files);
+}
+
+bool ProjectSources::Collect(const ArkTsConfig &config, std::vector<std::string> &files, std::string_view inputPath,
+                             std::string_view input)
 {
     // One file may be selected by several patterns, or passed through a symlink.
-    for (const auto &file : files) {
+    for (auto &file : files) {
+        if (Contains(file)) {
+            continue;
+        }
         auto path = ark::os::GetAbsolutePath(file);
         if (!config.Check(!util::Helpers::EndsWith(path, ".abc"), diagnostic::BYTECODE_AS_SOURCE, {file}) ||
             !config.Check(!path.empty() && ark::os::file::File::IsRegularFile(path), diagnostic::FILE_NOT_FOUND,
                           {file})) {
             return false;
         }
-        files_.try_emplace(std::move(path));
+        file = std::move(path);
+        files_.try_emplace(file);
     }
 
     EHeap::Scope scope;

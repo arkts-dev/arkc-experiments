@@ -96,7 +96,7 @@ static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *option
 {
     const auto &config = options->ArkTSConfig();
     ProjectSources project;
-    if (!project.Collect(config, GetSourceList(config))) {
+    if (!project.Collect(config)) {
         return 1;
     }
     const auto compilationList = project.Roots(false);

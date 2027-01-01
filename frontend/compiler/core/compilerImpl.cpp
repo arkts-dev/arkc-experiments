@@ -208,12 +208,6 @@ static void ParseInputs(public_lib::Context *context)
 {
     ES2PANDA_PERF_SCOPE("@phases/ParseInputs");
     if (context->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS) {
-        if (!context->sourceFile->filePath.empty()) {
-            context->sourceFileNames.emplace_back(os::GetAbsolutePath(context->sourceFile->filePath));
-        }
-        for (auto const &file : context->options->SimultaneousSources()) {
-            context->sourceFileNames.emplace_back(os::GetAbsolutePath(file));
-        }
         context->parser->ParseInSimultMode();
     } else {
         context->parser->ParseGlobal();

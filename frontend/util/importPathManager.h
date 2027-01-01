@@ -304,7 +304,10 @@ private:
     DiagnosticEngine *DE() const;
 
 private:
-    void CollectProjectSources();
+    void CollectLibraries();
+    std::vector<std::string> CollectSimultaneousSources();
+    template <ModuleKind KIND>
+    parser::ProgramAdapter<KIND> *NewProgram(const ImportInfo &info);
 
     public_lib::Context &ctx_;
     ProjectSources sources_;

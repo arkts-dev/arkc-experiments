@@ -1138,12 +1138,13 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
     // Several finalizer continuations can execute the same source read/store.
     // Diagnose the join of their converged inputs once, not the order in which
     // graph instances happened to be built or reached by the worklist.
-    using DiagnosticKey = std::pair<ir::AstNode const *, FlowOperation>;
-    auto compareSource = [](DiagnosticKey const &left, DiagnosticKey const &right) {
-        return left.first == right.first ? left.second < right.second
-                                         : std::less<ir::AstNode const *> {}(left.first, right.first);
+    struct DiagnosticPoint {
+        size_t index;
+        ir::AstNode const *source;
+        FlowOperation operation;
+        FlowPoint point;
     };
-    std::map<DiagnosticKey, State, decltype(compareSource)> diagnostics(compareSource);
+    std::vector<DiagnosticPoint> diagnostics;
     std::optional<State> exits;
     auto exit = [&](State const &state) {
         exits = exits.has_value() ? join(std::move(*exits), state) : state;
@@ -1158,26 +1159,29 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
         }
         if (node.operation == FlowOperation::READ || node.operation == FlowOperation::WRITE ||
             node.operation == FlowOperation::FUNCTION || node.operation == FlowOperation::CLASS) {
-            auto [found, inserted] = diagnostics.emplace(std::make_pair(node.source, node.operation), *inputs[point]);
-            if (!inserted) {
-                found->second = join(std::move(found->second), *inputs[point]);
-            }
+            diagnostics.push_back({node.source->Start().index, node.source, node.operation, point});
         }
     }
     // Syntax order makes diagnostics and nested-body scheduling deterministic.
-    std::vector<decltype(diagnostics)::value_type const *> ordered;
-    for (auto const &entry : diagnostics) {
-        ordered.push_back(&entry);
-    }
-    std::stable_sort(ordered.begin(), ordered.end(), [](auto *left, auto *right) {
-        return left->first.first->Start().index < right->first.first->Start().index;
+    std::sort(diagnostics.begin(), diagnostics.end(), [](auto const &left, auto const &right) {
+        if (left.index != right.index) {
+            return left.index < right.index;
+        }
+        return left.source == right.source ? left.operation < right.operation
+                                           : std::less<ir::AstNode const *> {}(left.source, right.source);
     });
-    for (auto *entry : ordered) {
-        auto *source = entry->first.first;
-        auto operation = entry->first.second;
-        inits_ = entry->second.initialized;
-        uninits_ = entry->second.unassigned;
-        indirectInit_ = entry->second.indirect;
+    for (auto it = diagnostics.begin(); it != diagnostics.end();) {
+        auto *source = it->source;
+        auto operation = it->operation;
+        auto state = std::move(*inputs[it->point]);
+        ++it;
+        while (it != diagnostics.end() && it->source == source && it->operation == operation) {
+            state = join(std::move(state), *inputs[it->point]);
+            ++it;
+        }
+        inits_ = std::move(state.initialized);
+        uninits_ = std::move(state.unassigned);
+        indirectInit_ = state.indirect;
         if (operation == FlowOperation::READ) {
             if (source->IsIdentifier()) {
                 AnalyzeId(source->AsIdentifier(), moduleBody);
@@ -1201,10 +1205,11 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
     // Dead enclosing syntax still contains independent function entries. Its
     // captures impose no executable incoming initialization obligation here.
     std::unordered_set<ir::AstNode const *> deadDefinitions;
-    for (auto const &node : graph.Nodes()) {
+    for (FlowPoint point = 0; point < graph.Nodes().size(); ++point) {
+        auto const &node = graph.Nodes()[point];
         if ((node.operation != FlowOperation::FUNCTION && node.operation != FlowOperation::CLASS) ||
-            diagnostics.find({node.source, node.operation}) != diagnostics.end() ||
-            !deadDefinitions.insert(node.source).second) {
+            graph.IsReachable(point) || !deadDefinitions.insert(node.source).second ||
+            graph.IsReachable(node.source, node.operation)) {
             continue;
         }
         inits_.InclRange(0, nextAdr_);

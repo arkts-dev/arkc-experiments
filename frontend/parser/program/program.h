@@ -189,16 +189,13 @@ struct ModuleExports {
 
 class Program {
 protected:
-    Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, varbinder::Binder *varbinder);
+    Program(const util::ImportInfo &importInfo, util::Path path, varbinder::Binder *varbinder);
     friend ArenaAllocator;
 
 public:
     using ModuleKind = util::ModuleKind;
 
     using ExternalDecls = ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL, ModuleKind::CACHE_DECL>;
-
-    template <util::ModuleKind KIND = util::ModuleKind::MODULE>
-    static ProgramAdapter<KIND> *New(const util::ImportInfo &importInfo, public_lib::Context *context);
 
     virtual ~Program();
 
@@ -342,15 +339,11 @@ public:
         return &externalDecls_;
     }
 
-    void SetSource(const ark::es2panda::SourceFile &sourceFile)
+    void SetSource(std::string_view text)
     {
-        sourceCode_ = sourceFile.source;
+        sourceCode_ = text;
         sourceBase_ = EHeap::Sources().Register(this, sourceCode_.size());
         warningSuppressions_.clear();
-        // A module inside an interface has a virtual diagnostic path.
-        sourceFile_ = importInfo_.Kind() == util::ModuleKind::CACHE_DECL && importInfo_.IsCompiled()
-                          ? util::Path::Virtual(sourceFile.filePath, Allocator())
-                          : util::Path(sourceFile.filePath, Allocator());
         lineIndex_.reset();
         lineIndexInit_.emplace();
     }

@@ -55,6 +55,7 @@ public:
 
 private:
     friend class ObjectType;
+    auto &ResolveEntry(ObjectType const *object);
     ObjectType::PropertyMap const &Bindings(ObjectType const *object, PropertyType kind);
     varbinder::LocalVariable *FindBinding(ObjectType const *object, PropertyType kind, util::StringView name);
     void ResolveBinding(ObjectType const *object, varbinder::LocalVariable *binding);

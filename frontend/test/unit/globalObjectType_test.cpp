@@ -1981,8 +1981,7 @@ TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifet
         EXPECT_TRUE(program->IsWarningSuppressed(first, id));
 
         // Replacing source must discard directives before the replacement is parsed.
-        SourceFile replacement("_.ets", source);
-        program->SetSource(replacement);
+        program->SetSource(source);
         EXPECT_FALSE(program->IsWarningSuppressed(first, id));
         EXPECT_NE(engine->LogDiagnostic(diagnostic::UNCHECKED_CAST, params, firstPosition), nullptr);
         EXPECT_FALSE(engine->IsAnyError());

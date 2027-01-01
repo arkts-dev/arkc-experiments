@@ -29,6 +29,7 @@
 
 namespace ark::es2panda::util {
 class DiagnosticEngine;
+class Path;
 
 // One invocation, including every file of a project, publishes its outputs together.
 class OutputFiles final {
@@ -39,6 +40,7 @@ public:
     NO_MOVE_SEMANTIC(OutputFiles);
 
     void RegisterInput(std::string_view path);
+    void RegisterSource(const Path &source);
     [[nodiscard]] std::string Stage(const std::string &path);
     [[nodiscard]] bool Write(const std::string &path, std::string_view contents);
     [[nodiscard]] bool Publish();

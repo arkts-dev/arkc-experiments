@@ -94,6 +94,19 @@ public:
     ArenaVector<Signature const *> const noConstructors;
     std::unordered_map<ObjectType const *, Entry> entries;
 
+    bool IsComplete(Entry const &entry) const
+    {
+        auto *record = entry.record;
+        if (entry.active != nullptr || record == nullptr || !record->complete) {
+            return false;
+        }
+        if (record->base == nullptr) {
+            return true;
+        }
+        auto base = entries.find(record->base);
+        return base != entries.end() && base->second.active == nullptr && base->second.record == record->dependency;
+    }
+
     template <class F>
     void Edit(ObjectType const *object, F const &change)
     {
@@ -122,17 +135,7 @@ ObjectMemberQuery::ObjectMemberQuery(Checker *checker)
 bool ObjectMemberQuery::IsComplete(ObjectType const *object) const
 {
     auto found = storage_.entries.find(object);
-    if (found == storage_.entries.end() || found->second.active != nullptr || found->second.record == nullptr ||
-        !found->second.record->complete) {
-        return false;
-    }
-    auto *record = found->second.record;
-    if (record->base == nullptr) {
-        return true;
-    }
-    auto base = storage_.entries.find(record->base);
-    return base != storage_.entries.end() && base->second.active == nullptr &&
-           base->second.record == record->dependency;
+    return found != storage_.entries.end() && storage_.IsComplete(found->second);
 }
 
 static ArenaVector<Signature const *> *DeclaredConstructors(Checker *checker, ir::ClassDefinition const *definition)
@@ -155,25 +158,27 @@ static ArenaVector<Signature const *> *DeclaredConstructors(Checker *checker, ir
     return result;
 }
 
-void ObjectMemberQuery::Resolve(ObjectType const *object)
+auto &ObjectMemberQuery::ResolveEntry(ObjectType const *object)
 {
     auto &entry = storage_.entries[object];
     if (entry.active != nullptr) {
-        return;
+        return entry;
     }
     auto *base = object->GetBaseType();
     if (base == object) {
         base = nullptr;
     }
+    ObjectMemberStorage::Impl::Record const *dependency = nullptr;
     if (base != nullptr) {
-        Resolve(base);
-        if (!IsComplete(base)) {
-            return;
+        auto &source = ResolveEntry(base);
+        if (!storage_.IsComplete(source)) {
+            return entry;
         }
+        dependency = source.record;
     }
 
-    if (IsComplete(object)) {
-        return;
+    if (storage_.IsComplete(entry)) {
+        return entry;
     }
 
     auto *decl = object->GetDeclNode();
@@ -182,17 +187,16 @@ void ObjectMemberQuery::Resolve(ObjectType const *object)
     }
     if (decl == nullptr) {
         ES2PANDA_ASSERT(checker_->IsAnyError());
-        return;
+        return entry;
     }
     TypeStackElement recursion(checker_, object, {{diagnostic::CIRCULAR_DEPENDENCY, {object->Name()}}}, decl->Start());
     if (recursion.HasTypeError()) {
-        return;
+        return entry;
     }
 
     // Rebuild an application from its base, never from a stale specialization.
     auto *initial = entry.record != nullptr && entry.record->base == nullptr ? entry.record : nullptr;
     ObjectMemberStorage::Impl::Builder builder(entry, initial);
-    auto *dependency = base == nullptr ? nullptr : storage_.entries.at(base).record;
     if (dependency == nullptr) {
         DeclareMembers(object);
     } else {
@@ -204,16 +208,17 @@ void ObjectMemberQuery::Resolve(ObjectType const *object)
         entry.constructors = DeclaredConstructors(checker_, decl->AsClassDefinition());
     }
     entry.record = storage_.allocator->New<ObjectMemberStorage::Impl::Record>(builder.maps, true, base, dependency);
+    return entry;
+}
+
+void ObjectMemberQuery::Resolve(ObjectType const *object)
+{
+    ResolveEntry(object);
 }
 
 ObjectType::PropertyMap const &ObjectMemberQuery::Bindings(ObjectType const *object, PropertyType kind)
 {
-    Resolve(object);
-    auto found = storage_.entries.find(object);
-    if (found == storage_.entries.end()) {
-        return storage_.empty;
-    }
-    auto &entry = found->second;
+    auto &entry = ResolveEntry(object);
     auto *map = entry.active != nullptr   ? entry.active->maps[static_cast<size_t>(kind)]
                 : entry.record != nullptr ? entry.record->maps[static_cast<size_t>(kind)]
                                           : nullptr;
@@ -222,12 +227,7 @@ ObjectType::PropertyMap const &ObjectMemberQuery::Bindings(ObjectType const *obj
 
 ArenaVector<Signature const *> const &ObjectMemberQuery::Constructors(ObjectType const *object)
 {
-    Resolve(object);
-    auto found = storage_.entries.find(object);
-    if (found == storage_.entries.end()) {
-        return storage_.noConstructors;
-    }
-    auto &entry = found->second;
+    auto &entry = ResolveEntry(object);
     if (entry.constructors != nullptr) {
         return *entry.constructors;
     }

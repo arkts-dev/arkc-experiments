@@ -34,8 +34,15 @@ public:
     ProjectSources(const ProjectSources &) = delete;
     ProjectSources &operator=(const ProjectSources &) = delete;
 
-    bool Collect(const ArkTsConfig &config, const std::vector<std::string> &files, std::string_view inputPath = {},
+    bool Collect(const ArkTsConfig &config);
+    // Replace each spelling with its project key, preserving the caller's order.
+    bool Collect(const ArkTsConfig &config, std::vector<std::string> &files, std::string_view inputPath = {},
                  std::string_view input = {});
+    bool Contains(std::string_view path) const
+    {
+        return files_.find(path) != files_.end();
+    }
+
     const Module *Find(std::string_view name) const;
     bool HasImplementation(std::string_view name) const
     {

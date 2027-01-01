@@ -56,27 +56,27 @@ namespace fs = std::experimental::filesystem;
 #endif
 #endif
 
-namespace ark::es2panda::parser {
+namespace ark::es2panda::util {
 
-template <util::ModuleKind KIND>
-ProgramAdapter<KIND> *Program::New(const util::ImportInfo &importInfo, public_lib::Context *context)
+template <ModuleKind KIND>
+parser::ProgramAdapter<KIND> *ImportPathManager::NewProgram(const ImportInfo &info)
 {
-    varbinder::Binder *actualVB = nullptr;
-    if (context->parserProgram == nullptr) {
-        ES2PANDA_ASSERT(context->parserProgram == nullptr);
-        actualVB = context->Allocator()->New<varbinder::Binder>(context);
-    } else {
-        actualVB = context->parserProgram->Binder();
+    auto *allocator = ctx_.Allocator();
+    auto *binder =
+        ctx_.parserProgram == nullptr ? allocator->New<varbinder::Binder>(&ctx_) : ctx_.parserProgram->Binder();
+    ES2PANDA_ASSERT(binder != nullptr);
+    auto source = info.TextSource();
+    auto path = info.IsCompiled()            ? Path::Virtual(source, allocator)
+                : Sources().Contains(source) ? Path::FromCanonical(source, allocator)
+                                             : Path(std::string(source), allocator);
+    if (ctx_.outputs != nullptr && KIND != ModuleKind::SIMULT_MAIN && !info.IsCompiled()) {
+        ctx_.outputs->RegisterSource(path);
     }
-    ES2PANDA_ASSERT(actualVB != nullptr);
-    auto program = context->Allocator()->NewOwned<ProgramAdapter<KIND>>(importInfo, context->Allocator(), actualVB);
+    auto program = allocator->NewOwned<parser::ProgramAdapter<KIND>>(info, std::move(path), binder);
     auto *result = program.get();
-    context->programs.emplace_back(std::move(program));
+    ctx_.programs.emplace_back(std::move(program));
     return result;
 }
-}  // namespace ark::es2panda::parser
-
-namespace ark::es2panda::util {
 
 const ArkTsConfig &ImportPathManager::ArkTSConfig() const
 {
@@ -182,11 +182,17 @@ static std::string FindIndexFile(const std::string &directory)
     return {};
 }
 
-static std::string ProbeSourceFile(const std::string &path)
+static std::string ProbeSourceFile(const ProjectSources &sources, const std::string &path)
 {
     using File = ark::os::file::File;
-    if (File::IsRegularFile(path)) {
-        return ark::os::GetAbsolutePath(path);
+    auto regularFile = [&sources](const std::string &candidate) -> std::string {
+        if (sources.Contains(candidate)) {
+            return candidate;
+        }
+        return File::IsRegularFile(candidate) ? ark::os::GetAbsolutePath(candidate) : std::string {};
+    };
+    if (auto file = regularFile(path); !file.empty()) {
+        return file;
     }
     if (File::IsDirectory(path)) {
         auto index = FindIndexFile(path);
@@ -199,14 +205,14 @@ static std::string ProbeSourceFile(const std::string &path)
     if (Helpers::EndsWith(path, ImportPathManager::SUFFIX) && !Helpers::EndsWith(path, ImportPathManager::D_SUFFIX)) {
         auto declaration = path.substr(0, path.size() - ImportPathManager::SUFFIX.size());
         declaration.append(ImportPathManager::D_SUFFIX);
-        if (File::IsRegularFile(declaration)) {
-            return ark::os::GetAbsolutePath(declaration);
+        if (auto file = regularFile(declaration); !file.empty()) {
+            return file;
         }
     }
     for (auto extension : ImportPathManager::supportedExtensions) {
         auto candidate = path + std::string(extension);
-        if (File::IsRegularFile(candidate)) {
-            return ark::os::GetAbsolutePath(candidate);
+        if (auto file = regularFile(candidate); !file.empty()) {
+            return file;
         }
     }
     return {};
@@ -218,7 +224,7 @@ std::string ImportPathManager::FindSourceFile(const std::string &candidate) cons
     if (it != resolvedFiles_.end()) {
         return it->second;
     }
-    auto file = ProbeSourceFile(candidate);
+    auto file = ProbeSourceFile(Sources(), candidate);
     if (!file.empty()) {
         resolvedFiles_.emplace(candidate, file);
     }
@@ -466,7 +472,7 @@ static bool UsesProjectSources(const ArkTsConfig &config, [[maybe_unused]] const
     return false;
 }
 
-void ImportPathManager::CollectProjectSources()
+void ImportPathManager::CollectLibraries()
 {
     const auto &config = ArkTSConfig();
     const auto &options = *ctx_.options;
@@ -486,38 +492,42 @@ void ImportPathManager::CollectProjectSources()
         auto path = JoinPaths(options.GetStdlib(), "stdconfig.json");
         ArkTsConfig library(path, *DE());
         if (library.Parse()) {
-            sourceLibrary_.Collect(library, GetSourceList(library));
+            sourceLibrary_.Collect(library);
         }
     }
-    if (ctx_.project != nullptr) {
-        return;
+}
+
+std::vector<std::string> ImportPathManager::CollectSimultaneousSources()
+{
+    const auto &config = ArkTSConfig();
+    const auto &options = *ctx_.options;
+    const auto &input = ctx_.sourceFile->filePath;
+    const auto &explicitFiles = options.SimultaneousSources();
+    const bool all = input.empty() && explicitFiles.empty();
+    auto files = all || UsesProjectSources(config, ark::os::GetAbsolutePath(std::string(input)))
+                     ? GetSourceList(config)
+                     : std::vector<std::string> {};
+    const auto configured = files.size();
+    if (!input.empty()) {
+        files.emplace_back(input);
     }
-    const auto simultaneous = options.IsSimultaneous();
-    const auto all = simultaneous && ctx_.sourceFileNames.empty();
-    const auto input = ark::os::GetAbsolutePath(std::string(ctx_.sourceFile->filePath));
-    const bool configured = all || UsesProjectSources(config, input);
-    auto files = configured ? GetSourceList(config) : std::vector<std::string> {};
-    if (!simultaneous) {
-        if (!files.empty()) {
-            sources_.Collect(config, files, input, ctx_.sourceFile->source);
-        }
-        return;
-    }
-    files.insert(files.end(), ctx_.sourceFileNames.begin(), ctx_.sourceFileNames.end());
+    files.insert(files.end(), explicitFiles.begin(), explicitFiles.end());
     if (!sources_.Collect(config, files)) {
-        ctx_.sourceFileNames.clear();
-        return;
+        return {};
     }
     if (all) {
-        ctx_.sourceFileNames = sources_.Roots(options.IsDeclarationsOnly());
+        files = sources_.Roots(options.IsDeclarationsOnly());
     } else {
-        auto &inputs = ctx_.sourceFileNames;
+        // Configured files participate in lookup. Only explicit roots are emitted,
+        // in command-line order, with parts parsed through their owning module.
+        files.erase(files.begin(), files.begin() + configured);
         auto isPart = [this](const auto &path) { return sources_.IsPart(path); };
-        inputs.erase(std::remove_if(inputs.begin(), inputs.end(), isPart), inputs.end());
+        files.erase(std::remove_if(files.begin(), files.end(), isPart), files.end());
     }
-    if (ctx_.sourceFileNames.empty()) {
+    if (files.empty()) {
         DE()->LogDiagnostic(diagnostic::NO_INPUT_FILES, DiagnosticMessageParams {});
     }
+    return files;
 }
 
 static constexpr auto STDLIB_MAIN_PROG_NAME = "etsstdlib.ets";
@@ -527,16 +537,20 @@ void ImportPathManager::SetupGlobalProgram()
 {
     if (ctx_.options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
         ES2PANDA_ASSERT(ctx_.options->GetExtension() == ScriptExtension::ETS);
-        sourceLibrary_.Collect(ArkTSConfig(), GetSourceList(ArkTSConfig()));
+        sourceLibrary_.Collect(ArkTSConfig());
         util::ImportInfo importInfo {*this, STDLIB_MAIN_PROG_NAME};
         importInfo.buffer_ =
             ctx_.KeepImport(std::make_shared<parser::ImportBuffer>(ModuleKind::MODULE, STDLIB_MAIN_PROG_NAME, ""));
         Context()->parserProgram = IntroduceProgram<ModuleKind::MODULE>(importInfo);
         return;
     }
-    CollectProjectSources();
+    CollectLibraries();
     auto const &input = *ctx_.sourceFile;
     auto path = ark::os::GetAbsolutePath(std::string(input.filePath));
+    if (ctx_.project == nullptr && UsesProjectSources(ArkTSConfig(), path)) {
+        auto files = GetSourceList(ArkTSConfig());
+        sources_.Collect(ArkTSConfig(), files, path, input.source);
+    }
     if (path.empty()) {
         path = ark::os::NormalizePath(std::string(input.filePath));
     }
@@ -684,10 +698,7 @@ template <ModuleKind KIND>
 parser::ProgramAdapter<KIND> *ImportPathManager::IntroduceProgram(const ImportInfo &importInfo)
 {
     ES2PANDA_ASSERT(importInfo.Kind() == KIND);
-    if (ctx_.outputs != nullptr && KIND != ModuleKind::SIMULT_MAIN && !importInfo.IsCompiled()) {
-        ctx_.outputs->RegisterInput(importInfo.TextSource());
-    }
-    auto *newProg = parser::Program::New<KIND>(importInfo, Context());
+    auto *newProg = NewProgram<KIND>(importInfo);
     ES2PANDA_ASSERT(!importInfo.ModuleName().empty());
     RegisterProgram(newProg);
     return newProg;
@@ -774,13 +785,14 @@ void ImportPathManager::InitParseQueueForSimult()
 {
     ES2PANDA_ASSERT(GetParseQueue().empty());
 
-    CollectProjectSources();
+    CollectLibraries();
+    auto sources = CollectSimultaneousSources();
     IntroduceMainProgramForSimult();
     srcPos_.SetProgram(Context()->parserProgram);
 
     ES2PANDA_ASSERT(ctx_.options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS);
     ES2PANDA_ASSERT(ctx_.options->GetExtension() == ScriptExtension::ETS);
-    for (auto &sourceName : Context()->sourceFileNames) {
+    for (const auto &sourceName : sources) {
         if (Helpers::EndsWith(sourceName, D_SUFFIX) && !ctx_.options->IsDeclarationsOnly()) {
             continue;
         }
@@ -875,13 +887,10 @@ parser::Program *ImportPathManager::LoadModulePart(std::string_view path)
         ES2PANDA_ASSERT(DE()->IsAnyError());
         return nullptr;
     }
-    if (ctx_.outputs != nullptr) {
-        ctx_.outputs->RegisterInput(info.TextSource());
-    }
     if (info.Kind() == ModuleKind::SOURCE_DECL) {
-        return parser::Program::New<ModuleKind::SOURCE_DECL>(info, Context());
+        return NewProgram<ModuleKind::SOURCE_DECL>(info);
     }
-    return parser::Program::New<ModuleKind::MODULE>(info, Context());
+    return NewProgram<ModuleKind::MODULE>(info);
 }
 
 template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>

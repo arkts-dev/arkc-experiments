@@ -75,6 +75,15 @@ Path Path::Virtual(std::string_view name, ArenaAllocator *allocator)
     return result;
 }
 
+Path Path::FromCanonical(std::string_view path, ArenaAllocator *allocator)
+{
+    Path result(allocator);
+    result.InitializeName(path);
+    result.absolutePath_ = result.path_;
+    result.absoluteParentFolder_ = result.parentFolder_;
+    return result;
+}
+
 void Path::InitializeName(std::string_view path)
 {
     path_ = util::UString(path, allocator_).View();

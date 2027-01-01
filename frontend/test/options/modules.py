@@ -2012,6 +2012,22 @@ console.log("root", read())
         run(*args, "--simultaneous", "--", *paths)
         execute(abc, expected="part\ndep\nroot 7\npart block 42\nroot block")
 
+    # Config, command line and imports can select the same physical file.
+    # Resolve relative imports from its real directory and protect that input
+    # even when the output is reached through a different directory alias.
+    alias = root / "alias"
+    alias.symlink_to(folder, target_is_directory=True)
+    link = folder / "entry.ets"
+    link.symlink_to(source)
+    roots = [link, alias / dep.name, source, part]
+    run(*args, "--simultaneous", "--", *roots)
+    execute(abc, expected="part\ndep\nroot 7\npart block 42\nroot block")
+    for path in (dep, part):
+        original = path.read_bytes()
+        run(*args[:-1], "--simultaneous", f"--output={alias / path.name}", "--", *roots,
+            error="would overwrite an input file")
+        assert path.read_bytes() == original
+
     source.write_text(header)
     part.write_text('module app part\ninitModule("../entry")\n')
     errors = run(*args, source, error="ESY175127")

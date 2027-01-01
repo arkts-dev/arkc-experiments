@@ -16,6 +16,7 @@
 #include "util/outputFiles.h"
 
 #include "util/diagnosticEngine.h"
+#include "util/path.h"
 
 #include <chrono>
 #include <fstream>
@@ -43,6 +44,19 @@ void OutputFiles::RegisterInput(std::string_view path)
     if (!ec) {
         inputs_.insert(std::move(input));
     }
+}
+
+void OutputFiles::RegisterSource(const Path &source)
+{
+#ifdef PANDA_TARGET_WINDOWS
+    // _fullpath makes paths absolute but does not resolve symbolic links.
+    RegisterInput(source.GetPath().Utf8());
+#else
+    auto path = source.GetAbsolutePath().Utf8();
+    if (!path.empty()) {
+        inputs_.emplace(path);
+    }
+#endif
 }
 
 std::string OutputFiles::Stage(const std::string &path)

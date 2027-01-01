@@ -66,6 +66,7 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <functional>
 #include <initializer_list>
 #include <limits>
 #include <memory>
@@ -502,9 +503,6 @@ private:
     {
         auto point = graph_->nodes_.size();
         graph_->nodes_.push_back({operation, ControlFlowGraph::Node::NO_CHECK, source, std::move(successors)});
-        if (source != nullptr) {
-            graph_->sourcePoints_[source].push_back(point);
-        }
         return point;
     }
 
@@ -575,6 +573,20 @@ private:
     FlowPoint Exception(Context const &context)
     {
         return Route(context.exception, context.finalizer);
+    }
+
+    FlowPoint ReturnExit(ir::ReturnStatement const *statement)
+    {
+        // Only a finally body can be built more than once. Its copies share
+        // one exit for each return, even when they resume different transfers.
+        if (finalizers_.empty()) {
+            return Add(FlowOperation::RETURN_EXIT, statement);
+        }
+        auto [exit, inserted] = returnExits_.try_emplace(statement);
+        if (inserted) {
+            exit->second = Add(FlowOperation::RETURN_EXIT, statement);
+        }
+        return exit->second;
     }
 
     FlowPoint Conversion(ir::AstNode const *source, FlowPoint next, Context const &context,
@@ -1108,12 +1120,8 @@ private:
         } else if (node->IsBreakStatement() || node->IsContinueStatement()) {
             entry = Jump(node, context);
         } else if (node->IsReturnStatement()) {
-            auto exit = graph_->FindPoint(node, FlowOperation::RETURN_EXIT);
-            if (!exit.has_value()) {
-                exit = Add(FlowOperation::RETURN_EXIT, node);
-            }
             auto *statement = node->AsReturnStatement();
-            auto continuation = Route({*exit, nullptr}, context.finalizer);
+            auto continuation = Route({ReturnExit(statement), nullptr}, context.finalizer);
             if (statement->Argument() != nullptr) {
                 // The return conversion happens before crossing finalizers and
                 // can itself throw (for example while allocating a boxed value).
@@ -1164,6 +1172,7 @@ private:
     bool const bound_;
     std::vector<JumpTarget> jumps_;
     std::unordered_multimap<ir::AstNode const *, Finalizer> finalizers_;
+    std::unordered_map<ir::ReturnStatement const *, FlowPoint> returnExits_;
 };
 
 ControlFlowGraph::ControlFlowGraph(ir::AstNode const *boundRoot) : ControlFlowGraph(nullptr, boundRoot) {}
@@ -1631,8 +1640,32 @@ bool ControlFlowGraph::ReadsSameValue(ir::Expression const *left, ir::Expression
 
 Span<FlowPoint const> ControlFlowGraph::PointsFor(ir::AstNode const *source) const
 {
-    auto found = sourcePoints_.find(source);
-    return found == sourcePoints_.end() ? Span<FlowPoint const>() : Span<FlowPoint const>(found->second);
+    // Index the finished graph once. Occurrences of one source stay in
+    // creation order, including copies reached through different finalizers.
+    auto before = std::less<ir::AstNode const *> {};
+    if (sourcePoints_.empty()) {
+        sourcePoints_.reserve(nodes_.size());
+        for (FlowPoint point = 0; point < nodes_.size(); ++point) {
+            if (nodes_[point].source != nullptr) {
+                sourcePoints_.push_back(point);
+            }
+        }
+        std::sort(sourcePoints_.begin(), sourcePoints_.end(), [&](auto left, auto right) {
+            auto *a = nodes_[left].source;
+            auto *b = nodes_[right].source;
+            return a == b ? left < right : before(a, b);
+        });
+    }
+    auto first = std::lower_bound(sourcePoints_.begin(), sourcePoints_.end(), source,
+                                  [&](auto point, auto *key) { return before(nodes_[point].source, key); });
+    if (first == sourcePoints_.end() || nodes_[*first].source != source) {
+        return {};
+    }
+    auto last = first + 1;
+    while (last != sourcePoints_.end() && nodes_[*last].source == source) {
+        ++last;
+    }
+    return Span<FlowPoint const>(sourcePoints_).SubSpan(first - sourcePoints_.begin(), last - first);
 }
 
 bool ControlFlowGraph::IsReachable(ir::AstNode const *source, FlowOperation operation) const

@@ -219,14 +219,14 @@ private:
     // Independent source checks may start without the incoming guards that
     // made these edges impossible in the function's execution.
     std::vector<std::pair<FlowPoint, FlowPoint>> guardEdges_;
-    // The small edge lists and source index live with this body. Keep
-    // construction-only data separate so Complete can release it early.
+    // Keep the edge lists for the lifetime of the body. Complete releases
+    // construction-only data separately.
     mutable std::pmr::monotonic_buffer_resource storage_ {512U};
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;
     mutable std::pmr::vector<Points> predecessors_ {&storage_};
     mutable std::optional<std::unordered_set<varbinder::Variable const *>> assignedBindings_;
-    std::pmr::unordered_map<ir::AstNode const *, Points> sourcePoints_ {&storage_};
+    mutable std::vector<FlowPoint> sourcePoints_;
     std::unordered_map<ir::AstNode const *, std::variant<Evaluation, std::vector<Evaluation>>> evaluations_;
     ir::ScriptFunction const *const function_;
     static constexpr FlowPoint NORMAL_EXIT = 0;
