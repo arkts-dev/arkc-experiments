@@ -275,19 +275,27 @@ export interface Input<T extends A> { read(value: T): int }
 export interface Specialized extends Input<B> { read(value: B): int { return 11 } }
 export class Plain implements Specialized {}
 """)
-        run(*configure([source.name]), level, source, "--output=lib.abc", "--declaration-output=lib.etsd")
+        run(*configure([source.name]), level, source, "--output=lib.abc", "--declaration-output=lib.etsd",
+            "--generate-decl:enabled", "--generate-decl:path=provider.d.ets")
         source.unlink()
         binary = root / "lib.abc"
         image = binary.read_bytes()
         binary.unlink()
-        for locator in ('"@bridge"', 'bridge.api'):
+        # A declaration has no body. Republishing it must retain the default
+        # implementation of Specialized.read and the abstract Input.read.
+        header = root / "provider.d.ets"
+        assert header.read_text().count("default read(") == 1
+        run(*configure([header.name]), header, "--declarations-only", "--declaration-output=copy.etsd")
+        header.unlink()
+        assert (root / "lib.etsd").read_bytes() == (root / "copy.etsd").read_bytes()
+        for locator, contract in (('"@bridge"', "lib.etsd"), ('bridge.api', "copy.etsd")):
             (root / "app.ets").write_text(f"""module app
 import {{ B, Input, Plain }} from {locator}
 class Reader extends Plain {{ read(value: B): int {{ return 31 }} }}
 function call(receiver: Input<B>): int {{ return receiver.read(new B()) }}
 function main(): void {{ console.log(call(new Plain()) + call(new Reader())) }}
 """)
-            run(*configure(["app.ets"], {locator.strip('"'): "lib.etsd"}), level, "app.ets", "--output=app.abc")
+            run(*configure(["app.ets"], {locator.strip('"'): contract}), level, "app.ets", "--output=app.abc")
             binary.write_bytes(image)
             execute("lib.abc")
             binary.unlink()

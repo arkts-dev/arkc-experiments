@@ -223,13 +223,10 @@ static void DumpAccessorPrefix(const ir::MethodDefinition *m, ir::SrcDumper *dum
         return;
     }
 
-    if (dumper->IsDeclgen() && parent->IsTSInterfaceBody()) {
-        if (m->Value() != nullptr && m->Value()->IsFunctionExpression() &&
-            m->Value()->AsFunctionExpression()->Function() != nullptr &&
-            m->Value()->AsFunctionExpression()->Function()->HasBody() && !m->IsGetter() && !m->IsSetter()) {
-            // Setter and Getter don't have 'default' modifier according to the language spec.
-            dumper->Add("default ");
-        }
+    // Source methods have a body. Declarations carry the same fact as a modifier.
+    if (dumper->IsDeclgen() && parent->IsTSInterfaceBody() && m->IsMethod() &&
+        (m->Function()->HasBody() || m->HasAnyModifier(ModifierFlags::DEFAULT))) {
+        dumper->Add("default ");
     }
 }
 
