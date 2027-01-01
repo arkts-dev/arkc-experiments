@@ -276,7 +276,7 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 {
     auto const &body = Body();
     dumper->Add(" {");
-    if (!body.empty()) {
+    if (!body.empty() || dumper->IsDeclgen()) {
         dumper->IncrIndent();
         bool dumpedConstructors = false;
         for (auto *elem : body) {
@@ -359,10 +359,7 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
     }
 
     DumpItems(dumper, " implements ", Implements());
-
-    if (!HasAnyModifier(ir::ModifierFlags::DECLARE) || !Body().empty()) {
-        DumpBody(dumper);
-    }
+    DumpBody(dumper);
     if (IsLocal()) {
         dumper->Add(";");
     }

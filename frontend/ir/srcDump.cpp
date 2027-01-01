@@ -77,8 +77,8 @@ void SrcDumper::Endl([[maybe_unused]] size_t num)
     ss_ << indent_;
 }
 
-// Discard redundant blank lines while translating the producer's stream
-// positions to byte offsets in the final declaration file.
+// Suppressed private declarations leave blank lines. Drop them before
+// publishing byte offsets so private edits cannot move public declarations.
 static std::string FormatDeclarations(std::string result, std::string_view text, DeclarationIndex &index)
 {
     // The end of a namespace follows the ends of its children.
@@ -94,7 +94,6 @@ static std::string FormatDeclarations(std::string result, std::string_view text,
     }
     std::sort(offsets.begin(), offsets.end(), [](auto *a, auto *b) { return *a < *b; });
     size_t next = 0;
-    bool empty = false;
     for (size_t start = 0; start < text.size();) {
         auto end = std::min(text.find('\n', start), text.size());
         auto line = text.substr(start, end - start);
@@ -102,15 +101,12 @@ static std::string FormatDeclarations(std::string result, std::string_view text,
         auto at = result.size();
         if (!blank) {
             result.append(line);
+            result += '\n';
         }
         while (next < offsets.size() && *offsets[next] <= end) {
             auto &offset = *offsets[next++];
             offset = static_cast<uint32_t>(blank ? at : at + offset - start);
         }
-        if (!empty || !blank) {
-            result += '\n';
-        }
-        empty = blank;
         start = end + 1;
     }
     return result;

@@ -134,6 +134,46 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"
+    # A class with only a private constructor becomes an empty class in
+    # the public API. The declaration reader must keep its braces.
+    source, header = root / "api.ets", root / "api.d.ets"
+    index = root / "api.etsd"
+    body = """module api
+export @interface First {}
+export @interface Last {}
+export class Locked { private constructor() {} }
+export namespace N { export namespace Empty {} }
+export function answer(): int { return 42 }
+"""
+    source.write_text(body)
+    args = configure([source.name])
+    run(*args, source, "--output=api.abc", "--declaration-output=api.etsd",
+        "--generate-decl:enabled", "--generate-decl:path=api.d.ets")
+    expected = index.read_bytes()
+    assert header.read_bytes() in expected
+    source.write_text(body.replace("export @interface Last", "@interface Hidden {}\nexport @interface Last"))
+    run(*args, source, "--declarations-only", "--declaration-output=api.etsd")
+    assert index.read_bytes() == expected
+    source.unlink()
+    run(*configure([header.name]), header, "--declarations-only", "--declaration-output=api.etsd")
+    assert index.read_bytes() == expected
+    header.unlink()
+    app = root / "app.ets"
+    app.write_text("""module app
+import { Locked, answer } from api
+function f(x: Locked | null): int { return answer() }
+function main(): void { console.log(f(null)) }
+""")
+    args = configure([app.name], {"api": "api.etsd"})
+    run(*args, app, "--output=app.abc")
+    execute("api.abc")
+    app.write_text("module app\nimport { Locked } from api\nfunction f(): Locked { return new Locked() }")
+    run(*args, app, "--output=app.abc", error="ESE0204")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
     # Generic dispatch needs a bridge in the implementation. A client sees
     # only source methods, even when it overrides an inherited default.
     for level in ("--opt-level=0", "--opt-level=1"):
