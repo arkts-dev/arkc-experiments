@@ -18,7 +18,7 @@
 
 #include "ir/astNode.h"
 
-#include <unordered_map>
+#include <map>
 #include <unordered_set>
 
 namespace ark::es2panda::public_lib {
@@ -49,13 +49,17 @@ struct DeclarationIndex {
         uint32_t start;
         uint32_t request;
     };
-    struct Forward {
+    struct Binding {
         uint32_t clause;
         std::string_view imported;
     };
+    struct Bindings {
+        std::vector<Clause> clauses;
+        std::map<std::string_view, Binding> names;
+    };
     std::vector<DeclarationRange> members;
-    std::vector<Clause> clauses;
-    std::unordered_map<std::string_view, Forward> forwards;
+    Bindings imports;
+    Bindings forwards;
 };
 
 class Declgen final {
@@ -69,7 +73,7 @@ public:
 
 private:
     std::string TypeName(const AstNode *site, const AstNode *decl, std::string_view name);
-    std::string Header(const parser::Program &program) const;
+    std::string Header(const parser::Program &program, DeclarationIndex *index) const;
 
     public_lib::Context *ctx_;
     std::vector<const ir::ImportDeclaration *> imports_;
@@ -101,9 +105,8 @@ public:
     Declgen *GetDeclgen() const;
 
     void DumpDeclaration(const AstNode *node);
-    void BeginForwardingClause();
-    void ForwardName(std::string_view name, std::string_view imported);
-    void EndForwardingClause();
+    uint32_t Offset();
+    void IndexBindings(uint32_t start, Span<AstNode *const> names);
 
     void SetDefaultExport() noexcept;
     [[nodiscard]] bool HasDefaultExport() const noexcept;
@@ -111,6 +114,7 @@ public:
 private:
     friend class Declgen;
     void DumpExports(parser::Program &program);
+    void DumpWildcardExports(parser::Program &program);
 
     std::stringstream ss_;
     DeclarationIndex *index_ {};

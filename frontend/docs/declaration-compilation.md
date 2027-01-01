@@ -96,13 +96,20 @@ file in its own `arktsconfig.json`.
   adding `B.Y` cannot redirect the binding through `A`. Rebuilding `A` checks
   both providers again. An unchanged re-export retains its original overload
   set. Direct imports of the provider see its current overloads.
+* For `export { X as Y } from B`, the entry for `Y` records the request
+  for `B.X` and the identity of the declaration it selected. The client
+  follows that request through its own module mapping. If a rebuilt `B`
+  now forwards `X` to a different declaration, lookup fails. Jumping
+  directly to the original owner would miss that change.
 * The printer records byte ranges for individual names including namespace
   members. The consumer keeps one immutable buffer per interface file. Its
   parser uses the normal grammar for imported declarations and builds a
   complete tree for a requested name, including the whole overload group
   or class. A module and its declaration trees share a binding scope.
-  The root still contains imports, explicit export clauses and namespace
-  containers. A client pays for those even when it uses one function.
+  The parser reads the module requests but skips the indexed lists of
+  imported and forwarded names. Module and namespace imports and local
+  export lists still use the ordinary grammar. A namespace and the
+  declarations inside it load separately.
   Enums are lowered when their declaration is loaded. The compiler itself
   requests built-in types and the runtime annotations used by the emitter.
 * A client can call `ready(): int` when a separate `process(t: B.Token)`

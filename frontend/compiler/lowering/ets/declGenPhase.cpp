@@ -50,12 +50,12 @@ static auto WriteReExports(flatbuffers::FlatBufferBuilder &builder, const Declar
         }
         for (auto [name, binding] : bindings) {
             const auto origin = checker::OriginOf(binding);
-            const auto &forwards = declaration.index.forwards;
+            const auto &forwards = declaration.index.forwards.names;
             auto route = forwards.find(name.Utf8());
             if (origin.module == program->ModuleName() && route == forwards.end()) {
                 continue;
             }
-            auto clause = route == forwards.end() ? 0U : route->second.clause;
+            auto clause = route == forwards.end() ? 0U : route->second.clause + declaration.index.imports.clauses.size();
             auto imported = clause != 0 && route->second.imported != name.Utf8()
                                 ? builder.CreateSharedString(route->second.imported)
                                 : 0;
@@ -85,11 +85,20 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
     for (const auto &[name, declaration] : declarations) {
         auto key = builder.CreateSharedString(name);
         auto entries = WriteReExports(builder, declaration);
-        std::vector<Metadata::ForwardingClause> clauses;
-        for (auto clause : declaration.index.clauses) {
-            clauses.emplace_back(clause.start, clause.request);
+        std::vector<Metadata::BindingClause> clauses;
+        for (const auto *group : {&declaration.index.imports, &declaration.index.forwards}) {
+            for (auto clause : group->clauses) {
+                clauses.emplace_back(clause.start, clause.request);
+            }
         }
         auto routes = clauses.empty() ? 0 : builder.CreateVectorOfStructs(clauses);
+        std::vector<flatbuffers::Offset<Metadata::NamedImport>> imports;
+        for (const auto &[spelling, item] : declaration.index.imports.names) {
+            auto local = builder.CreateSharedString(spelling);
+            auto imported = item.imported == spelling ? 0 : builder.CreateSharedString(item.imported);
+            imports.push_back(Metadata::CreateNamedImport(builder, local, item.clause, imported));
+        }
+        auto bindings = imports.empty() ? 0 : builder.CreateVector(imports);
         std::vector<flatbuffers::Offset<Metadata::Member>> members;
         members.reserve(declaration.index.members.size());
         for (const auto &member : declaration.index.members) {
@@ -99,7 +108,7 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
         }
         auto index = builder.CreateVector(members);
         modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(declaration.text), entries, index,
-                                                 routes));
+                                                 routes, bindings));
     }
     auto index = Metadata::CreateDeclarationIndex(builder, builder.CreateVector(modules),
                                                    Metadata::InterfaceVersion_CURRENT);

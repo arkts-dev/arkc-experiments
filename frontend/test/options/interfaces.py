@@ -14,6 +14,7 @@
 
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -442,6 +443,39 @@ export function make(): Item {{ return new Item() }}
     assert inferred("") == inferred("export class Cold {}")
     (root / "app.ets").write_text("module app\nimport { Unused } from api\nfunction make(): Unused { return new Unused() }")
     run(*configure(["app.ets"], {"api": "api.etsd", "lib": "lib.etsd"}), "app.ets", "--output=app.abc")
+
+    # Keep one module request but grow both the imported names and the
+    # signatures referring to them. Only the requested signature is syntax.
+    def imported(extra):
+        extra_binding = ", Cold as Unused" if extra else ""
+        extra_function = "export function cold(): Unused { return new Unused() }" if extra else ""
+        source = root / "api.ets"
+        source.write_text(f"""module api
+import {{ Item as Public{extra_binding} }} from lib
+export function make(): Public {{ return new Public() }}
+{extra_function}
+""")
+        run(*configure([source.name], {"lib": "lib.etsd"}), source, "--declarations-only", "--declaration-output=api.etsd")
+        source.unlink()
+        (root / "app.ets").write_text("module app\nimport { make } from api\nfunction f(): int { return make().n }")
+        args = configure(["app.ets"], {"api": "api.etsd", "lib": "lib.etsd"})
+        return syntax_counts(run(*args, "app.ets", "--output=app.abc", "--dump-perf-metrics"))
+
+    assert imported(False) == imported(True)
+    (root / "app.ets").write_text("module app\nimport { cold } from api\nfunction f(): void { cold() }")
+    client = [*configure(["app.ets"], {"api": "api.etsd", "lib": "lib.etsd"}), "app.ets", "--output=app.abc"]
+    run(*client)
+    # Corrupt only the module request offset. The table still verifies as a
+    # FlatBuffer, but the client must reject the out-of-range byte position.
+    index = root / "api.etsd"
+    original = index.read_bytes()
+    text = original.index(b"'use static'")
+    start = original.index(b"import {", text) - text
+    request = original.index(b"from lib;", text) + len(b"from ") - text
+    coordinates = struct.pack("<II", start, request)
+    assert original.count(coordinates) == 1
+    index.write_bytes(original.replace(coordinates, struct.pack("<II", start, len(original))))
+    run(*client, error="ESE702151")
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:

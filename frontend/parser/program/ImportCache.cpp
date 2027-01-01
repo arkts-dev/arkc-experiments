@@ -24,9 +24,9 @@
 
 namespace ark::es2panda::parser {
 
-const Metadata::ReExport *CompiledModule::FindReExport(std::string_view name) const
+template <typename Entries>
+static auto FindBinding(const Entries *entries, std::string_view name) -> decltype(entries->Get(0))
 {
-    const auto *entries = entry->forwarded();
     if (entries == nullptr) {
         return nullptr;
     }
@@ -35,6 +35,16 @@ const Metadata::ReExport *CompiledModule::FindReExport(std::string_view name) co
         return item->name()->string_view() < key;
     });
     return it != entries->end() && (*it)->name()->string_view() == name ? *it : nullptr;
+}
+
+const Metadata::NamedImport *CompiledModule::FindImport(std::string_view name) const
+{
+    return FindBinding(entry->imports(), name);
+}
+
+const Metadata::ReExport *CompiledModule::FindReExport(std::string_view name) const
+{
+    return FindBinding(entry->forwarded(), name);
 }
 
 std::string_view CompiledModule::ForwardedName(std::string_view provider, std::string_view local) const

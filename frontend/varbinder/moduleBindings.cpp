@@ -128,6 +128,13 @@ using ExportBindings = std::map<util::StringView, Variable *>;
 
 struct ModulePath;
 
+template <typename Entry>
+static util::StringView ImportedName(const Entry *entry)
+{
+    auto *name = entry->imported() == nullptr ? entry->name() : entry->imported();
+    return util::StringView(name->string_view());
+}
+
 // Only the import pass shares this lookup across modules. Local imports can
 // still acquire bindings during that pass, so an alias is always followed
 // afresh. Plain wildcard paths depend only on the declared exports.
@@ -206,7 +213,8 @@ std::pair<Variable *, bool> Binder::ExportLookup::Find(parser::Program *program,
         const auto *alias = found == aliases.end() ? nullptr : found->second.declaration;
         auto *module = program->GetImportInfo().Interface();
         auto *entry = module == nullptr ? nullptr : module->FindReExport(name.Utf8());
-        bool indexed = entry != nullptr && entry->clause() != 0 && program->Declarations() != nullptr;
+        auto *index = program->Declarations();
+        bool indexed = entry != nullptr && entry->clause() != 0 && index != nullptr;
         if (alias != nullptr || indexed) {
             root = nullptr;
             // A newly built facade inherits the first published overload
@@ -222,11 +230,15 @@ std::pair<Variable *, bool> Binder::ExportLookup::Find(parser::Program *program,
         bool forwarded = indexed || (alias != nullptr && alias->IsImportDeclaration());
         auto local = alias == nullptr ? name : found->second.local;
         auto *spec = alias == nullptr ? nullptr : found->second.importSpecifier;
+        auto *named = index != nullptr && alias != nullptr && alias->IsExportNamedDeclaration()
+                          ? module->FindImport(local.Utf8())
+                          : nullptr;
         bool imported = spec != nullptr && !spec->IsImportNamespaceSpecifier() && !spec->IsImportDeclaration();
         // A bound import is sufficient for ordinary lookup. To publish a
         // route, follow it to the declaration even if it is already bound.
-        auto *variable = forwarded || (firstEdge != nullptr && imported) ? nullptr
-                                                                         : FindModuleBinding(program, local, alias);
+        auto *variable = forwarded || named != nullptr || (firstEdge != nullptr && imported)
+                             ? nullptr
+                             : FindModuleBinding(program, local, alias);
         if (variable == nullptr && !forwarded && local == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
             variable = FindDefaultExport(program);
         }
@@ -255,12 +267,11 @@ std::pair<Variable *, bool> Binder::ExportLookup::Find(parser::Program *program,
                 pending.push_back({stars.targets[i], name, reexport, visited.size() == 1 ? i : first, published});
             }
         } else if ((alias != nullptr || indexed) && visited.emplace(program, name).second) {
-            if (indexed) {
-                auto index = entry->clause() - 1U;
-                auto *clause = module->entry->clauses()->Get(index);
-                auto *target = program->Declarations()->forwardingTargets[index];
-                target = binder->ResolveProvider(target, lexer::SourcePosition::AtOffset(clause->request(), program));
-                auto source = entry->imported() == nullptr ? name : util::StringView(entry->imported()->string_view());
+            if (indexed || named != nullptr) {
+                auto clause = indexed ? entry->clause() : named->clause();
+                auto request = index->requests[clause - 1U];
+                auto *target = binder->ResolveProvider(request.target, request.source->Start());
+                auto source = indexed ? ImportedName(entry) : ImportedName(named);
                 pending.push_back({target, source, true, first, published});
             } else if (forwarded) {
                 auto *target = binder->GetExternalProgram(alias->AsImportDeclaration());
@@ -650,6 +661,23 @@ parser::Program *Binder::ResolveProvider(parser::Program *target, const lexer::S
 
 // Bind the failed name once so its uses don't fall through to a prelude
 // homonym or each report a second error.
+static Variable *ImportError(Binder *binder, util::StringView name, ir::AstNode *origin)
+{
+    auto *scope = binder->TopScope();
+    auto *decl = binder->Allocator()->New<ImportDecl>(name, origin);
+    auto *var = binder->Allocator()->New<LocalVariable>(decl, VariableFlags::READONLY | VariableFlags::INITIALIZED);
+    var->SetScope(scope);
+    var->SetTsType(binder->GetContext()->GetChecker()->GlobalTypeError());
+    scope->InsertBinding(name, var);
+    return var;
+}
+
+static void ReportMissingModule(Binder *binder, const ir::AstNode *source)
+{
+    auto module = source->IsModuleName() ? source->AsModuleName()->Name() : source->AsStringLiteral()->Str();
+    binder->ThrowError(source->Start(), diagnostic::IMPORTED_MODULE_NOT_FOUND, {module});
+}
+
 static Variable *RecoverImport(Binder *binder, ir::AstNode *spec)
 {
     auto *scope = binder->TopScope();
@@ -660,14 +688,9 @@ static Variable *RecoverImport(Binder *binder, ir::AstNode *spec)
     if (auto *existing = scope->Scope::FindLocal(local->Name(), ResolveBindingOptions::ALL)) {
         return existing;
     }
-    auto *decl = binder->Allocator()->New<ImportDecl>(local->Name(), spec);
-    auto *var = binder->Allocator()->New<LocalVariable>(decl, VariableFlags::READONLY | VariableFlags::INITIALIZED);
-    auto *error = binder->GetContext()->GetChecker()->GlobalTypeError();
-    var->SetScope(scope);
-    var->SetTsType(error);
-    scope->InsertBinding(local->Name(), var);
+    auto *var = ImportError(binder, local->Name(), spec);
     local->SetVariable(var);
-    local->SetTsType(error);
+    local->SetTsType(var->TsType());
     return var;
 }
 
@@ -916,23 +939,54 @@ void GlobalScope::DeferImport(util::StringView name, ir::AstNode *specifier)
     foreignBindings_.emplace(name, specifier);
 }
 
+Variable *Binder::BindIndexedImport(util::StringView local, util::StringView imported, uint32_t clause)
+{
+    const auto request = Program()->Declarations()->requests[clause - 1U];
+    auto *source = request.source;
+    auto *target = ResolveProvider(request.target, source->Start());
+    if (target == nullptr) {
+        ReportMissingModule(this, source);
+    } else {
+        bool isDefault = imported == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
+        ExportLookup lookup(this);
+        auto *var = isDefault ? lookup.Find(target, imported).first : lookup.FindPublic(target, imported);
+        if (var != nullptr) {
+            TopScope()->InsertForeignBinding(local, var);
+            return var;
+        }
+        if (isDefault) {
+            ThrowError(source->Start(), diagnostic::MISSING_DEFAULT_EXPORT);
+        } else {
+            ThrowError(source->Start(), diagnostic::IMPORTED_NAME_NOT_FOUND, {imported});
+        }
+    }
+    return ImportError(this, local, source);
+}
+
 Variable *GlobalScope::FindExplicit(util::StringView name, ResolveBindingOptions options) const
 {
     auto *local = Scope::FindLocal(name, options);
-    if (local == nullptr && !providers_.empty()) {
+    if (local != nullptr) {
+        return local;
+    }
+    if (!providers_.empty()) {
         if (auto it = providers_.find(name); it != providers_.end()) {
             return it->second->Binder()->FindNamedExport(it->second, name);
         }
     }
-    if (local == nullptr && Node() != nullptr) {
-        if (auto *program = DeclaringProgram(); program != nullptr && program->Declarations() != nullptr &&
-            program->GlobalClass() != nullptr && program->GlobalClass()->Scope() != nullptr) {
-            compiler::ScopesInitPhase::LoadDeclaration(program->GlobalClassScope(), name);
-            local = Scope::FindLocal(name, options);
+    auto *program = Node() != nullptr ? DeclaringProgram() : nullptr;
+    if (program != nullptr && program->Declarations() != nullptr && program->GlobalClass() != nullptr &&
+        program->GlobalClass()->Scope() != nullptr) {
+        compiler::ScopesInitPhase::LoadDeclaration(program->GlobalClassScope(), name);
+        if (auto *binding = Scope::FindLocal(name, options)) {
+            return binding;
         }
-    }
-    if (local != nullptr || foreignBindings_.empty()) {
-        return local;
+        if (auto *entry = program->GetImportInfo().Interface()->FindImport(name.Utf8())) {
+            auto *binder = program->Binder();
+            GlobalScopeContext global(binder, program);
+            // The caller's key can be temporary. Cache the spelling owned by the interface.
+            return binder->BindIndexedImport(entry->name()->string_view(), ImportedName(entry), entry->clause());
+        }
     }
     auto it = foreignBindings_.find(name);
     if (it == foreignBindings_.end() || it->second == nullptr) {
@@ -950,9 +1004,7 @@ Variable *GlobalScope::FindExplicit(util::StringView name, ResolveBindingOptions
     if (target != nullptr) {
         binder->BindImportSpecifier(target, specifier, lookup);
     } else {
-        auto *source = import->Source();
-        auto module = source->IsModuleName() ? source->AsModuleName()->Name() : source->AsStringLiteral()->Str();
-        binder->ThrowError(source->Start(), diagnostic::IMPORTED_MODULE_NOT_FOUND, {module});
+        ReportMissingModule(binder, import->Source());
     }
     auto *binding = Scope::FindLocal(name, options);
     return binding == nullptr ? RecoverImport(binder, specifier) : binding;
@@ -1043,9 +1095,9 @@ void Binder::ExportLookup::VisitNames(parser::Program *target, Visit visit)
             for (auto name : program->Exports().named.direct) {
                 visit(name, program, first);
             }
-            if (auto *index = program->Declarations(); index != nullptr && !index->forwardingTargets.empty()) {
-                auto *module = program->GetImportInfo().Interface()->entry;
-                for (auto *entry : *module->forwarded()) {
+            auto *module = program->GetImportInfo().Interface();
+            if (program->Declarations() != nullptr && module->entry->forwarded() != nullptr) {
+                for (auto *entry : *module->entry->forwarded()) {
                     util::StringView name(entry->name()->string_view());
                     if (entry->clause() != 0 && name != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
                         visit(name, program, first);

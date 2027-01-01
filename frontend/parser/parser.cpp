@@ -340,7 +340,7 @@ void Parser::ParseSource(Program *program)
     if (auto *declarations = program->Declarations()) {
         auto *clauses = compiled->entry->clauses();
         if (nextDeclaration_ != compiled->entry->members()->size() ||
-            (clauses != nullptr && declarations->forwardingTargets.size() != clauses->size())) {
+            (clauses != nullptr && declarations->requests.size() != clauses->size())) {
             LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()}, start);
         }
     }
@@ -356,19 +356,20 @@ void Parser::ParseSource(Program *program)
 
 // The producer fixed the names and overloads. Only the module request
 // needs the client's path mapping and source/declaration selection.
-bool Parser::ParseIndexedForward()
+bool Parser::ParseIndexedRequest()
 {
     auto *program = GetProgram();
     auto *declarations = program->Declarations();
-    if (declarations == nullptr || Lexer()->GetToken().Type() != lexer::TokenType::KEYW_EXPORT) {
+    auto kind = Lexer()->GetToken().Type();
+    if (declarations == nullptr || (kind != lexer::TokenType::KEYW_EXPORT && kind != lexer::TokenType::KEYW_IMPORT)) {
         return false;
     }
     const auto *clauses = program->GetImportInfo().Interface()->entry->clauses();
-    auto &targets = declarations->forwardingTargets;
-    if (clauses == nullptr || targets.size() == clauses->size()) {
+    auto &requests = declarations->requests;
+    if (clauses == nullptr || requests.size() == clauses->size()) {
         return false;
     }
-    auto *clause = clauses->Get(targets.size());
+    auto *clause = clauses->Get(requests.size());
     if (clause->start() != Lexer()->GetToken().Start().index) {
         return false;
     }
@@ -377,9 +378,9 @@ bool Parser::ParseIndexedForward()
     auto *source = ParseModuleRequest();
     if (source == nullptr || !Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON)) {
         LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
-        targets.push_back(nullptr);
+        requests.push_back({source, nullptr});
     } else {
-        targets.push_back(GetImportPathManager()->ResolveImport(program, *source));
+        requests.push_back({source, GetImportPathManager()->ResolveImport(program, *source)});
     }
     return true;
 }
@@ -1126,6 +1127,9 @@ ir::ImportDeclaration *Parser::ParseImportClause()
 void Parser::ParseImportDeclarations(ArenaVector<ir::Statement *> &statements)
 {
     while (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_IMPORT) {
+        if (ParseIndexedRequest()) {
+            continue;
+        }
         if (auto *import = ParseImportClause()) {
             statements.push_back(import);
         }

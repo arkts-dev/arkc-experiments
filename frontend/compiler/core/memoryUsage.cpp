@@ -43,6 +43,11 @@ static void DumpAst(std::ostream &out, const public_lib::Context &context)
         }
         if (auto *declarations = program->Declarations()) {
             work.insert(work.end(), declarations->units.begin(), declarations->units.end());
+            for (auto request : declarations->requests) {
+                if (request.source != nullptr) {
+                    work.push_back(request.source);
+                }
+            }
         }
     }
     while (!work.empty()) {

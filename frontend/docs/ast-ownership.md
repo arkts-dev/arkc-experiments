@@ -29,11 +29,13 @@ from its syntax. A method reference requires a selected declaration, and a
 call requires the selected invocation contract.
 
 An [ETSD dependency](declaration-compilation.md#what-an-interface-preserves)
-has a root for its header, export clauses and namespace containers. The
-compilation retains one immutable file buffer. The program indexes byte
-ranges in that buffer by module or namespace member name. A lookup can
-load an independent syntax unit, desugar it and install its declarations
-in the existing scope. A class has all its syntax when it first appears.
+has a root for its module header, module and namespace imports, and local
+export lists. The compilation retains one immutable buffer per file.
+Named imports and forwarded names refer to a shared module request.
+The directory indexes declarations by module or namespace member name.
+A lookup can load an independent syntax unit, desugar it and install its
+declarations in the existing scope. The namespace itself is indexed and
+its members have separate ranges. A class has all its syntax when it first appears.
 Member binding can still wait. Traversing the root alone cannot enumerate
 the public API. Use export lookup to resolve a name.
 

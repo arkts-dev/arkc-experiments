@@ -231,6 +231,7 @@ private:
     void BindNamedImport(ir::ImportSpecifier *specifier, const ir::ImportDeclaration *import, Variable *variable,
                          bool explicitExport);
     parser::Program *ResolveProvider(parser::Program *target, const lexer::SourcePosition &position);
+    Variable *BindIndexedImport(util::StringView local, util::StringView imported, uint32_t clause);
     void BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *specifier,
                            const ir::ImportDeclaration *import, ExportLookup &lookup);
     void InstallImport(ir::Identifier *local, Variable *variable);

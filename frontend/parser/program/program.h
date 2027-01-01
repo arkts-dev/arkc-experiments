@@ -177,8 +177,12 @@ struct CompiledDeclarations {
         bool record;
         bool defaultExport;
     };
+    struct Request {
+        ir::AstNode *source;
+        Program *target;
+    };
     std::unordered_multimap<std::string_view, Range> pending;
-    std::vector<Program *> forwardingTargets;
+    std::vector<Request> requests;
     std::vector<ir::Module *> units;
 };
 

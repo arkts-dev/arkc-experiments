@@ -982,6 +982,62 @@ static bool ValidMembers(const Metadata::Module &module)
     return true;
 }
 
+static bool ValidBindings(const Metadata::Module &module)
+{
+    uint32_t count = 0;
+    if (auto *clauses = module.clauses()) {
+        uint32_t after = 0;
+        for (auto *clause : *clauses) {
+            if (clause->start() < after || clause->start() >= clause->request() ||
+                clause->request() >= module.text()->size()) {
+                return false;
+            }
+            after = clause->request() + 1U;
+        }
+        count = clauses->size();
+    }
+
+    auto valid = [count](auto *entries) {
+        std::string_view last;
+        for (auto *entry : *entries) {
+            auto key = entry->name()->string_view();
+            if (key <= last || key.find('\0') != std::string_view::npos || entry->clause() > count) {
+                return false;
+            }
+            if (auto *alias = entry->imported(); alias != nullptr &&
+                (entry->clause() == 0 || alias->size() == 0 || alias->string_view().find('\0') != std::string_view::npos)) {
+                return false;
+            }
+            last = key;
+        }
+        return true;
+    };
+    if (auto *imports = module.imports()) {
+        if (!valid(imports)) {
+            return false;
+        }
+        for (auto *entry : *imports) {
+            if (entry->clause() == 0) {
+                return false;
+            }
+        }
+    }
+    if (auto *exports = module.forwarded()) {
+        if (!valid(exports)) {
+            return false;
+        }
+        for (auto *entry : *exports) {
+            auto provider = entry->provider()->string_view();
+            if (provider.empty() || provider.find('\0') != std::string_view::npos ||
+                entry->local()->string_view().find('\0') != std::string_view::npos ||
+                (entry->signatures() != nullptr && entry->signatures()->size() == 0)) {
+                return false;
+            }
+        }
+    }
+    return count == 0 || module.imports() != nullptr || module.forwarded() != nullptr;
+}
+
 struct ImportPathManager::AbcFile {
     explicit AbcFile(const ArkTsConfig::ExternalModuleData &dependency) : declarationsPath(dependency.Declarations())
     {
@@ -1032,42 +1088,8 @@ struct ImportPathManager::AbcFile {
                 return;
             }
             previous = name;
-            uint32_t clauseCount = 0;
-            if (auto *clauses = module->clauses()) {
-                uint32_t after = 0;
-                for (auto *clause : *clauses) {
-                    if (clause->start() < after || clause->start() >= clause->request() ||
-                        clause->request() >= module->text()->size()) {
-                        return;
-                    }
-                    after = clause->request() + 1U;
-                }
-                clauseCount = clauses->size();
-            }
-            if (module->forwarded() == nullptr) {
-                if (clauseCount != 0) {
-                    return;
-                }
-                continue;
-            }
-            std::string_view last;
-            for (auto *entry : *module->forwarded()) {
-                auto key = entry->name()->string_view();
-                auto provider = entry->provider()->string_view();
-                if (entry->clause() > clauseCount) {
-                    return;
-                }
-                if (auto *alias = entry->imported(); alias != nullptr &&
-                    (entry->clause() == 0 || alias->size() == 0 || alias->string_view().find('\0') != std::string_view::npos)) {
-                    return;
-                }
-                if (key <= last || key.find('\0') != std::string_view::npos || provider.empty() ||
-                    provider.find('\0') != std::string_view::npos ||
-                    entry->local()->string_view().find('\0') != std::string_view::npos ||
-                    (entry->signatures() != nullptr && entry->signatures()->size() == 0)) {
-                    return;
-                }
-                last = key;
+            if (!ValidBindings(*module)) {
+                return;
             }
         }
         buffer = std::move(bytes);

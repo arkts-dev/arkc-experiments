@@ -113,6 +113,8 @@ void ImportDeclaration::DumpImport(SrcDumper *dumper, Span<AstNode *const> speci
     if (specifiers.Empty()) {
         return;
     }
+    const auto start = dumper->Offset();
+    auto bindings = specifiers;
     dumper->Add(importKinds_ == ImportKinds::TYPES ? "import type " : "import ");
     // A marked default inside braces cannot move ahead of the list. That would
     // change 'type' from a modifier of one binding to a modifier of the clause.
@@ -142,6 +144,7 @@ void ImportDeclaration::DumpImport(SrcDumper *dumper, Span<AstNode *const> speci
     }
 
     dumper->Add(" from ");
+    dumper->IndexBindings(start, bindings);
     Source()->Dump(dumper);
     dumper->Add(";");
     dumper->Endl();

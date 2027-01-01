@@ -30,6 +30,7 @@
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/module/importDeclaration.h"
+#include "ir/module/importSpecifier.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
@@ -82,12 +83,12 @@ static std::string FormatDeclarations(std::string result, std::string_view text,
 {
     // The end of a namespace follows the ends of its children.
     std::vector<uint32_t *> offsets;
-    offsets.reserve((index.members.size() + index.clauses.size()) * 2U);
+    offsets.reserve((index.members.size() + index.forwards.clauses.size()) * 2U);
     for (auto &range : index.members) {
         offsets.push_back(&range.start);
         offsets.push_back(&range.end);
     }
-    for (auto &clause : index.clauses) {
+    for (auto &clause : index.forwards.clauses) {
         offsets.push_back(&clause.start);
         offsets.push_back(&clause.request);
     }
@@ -181,29 +182,34 @@ bool SrcDumper::HasDefaultExport() const noexcept
     return IsDeclgen() && hasDefaultExport_;
 }
 
-void SrcDumper::BeginForwardingClause()
+uint32_t SrcDumper::Offset()
 {
-    if (index_ != nullptr) {
-        index_->clauses.push_back({static_cast<uint32_t>(ss_.tellp()), 0});
+    return index_ == nullptr ? 0U : static_cast<uint32_t>(ss_.tellp());
+}
+
+void SrcDumper::IndexBindings(uint32_t start, Span<AstNode *const> names)
+{
+    if (index_ == nullptr || names.Empty()) {
+        return;
+    }
+    // Namespace imports introduce module paths, not individual bindings.
+    for (auto *item : names) {
+        if (!item->IsImportSpecifier() && !item->IsImportDefaultSpecifier()) {
+            return;
+        }
+    }
+    auto *owner = names[0]->Parent()->Parent();
+    auto &bindings = owner->IsReExportDeclaration() ? index_->forwards : index_->imports;
+    bindings.clauses.push_back({start, Offset()});
+    auto clause = static_cast<uint32_t>(bindings.clauses.size());
+    for (auto *item : names) {
+        auto imported = item->IsImportSpecifier() ? item->AsImportSpecifier()->Imported()->Name()
+                                                  : compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
+        bindings.names.try_emplace(ImportBinding(item)->Name().Utf8(), DeclarationIndex::Binding {clause, imported.Utf8()});
     }
 }
 
-void SrcDumper::ForwardName(std::string_view name, std::string_view imported)
-{
-    if (index_ != nullptr) {
-        auto clause = static_cast<uint32_t>(index_->clauses.size());
-        index_->forwards.try_emplace(name, DeclarationIndex::Forward {clause, imported});
-    }
-}
-
-void SrcDumper::EndForwardingClause()
-{
-    if (index_ != nullptr) {
-        index_->clauses.back().request = static_cast<uint32_t>(ss_.tellp());
-    }
-}
-
-static void DumpWildcardExports(SrcDumper *dumper, parser::Program &program)
+void SrcDumper::DumpWildcardExports(parser::Program &program)
 {
     const auto &stars = program.Exports().wildcards;
     if (stars.empty()) {
@@ -214,20 +220,26 @@ static void DumpWildcardExports(SrcDumper *dumper, parser::Program &program)
         if (names[i].empty()) {
             continue;
         }
-        dumper->BeginForwardingClause();
-        dumper->Add(stars[i]->Parent()->HasAnyModifier(ModifierFlags::TYPE_ONLY) ? "export type { " : "export { ");
+        auto start = Offset();
+        Add(stars[i]->Parent()->HasAnyModifier(ModifierFlags::TYPE_ONLY) ? "export type { " : "export { ");
         for (auto name : names[i]) {
-            if (name != *names[i].begin()) {
-                dumper->Add(", ");
+            if (name != names[i].front()) {
+                Add(", ");
             }
-            dumper->ForwardName(name.Utf8(), name.Utf8());
-            dumper->Add(name.Utf8());
+            Add(name.Utf8());
         }
-        dumper->Add(" } from ");
-        dumper->EndForwardingClause();
-        stars[i]->Source()->Dump(dumper);
-        dumper->Add(";");
-        dumper->Endl();
+        Add(" } from ");
+        if (index_ != nullptr) {
+            auto &bindings = index_->forwards;
+            bindings.clauses.push_back({start, Offset()});
+            auto clause = static_cast<uint32_t>(bindings.clauses.size());
+            for (auto name : names[i]) {
+                bindings.names.emplace(name.Utf8(), DeclarationIndex::Binding {clause, name.Utf8()});
+            }
+        }
+        stars[i]->Source()->Dump(this);
+        Add(";");
+        Endl();
     }
 }
 
@@ -236,7 +248,7 @@ void SrcDumper::DumpExports(parser::Program &program)
     if (dg_ == nullptr) {
         return;
     }
-    DumpWildcardExports(this, program);
+    DumpWildcardExports(program);
     // A local declaration already prints its named export. Lists still need
     // to publish aliases, imported bindings and the second name of a default.
     std::set<util::StringView> emitted;
@@ -379,9 +391,11 @@ static std::string ModuleHeader(const parser::Program &program)
 
 // Keep the names used in declarations and their transitive local types.
 // An import used only in an implementation must not invalidate clients.
-std::string Declgen::Header(const parser::Program &program) const
+std::string Declgen::Header(const parser::Program &program, DeclarationIndex *index) const
 {
     SrcDumper imports;
+    imports.index_ = index;
+    imports.Add(ModuleHeader(program));
     std::vector<AstNode *> bindings;
     for (const auto *import : imports_) {
         bindings.clear();
@@ -393,7 +407,7 @@ std::string Declgen::Header(const parser::Program &program) const
         }
         import->DumpImport(&imports, Span<AstNode *const>(bindings));
     }
-    return ModuleHeader(program) + imports.Str();
+    return imports.Str();
 }
 
 // Only a directly imported module can supply this path. An alias
@@ -686,9 +700,9 @@ std::string Declgen::Generate(parser::Program &program, DeclarationIndex *index)
     };
     imports_.erase(std::remove_if(imports_.begin(), imports_.end(), unused), imports_.end());
     if (index == nullptr) {
-        return Header(program) + dumper.Str();
+        return Header(program, nullptr) + dumper.Str();
     }
-    return FormatDeclarations(Header(program), dumper.ss_.str(), *index);
+    return FormatDeclarations(Header(program, index), dumper.ss_.str(), *index);
 }
 
 }  // namespace ark::es2panda::ir

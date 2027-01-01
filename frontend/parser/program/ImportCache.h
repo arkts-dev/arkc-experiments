@@ -27,6 +27,7 @@
 
 namespace Metadata {
 struct Module;
+struct NamedImport;
 struct ReExport;
 }
 
@@ -53,6 +54,7 @@ namespace ark::es2panda::parser {
 struct CompiledModule {
     std::shared_ptr<const std::string> storage;
     const Metadata::Module *entry;
+    const Metadata::NamedImport *FindImport(std::string_view name) const;
     const Metadata::ReExport *FindReExport(std::string_view name) const;
     std::string_view ForwardedName(std::string_view provider, std::string_view local) const;
 };

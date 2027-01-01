@@ -163,13 +163,16 @@ void Binder::LookupTypeReference(ir::Identifier *ident)
         return;
     }
 
+    // Failed imports retain the original error binding. An indexed
+    // request has a source location but no specifier node.
+    if (decl->IsImportDecl()) {
+        ES2PANDA_ASSERT(variable->TsType()->IsTypeError());
+        ident->SetVariable(variable);
+        ident->SetTsType(variable->TsType());
+        return;
+    }
+
     switch (decl->Node()->Type()) {
-        case ir::AstNodeType::IMPORT_SPECIFIER:
-        case ir::AstNodeType::IMPORT_DEFAULT_SPECIFIER:
-            ES2PANDA_ASSERT(variable->TsType()->IsTypeError());
-            ident->SetVariable(variable);
-            ident->SetTsType(variable->TsType());
-            return;
         case ir::AstNodeType::CLASS_DECLARATION:
         case ir::AstNodeType::CLASS_DEFINITION:
         case ir::AstNodeType::STRUCT_DECLARATION:

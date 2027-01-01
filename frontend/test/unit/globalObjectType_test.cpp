@@ -68,8 +68,6 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/unaryExpression.h"
-#include "ir/module/importDeclaration.h"
-#include "ir/module/importSpecifier.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
@@ -6164,35 +6162,30 @@ TEST_F(GlobalObjectTypeTest, CheckedImportsBindOnlyTheRequestedSpelling)
     ASSERT_NE(array, nullptr);
     auto *core = array->GetScope()->DeclaringProgram();
     auto *scope = core->GlobalScope();
+    auto *index = core->GetImportInfo().Interface();
+    ASSERT_NE(index, nullptr);
+    ASSERT_NE(core->Declarations(), nullptr);
+    ASSERT_NE(index->FindImport("Type"), nullptr);
+    ASSERT_NE(index->FindImport("annotation"), nullptr);
     for (auto *statement : core->Ast()->Statements()) {
-        if (!statement->IsImportDeclaration()) {
-            continue;
-        }
-        auto *import = statement->AsImportDeclaration();
-        std::vector<ir::ImportSpecifier *> unused;
-        for (auto *spec : import->Specifiers()) {
-            if (spec->IsImportSpecifier() && spec->AsImportSpecifier()->Local()->Variable() == nullptr) {
-                unused.push_back(spec->AsImportSpecifier());
-            }
-        }
-        if (unused.size() < 2) {
-            continue;
-        }
-        auto *first = unused.front();
-        auto name = first->Local()->Name();
-        EXPECT_EQ(scope->Bindings().count(name), 0U);
-        auto *binding = scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
-        ASSERT_NE(binding, nullptr);
-        EXPECT_EQ(binding, binder->FindNamedExport(binder->GetExternalProgram(import), first->Imported()->Name()));
-        EXPECT_EQ(binding, first->Imported()->Variable());
-        EXPECT_EQ(binding, first->Local()->Variable());
-        EXPECT_EQ(binding, scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL));
-        EXPECT_EQ(unused.back()->Local()->Variable(), nullptr);
-        EXPECT_EQ(binder->TopScope(), caller);
-        EXPECT_EQ(binder->Program(), Program());
-        return;
+        EXPECT_FALSE(statement->IsImportDeclaration());
     }
-    FAIL() << "Expected two unrequested names in a std.core import";
+    const auto &requests = core->Declarations()->requests;
+    ASSERT_EQ(requests.size(), 1U);
+    auto *target = requests.front().target;
+    ASSERT_NE(target, nullptr);
+    EXPECT_EQ(target->ModuleName(), "arkruntime");
+    EXPECT_EQ(scope->Bindings().count("Type"), 0U);
+    EXPECT_EQ(scope->Bindings().count("annotation"), 0U);
+    auto *binding = scope->FindLocal("Type", varbinder::ResolveBindingOptions::ALL);
+    ASSERT_NE(binding, nullptr);
+    EXPECT_EQ(binding, binder->FindNamedExport(target, "Type"));
+    EXPECT_EQ(binding, scope->Bindings().at("Type"));
+    EXPECT_TRUE(scope->IsForeignBinding("Type"));
+    EXPECT_EQ(binding, scope->FindLocal("Type", varbinder::ResolveBindingOptions::ALL));
+    EXPECT_EQ(scope->Bindings().count("annotation"), 0U);
+    EXPECT_EQ(binder->TopScope(), caller);
+    EXPECT_EQ(binder->Program(), Program());
 }
 
 TEST_F(GlobalObjectTypeTest, ImportedTypeAnnotationsDoNotRequestMembers)

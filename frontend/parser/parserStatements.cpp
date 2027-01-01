@@ -103,7 +103,7 @@ ArenaVector<ir::Statement *> Parser::ParseTopLevelStatements()
     while (Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
         util::ErrorRecursionGuard infiniteLoopBlocker(Lexer());
 
-        if (SkipIndexedDeclaration() || ParseIndexedForward() ||
+        if (SkipIndexedDeclaration() || ParseIndexedRequest() ||
             Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON)) {
             continue;
         }

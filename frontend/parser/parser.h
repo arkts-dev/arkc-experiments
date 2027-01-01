@@ -395,7 +395,7 @@ private:
     ParserContext context_;
     size_t nextDeclaration_ {};
     bool SkipIndexedDeclaration();
-    bool ParseIndexedForward();
+    bool ParseIndexedRequest();
     uint32_t classId_ {};
     lexer::Lexer *lexer_ {};
     const util::Options *options_;
