@@ -100,7 +100,7 @@ static bool NeedsObjectLiteralClass(ir::AstNode *node)
 
 static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &classBody,
                                           ReadonlyFields &readonlyFields, ir::MethodDefinition *ifaceMethod,
-                                          checker::Signature const *signature)
+                                          checker::Signature const *signature, lexer::SourceRange const &range)
 {
     bool const isSetter = ifaceMethod->Function()->IsSetter();
     auto *fieldType = isSetter ? signature->Params()[0]->TsType() : signature->ReturnType();
@@ -119,7 +119,9 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
     if (field->HasAnyModifier(ir::ModifierFlags::READONLY)) {
         readonlyFields.push_back(field);
     }
-    SetSourceRangesRecursively(field, ifaceMethod->Range());
+    // The generated class belongs to the literal's file. Offsets in the
+    // interface can overlap the literal even when it came from another file.
+    SetSourceRangesRecursively(field, range);
 
     classBody.emplace_back(CreateFieldAccessor(ctx, field, fieldType, isSetter));
     // A getter and its matching setter share one backing field.
@@ -129,7 +131,8 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
 }
 
 static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &classBody,
-                              checker::ObjectType *interfaceType, ReadonlyFields &readonlyFields)
+                              checker::ObjectType *interfaceType, ReadonlyFields &readonlyFields,
+                              lexer::SourceRange const &range)
 {
     // Constructor arguments follow declaration order, with more specific
     // interfaces first. A diamond contributes its shared storage only once.
@@ -154,7 +157,7 @@ static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode 
                 return signature->Function() == method->Function();
             });
             ES2PANDA_ASSERT(match != signatures.end());
-            AddAnonClassFieldAndAccessors(ctx, classBody, readonlyFields, method, *match);
+            AddAnonClassFieldAndAccessors(ctx, classBody, readonlyFields, method, *match, range);
         }
         for (auto *base : owner->Interfaces()) {
             self(self, base);
@@ -617,7 +620,7 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ch
     ArenaVector<ir::AstNode *> classBody(allocator->Adapter());
     ReadonlyFields readonlyFields;
     if (isInterface) {
-        FillAnonClassBody(ctx, classBody, source, readonlyFields);
+        FillAnonClassBody(ctx, classBody, source, readonlyFields, range);
     }
     LiteralTypeParameters typeParameters;
     LiteralMethods methods;

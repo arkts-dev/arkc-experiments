@@ -174,6 +174,35 @@ function main(): void { console.log(f(null)) }
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"
+    # Field offsets in a dependency can fall inside an unrelated client
+    # literal. Padding on the same line must not change its debug locations.
+    source, app = root / "api.ets", root / "app.ets"
+    source.write_text("""module api
+export class Padding { n: int = 0 }
+export interface Shape { readonly value: int
+    count: int }
+""")
+    run(*configure([source.name]), source, "--declaration-output=api.etsd", "--output=api.abc")
+    source.unlink()
+    args = configure([app.name], {"api": "api.etsd"})
+    binaries = []
+    for spaces in ("", " " * 256):
+        app.write_text(f"""module app
+import {{ Shape }} from api
+function main(): void {{
+    let x: Shape = {{ {spaces}value: 40, count: 2 }}
+    console.log(x.value + x.count)
+}}
+""")
+        run(*args, app, "--output=app.abc", "--opt-level=1")
+        execute("api.abc")
+        binaries.append((root / "app.abc").read_bytes())
+    assert binaries[0] == binaries[1]
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
     # Generic dispatch needs a bridge in the implementation. A client sees
     # only source methods, even when it overrides an inherited default.
     for level in ("--opt-level=0", "--opt-level=1"):
