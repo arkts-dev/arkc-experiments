@@ -15,26 +15,13 @@
 
 /*---
 desc: >-
-    When comparing char == (b as char | undefined), the compiler emits
-    checkcast std.core.Char followed by Char.equals. Passing a Char
-    with the same value yields true. Passing null or non-Char numeric
-    boxed types throws ClassCastError from the checkcast instruction.
+    Comparing a char with a value cast to char | undefined compares
+    character values. Undefined compares unequal. Casting null or a
+    boxed integer to that union throws ClassCastError.
 ---*/
-
-import { Type } from "arkruntime";
 
 function cmp(a: char, b: Any): boolean {
     return a == (b as char | undefined)
-}
-
-function expectClassCastError(fn: () => void): void {
-    try {
-        fn()
-        arktest.failingAssertion("Expected ClassCastError but no exception was thrown")
-    } catch (e) {
-        arktest.assertTrue(e instanceof ClassCastError,
-            "Expected ClassCastError, got " + Type.of(e).getName())
-    }
 }
 
 function main(): int {
@@ -54,6 +41,18 @@ function main(): int {
 
     suite.addTest("cmp with Char boundary max char", () => {
         arktest.assertTrue(cmp(c'\uFFFF', c'\uFFFF'))
+    });
+
+    suite.addTest("undefined is permitted and unequal", () => {
+        arktest.assertFalse(cmp(c'a', undefined))
+    });
+
+    suite.addTest("null fails the cast", () => {
+        arktest.expectThrow(() => { cmp(c'a', null) }, e => e instanceof ClassCastError)
+    });
+
+    suite.addTest("an integer with the same code point fails the cast", () => {
+        arktest.expectThrow(() => { cmp(c'a', 97) }, e => e instanceof ClassCastError)
     });
 
     return suite.run();
