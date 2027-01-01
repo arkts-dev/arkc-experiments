@@ -47,6 +47,15 @@ def execute(*libraries, error=None):
     return output
 
 
+def syntax_counts(report):
+    counts = {}
+    for line in report.splitlines():
+        if line.startswith(("@memory/ast.", "@memory/parser.parsed_units ")):
+            key, count, *_ = line.split()
+            counts[key] = int(count.removeprefix("count="))
+    return counts
+
+
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg, index = root / "config.json", root / "api.etsd"
@@ -319,12 +328,7 @@ export namespace N {{
         (root / "api.ets").unlink()
         (root / "app.ets").write_text(client)
         report = run(*configure(["app.ets"], {"api": "api.etsd"}), "app.ets", "--output=app.abc", "--dump-perf-metrics")
-        counts = {}
-        for line in report.splitlines():
-            if line.startswith(("@memory/ast.", "@memory/parser.parsed_units ")):
-                key, count, *_ = line.split()
-                counts[key] = int(count.removeprefix("count="))
-        return counts
+        return syntax_counts(report)
 
     baseline = unused()
     assert baseline["@memory/parser.parsed_units"] > 0
@@ -344,6 +348,42 @@ function main(): void { console.log(new Default().x + N.State.READY.valueOf() + 
 """)
     run(*configure(["app.ets"], {"api": "api.etsd"}), "app.ets", "--output=app.abc")
     execute("api.abc")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
+    # Printing the inferred type must not resolve every exported variable
+    # in the provider, even if the public spelling is an alias.
+    def inferred(extra):
+        source = root / "lib.ets"
+        source.write_text(f"""module lib
+export class Item {{ n: int = 42 }}
+export function make(): Item {{ return new Item() }}
+{extra}
+""")
+        run(*configure([source.name]), source, "--declarations-only", "--declaration-output=lib.etsd")
+        source.unlink()
+        results = []
+        for clause, spelling in [("", "lib.Item"), ("export * from lib", "api.Item"),
+                                 ("export { Item as Public, make } from lib", "api.Public")]:
+            deps = {"lib": "lib.etsd"}
+            if clause:
+                facade = root / "api.ets"
+                facade.write_text("module api\n" + clause)
+                run(*configure([facade.name], deps), facade, "--declarations-only", "--declaration-output=api.etsd")
+                facade.unlink()
+                deps["api"] = "api.etsd"
+            via = "api" if clause else "lib"
+            (root / "app.ets").write_text(f"module app\nimport module {via}\nexport default ({via}.make())")
+            report = run(*configure(["app.ets"], deps), "app.ets", "--output=app.abc",
+                         "--declaration-output=app.etsd", "--dump-perf-metrics")
+            published = (root / "app.etsd").read_bytes()
+            assert f"export default const: {spelling};".encode() in published
+            results.append((syntax_counts(report)["@memory/parser.parsed_units"], published))
+        return results
+
+    assert inferred("") == inferred("export class Cold {}")
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:

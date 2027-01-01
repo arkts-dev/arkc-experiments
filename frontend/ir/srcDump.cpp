@@ -501,8 +501,34 @@ static bool NamesDeclaration(const varbinder::Variable *binding, const AstNode *
 
 // A qualified spelling must follow public exports of the imported module.
 // The declaration can be published under a different name through a facade.
-static std::string ExportedName(varbinder::Binder *binder, parser::Program *module, const AstNode *decl)
+static std::string ExportedName(varbinder::Binder *binder, parser::Program *module, const AstNode *decl,
+                                std::string_view local)
 {
+    // Enumerating bindings to print one inferred type would load every
+    // class in the dependency. Select a spelling before resolving it.
+    if (auto *index = module->GetImportInfo().Interface()) {
+        const auto *owner = EnclosingModule(decl);
+        std::string_view spelling;
+        if (owner == module) {
+            const auto &exports = module->Exports();
+            const auto &names = exports.named.direct;
+            if (std::binary_search(names.begin(), names.end(), util::StringView(local))) {
+                spelling = local;
+            }
+            for (const auto &[name, alias] : exports.aliases) {
+                if (alias.local.Utf8() == local && name != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY &&
+                    (spelling.empty() || name.Utf8() < spelling)) {
+                    spelling = name.Utf8();
+                }
+            }
+        } else if (owner != nullptr) {
+            spelling = index->ForwardedName(owner->ModuleName(), local);
+        }
+        if (spelling.empty() || !NamesDeclaration(binder->FindNamedExport(module, spelling), decl)) {
+            return {};
+        }
+        return std::string(spelling);
+    }
     auto exports = binder->GetNamedExports(module);
     for (auto [name, binding] : exports) {
         if (NamesDeclaration(binding, decl)) {
@@ -624,7 +650,7 @@ std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstN
                 continue;
             }
             auto *target = binder->GetExternalProgram(import);
-            auto exported = ExportedName(binder, target, part);
+            auto exported = ExportedName(binder, target, part, shortName);
             if (exported.empty()) {
                 continue;
             }

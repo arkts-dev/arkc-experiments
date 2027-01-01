@@ -54,6 +54,7 @@ struct CompiledModule {
     std::shared_ptr<const std::string> storage;
     const Metadata::Module *entry;
     const Metadata::ReExport *FindReExport(std::string_view name) const;
+    std::string_view ForwardedName(std::string_view provider, std::string_view local) const;
 };
 
 // Programs in the arena borrow these buffers. The compilation owns every buffer

@@ -14,6 +14,7 @@
  */
 
 #include "ImportCache.h"
+#include "generated/signatures.h"
 #include "util/es2pandaMacros.h"
 #include "util/memoryUsage.h"
 #include "schemaMetadataGenerated.h"
@@ -26,6 +27,19 @@ const Metadata::ReExport *CompiledModule::FindReExport(std::string_view name) co
 {
     const auto *entries = entry->forwarded();
     return entries == nullptr ? nullptr : entries->LookupByKey(std::string(name).c_str());
+}
+
+std::string_view CompiledModule::ForwardedName(std::string_view provider, std::string_view local) const
+{
+    if (auto *entries = entry->forwarded()) {
+        for (auto *item : *entries) {
+            if (item->local()->string_view() == local && item->provider()->string_view() == provider &&
+                item->name()->string_view() != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
+                return item->name()->string_view();
+            }
+        }
+    }
+    return {};
 }
 
 ImportBuffer::ImportBuffer(util::ModuleKind sourceKind, std::string sourcePath, std::string text)
