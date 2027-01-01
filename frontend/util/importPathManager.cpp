@@ -207,6 +207,15 @@ static std::string ProbeSourceFile(const std::string &path)
             return ark::os::GetAbsolutePath(index);
         }
     }
+    // Published requests keep the original spelling, including an explicit
+    // .ets suffix. Try its declaration before appending a second extension.
+    if (Helpers::EndsWith(path, ImportPathManager::SUFFIX) && !Helpers::EndsWith(path, ImportPathManager::D_SUFFIX)) {
+        auto declaration = path.substr(0, path.size() - ImportPathManager::SUFFIX.size());
+        declaration.append(ImportPathManager::D_SUFFIX);
+        if (File::IsRegularFile(declaration)) {
+            return ark::os::GetAbsolutePath(declaration);
+        }
+    }
     for (auto extension : ImportPathManager::supportedExtensions) {
         auto candidate = path + std::string(extension);
         if (File::IsRegularFile(candidate)) {

@@ -134,6 +134,40 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"
+    # A generated declaration retains the source request, including .ets.
+    # Rebuild the same package with only its declaration files available.
+    api, impl = root / "api.ets", root / "impl.ets"
+    api.write_text('module api\nexport { answer } from "./impl.ets"')
+    impl.write_text("module impl\nexport function answer(): int { return 42 }")
+    args = configure([api.name, impl.name])
+    run(*args, "--simultaneous", "--output=lib.abc", "--declaration-output=source.etsd")
+    headers = [root / "api.d.ets", root / "impl.d.ets"]
+    for src, header in zip((api, impl), headers):
+        run(*args, src, "--declarations-only", f"--declaration-output={src.stem}.etsd",
+            "--generate-decl:enabled", f"--generate-decl:path={header}")
+    assert '"./impl.ets"' in headers[0].read_text()
+    api.unlink()
+    impl.unlink()
+    run(*configure([p.name for p in headers]), "--declarations-only", "--declaration-output=lib.etsd")
+    assert (root / "source.etsd").read_bytes() == (root / "lib.etsd").read_bytes()
+    for header in headers:
+        header.unlink()
+    app = root / "app.ets"
+    app.write_text("module app\nimport { answer } from api\nfunction main(): void { console.log(answer()) }")
+    run(*configure([app.name], {"api": "lib.etsd"}), app, "--output=app.abc")
+    execute("lib.abc")
+
+    impl.write_text("module impl\nexport function answer(): int { return 42 }")
+    headers[1].write_text("module impl\nexport function answer(): string")
+    app.write_text('module app\nimport { answer } from "./impl.ets"\n'
+                   'function main(): void { let n: int = answer(); console.log(n) }')
+    run(*configure([app.name, impl.name]), app, "--output=app.abc")
+    execute("lib.abc")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
     # A class with only a private constructor becomes an empty class in
     # the public API. The declaration reader must keep its braces.
     source, header = root / "api.ets", root / "api.d.ets"

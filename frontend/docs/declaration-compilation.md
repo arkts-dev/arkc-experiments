@@ -92,6 +92,10 @@ file in its own `arktsconfig.json`.
   text includes public signatures, constants and imports used by declarations.
   A field name, parameter or member selection does not retain an
   implementation-only import with the same spelling.
+* A declaration keeps an explicit path such as `"./shapes.ets"`.
+  When resolving files, the compiler first looks for that source. If
+  the file is absent it can use `shapes.d.ets` in the same directory.
+  Compiled packages continue to resolve their own members through ETSD.
 * The producer resolves wildcard exports. If `A` exports `Y` from `C`,
   adding `B.Y` cannot redirect the binding through `A`. Rebuilding `A` checks
   both providers again. An unchanged re-export retains its original overload
