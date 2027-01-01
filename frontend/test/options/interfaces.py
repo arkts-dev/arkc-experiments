@@ -124,6 +124,80 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"
+    # Generic dispatch needs a bridge in the implementation. A client sees
+    # only source methods, even when it overrides an inherited default.
+    for level in ("--opt-level=0", "--opt-level=1"):
+        source = root / "provider.ets"
+        source.write_text("""module bridge.api
+export class A {}
+export class B extends A {}
+export interface Input<T extends A> { read(value: T): int }
+export interface Specialized extends Input<B> { read(value: B): int { return 11 } }
+export class Plain implements Specialized {}
+""")
+        run(*configure([source.name]), level, source, "--output=lib.abc", "--declaration-output=lib.etsd")
+        source.unlink()
+        binary = root / "lib.abc"
+        image = binary.read_bytes()
+        binary.unlink()
+        for locator in ('"@bridge"', 'bridge.api'):
+            (root / "app.ets").write_text(f"""module app
+import {{ B, Input, Plain }} from {locator}
+class Reader extends Plain {{ read(value: B): int {{ return 31 }} }}
+function call(receiver: Input<B>): int {{ return receiver.read(new B()) }}
+function main(): void {{ console.log(call(new Plain()) + call(new Reader())) }}
+""")
+            run(*configure(["app.ets"], {locator.strip('"'): "lib.etsd"}), level, "app.ets", "--output=app.abc")
+            binary.write_bytes(image)
+            execute("lib.abc")
+            binary.unlink()
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
+    # Declaration ranges use bytes. Diagnostics use columns in the printed
+    # module, even when lookup jumps to a nested declaration out of order.
+    sources = {
+        "glyphs": "export class Точка { value: int = 41 }",
+        "facade": """import { Точка } from glyphs
+export function π(): int { return 1 }
+export namespace 模型 {
+    export class Пример { x: int = 0 }
+    export function значение(a: Точка): int { return a.value }
+}""",
+    }
+    deps = {}
+    for module, text in sources.items():
+        src = root / f"{module}.ets"
+        src.write_text(f"module {module}\n{text}\n")
+        header = root / f"{module}.d.ets"
+        index = root / f"{module}.etsd"
+        run(*configure([src.name], deps), src, f"--output={module}.abc", f"--declaration-output={index}",
+            "--generate-decl:enabled", f"--generate-decl:path={header}")
+        assert header.read_bytes() in index.read_bytes()
+        src.unlink()
+        deps[module] = index
+
+    app = root / "app.ets"
+    app.write_text("""module app
+import { Точка } from glyphs
+import { π, 模型 } from facade
+function main(): void { console.log(模型.значение(new Точка()) + π()) }
+""")
+    for suffix in (".etsd", ".d.ets"):
+        run(*configure([app.name], {m: m + suffix for m in sources}), app, "--output=app.abc")
+        execute("facade.abc", "glyphs.abc")
+    app.write_text("module app\nimport { 模型 } from facade\nfunction f(): int { return 模型.значение(0) }")
+    diagnostic = run(*configure([app.name], {"facade": "facade.etsd"}), app, "--output=app.abc", error="ESE0360")
+    lines = (root / "facade.d.ets").read_text().splitlines()
+    line, column = next((i, s.index("glyphs") + 1) for i, s in enumerate(lines, 1) if "from glyphs" in s)
+    assert f":{line}:{column}]" in diagnostic, diagnostic
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
     (root / "helper.ets").write_text("module helper\nexport function secret(): int { return 42 }\nexport class Token {}")
     args = configure(["api.ets", "helper.ets"])
 
