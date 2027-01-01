@@ -39,12 +39,12 @@ def configure(files, dependencies=None):
     return [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
 
 
-def execute(*libraries, error=None):
+def execute(*libraries, expected="42", error=None):
     output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets",
                  "--compiler-enable-jit=false", "--compiler-enable-osr=false",
                  *(f"--panda-files={root / lib}" for lib in libraries), root / "app.abc", "app", error=error)
     if error is None:
-        assert output.strip() == "42", output
+        assert output.strip() == expected, output
     return output
 
 
@@ -820,3 +820,48 @@ function main(): void {
     execute("graph.abc")
     (root / "app.ets").write_text("module app\nimport Missing from alpha")
     run(*args, "app.ets", "--output=app.abc", error="ESE0358")
+
+
+# The serialization fixtures cover primitive and generic signatures, overloads,
+# enums and annotations. Publishing the same API three ways must agree exactly.
+fixtures = Path(__file__).resolve().parents[1] / "metadata/testData"
+clients = {
+    "basic_calls": ("""console.log(result + b + first + pair[0] + pair[1] + length)
+    console.log(c + second + text + describe(label))
+    console.log(defaultValue)
+    console.log(offset)""", "23\nvaluetextfirstLast\n42\n1234567890123"),
+    "complex_calls": ("", "Test\nHello\n-2\nabc"),
+    "metadata_not_supported": ("console.log(new MyClass() instanceof MyClass)", "true"),
+}
+providers = [fixtures / "abc/common.ets", *sorted(fixtures.glob("serialization/*.ets")),
+             *(fixtures / "import" / case / "lib.ets" for case in clients)]
+for fixture in providers:
+    with tempfile.TemporaryDirectory(dir=work) as directory:
+        root = Path(directory).resolve()
+        cfg = root / "config.json"
+        source, header, binary = root / "lib.ets", root / "lib.d.ets", root / "lib.abc"
+        source.write_bytes(fixture.read_bytes())
+        args = configure([source.name])
+        run(*args, source, "--output=lib.abc", "--declaration-output=lib.etsd",
+            "--generate-decl:enabled", "--generate-decl:path=lib.d.ets")
+        image = binary.read_bytes()
+        binary.unlink()
+        contract = (root / "lib.etsd").read_bytes()
+        assert header.read_bytes() in contract, fixture
+        run(*args, source, "--declarations-only", "--declaration-output=source.etsd")
+        assert (root / "source.etsd").read_bytes() == contract, fixture
+        source.unlink()
+        run(*configure([header.name]), header, "--declarations-only", "--declaration-output=copy.etsd")
+        assert (root / "copy.etsd").read_bytes() == contract, fixture
+        header.unlink()
+        if fixture.parent.name not in clients:
+            continue
+        body, expected = clients[fixture.parent.name]
+        client = fixture.with_name("main.ets").read_text()
+        (root / "app.ets").write_text(f"module app\n{client}\nfunction main(): void {{ {body} }}")
+        args = configure(["app.ets"], {"lib": "copy.etsd"})
+        for level in ("--opt-level=0", "--opt-level=1"):
+            run(*args, "app.ets", level, "--output=app.abc")
+            binary.write_bytes(image)
+            execute("lib.abc", expected=expected)
+            binary.unlink()
