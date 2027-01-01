@@ -88,8 +88,16 @@ export async function main(): Promise<void> {
             })
 
             await Async.test("Runtime.evaluate awaits promises", async (): Promise<void> => {
-                const response = await cdp.call("Runtime.evaluate", evaluateParams("Promise.resolve(99)", true, true), commandTimeoutMs)
-                Assert.equal(readInt(response.getElement("result"), "value"), 99)
+                // The inspector holds a weak reference. Keep the promise alive in the
+                // debuggee while its allocation loop runs and the inspector awaits it.
+                const expression = "globalThis.testPromise = new Promise(resolve => setImmediate(() => resolve(99)))"
+                try {
+                    const response = await cdp.call("Runtime.evaluate", evaluateParams(expression, true, true), commandTimeoutMs)
+                    Assert.equal(readInt(response.getElement("result"), "value"), 99)
+                } finally {
+                    const cleanup = evaluateParams("delete globalThis.testPromise", true, false)
+                    await cdp.call("Runtime.evaluate", cleanup, commandTimeoutMs)
+                }
             })
 
             await Async.test("Runtime.getProperties walks an object", async (): Promise<void> => {
