@@ -83,6 +83,40 @@ function main(): void {{ console.log(read(new Right())) }}
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"
+    # A subclass needs its parent's constructor and obligations. Only requesting
+    # one of the other members should require the module in its signature.
+    (root / "helper.ets").write_text("module helper\nexport class Token {}")
+    (root / "api.ets").write_text("""module api
+import { Token } from helper
+export class Parent {
+    token: Token | null = null
+    static create(): Token { return new Token() }
+    accept(t: Token): void { this.token = t }
+    number(): int { return 21 }
+}
+export abstract class Middle extends Parent { abstract answer(): int }
+""")
+    args = configure(["api.ets", "helper.ets"])
+    run(*args, "helper.ets", "--output=helper.abc")
+    run(*args, "api.ets", "--output=api.abc", "--declaration-output=api.etsd")
+    (root / "helper.ets").unlink()
+    (root / "api.ets").unlink()
+    client = [*configure(["app.ets"], {"api": "api.etsd"}), "app.ets", "--output=app.abc"]
+    app = root / "app.ets"
+    header = "module app\nimport { Middle } from api\nclass Child extends Middle "
+    app.write_text(header + "{}")
+    run(*client, error="ESE0190")
+    body = "{ override answer(): int { return this.number() * 2 } }\n"
+    app.write_text(header + body + "function main(): void { console.log(new Child().answer()) }")
+    run(*client)
+    execute("helper.abc", "api.abc")
+    app.write_text(header + body + "function use(c: Child): boolean { return c.token == null }")
+    run(*client, error="ESE0360")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
     # Even valid ArkTS text cannot turn an ABC path into a source dependency.
     (root / "api.abc").write_text("export class Item {}\n")
     (root / "app.ets").write_text('import { Item } from "./api.abc"\nfunction make(): Item { return new Item() }')

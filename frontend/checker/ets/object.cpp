@@ -888,6 +888,12 @@ static void CreateTypeForClassOrInterfaceTypeParameters(Checker *checker, Object
     type->MarkHeaderResolved(ObjectFlags::RESOLVED_TYPE_PARAMS);
 }
 
+static bool IsCompiledDependency(Checker *checker, ir::AstNode const *declaration)
+{
+    auto *scope = declaration->Scope();
+    return scope != nullptr && checker->Binder()->CanDeferMembers(scope);
+}
+
 Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfaceDecl)
 {
     auto *var = interfaceDecl->Id()->Variable();
@@ -918,10 +924,9 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
 
     ctScope.TryCheckConstraints();
 
-    // Skip this check if the builtins are not initialized.
-    // They will be initialized in different order,
-    // and it is possible that the MethodType interface is not yet created.
-    if (BuiltinsInitialized()) {  // NOTE(vpukhov): #31391
+    // Checking a new implementation still compares the inherited contracts.
+    // The producer has already checked the interface declaration itself.
+    if (BuiltinsInitialized() && !IsCompiledDependency(this, interfaceDecl)) {
         CheckInheritedInterfaceApplications(this, interfaceType, interfaceDecl->Id()->Start());
         CheckInterfaceFunctions(this, interfaceType);
     }
@@ -1479,7 +1484,9 @@ std::vector<MethodType *> const &Checker::ValidateOverriding(ObjectType *classTy
     // cached answer for another query.
     auto computed = ComputeAbstractsForClass(this, Queries().cachedComputedAbstracts_, classType);
     auto &abstractsToBeImplemented = computed.first;
-    CheckInterfaceFunctions(this, classType);
+    if (!IsCompiledDependency(this, classType->GetDeclNode())) {
+        CheckInterfaceFunctions(this, classType);
+    }
     RemoveImplementedMethods(this, classType, abstractsToBeImplemented);
     MaybeReportErrorsForOverridingValidation(this, abstractsToBeImplemented, classType, pos, throwError);
     return Queries().cachedComputedAbstracts_.emplace(classType, std::move(computed)).first->second.first;
@@ -1597,10 +1604,6 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     }
 
     auto *classType = classDef->TsType()->AsObjectType();
-    if (classType->SuperType() != nullptr) {
-        Analyzer().CheckNode(classType->SuperType()->GetDeclNode());
-    }
-
     if (classType->GetDeclNode() != classDef) {
         ES2PANDA_ASSERT(IsAnyError());
         classDef->SetTsType(GlobalTypeError());
@@ -1608,6 +1611,10 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     }
 
     if (!classDef->IsModule()) {
+        auto *base = classType->SuperType();
+        if (base != nullptr && !IsCompiledDependency(this, base->GetDeclNode())) {
+            Analyzer().CheckNode(base->GetDeclNode());
+        }
         CheckLocalClass(this, classDef);
     }
 
@@ -1616,11 +1623,13 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
 
     ObjectMemberQuery(this).Resolve(classType);
 
-    auto const &position = ident != nullptr ? ident->Start() : classDef->Start();
-    if (!CheckInheritedInterfaceApplications(this, classType, position)) {
-        return;
+    if (!classDef->IsModule()) {
+        auto const &position = ident != nullptr ? ident->Start() : classDef->Start();
+        if (!CheckInheritedInterfaceApplications(this, classType, position)) {
+            return;
+        }
+        ValidateOverriding(classType, classDef->Start());
     }
-    ValidateOverriding(classType, classDef->Start());
 
     for (auto *variable : classType->Fields(this)) {
         auto *field = variable->Declaration()->Node()->AsClassProperty();
@@ -2131,30 +2140,15 @@ static void CheckCyclicConstructorCall(Checker *checker, Signature const *signat
     }
 }
 
-static std::unordered_set<util::StringView> CollectInstancePropsTransitive(checker::Checker *checker, ObjectType *classType)
-{
-    std::unordered_set<util::StringView> transitivePropNames;
-    for (auto const t : CollectSupertypes(classType)) {
-        for (auto const p : t->InstanceMethods(checker)) {
-            transitivePropNames.insert(p.first);
-        }
-        for (auto const p : t->InstanceFields(checker)) {
-            transitivePropNames.insert(p.first);
-        }
-    }
-    return transitivePropNames;
-}
-
 static void CheckValidInheritance(Checker *checker, ObjectType *classType, ir::ClassDefinition *classDef)
 {
-    if (classType->SuperType() == nullptr) {
+    if (classDef->IsModule() || classType->SuperType() == nullptr) {
         return;
     }
     // LEGACY superclass admission does not reject distinct inherited overloads whose
     // parameter domains coincide after substitution, even if a child method overrides both.
     const auto &allProps = classType->GetAllProperties(checker);
     auto const interfaceList = checker->GetInterfaces(classType);
-    auto const instancePropNamesTransitive = CollectInstancePropsTransitive(checker, classType);
 
     for (auto *it : allProps) {
         auto *node = it->Declaration()->Node();
@@ -2162,10 +2156,6 @@ static void CheckValidInheritance(Checker *checker, ObjectType *classType, ir::C
             node->AsClassProperty()->TsType()->IsTypeError()) {
             continue;
         }
-        if (instancePropNamesTransitive.find(it->Name()) == instancePropNamesTransitive.end()) {
-            continue;
-        }
-
         const auto searchFlagsSuper = PropertySearchFlags::SEARCH_INSTANCE | PropertySearchFlags::SEARCH_IN_BASE |
                                       PropertySearchFlags::SEARCH_IN_INTERFACES |
                                       PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;

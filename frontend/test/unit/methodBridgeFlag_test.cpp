@@ -15,6 +15,8 @@
 
 #include "assembler/assembly-emitter.h"
 #include "assembler/assembly-program.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/signature.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
 #include "ir/expressions/identifier.h"
@@ -245,7 +247,7 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
     }
 }
 
-TEST_F(MethodBridgeImportTest, SourceReferenceBindsCompiledMembers)
+TEST_F(MethodBridgeImportTest, CompiledInterfaceBindsMembersOnFirstLookup)
 {
     ASSERT_NO_FATAL_FAILURE(CompileProducer(R"(
         module cold.provider
@@ -300,6 +302,10 @@ TEST_F(MethodBridgeImportTest, SourceReferenceBindsCompiledMembers)
         auto *accept = findFunction(sources.begin()->second->Ast(), "accept");
         ASSERT_NE(accept, nullptr);
         ASSERT_NE(accept->Signature(), nullptr);
+        EXPECT_EQ(fetch->Scope(), nullptr);
+        EXPECT_EQ(fetch->Signature(), nullptr);
+        auto *input = accept->Signature()->Params().front()->TsType()->AsObjectType();
+        ASSERT_NE(input->GetOwnProperty(ctx->GetChecker(), checker::PropertyType::INSTANCE_METHOD, "fetch"), nullptr);
         EXPECT_NE(fetch->Scope(), nullptr);
         EXPECT_NE(fetch->Signature(), nullptr);
     };

@@ -52,13 +52,18 @@ static void ReportAmbiguousImplementation(Checker *checker, ObjectType const *ty
                       position);
 }
 
+static MethodType *FindInstanceMethods(Checker *checker, ObjectType const *owner, util::StringView name)
+{
+    auto *member = owner->GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, name);
+    return member != nullptr && member->TsType()->IsMethodType() ? member->TsType()->AsMethodType() : nullptr;
+}
+
 static Signature const *FindImplementation(Checker *checker, ObjectType const *owner,
                                            Signature const *required, bool recordedOverride,
                                            ObjectType const *implementingType)
 {
-    auto const &methods = owner->InstanceMethods(checker);
-    auto entry = methods.find(required->Function()->Id()->Name());
-    if (entry == methods.end() || !entry->second->TsType()->IsMethodType()) {
+    auto *methods = FindInstanceMethods(checker, owner, required->Function()->Id()->Name());
+    if (methods == nullptr) {
         return nullptr;
     }
     Signature const *selected = nullptr;
@@ -66,7 +71,7 @@ static Signature const *FindImplementation(Checker *checker, ObjectType const *o
     // overloaded call. Neither source order nor an already matching runtime
     // header gives one of several satisfying declarations priority. Establish
     // uniqueness before deciding whether an adapter is necessary.
-    for (auto *candidate : entry->second->TsType()->AsMethodType()->CallSignatures()) {
+    for (auto *candidate : methods->CallSignatures()) {
         if (!IsInstanceEntry(candidate) || candidate->Owner()->GetDeclNode() != owner->GetDeclNode()) {
             continue;
         }
@@ -192,14 +197,14 @@ bool MethodImplementations::SameEntry(Signature const *first, Signature const *s
 
 Signature const *MethodImplementations::FindEntry(ObjectType const *owner, Signature const *required)
 {
-    auto const &methods = owner->InstanceMethods(checker_);
-    auto found = methods.find(required->Function()->Id()->Name());
-    if (found != methods.end() && found->second->TsType()->IsMethodType()) {
-        for (auto *method : found->second->TsType()->AsMethodType()->CallSignatures()) {
-            if (IsInstanceEntry(method) && method->Owner()->GetDeclNode() == owner->GetDeclNode() &&
-                SameEntry(method, required)) {
-                return method;
-            }
+    auto *methods = FindInstanceMethods(checker_, owner, required->Function()->Id()->Name());
+    if (methods == nullptr) {
+        return nullptr;
+    }
+    for (auto *method : methods->CallSignatures()) {
+        if (IsInstanceEntry(method) && method->Owner()->GetDeclNode() == owner->GetDeclNode() &&
+            SameEntry(method, required)) {
+            return method;
         }
     }
     return nullptr;
@@ -355,6 +360,9 @@ MethodImplementations::DeclarationPlan const &MethodImplementations::Plan(Object
     }
     auto [entry, inserted] = plans_.try_emplace(definition);
     auto &plan = entry->second;
+    if (type->HasObjectFlag(ObjectFlags::GLOBAL)) {
+        return plan;  // Modules and namespaces have no instance methods to implement.
+    }
     if (!inserted && (!plan.awaitsAccessors || !fields_.empty())) {
         return plan;
     }
@@ -374,8 +382,16 @@ MethodImplementations::DeclarationPlan const &MethodImplementations::Plan(Object
         }
     }
     for (auto *owner : ancestors) {
-        for (auto const &[name, member] : owner->InstanceMethods(checker_)) {
-            for (auto *required : member->TsType()->AsMethodType()->CallSignatures()) {
+        // Every interface requirement matters, including inherited implementations.
+        // A class method can only be overridden by a declaration of the same name.
+        auto const &candidates = (owner->IsInterface() ? owner : type)->InstanceMethods(checker_);
+        for (auto const &[name, member] : candidates) {
+            auto *methods = owner->IsInterface() ? member->TsType()->AsMethodType()
+                                                 : FindInstanceMethods(checker_, owner, name);
+            if (methods == nullptr) {
+                continue;
+            }
+            for (auto *required : methods->CallSignatures()) {
                 bool const accessor = required->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER);
                 if ((accessorsOnly && !accessor) || (plan.awaitsAccessors && accessor) || !IsInstanceEntry(required) ||
                     required->Owner()->GetDeclNode() != owner->GetDeclNode()) {
