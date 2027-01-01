@@ -1288,10 +1288,16 @@ parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
         return module != abc->modules.end();
     };
     const std::string name {info->ModuleName()};
-    if (!lookup(name)) {
+    // A request such as "../" already ends in a separator. Its module
+    // prefix ends in a dot and must name the directory's index.
+    const bool directory = Helpers::EndsWith(info->ResolvedSource(), "/");
+    if (directory || !lookup(name)) {
+        const auto prefix = directory ? name : name + ".";
         for (auto index : {"index", "Index"}) {
-            if (lookup(name + "." + index)) {
-                info->resolvedSource_ += '/';
+            if (lookup(prefix + index)) {
+                if (!directory) {
+                    info->resolvedSource_ += '/';
+                }
                 info->resolvedSource_ += index;
                 info->moduleName_ = OhmurlToMname(info->ResolvedSource());
                 break;

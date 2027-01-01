@@ -138,9 +138,17 @@ and checks for a runtime linkage failure.
   aliased imports to a common module identity. It resolves directory indexes and
   preserves dots inside filenames. It reuses successful filesystem probes
   within the current compilation.
-* A package with source exclusions can re-export platform declarations
-  absent from its common ABC. The driver keeps those imports on the source
-  path. `--source-depfile` records additional files read by the compiler.
+* The HTTP client library and its tests exclude `common/platform/**/*`
+  from the common executable. The SDK supplies a platform implementation
+  when it links. For these two producers the driver also runs
+  `--declarations-only` on the common sources, the platform headers
+  and the platform index if present. Clients read the resulting ETSD.
+  Other exclusion patterns do not identify platform declarations.
+* Ninja tracks the platform files as inputs even if no common source
+  imports them. `--source-depfile` records additional source dependencies.
+  Ninja 1.11 cannot represent an apostrophe in a depfile path. The compiler
+  can omit a working directory containing one. Apostrophes in individual
+  filenames still cause unnecessary rebuilds.
 
 The SDK lists each transitive producer's interface as a build input.
 In the [incremental test](../../runtime/tests/arkui3/test-declarations.cjs),

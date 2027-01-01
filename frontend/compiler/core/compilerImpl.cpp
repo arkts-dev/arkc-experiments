@@ -25,6 +25,7 @@
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "es2panda.h"
 #include "ir/srcDump.h"
+#include "libarkbase/os/filesystem.h"
 #include "parser/parser.h"
 #include "parser/program/ImportCache.h"
 #include "parser/program/program.h"
@@ -221,6 +222,15 @@ static void ParseInputs(public_lib::Context *context)
 
 static void AppendDepfilePath(std::string &line, std::string_view path)
 {
+    // Ninja 1.11 splits paths at apostrophes and keeps a backslash before
+    // an escaped one. Omit the working directory if it contains the quote.
+    const auto quote = path.find('\'');
+    if (quote != std::string_view::npos) {
+        const auto prefix = os::GetCurrentWorkingDirectory() + "/";
+        if (quote < prefix.size() && path.substr(0, prefix.size()) == prefix) {
+            path.remove_prefix(prefix.size());
+        }
+    }
     for (char c : path) {
         if (c == ' ' || c == '#' || c == ':') {
             line += '\\';

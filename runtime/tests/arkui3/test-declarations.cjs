@@ -12,7 +12,7 @@ const { createNinja, escapeNinjaPath } = require(join(sdk, 'smart-arkts/lib/src/
 const { resolveDependencies } = require(join(sdk, 'smart-arkts/lib/src/build/dependency_collector.js'))
 const root = mkdtempSync(join(tmpdir(), "declarations ' $-"))
 
-async function generate(buffered) {
+async function generate(buffered, platform = false) {
     const ninja = createNinja()
     const targets = []
     const rootConfig = { projectRoot: root, config: { targets } }
@@ -27,7 +27,8 @@ async function generate(buffered) {
         const configPath = join(dir, 'ui2abcconfig.json')
         const paths = { numbers: [join(root, 'numbers')], api: [join(root, 'api')] }
         const compilerOptions = { package: name, baseUrl: dir, paths }
-        const content = JSON.stringify({ compilerOptions })
+        const exclude = platform && name === 'numbers' ? [join(dir, 'platform/**/*')] : undefined
+        const content = JSON.stringify({ compilerOptions, exclude })
         if (buffered) ninja.fs.writeFileSync(configPath, content)
         else writeFileSync(configPath, content)
         const output = image(name)
@@ -124,6 +125,51 @@ async function test() {
     const overlay = { compilerOptions: { paths: { numbers: [] } } }
     configureDependencies(overlay, [lib], () => JSON.stringify({ exclude: ['excluded.ets'] }))
     assert.deepEqual(overlay.compilerOptions.dependencies, {})
+
+    // Platform headers belong in the common interface, but their executable
+    // implementation is provided separately. The client must depend on ETSD.
+    const dir = join(root, 'numbers/platform')
+    mkdirSync(dir)
+    const index = join(dir, 'index.ets')
+    writeFileSync(index, 'export { read } from "./detail"')
+    const header = join(dir, 'detail.d.ets')
+    const spare = join(dir, 'extra.d.ets')
+    const declare = type => writeFileSync(header, `import { Box } from "../"
+        export function read(x: Box): ${type}`)
+    writeFileSync(join(root, 'api/index.ets'), 'export { read, Box } from "numbers"')
+    writeFileSync(join(root, 'app/client.ets'), `import { read, Box } from "api"
+        function main(): void { console.log(read(new Box())) }`)
+    for (const buffered of [true, false]) {
+        // The SDK test package imports a header directly, without a platform index.
+        if (!buffered) rmSync(index)
+        const path = buffered ? 'numbers/platform' : './platform/detail'
+        writeFileSync(join(root, 'numbers/index.ets'), `export class Box {}
+            export * from "${path}"`)
+        declare('int')
+        writeFileSync(spare, 'export class Extra { value: int }')
+        await generate(buffered, true)
+        build()
+        const cfg = JSON.parse(read(app + '.config.json'))
+        assert.deepEqual(cfg.compilerOptions.dependencies.numbers, { path: lib + '.etsd' })
+        const originalContract = readFileSync(lib + '.etsd')
+        const originalClient = readFileSync(app)
+        assert.ok(originalContract.includes('numbers.platform.detail'))
+        assert.match(build(), /no work to do/)
+        declare('string')
+        build()
+        assert.notDeepEqual(readFileSync(lib + '.etsd'), originalContract)
+        assert.notDeepEqual(readFileSync(app), originalClient)
+        assert.match(build(), /no work to do/)
+
+        // Even a header outside the executable's import graph is an API input.
+        const updated = readFileSync(lib + '.etsd')
+        const client = readFileSync(app)
+        writeFileSync(spare, 'export class Extra { value: string }')
+        build()
+        assert.notDeepEqual(readFileSync(lib + '.etsd'), updated)
+        assert.deepEqual(readFileSync(app), client)
+        assert.match(build(), /no work to do/)
+    }
 }
 
 test().finally(() => rmSync(root, { force: true, recursive: true }))

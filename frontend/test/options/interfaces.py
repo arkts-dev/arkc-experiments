@@ -134,6 +134,33 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"
+    # A relative directory request keeps its trailing slash inside ETSD.
+    # The nested module must find the same index as it did in the source.
+    for index in ("index.ets", "Index.ets"):
+        package = root / "pkg"
+        nested = package / "platform"
+        nested.mkdir(parents=True, exist_ok=True)
+        provider, api = package / index, nested / "index.ets"
+        provider.write_text("export class Token { value: int = 42 }")
+        api.write_text('import { Token } from "../"\nexport function read(x: Token): int { return x.value }')
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": [str(provider), str(api)],
+                                   "compilerOptions": {"package": "pkg", "baseUrl": str(package)}}))
+        run(compiler, f"--arktsconfig={cfg}", "--thread=0", "--extension=ets", "--simultaneous",
+            "--declaration-output=pkg.etsd", "--output=pkg.abc")
+        provider.unlink()
+        api.unlink()
+        (root / "app.ets").write_text("""module app
+import { Token } from "pkg"
+import { read } from "pkg/platform"
+function main(): void { console.log(read(new Token())) }
+""")
+        run(*configure(["app.ets"], {"pkg": "pkg.etsd"}), "app.ets", "--output=app.abc")
+        execute("pkg.abc")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
     # A generated declaration retains the source request, including .ets.
     # Rebuild the same package with only its declaration files available.
     api, impl = root / "api.ets", root / "impl.ets"
