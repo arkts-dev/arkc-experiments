@@ -2,14 +2,14 @@
 
 The [interface changes](declaration-compilation.md#what-an-interface-preserves)
 help most when a small client uses a small fraction of a large API.
-Billboard compiled 1.369× faster and used 5.83 MiB less peak memory.
+Billboard compiled 1.410× faster and used 5.91 MiB less peak memory.
 Preso and Chat each saved about 20 ms. QR and the UI framework showed
 little change in elapsed time. The UI framework produced a 1.77× larger
-interface. Publishing the HTTP client's platform API cost 13.64 ms more.
+interface. Publishing the HTTP client's platform API cost 13.40 ms more.
 
 ## Release O1
 
-Linux x64, `85b2bcf05` → `0b62719d0`. Both compilers used
+Linux x64, `85b2bcf05` → `5af957224`. Both compilers used
 `--opt-level=1 --thread=0`. Each built its own standard library and
 dependency graph before timing. The ArkUI3 inputs came from the same
 46 build targets, including their dependencies. Each table row covers
@@ -23,23 +23,29 @@ one. Wins count pairs in which the new compiler finished sooner.
 
 | Target | Wall time, ms | Ratio | Wins | Peak RSS, MiB | ABC, bytes | ETSD, bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Empty file | 11.20 → 9.33 | 1.200× | 11 | 16.86 → 16.88 | 296 | — |
-| ArkUI3 Billboard app | 60.92 → 44.52 | 1.369× | 11 | 34.61 → 28.78 | 21,504 | 248 → 344 |
-| ArkUI3 Media demo | 57.50 → 44.76 | 1.285× | 11 | 31.54 → 27.66 | 23,768 → 23,716 | 1,008 → 1,580 |
-| ArkUI3 Preso demo | 545.04 → 525.59 | 1.037× | 11 | 79.48 → 76.11 | 682,376 | 2,780 → 4,220 |
-| ArkUI3 Chat app | 541.55 → 520.53 | 1.040× | 11 | 75.18 → 71.60 | 426,792 | 19,160 → 35,700 |
-| ArkUI3 UI demo | 749.90 → 722.47 | 1.038× | 11 | 92.86 → 90.06 | 732,060 → 732,036 | 12,476 → 17,676 |
-| ArkUI3 QR library | 324.34 → 323.80 | 1.002× | 7 | 36.71 → 36.04 | 118,156 | 17,160 → 26,832 |
-| ArkUI3 graphics library | 460.47 → 454.20 | 1.014× | 8 | 56.10 → 55.45 | 359,292 | 253,968 → 301,568 |
-| ArkUI3 UI framework | 2,748.14 → 2,751.74 | 0.999× | 6 | 206.54 → 205.52 | 1,686,812 → 1,686,724 | 362,936 → 643,948 |
+| Empty file | 11.18 → 9.32 | 1.200× | 11 | 16.92 → 16.78 | 296 | — |
+| ArkUI3 Billboard app | 60.72 → 43.07 | 1.410× | 11 | 34.64 → 28.73 | 21,504 | 248 → 344 |
+| ArkUI3 Media demo | 57.44 → 44.24 | 1.298× | 11 | 31.61 → 27.64 | 23,768 → 23,716 | 1,008 → 1,580 |
+| ArkUI3 Preso demo | 539.98 → 517.93 | 1.043× | 11 | 79.57 → 76.08 | 682,376 | 2,780 → 4,220 |
+| ArkUI3 Chat app | 538.47 → 518.68 | 1.038× | 11 | 75.22 → 71.57 | 426,792 | 19,160 → 35,700 |
+| ArkUI3 UI demo | 747.89 → 719.34 | 1.040× | 7 | 92.85 → 89.95 | 732,060 → 732,036 | 12,476 → 17,676 |
+| ArkUI3 QR library | 323.95 → 322.98 | 1.003× | 6 | 36.75 → 36.07 | 118,156 | 17,160 → 26,832 |
+| ArkUI3 graphics library | 461.99 → 452.43 | 1.021× | 8 | 56.09 → 55.41 | 359,292 | 253,968 → 301,568 |
+| ArkUI3 UI framework | 2,741.36 → 2,729.00 | 1.005× | 8 | 206.57 → 205.30 | 1,686,812 → 1,686,724 | 362,936 → 643,948 |
+
+Peak RSS fell in all 88 ArkUI3 pairs.
+Billboard saved 5.79–5.99 MiB and its time ratio ranged from 1.376×
+to 1.496×. The UI framework saved 1.00–1.34 MiB, but its individual
+time ratios straddled 1× (0.993× to 1.019×). The empty file's small
+RSS difference also changed direction between runs.
 
 The HTTP client library is a separate producer. Six of these workloads
 previously read its sources because the common executable omits platform
 implementations. The [driver](../../runtime/tests/arkui3/compiler-driver.js)
 now publishes all eight modules with a second, interface-only invocation.
-Across 11 pairs the median sum of compiler times rose from 25.24 to
-38.88 ms. The interface-only pass took 17.0 ms. Peak RSS fell from
-18.53 to 18.02 MiB and the interface grew from 4,708 to 10,096 bytes.
+Across 11 pairs the median sum of compiler times rose from 25.41 to
+38.81 ms. The interface-only pass took 16.90 ms. Peak RSS fell from
+18.54 to 17.97 MiB and the interface grew from 4,708 to 10,096 bytes.
 
 Of 46 ABCs, 38 matched byte for byte. In the other eight, verbose
 disassembly differed only in line tables for 121 generated object-literal
@@ -64,7 +70,11 @@ repointed the configs and traced `open`, `openat` and `openat2` in the
 compiler and its children. Each invocation opened between one and 30
 ETSD files. None read a dependency ABC or a source file outside the
 listed inputs. All nine outputs matched the timed runs.
-The frontend rejects ABC dependencies and the retired metadata flags.
+
+Ten negative cases traced the compiler with an existing `.abc` containing
+valid ArkTS text. A direct input, a project input, relative and mapped
+imports, a dependency, the old ABC and declaration pair, `--stdlib` and
+the three retired flags all failed without opening that file.
 
 ## What the parser did
 
@@ -84,8 +94,8 @@ declaration units. A namespace and its children load independently.
 The empty file still needs compiler built-ins. Loading a class now parses
 its members in full, which explains the higher identifier count. Parsing
 also happens during name resolution. In three profiled runs, median
-`ParseSources` time fell from 1.72 to 0.09 ms while `ResolveIdentifiers`
-rose from 0.31 to 1.87 ms. Timing just the parser overstates the saving.
+`ParseSources` time fell from 1.87 to 0.105 ms while `ResolveIdentifiers`
+rose from 0.332 to 1.99 ms. Timing just the parser overstates the saving.
 
 ## Growth of an unused namespace
 
@@ -97,15 +107,15 @@ Use the same settings and paired runs as above.
 
 | Unused classes | Wall time, ms | Peak RSS, MiB | Class definitions in client trees | Library ETSD, bytes |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 11.59 → 9.84 | 17.02 → 17.02 | 216 → 80 | 160 → 288 |
-| 100 | 11.73 → 9.89 | 17.02 → 17.08 | 316 → 80 | 9,752 → 13,988 |
-| 1,000 | 13.86 → 10.31 | 17.25 → 17.09 | 1,216 → 80 | 97,052 → 138,188 |
-| 4,000 | 19.98 → 10.97 | 19.49 → 17.33 | 4,216 → 80 | 391,052 → 555,188 |
+| 0 | 12.39 → 10.44 | 17.13 → 17.04 | 216 → 80 | 160 → 288 |
+| 100 | 12.01 → 9.82 | 17.14 → 17.01 | 316 → 80 | 9,752 → 13,988 |
+| 1,000 | 13.65 → 9.98 | 17.28 → 17.06 | 1,216 → 80 | 97,052 → 138,188 |
+| 4,000 | 20.01 → 10.91 | 19.50 → 17.26 | 4,216 → 80 | 391,052 → 555,188 |
 
 The consumer parsed 98 units with 1,052 method definitions and 6,866
 identifiers across all its trees at every size. Every client ABC matched.
 Reading and validating the interface and indexing names still cost time
-and memory. At 4,000 classes, the new compiler added 1.13 ms and 0.30 MiB
+and memory. At 4,000 classes, the new compiler added 0.48 ms and 0.22 MiB
 over its own zero-class baseline.
 
 ## Imports and re-exports
@@ -118,14 +128,14 @@ type. The client never referenced the extra names.
 
 | Extra names | Wall time, ms | Peak RSS, MiB | Identifiers | API ETSD, bytes |
 | --- | ---: | ---: | ---: | ---: |
-| 4,000 wildcard exports | 13.71 → 11.54 | 17.32 → 17.29 | 10,638 → 6,624 | 195,184 → 211,216 |
-| 4,000 named imports | 16.37 → 12.97 | 18.36 → 17.95 | 14,637 → 6,624 | 403,768 → 603,428 |
+| 4,000 wildcard exports | 13.77 → 11.38 | 17.44 → 17.30 | 10,638 → 6,624 | 195,184 → 211,216 |
+| 4,000 named imports | 16.53 → 12.99 | 18.47 → 17.75 | 14,637 → 6,624 | 403,768 → 603,428 |
 
 Both clients were faster in all 11 pairs at 4,000 names. Within each
 case the ABC matched across revisions and all sizes. Every AST node
 count stayed constant at zero, 150 and 4,000 extra names on the new
 compiler. Each separate clause still needs its own module request.
-At zero extra names the new compiler used about 0.6 MiB more peak RSS.
+At zero extra names the new compiler used about 0.5 MiB more peak RSS.
 
 Across the standard library and 46 ArkUI3 targets, 2,344,976 bytes of
 ETSD cover 1,082 modules, 4,668 declaration ranges and 2,874 clauses.
@@ -196,7 +206,7 @@ All 40 were CTS build-system cases under `24.build_system/binary-metadata`.
 Those fixtures now compile clients against ETSD. The legacy fixture name
 does not imply coverage of embedded metadata. No ignore lists changed.
 
-The separate native run passed 431 frontend tests in 21 executables,
+The separate native run passed 432 frontend tests in 21 executables,
 compiler option tests, plugin ABI checks and the runtime dependency check.
 The [interface tests](../test/options/interfaces.py) also remove the producer
 source and ABC, compile a client from ETSD, then restore the executable
@@ -207,7 +217,10 @@ diagnostic columns intact.
 The same tests compare ETSD from a full build, an interface-only build
 and a rebuild of the printed declarations across 15 serialization and
 import fixtures. Three supplied import clients also run against their
-original executables at O0 and O1.
+original executables at O0 and O1. A separate run built and executed
+clients for all 15 fixtures at both levels. The native tests disassemble
+the producer to check for embedded compiler data. They also reject a
+function re-export whose signature list is missing from the interface.
 
 Nine additional graphs tested cycles of 6, 24 and 96 forwarding modules.
 Each module used `export *` on its successor and two other modules chosen
@@ -224,15 +237,16 @@ These included 37 test runs, 32 test apps and the binary memo fixture.
 No live provider keys were supplied. The Ark executable was unchanged.
 
 A separate check replayed all 157 generated SDK configurations at
-`407bcbb07`. It redirected 2,450 dependency entries and the standard
+`5af957224`. It redirected 2,450 dependency entries and the standard
 library to a directory containing only ETSD files. The 159 compiler
 invocations included two extra passes for the platform declarations.
 File-open traces showed no dependency ABC reads and no source reads
 outside each producer's inputs. All 157 executables and 157 interfaces
-matched the clean build byte for byte. All 46 interfaces used for the
-Release benchmarks matched their FastVerify counterparts.
+matched the clean build byte for byte. They also matched the SDK
+built with the legacy ABC readers present (`407bcbb07`). All 46 interfaces used
+for the Release benchmarks matched their FastVerify counterparts.
 
-The previous clean build also passed. Tracing that build showed five
+Tracing an earlier build at `0b62719d0` showed five
 common HTTP sources being read by the Linux implementation. Switching
 to the common interface and importing the defining modules directly
 left every executable identical. The only ETSD change was to two import
