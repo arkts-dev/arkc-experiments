@@ -252,6 +252,11 @@ public:
 
     const lexer::LineIndex &GetLineIndex() const;
 
+    const lexer::LineIndex *CachedLineIndex() const noexcept
+    {
+        return lineIndex_.get();
+    }
+
     void AddLineIndexUsage(util::MemoryUsage &usage) const
     {
         if (lineIndex_ != nullptr) {
@@ -293,8 +298,6 @@ public:
     std::string RelativeFilePath(const public_lib::Context *context) const;
 
     std::optional<std::string> TryRelativeFilePathViaArkTsPaths(const public_lib::Context *context) const;
-
-    std::string_view GetCachedRelativeFilePath(const public_lib::Context *context) const;
 
     ir::BlockStatement *Ast()
     {
@@ -493,7 +496,6 @@ private:
     // Lexically derived source metadata, populated through the const parser
     // context. SetSource invalidates it; formatted AST fragments never publish it.
     mutable ArenaMap<size_t, LineWarningSuppression> warningSuppressions_ {};
-    mutable ArenaString *cachedRelativePath_ {nullptr};
 
     bool isASTlowered_ {};
     bool isBuiltSimultaneously_ {false};

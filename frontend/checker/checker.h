@@ -129,6 +129,7 @@ public:
 
     [[nodiscard]] TypeRelation *Relation() const noexcept
     {
+        ES2PANDA_ASSERT(!EHeap::IsReadOnly());
         return root_.relation_.get();
     }
 
@@ -308,21 +309,16 @@ public:
     std::optional<GlobalTypeId> BuiltinId(ir::AstNode const *declaration, util::StringView qualifiedName) const;
     bool StartChecker([[maybe_unused]] varbinder::Binder *varbinder, const util::Options &options);
     Type *GetTypeOfVariable([[maybe_unused]] varbinder::Variable *var);
-    bool NeedsErasureGuard(Type const *carrier, Type const *result);
-    Type *GuaranteedTypeForUncheckedCast(Type *base, Type const *substituted);
-    Type *GuaranteedTypeForUncheckedArrayRead(Type const *array, Type const *result);
-    Type *GuaranteedTypeForUncheckedCallReturn(Signature const *sig);
-    Type *GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *prop);
 
     // Object
     Type *BuildBasicClassProperties(ir::ClassDefinition *classDef);
     Type *BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfaceDecl);
     ObjectType *GetSuperType(ObjectType *type);
-    ArenaVector<ObjectType *> const &GetInterfaces(ObjectType *type);
+    Span<ObjectType *const> GetInterfaces(ObjectType *type);
     std::optional<std::size_t> GetTupleElementAccessValue(const ir::Expression *expr) const;
     bool ValidateArrayIndex(ir::Expression *expr);
     bool ValidateResizableArrayDimension(ir::Expression *expr);
-    bool ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr, bool reportError = true);
+    bool ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr);
     Type *CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classType, std::string_view msg);
     TypeParameter *SetUpParameterType(ir::TSTypeParameter *param);
     std::vector<MethodType *> const &ValidateOverriding(ObjectType *classType, const lexer::SourcePosition &pos);

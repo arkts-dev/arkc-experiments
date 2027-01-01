@@ -817,7 +817,7 @@ static tir::Value const *BuildIndexedLoop(BodyBuilder const &body, tir::Block &e
     loop.condition = tir::Condition {origin, tir::Comparison {TokenType::PUNCTUATOR_LESS_THAN, index, end, width}};
     loop.update = values.CreateWrite(cursor, values.CreateAdd(index, values.CreateInt32(1)));
     return values.CreateArrayAccess(
-        {receiver, array, tir::ArrayElementType(checker, array), tir::ArrayAccess::Element {index, nullptr}});
+        {receiver, array, tir::ArrayElementType(checker, array), tir::ArrayAccess::Element {index}});
 }
 
 struct ArrayView {
@@ -860,7 +860,7 @@ static tir::Value const *ReadArrayUnion(BodyBuilder const &body, tir::Loop const
             index == nullptr
                 ? values.CreateLength(receiver, it->arrayType)
                 : values.CreateArrayAccess({receiver, it->arrayType, tir::ArrayElementType(checker, it->arrayType),
-                                            tir::ArrayAccess::Element {index, nullptr}});
+                                            tir::ArrayAccess::Element {index}});
         auto *value = ForwardAs(body.ctx, operation, type);
         if (selected == nullptr) {
             selected = value;
@@ -1455,7 +1455,7 @@ static std::optional<tir::Evaluate> BuildPropertyInitializer(BodyBuilder const &
         if (tir::FieldStorage(*field) == nullptr || checker::Checker::IsVariableStatic(*field)) {
             return std::nullopt;
         }
-        return tir::Evaluate {input, tir::Field {receiver, *field, property->TsType()}};
+        return tir::Evaluate::StoreField(body.ctx->Allocator(), input, {receiver, *field, property->TsType()});
     }
     auto *setter = std::get_if<checker::Signature const *>(&target);
     if (setter == nullptr || (*setter)->IsExtensionAccessor()) {
@@ -1881,7 +1881,7 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
     if (extension != nullptr ||
         (calleeType->IsObjectType() && target->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
          IsStaticQualifier(callee))) {
-        tir::CallSite const site {tir::CallSite::Kind::STATIC, call, call->TsType(), target, call->UncheckedType()};
+        tir::CallSite const site {tir::CallSite::Kind::STATIC, call, call->TsType(), target};
         if (extension != nullptr) {
             auto *parameter = checker::GetCallParameterType(body.ctx->GetChecker(), target, 0, false);
             auto *receiver = parameter == nullptr ? nullptr : body.Operand(extension, parameter);
@@ -1973,7 +1973,7 @@ static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberE
     }
     auto *type = member->TsType();
     if (checker::Checker::IsVariableStatic(field)) {
-        if (member->IsComputed() || member->UncheckedType() != nullptr || !IsStaticQualifier(member->Object())) {
+        if (member->IsComputed() || !IsStaticQualifier(member->Object())) {
             return std::nullopt;
         }
         return BuildStaticField(body.ctx->GetChecker()->Relation(), field, type);
@@ -2041,7 +2041,7 @@ static std::optional<tir::ArrayAccess> BuildArrayAccess(BodyBuilder const &body,
         if (input == nullptr) {
             return std::nullopt;
         }
-        access.operation = tir::ArrayAccess::Element {input, member->UncheckedType()};
+        access.operation = tir::ArrayAccess::Element {input};
     }
     return access;
 }
@@ -2099,7 +2099,10 @@ static std::optional<tir::Evaluate> BuildFieldStore(BodyBuilder const &body, ir:
         return std::nullopt;
     }
     auto *value = BuildStoredValue(body, assignment->Right(), assignment->TsType());
-    return value == nullptr ? std::nullopt : std::optional {tir::Evaluate {value, *field}};
+    if (value == nullptr) {
+        return std::nullopt;
+    }
+    return tir::Evaluate::StoreField(body.ctx->Allocator(), value, *field);
 }
 
 static tir::Value const *BuildBigIntOperand(BodyBuilder const &body, ir::Expression const *expr, bool floating)
@@ -2714,7 +2717,7 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
             if (!tir::ArrayAccess::IsIndexType(width)) {
                 return nullptr;
             }
-            read.operation = tir::ArrayAccess::Element {PrimitiveOperand(body, index, width), member->UncheckedType()};
+            read.operation = tir::ArrayAccess::Element {PrimitiveOperand(body, index, width)};
         }
         return values.CreateArrayAccess(read);
     }
@@ -2787,7 +2790,7 @@ static tir::Value const *BuildUnionStoreArm(BodyBuilder const &body, ir::Express
         if (!field) {
             return nullptr;
         }
-        branch.code.statements.emplace_back(tir::Evaluate {input, *field});
+        branch.code.statements.emplace_back(tir::Evaluate::StoreField(allocator, input, *field));
     }
     branch.result = input;
     return values.CreateSequence(std::move(branch));
@@ -3171,12 +3174,12 @@ static tir::Value const *BuildFieldWrite(BodyBuilder const &body, ir::Expression
     if (input == nullptr) {
         auto *read = BuildFieldRead(body, expr, field);
         return FinishUpdate(body, expr, std::move(sequence), read, discarded, [&](tir::Block &code, auto *value) {
-            code.statements.emplace_back(tir::Evaluate {value, field});
+            code.statements.emplace_back(tir::Evaluate::StoreField(allocator, value, field));
             return true;
         });
     }
     auto *stored = BindSequenceValue(body, sequence, input);
-    sequence.code.statements.emplace_back(tir::Evaluate {stored, field});
+    sequence.code.statements.emplace_back(tir::Evaluate::StoreField(allocator, stored, field));
     sequence.result = stored;
     return body.Values(expr).CreateSequence(std::move(sequence));
 }
@@ -3513,7 +3516,7 @@ static bool StoreValue(BodyBuilder const &body, tir::Block &block, ir::Expressio
         return false;
     }
     if (auto field = BuildWriteField(body, target)) {
-        block.statements.emplace_back(tir::Evaluate {stored, *field});
+        block.statements.emplace_back(tir::Evaluate::StoreField(body.ctx->Allocator(), stored, *field));
         return true;
     }
     if (target->IsMemberExpression() && IsWritableArrayElement(target->AsMemberExpression())) {
@@ -3639,7 +3642,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
                 }
             }
             if (auto store = BuildFieldStore(*this, assignment)) {
-                return BuildFieldWrite(*this, expr, std::get<tir::Field>(store->destination), store->value, discarded);
+                return BuildFieldWrite(*this, expr, *store->FieldDestination(), store->value, discarded);
             }
         } else {
             auto *storage = UpdateStorage(target);
@@ -4621,7 +4624,7 @@ bool BuildFieldAccessorBody(public_lib::Context *ctx, ir::ScriptFunction *functi
             (!result->IsVoidType() && !result->IsUndefinedType())) {
             return false;
         }
-        code.statements.emplace_back(tir::Evaluate {input, storage});
+        code.statements.emplace_back(tir::Evaluate::StoreField(ctx->Allocator(), input, storage));
     }
     tir::InstallBody(ctx, function, std::move(code));
     return true;

@@ -211,11 +211,7 @@ TEST_F(SourceFilePathSeparatorTest, SourceFileFallbackToFilenameOutsideRootDir)
     }
 }
 
-// Validates that the cached relative file path (GetCachedRelativeFilePath) produces a
-// consistent sourceFile across parallel function jobs in a single Program. A file
-// with many functions exercises the per-function GenSourceFileDebugInfo call path; before the
-// cache was added TryRelativeFilePathViaArkTsPaths scanned the entire ArkTSConfig
-// Paths() table once per function.
+// The emitter resolves each source file once and shares the path across function jobs.
 TEST_F(SourceFilePathSeparatorTest, ManyFunctionsProduceConsistentSourceFile)
 {
     std::string src = R"(

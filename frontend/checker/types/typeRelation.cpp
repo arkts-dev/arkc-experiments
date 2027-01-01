@@ -468,9 +468,8 @@ bool TypeRelation::IsRuntimeIdenticalTo(Type const *first, Type const *second)
     return query.Get(first) == query.Get(second);
 }
 
-bool TypeRelation::IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super)
+bool TypeRelation::IsRuntimeSubtypeOf(RuntimeTypeQuery &query, RuntimeType const &sub, RuntimeType const &super)
 {
-    RuntimeTypeQuery query(types);
     auto lock = query.Lock();
     std::vector<std::pair<ObjectType const *, RuntimeType const *>> hierarchyProofs;
     auto relate = [&](auto &&self, RuntimeType const &source, RuntimeType const &target, uint32_t sourceRank,
@@ -510,7 +509,7 @@ bool TypeRelation::IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeTyp
                         targetRank == 1 ? targetElement.rank : targetRank - 1);
         }
         if (source.kind == Kind::ARRAY) {
-            return target.kind == Kind::NOMINAL && target == query.Get(types.GlobalTypes()->GlobalObjectType());
+            return target.kind == Kind::NOMINAL && target == query.Get(query.types_.GlobalTypes()->GlobalObjectType());
         }
         if (source.kind != Kind::NOMINAL)
             return false;
@@ -538,7 +537,7 @@ bool TypeRelation::IsRuntimeSubtypeOf(Type const *sub, Type const *super)
     if (sub == super) {
         return source.kind != RuntimeType::Kind::INVALID;
     }
-    return IsRuntimeSubtypeOf(checker_->Types(), source, query.Get(super));
+    return IsRuntimeSubtypeOf(query, source, query.Get(super));
 }
 
 bool TypeRelation::IsCoveredByInstanceof(Type const *source, InstanceofCheck const &check)
@@ -559,10 +558,9 @@ bool TypeRelation::IsCoveredByInstanceof(Type const *source, InstanceofCheck con
             (!check.acceptsUndefined && !IsDisjointFromUndefined(source))) {
             return false;
         }
-        covered = check.carrier == nullptr
-                      ? IsNullishOnly(source)
-                      : IsRuntimeSubtypeOf(checker_->Types(), RuntimeTypeQuery(checker_->Types()).Get(source),
-                                           *check.carrier);
+        RuntimeTypeQuery query(checker_->Types());
+        covered = check.carrier == nullptr ? IsNullishOnly(source)
+                                           : IsRuntimeSubtypeOf(query, query.Get(source), *check.carrier);
     }
     // A provisional erased representative cannot certify negative flow or
     // justify dropping a source alternative after a dispatch guard fails.

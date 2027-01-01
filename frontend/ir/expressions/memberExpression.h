@@ -142,7 +142,6 @@ public:
     {
         accessors_ = nullptr;
         receiverType_ = nullptr;
-        uncheckedType_ = nullptr;
         unionAccess_ = nullptr;
     }
 
@@ -166,11 +165,6 @@ public:
     {
         ES2PANDA_ASSERT(Property());
         Property()->SetVariable(propVar);
-    }
-
-    [[nodiscard]] checker::Type *UncheckedType() const noexcept
-    {
-        return uncheckedType_;
     }
 
     [[nodiscard]] MemberExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
@@ -213,7 +207,6 @@ protected:
         : MaybeOptionalExpression(other),
           kind_(other.kind_),
           accessors_(other.accessors_),
-          uncheckedType_(other.uncheckedType_),
           receiverType_(other.receiverType_)
     {
     }
@@ -223,7 +216,6 @@ private:
     EPtr<Expression> object_ = nullptr;
     EPtr<Expression> property_ = nullptr;
     EPtr<checker::AccessorResolution const> accessors_ {nullptr};
-    EPtr<checker::Type> uncheckedType_ {};
     EPtr<checker::Type> receiverType_ {};
     struct UnionAccess {
         explicit UnionAccess(ArenaAllocator *allocator) : bindings(allocator->Adapter()) {}

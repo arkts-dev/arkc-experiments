@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_COMPILER_CORE_CODEGEN_INL_H
 #define ES2PANDA_COMPILER_CORE_CODEGEN_INL_H
 
-#include "checker/checker.h"
 #include "checker/types/ets/byteType.h"
 #include "checker/types/ets/charType.h"
 #include "checker/types/ets/doubleType.h"
@@ -37,37 +36,37 @@ void CodeGen::MoveImmediateToRegister(const ir::AstNode *node, VReg reg, const c
             [[fallthrough]];
         case checker::TypeFlag::BYTE: {
             Ra().Emit<Movi>(node, reg, static_cast<checker::ByteType::UType>(value));
-            SetVRegType(reg, Checker()->GlobalByteType());
+            SetVRegType(reg, Global(checker::GlobalTypeId::BYTE));
             break;
         }
         case checker::TypeFlag::CHAR: {
             Ra().Emit<Movi>(node, reg, static_cast<checker::CharType::UType>(value));
-            SetVRegType(reg, Checker()->GlobalCharType());
+            SetVRegType(reg, Global(checker::GlobalTypeId::CHAR));
             break;
         }
         case checker::TypeFlag::SHORT: {
             Ra().Emit<Movi>(node, reg, static_cast<checker::ShortType::UType>(value));
-            SetVRegType(reg, Checker()->GlobalShortType());
+            SetVRegType(reg, Global(checker::GlobalTypeId::SHORT));
             break;
         }
         case checker::TypeFlag::INT: {
             Ra().Emit<Movi>(node, reg, static_cast<checker::IntType::UType>(value));
-            SetVRegType(reg, Checker()->GlobalIntType());
+            SetVRegType(reg, Global(checker::GlobalTypeId::INT));
             break;
         }
         case checker::TypeFlag::LONG: {
             Ra().Emit<MoviWide>(node, reg, static_cast<checker::LongType::UType>(value));
-            SetVRegType(reg, Checker()->GlobalLongType());
+            SetVRegType(reg, Global(checker::GlobalTypeId::LONG));
             break;
         }
         case checker::TypeFlag::FLOAT: {
             Ra().Emit<Fmovi>(node, reg, static_cast<checker::FloatType::UType>(value));
-            SetVRegType(reg, Checker()->GlobalFloatType());
+            SetVRegType(reg, Global(checker::GlobalTypeId::FLOAT));
             break;
         }
         case checker::TypeFlag::DOUBLE: {
             Ra().Emit<FmoviWide>(node, reg, static_cast<checker::DoubleType::UType>(value));
-            SetVRegType(reg, Checker()->GlobalDoubleType());
+            SetVRegType(reg, Global(checker::GlobalTypeId::DOUBLE));
             break;
         }
         default: {

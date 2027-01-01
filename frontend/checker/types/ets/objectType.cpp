@@ -50,13 +50,16 @@ void ObjectType::IterateProperties(Checker *checker, const PropertyTraverser &cb
 void ObjectType::AddInterface(ObjectType *interfaceType)
 {
     CheckDomain(interfaceType);
-    EnsureInterfacesInitialized();
-    if (std::find(interfaces_->begin(), interfaces_->end(), interfaceType) == interfaces_->end()) {
-        ES2PANDA_ASSERT(!HasObjectFlag(ObjectFlags::RESOLVED_INTERFACES));
-        auto *updated = allocator_->New<ArenaVector<ObjectType *>>(*interfaces_);
-        updated->push_back(interfaceType);
-        interfaces_ = updated;
+    auto current = Interfaces();
+    if (std::find(current.begin(), current.end(), interfaceType) != current.end()) {
+        return;
     }
+    ES2PANDA_ASSERT(!HasObjectFlag(ObjectFlags::RESOLVED_INTERFACES));
+    auto *updated = allocator_->New<ArenaVector<ObjectType *>>(allocator_->Adapter());
+    updated->reserve(current.size() + 1U);
+    updated->insert(updated->end(), current.begin(), current.end());
+    updated->push_back(interfaceType);
+    interfaces_ = updated;
 }
 
 void ObjectType::SetSuperType(ObjectType *super)
@@ -324,8 +327,7 @@ void ObjectType::ForEachAllNonOwnProperties(Checker *checker, const PropertyTrav
         superType_->IterateProperties(checker, cb);
     }
 
-    EnsureInterfacesInitialized();
-    for (const auto *interface : *interfaces_) {
+    for (const auto *interface : Interfaces()) {
         interface->IterateProperties(checker, cb);
     }
 }
@@ -677,10 +679,8 @@ void ObjectType::Iterate(const TypeTraverser &func) const
         func(type);
     }
 
-    if (interfaces_ != nullptr) {
-        for (auto const *const interface : *interfaces_) {
-            func(interface);
-        }
+    for (auto const *const interface : Interfaces()) {
+        func(interface);
     }
 
     func(superType_);

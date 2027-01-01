@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_TIR_BUILD_H
 #define ES2PANDA_COMPILER_TIR_BUILD_H
 
+#include "checker/types/nullishDomain.h"
 #include "compiler/lowering/phase.h"
 #include "generated/tokenType.h"
 #include "libarkbase/utils/span.h"
@@ -35,6 +36,7 @@ struct CallableKind;
 
 namespace ark::es2panda::checker {
 class ArrowType;
+struct InstanceofCheck;
 class Signature;
 class Type;
 }
@@ -51,11 +53,13 @@ struct ArrayAllocation;
 struct ArrayCopy;
 struct Block;
 struct CallSite;
+struct Cast;
 struct Condition;
 struct Constant;
 struct EntryLayout;
 struct Field;
 struct ObjectLiteral;
+struct ReferenceGuard;
 struct Sequence;
 struct StringConcat;
 struct Value;
@@ -72,7 +76,7 @@ public:
     Value const *CreateTemporary(Block &block, Value const *initializer) const;
     Value const *CreateRead(varbinder::LocalVariable const *variable, checker::Type const *refinement = nullptr) const;
     Value const *CreatePhysicalRead(varbinder::LocalVariable const *variable, checker::Type const *refinement,
-                                    bool guard) const;
+                                    ReferenceGuard const *guard) const;
     Value const *CreateWrite(varbinder::LocalVariable const *variable, Value const *input, bool postfix = false) const;
     Value const *CreateFieldRead(Field field) const;
     Value const *CreateDefault(checker::Type const *type) const;
@@ -87,16 +91,19 @@ public:
     Value const *CreateBinary(lexer::TokenType op, Value const *left, Value const *right,
                               checker::Type const *type) const;
     Value const *CreateAdd(Value const *left, Value const *right) const;
-    Value const *CreateInstanceOf(Value const *input, checker::Type const *target) const;
+    Value const *CreateInstanceOf(Value const *input, checker::Type const *target,
+                                  checker::InstanceofCheck const *check = nullptr) const;
     Value const *CreateSourceInstanceOf(Value const *input, checker::Type const *target) const;
     Value const *CreateTypeOf(Value const *input) const;
-    Value const *CreateAwait(Value const *input, checker::Type const *type) const;
-    Value const *CreateNonNull(Value const *input, checker::Type const *type) const;
+    Value const *CreateAwait(Value const *input, checker::Type const *type, ReferenceGuard const *guard = nullptr) const;
+    Value const *CreateNonNull(Value const *input, checker::Type const *type, checker::NullishDomain domain = {}) const;
     Value const *CreateBigIntToDouble(Value const *input) const;
-    Value const *CreateStringConversion(Value const *input, checker::Type const *parameter) const;
+    Value const *CreateStringConversion(Value const *input, checker::Type const *parameter,
+                                        bool objectReceiver = false) const;
     Value const *CreateStringConcat(StringConcat &&text) const;
 
     Value const *CreateCast(Value const *input, checker::Type const *type) const;
+    Value const *CreatePhysicalCast(Cast cast) const;
     Value const *CreateSourceCast(Value const *input, checker::Type const *type) const;
     Value const *CreateConversion(Value const *input, checker::Type const *type) const;
     Value const *CreateConditional(Condition const &condition, Value const *yes, Value const *no,

@@ -34,6 +34,7 @@ struct MemoryUsage;
 
 namespace ark::es2panda::lexer {
 
+class LineIndex;
 class SourceLocation;
 class SourcePosition final {
 public:
@@ -56,7 +57,7 @@ public:
         return line_ != FROM_OFFSET;
     }
 
-    size_t Line() const noexcept;
+    size_t Line(const LineIndex *lines = nullptr) const noexcept;
 
     DEFAULT_COPY_SEMANTIC(SourcePosition);
     DEFAULT_MOVE_SEMANTIC(SourcePosition);

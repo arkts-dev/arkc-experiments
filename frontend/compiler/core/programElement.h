@@ -40,16 +40,16 @@ public:
 
     std::vector<LiteralBuffer> &BuffStorage();
     pandasm::Function *Function();
-    ir::ScriptFunction *SrcFunction();
+    ir::ScriptFunction const *SrcFunction() const;
     void SetFunction(pandasm::Function *func);
-    void SetSrcFunction(ir::ScriptFunction *func);
+    void SetSrcFunction(ir::ScriptFunction const *func);
 
 private:
     std::set<std::string> strings_;
 
     std::vector<LiteralBuffer> buffStorage_;
     pandasm::Function *asmFunc_ {};
-    ir::ScriptFunction *srcFunc_ {};
+    ir::ScriptFunction const *srcFunc_ {};
 };
 }  // namespace ark::es2panda::compiler
 #endif

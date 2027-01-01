@@ -3361,7 +3361,6 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     expr->SetSignature(nullptr);
     expr->SetArrowView(nullptr);
     expr->SetFactory(nullptr);
-    expr->SetUncheckedType(nullptr);
 
     checker::Type *calleeType = checker->GetMemberLookupType(checker->Analyzer().CheckNode(expr->Callee()));
     if (calleeType->IsTypeError()) {
@@ -3379,14 +3378,6 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     if (returnType->IsTypeError()) {
         return returnType;
     }
-    if (expr->ArrowView() != nullptr) {
-        expr->SetUncheckedType(
-            checker->GuaranteedTypeForUncheckedCast(checker->GlobalAnyType(), expr->Signature()->ReturnType()));
-    } else if (UnionCallBindings(expr).empty()) {
-        expr->SetUncheckedType(checker->GuaranteedTypeForUncheckedCallReturn(expr->Signature()));
-    }
-
-
     if (expr->Callee()->IsMemberExpression() && ir::GetExtensionReceiver(expr) == nullptr &&
         !CheckSuperCall(checker, expr->Callee()->AsMemberExpression()->Object(), expr->Signature(), expr->Start())) {
         expr->SetTsType(checker->GlobalTypeError());
@@ -3835,27 +3826,6 @@ static Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, Unio
     return methods.front().second;
 }
 
-static checker::Type *GetUnionMemberGuardType(Checker *checker, ir::MemberExpression const *expression)
-{
-    std::vector<checker::Type *> guards;
-    for (auto const &[type, accessor] : expression->GetComponentTypeMemberAccessors()) {
-        checker::Type *guard = nullptr;
-        if (auto *operations = std::get_if<checker::AccessorResolution const *>(&accessor)) {
-            if ((*operations)->Getter() != nullptr) {
-                guard = checker->GuaranteedTypeForUncheckedCallReturn((*operations)->Getter());
-            }
-        } else if (auto *field = std::get_if<varbinder::LocalVariable *>(&accessor); field != nullptr && *field != nullptr) {
-            guard = checker->GuaranteedTypeForUncheckedPropertyAccess(*field);
-        }
-        if (guard != nullptr) {
-            guards.push_back(guard);
-        }
-    }
-    // Absence of a guard is not the empty source type. Never here would change
-    // the emitted member slot, including primitive getters such as Array.length.
-    return guards.empty() ? nullptr : checker::CreateUnionType(checker, std::move(guards));
-}
-
 static bool IsMemberAssignment(ir::MemberExpression const *expr)
 {
     auto *parent = expr->Parent();
@@ -3863,26 +3833,9 @@ static bool IsMemberAssignment(ir::MemberExpression const *expr)
                                     : parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == expr;
 }
 
-static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *expr, checker::Type *type,
-                                      EPtr<checker::Type> &uncheckedType)
+static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *expr, checker::Type *type)
 {
-    auto *const objType = expr->ReceiverType();
-    ES2PANDA_ASSERT(objType != nullptr);
-    if (objType->IsUnionType()) {
-        uncheckedType = GetUnionMemberGuardType(checker, expr);
-    } else if (auto *accessors = expr->Accessors(); accessors != nullptr && accessors->Getter() != nullptr) {
-        uncheckedType = checker->GuaranteedTypeForUncheckedCallReturn(accessors->Getter());
-    } else if (expr->PropVar() != nullptr && !Checker::IsVariableGetterSetter(expr->PropVar())) {
-        uncheckedType = checker->GuaranteedTypeForUncheckedPropertyAccess(expr->PropVar());
-    } else if (expr->IsComputed() && objType->IsArrayType()) {
-        uncheckedType = checker->GuaranteedTypeForUncheckedArrayRead(objType, type);
-    } else if (expr->IsComputed() && objType->IsTupleType()) {
-        if (!checker->ValidateTupleIndex(objType->AsTupleType(), expr, false)) {
-            return checker->InvalidateType(expr);
-        }
-        uncheckedType =
-            checker->MaybeBoxType(GetTypeOfTupleElement(checker, expr, objType));
-    }
+    ES2PANDA_ASSERT(expr->ReceiverType() != nullptr);
     if (!IsMemberAssignment(expr) && type != nullptr) {
         type = WildcardReadType(type);
     }
@@ -3891,7 +3844,7 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
 }
 
 static checker::Type *ResolveMemberType(Checker *checker, ir::MemberExpression *expr, checker::ObjectType *objectType,
-                                       EPtr<checker::Type> &uncheckedType, Type *extracted)
+                                       Type *extracted)
 {
     expr->SetReceiverType(objectType);
     auto [resType, resVar] = ResolveObjectMember(checker, expr, extracted);
@@ -3899,7 +3852,7 @@ static checker::Type *ResolveMemberType(Checker *checker, ir::MemberExpression *
         return checker->InvalidateType(expr);
     }
     expr->SetPropVar(resVar);
-    return AdjustMemberType(checker, expr, resType, uncheckedType);
+    return AdjustMemberType(checker, expr, resType);
 }
 
 static Type *FindIndexMethod(Checker *checker, ObjectType *object, ir::Expression const *use, std::string_view methodName)
@@ -4488,29 +4441,27 @@ checker::Type *NodeChecker::CheckMember(ir::MemberExpression *expr, Type *extrac
     }
     if (expr->IsComputed()) {
         if (baseType->IsUnionType()) {
-            return AdjustMemberType(checker, expr, CheckUnionIndex(checker, expr, baseType->AsUnionType()),
-                                    expr->uncheckedType_);
+            return AdjustMemberType(checker, expr, CheckUnionIndex(checker, expr, baseType->AsUnionType()));
         }
-        return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType, extracted),
-                                expr->uncheckedType_);
+        return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType, extracted));
     }
 
     baseType = NamedMemberReceiver(baseType);
 
     if (baseType->IsArrayType()) {
         if (expr->Property()->AsIdentifier()->Name().Is("length")) {
-            return AdjustMemberType(checker, expr, checker->GlobalIntBuiltinType(), expr->uncheckedType_);
+            return AdjustMemberType(checker, expr, checker->GlobalIntBuiltinType());
         }
 
-        return ResolveMemberType(checker, expr, checker->GlobalObjectType(), expr->uncheckedType_, extracted);
+        return ResolveMemberType(checker, expr, checker->GlobalObjectType(), extracted);
     }
 
     if (baseType->IsArrowType()) {
-        return ResolveMemberType(checker, expr, checker->GlobalBuiltinFunctionType(), expr->uncheckedType_, extracted);
+        return ResolveMemberType(checker, expr, checker->GlobalBuiltinFunctionType(), extracted);
     }
 
     if (baseType->IsObjectType()) {
-        auto *memberType = ResolveMemberType(checker, expr, baseType->AsObjectType(), expr->uncheckedType_, extracted);
+        auto *memberType = ResolveMemberType(checker, expr, baseType->AsObjectType(), extracted);
         if (!checker->CheckSuperMemberBeforeCtorCall(expr)) {
             return checker->InvalidateType(expr);
         }
@@ -4520,8 +4471,7 @@ checker::Type *NodeChecker::CheckMember(ir::MemberExpression *expr, Type *extrac
     }
 
     if (baseType->IsUnionType()) {
-        return AdjustMemberType(checker, expr, CheckUnionMember(checker, expr, baseType->AsUnionType(), extracted),
-                                expr->uncheckedType_);
+        return AdjustMemberType(checker, expr, CheckUnionMember(checker, expr, baseType->AsUnionType(), extracted));
     }
 
     TypeErrorOnMissingProperty(expr, baseType, checker);

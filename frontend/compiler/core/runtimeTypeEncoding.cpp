@@ -13,10 +13,47 @@
  * limitations under the License.
  */
 
-#include "checker/typeErasure.h"
+#include "checker/queryCacheScope.h"
+#include "checker/types/type.h"
 #include "compiler/core/runtimeTypeEncoding.h"
 #include "util/es2pandaMacros.h"
 namespace ark::es2panda::compiler {
+
+checker::RuntimeTypeQuery TypeRecords::Query(checker::Type const *type)
+{
+    if (!storage_) {
+        storage_.emplace(type->Domain());
+    }
+    return checker::RuntimeTypeQuery(*storage_);
+}
+
+checker::RuntimeType const &TypeRecords::Get(checker::Type const *type)
+{
+    return Query(type).Get(type);
+}
+
+checker::RuntimeType const &TypeRecords::Use(checker::Type const *type, checker::RuntimeTypeUse use)
+{
+    checker::QueryCacheScope publication;
+    auto query = Query(type);
+    auto const &view = query.Get(type, use);
+    if (!query.IsProvisional() && publication.IsComplete()) {
+        Register(view);
+    }
+    return view;
+}
+
+void TypeRecords::Register(checker::RuntimeType const &view)
+{
+    using Kind = checker::RuntimeType::Kind;
+    if ((view.kind != Kind::ARRAY && view.kind != Kind::UNION) || !registered_.insert(&view).second) {
+        return;
+    }
+    for (auto *member : view.members) {
+        Register(*member);
+    }
+    records_.push_back(&view);
+}
 
 pandasm::Type EncodeRuntimeType(checker::RuntimeType const &type)
 {

@@ -118,16 +118,12 @@ public:
     const ArenaVector<Signature const *> &ConstructSignatures(Checker *checker) const;
     Span<Signature const *const> LookupConstructors(Checker *checker, ir::AstNode const *use) const;
 
-    const ArenaVector<ObjectType *> &Interfaces() const
+    Span<ObjectType *const> Interfaces() const
     {
-        EnsureInterfacesInitialized();
-        return *interfaces_;
-    }
-
-    const ArenaVector<ObjectType *> &Interfaces()
-    {
-        EnsureInterfacesInitialized();
-        return *interfaces_;
+        if (interfaces_ == nullptr) {
+            return {};
+        }
+        return {interfaces_->data(), interfaces_->size()};
     }
 
     bool IsLiteralClass() const;
@@ -283,13 +279,6 @@ private:
 
     const PropertyMap &Properties(Checker *checker, PropertyType kind) const;
 
-    void EnsureInterfacesInitialized() const
-    {
-        if (interfaces_ == nullptr) {
-            interfaces_ = allocator_->New<ArenaVector<ObjectType *>>(allocator_->Adapter());
-        }
-    }
-
     ObjectType *ApplyTypeArguments(TypeRelation *relation, std::vector<Type *> &&arguments,
                                    Substitution const &substitution, bool readonlyArray);
     void InitializeApplication(TypeRelation *const relation, ObjectType *const copiedType,
@@ -301,7 +290,7 @@ private:
     ArenaAllocator *const allocator_;
     util::StringView const name_;
     util::StringView const internalName_;
-    mutable EPtr<const ArenaVector<ObjectType *>> interfaces_;
+    EPtr<const ArenaVector<ObjectType *>> interfaces_;
     EPtr<ObjectType> const baseType_;
     ObjectFlags const flags_;
     ObjectFlags headerState_;

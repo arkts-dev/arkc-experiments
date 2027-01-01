@@ -62,12 +62,26 @@
 namespace ark::es2panda::compiler {
 static constexpr auto EXTENSION = panda_file::SourceLang::ETS;
 
-// Normalize path separators: convert backslashes to forward slashes
-std::string Emitter::NormalizePathSeparators(std::string_view path)
+std::string const &Emitter::SourceFile(parser::Program const *program)
 {
-    std::string normalized(path);
-    std::replace(normalized.begin(), normalized.end(), '\\', '/');
-    return normalized;
+    auto [it, inserted] = sourceFiles_.try_emplace(program);
+    if (inserted) {
+        auto alias = program->TryRelativeFilePathViaArkTsPaths(Context());
+        auto &path = it->second;
+        path = alias ? std::move(*alias) : program->RelativeFilePath(Context());
+        std::replace(path.begin(), path.end(), '\\', '/');
+    }
+    return it->second;
+}
+
+lexer::LineIndex const &Emitter::SourceLines(parser::Program const *program)
+{
+    if (auto *lines = program->CachedLineIndex()) {
+        return *lines;
+    }
+    // Only encoders need to share indexes that diagnostics haven't already built.
+    std::lock_guard lock(linesMutex_);
+    return sourceLines_.try_emplace(program, util::StringView(program->SourceCode())).first->second;
 }
 
 static uint32_t TranslateModifierFlags(ir::ModifierFlags modifierFlags)
@@ -109,67 +123,37 @@ namespace detail {
 // NOLINTNEXTLINE (fuchsia-statically-constructed-objects, cert-err58-cpp)
 static const std::set<std::string> RUNTIME_EMIT_IGNORELIST = {"std.core.Null.<ctor>:void;"};
 
-class EmitterDependencies final {
-public:
-    EmitterDependencies() = default;
+bool EmitterDependencies::HasDependence(std::string_view name) const
+{
+    return reachable_.count(std::string(name)) != 0;
+}
 
-    bool HasDependence(std::string_view name) const
-    {
-        return reachable_.count(std::string(name)) != 0;
+std::string const &EmitterDependencies::AddDependence(std::string const &name)
+{
+    std::lock_guard lock(mutex_);
+    // A name first discovered in this pass is eligible in the next one.
+    return reachable_.try_emplace(name, pass_ + 1U).first->first;
+}
+
+bool EmitterDependencies::IsNotRequired(std::string const &name, bool external)
+{
+    if (external) {
+        auto it = reachable_.find(name);
+        return it == reachable_.end() || it->second != pass_;
     }
-    // Key by storage declaration since static and instance fields can share a name.
-    std::unordered_map<ir::ClassProperty const *, std::string> fields;
-
-    NO_COPY_SEMANTIC(EmitterDependencies);
-    NO_MOVE_SEMANTIC(EmitterDependencies);
-
-    inline const std::string &AddDependence(std::string const &str)
-    {
-        std::lock_guard lock(mutex_);
-        // A name first discovered in this pass is eligible in the next one.
-        // Keep the first pass and the borrowed spelling stable on reinsertion.
-        return reachable_.try_emplace(str, pass_ + 1U).first->first;
+    if (RUNTIME_EMIT_IGNORELIST.count(name) != 0) {
+        return true;
     }
-
-    bool IsNotRequired(std::string const &str, bool isExternal = true)
-    {
-        if (isExternal) {
-            auto it = reachable_.find(str);
-            return it == reachable_.end() || it->second != pass_;
-        }
-        if (RUNTIME_EMIT_IGNORELIST.find(str) != RUNTIME_EMIT_IGNORELIST.end()) {
-            return true;
-        }
-        AddDependence(str);
-        return false;
-    }
-
-    void BeginExternalPass()
-    {
-        ++pass_;
-    }
-
-    void ReleaseFieldNames()
-    {
-        // Encoded instructions own their names. GenClassField still needs the keys.
-        for (auto &[field, name] : fields) {
-            std::string {}.swap(name);
-        }
-    }
-    ~EmitterDependencies() = default;
-
-private:
-    std::mutex mutex_;
-    size_t pass_ {};
-    std::unordered_map<std::string, size_t> reachable_;
-};
+    AddDependence(name);
+    return false;
+}
 
 }  // namespace detail
 
 static pandasm::Type PandasmType(detail::EmitterDependencies *dependencies, Emitter *emitter, checker::Type const *type,
                                  checker::RuntimeTypeUse use = checker::RuntimeTypeUse::VALUE)
 {
-    auto const &view = checker::RuntimeTypeQuery(type->Domain()).GetForEmission(type, use);
+    auto const &view = dependencies->types.Use(type, use);
     auto const &base = view.kind == checker::RuntimeType::Kind::ARRAY ? *view.members[0] : view;
     auto name = base.name.Mutf8();
     auto result = EncodeRuntimeType(view);
@@ -258,7 +242,7 @@ static pandasm::Function GenScriptFunction(detail::EmitterDependencies *dependen
         if (scriptFunc->IsAsyncFunc()) {
             // callee does not tolerate constness
             func.metadata->AddAnnotations({
-                emitter->GenAnnotationAsync(dependencies, const_cast<ir::ScriptFunction *>(scriptFunc)),
+                emitter->GenAnnotationAsync(dependencies, scriptFunc),
             });
         }
     }
@@ -279,7 +263,7 @@ util::StringView Emitter::FieldReference(detail::EmitterDependencies *dependenci
 {
     auto [it, inserted] = dependencies->fields.try_emplace(field.declaration);
     if (inserted) {
-        auto const &owner = checker::RuntimeTypeQuery(field.owner->Domain()).GetForEmission(field.owner);
+        auto const &owner = dependencies->types.Use(field.owner);
         dependencies->AddDependence(owner.name.Mutf8());
         it->second.assign(owner.name.Utf8()).append(Signatures::METHOD_SEPARATOR).append(field.name.Utf8());
     }
@@ -298,7 +282,7 @@ pandasm::Function *FunctionEmitter::GenFunctionSignature()
     auto *dependencies = cg_->Dependencies();
     auto *funcElement = new pandasm::Function(
         GenScriptFunction(dependencies, cg_->RootNode()->AsScriptFunction(), emitter, false, true));
-    programElement_->SetSrcFunction(const_cast<ir::ScriptFunction *>(cg_->RootNode()->AsScriptFunction()));
+    programElement_->SetSrcFunction(cg_->RootNode()->AsScriptFunction());
     programElement_->SetFunction(funcElement);
     funcElement->regsNum = VReg::REG_START - cg_->TotalRegsNum();
 
@@ -308,7 +292,7 @@ pandasm::Function *FunctionEmitter::GenFunctionSignature()
 void FunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
 {
     auto *program = cg_->TopScope()->DeclaringProgram();
-    func->sourceFile = Emitter::NormalizePathSeparators(program->GetCachedRelativeFilePath(cg_->Context()));
+    func->sourceFile = cg_->Emitter()->SourceFile(program);
 
     if (!cg_->IsDebug()) {
         return;
@@ -422,7 +406,10 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
     auto *main = Context()->parserProgram;
     auto *dependencies = DependenciesForProgram(owner);
     instructionIds_ = {};
-    dependencies->ReleaseFieldNames();
+    // Encoded instructions own their names. GenClassField still needs the keys.
+    for (auto &[field, name] : dependencies->fields) {
+        std::string {}.swap(name);
+    }
     const bool incremental = owner != main;
     Program()->lang = EXTENSION;
     const auto traverseRecords = [&](bool traverseExternals) {
@@ -437,13 +424,14 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
 
         if (traverseExternals) {
             EmitGeneratedCalls(dependencies, Program());
-            const auto *checker = Context()->GetChecker();
-            checker::RuntimeTypeQuery query(checker->Types());
-            for (auto *view : query.Records()) {
-                if (view->kind == checker::RuntimeType::Kind::ARRAY)
-                    GenGlobalArrayRecord(dependencies, *view);
-                else
+            for (auto *view : dependencies->types.Records()) {
+                if (view->kind == checker::RuntimeType::Kind::ARRAY) {
+                    if (!dependencies->IsNotRequired(view->name.Mutf8())) {
+                        GenGlobalArrayRecord(EncodeRuntimeType(*view));
+                    }
+                } else {
                     GenSyntheticRuntimeTypeRecord(dependencies, view->name);
+                }
             }
             GenSyntheticRuntimeTypeRecord(dependencies, Signatures::ANY_ASSEMBLY_TYPE);
             GenSyntheticRuntimeTypeRecord(dependencies, Signatures::UNDEFINED_ASSEMBLY_TYPE);
@@ -463,10 +451,7 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
         // Runtime inlining can introduce concatenation or builders from another ABC.
         // The enclosing method's file must provide the builder and buffer class IDs.
         dependencies->AddDependence(std::string(Signatures::BUILTIN_STRING_BUILDER));
-        auto *checker = Context()->GetChecker();
-        auto *buffer = checker->CreateArrayType(checker->GlobalObjectType());
-        auto const &view = checker::RuntimeTypeQuery(checker->Types()).GetForEmission(buffer);
-        dependencies->AddDependence(view.name.Mutf8());
+        GenGlobalArrayRecord(pandasm::Type(Signatures::BUILTIN_OBJECT, 1U));
     }
     if (optLevel == 2 && usesBuilderToString) {
         dependencies->AddDependence(std::string(Signatures::BUILTIN_STRING_BUILDER_STRING_LENGTH));
@@ -574,7 +559,7 @@ void Emitter::EmitDefaultFieldValue(pandasm::Field &field, const ir::Expression 
     if (init == nullptr) {
         return;
     }
-    auto *checker = Context()->GetChecker();
+    auto const *checker = Context()->GetChecker();
     auto value = type->IsEnumType() ? checker->AnnotationValue(init) : checker->ConstantValue(init);
     if (value) {
         field.metadata->SetFieldType(field.type);
@@ -609,15 +594,16 @@ void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir:
     classRecord.fieldList.emplace_back(std::move(field));
 }
 
-void Emitter::GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, checker::RuntimeType const &view)
+void Emitter::GenGlobalArrayRecord(pandasm::Type type)
 {
-    auto name = view.name.Mutf8();
-    if (dependencies->IsNotRequired(name) || Program()->recordTable.find(name) != Program()->recordTable.end())
+    auto const &name = type.GetName();
+    if (Program()->recordTable.count(name) != 0) {
         return;
+    }
     auto record = pandasm::Record(name, Program()->lang);
     record.metadata->SetAttribute(Signatures::EXTERNAL);
     Program()->AddToRecordTable(std::move(record));
-    Program()->arrayTypes.emplace(EncodeRuntimeType(view));
+    Program()->arrayTypes.emplace(std::move(type));
 }
 
 void Emitter::GenSyntheticRuntimeTypeRecord(detail::EmitterDependencies *dependencies, util::StringView assemblerType)
@@ -654,7 +640,7 @@ void Emitter::GenInterfaceRecord(detail::EmitterDependencies *dependencies, cons
     auto interfaceRecord = pandasm::Record(ToAssemblerType(interfaceDecl), Program()->lang);
 
     interfaceRecord.metadata->SetAccessFlags(ACC_PUBLIC | ACC_ABSTRACT | ACC_INTERFACE);
-    interfaceRecord.sourceFile = NormalizePathSeparators(owner->GetCachedRelativeFilePath(Context()));
+    interfaceRecord.sourceFile = SourceFile(owner);
 
     // A runtime descriptor can require an external record without any member lookup.
     ES2PANDA_ASSERT(external || interfaceDecl->Scope() != nullptr);
@@ -726,7 +712,7 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const pa
         accessFlags |= ACC_ENUM;
     }
     classRecord.metadata->SetAccessFlags(accessFlags);
-    classRecord.sourceFile = NormalizePathSeparators(owner->GetCachedRelativeFilePath(Context()));
+    classRecord.sourceFile = SourceFile(owner);
     ES2PANDA_ASSERT(external || classDef->Scope() != nullptr);
     if (classDef->IsModule() && owner->Declarations() != nullptr && classDef->Scope() != nullptr) {
         // Loaded declaration units share a scope, but each has its own syntax tree.
@@ -884,8 +870,7 @@ void Emitter::GenCustomAnnotationRecord(detail::EmitterDependencies *dependencie
 
     uint32_t accessFlags = ACC_PUBLIC | ACC_ABSTRACT | ACC_ANNOTATION;
     annoRecord.metadata->SetAccessFlags(accessFlags);
-    annoRecord.sourceFile =
-        NormalizePathSeparators(annoDecl->Scope()->DeclaringProgram()->GetCachedRelativeFilePath(Context()));
+    annoRecord.sourceFile = SourceFile(annoDecl->Scope()->DeclaringProgram());
     for (auto *it : annoDecl->Properties()) {
         auto *field = it->AsClassProperty();
         // An external annotation reference needs its record identity. Its
@@ -907,7 +892,7 @@ pandasm::AnnotationElement Emitter::GenCustomAnnotationElement(const ir::ClassPr
         return {prop->Id()->Name().Mutf8(), std::make_unique<pandasm::ScalarValue>(
                                                pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(name))};
     }
-    auto *checker = Context()->GetChecker();
+    auto const *checker = Context()->GetChecker();
     auto value = checker->AnnotationValue(init);
     ES2PANDA_ASSERT(value && prop->Id() != nullptr);
     auto *slot = prop->TsType();
@@ -989,56 +974,11 @@ pandasm::AnnotationData Emitter::GenAnnotationFunctionalReference(detail::Emitte
     return functionalReference;
 }
 
-ir::MethodDefinition *Emitter::FindAsyncImpl(ir::ScriptFunction *asyncFunc)
-{
-    std::string implName = checker::Checker::GetAsyncImplName(asyncFunc->Id()->Name());
-    ir::AstNode *ownerNode = asyncFunc->Signature()->Owner()->GetDeclNode();
-    ES2PANDA_ASSERT(ownerNode);
-    ES2PANDA_ASSERT(ownerNode->IsClassDefinition());
-    const ir::ClassDefinition *classDef = ownerNode->AsClassDefinition();
-    ES2PANDA_ASSERT(classDef);
-
-    ir::MethodDefinition *method = nullptr;
-    for (auto node : classDef->Body()) {
-        if (!node->IsMethodDefinition()) {
-            continue;
-        }
-        bool isSameName = node->AsMethodDefinition()->Id()->Name().Utf8() == implName;
-        bool isBothStaticOrInstance =
-            (node->Modifiers() & ir::ModifierFlags::STATIC) == (asyncFunc->Modifiers() & ir::ModifierFlags::STATIC);
-        if (isSameName && isBothStaticOrInstance) {
-            method = node->AsMethodDefinition();
-            break;
-        }
-    }
-    if (method == nullptr) {
-        return nullptr;
-    }
-
-    if (asyncFunc->AsyncPairMethod() == method->Function()) {
-        return method;
-    }
-
-    for (auto overload : method->Overloads()) {
-        if (asyncFunc->AsyncPairMethod() == overload->Function()) {
-            return overload;
-        }
-    }
-
-    return nullptr;
-}
-
-pandasm::AnnotationData Emitter::GenAnnotationAsync(detail::EmitterDependencies *dependencies, ir::ScriptFunction *scriptFunc)
+pandasm::AnnotationData Emitter::GenAnnotationAsync(detail::EmitterDependencies *dependencies,
+                                                   ir::ScriptFunction const *scriptFunc)
 {
     AddDependence(dependencies, std::string(Signatures::ARKRUNTIME_ANNOTATION_ASYNC));
-    const ir::ScriptFunction *asyncFunc = nullptr;
-    if (Context()->options->IsStacklessCoros()) {
-        asyncFunc = scriptFunc;
-    } else {
-        const ir::MethodDefinition *impl = FindAsyncImpl(scriptFunc);
-        ES2PANDA_ASSERT(impl);
-        asyncFunc = impl->Function();
-    }
+    auto *asyncFunc = Context()->options->IsStacklessCoros() ? scriptFunc : scriptFunc->AsyncPairMethod();
     ES2PANDA_ASSERT(asyncFunc);
     pandasm::AnnotationData ann(Signatures::ARKRUNTIME_ANNOTATION_ASYNC);
     pandasm::AnnotationElement value(

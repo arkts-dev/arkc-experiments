@@ -20,7 +20,9 @@
 #include "assembly-ins.h"
 #include "assembly-literals.h"
 #include "compiler/base/literals.h"
+#include "compiler/core/runtimeTypeEncoding.h"
 #include "ir/astNodeForwards.h"
+#include "lexer/token/sourceLocation.h"
 #include "util/ustring.h"
 
 #include <memory>
@@ -70,7 +72,25 @@ struct FieldLayout;
 
 namespace ark::es2panda::compiler {
 namespace detail {
-class EmitterDependencies;
+class EmitterDependencies final {
+public:
+    TypeRecords types;
+    // Static and instance fields can share a name.
+    std::unordered_map<ir::ClassProperty const *, std::string> fields;
+
+    bool HasDependence(std::string_view name) const;
+    std::string const &AddDependence(std::string const &name);
+    bool IsNotRequired(std::string const &name, bool external = true);
+    void BeginExternalPass()
+    {
+        ++pass_;
+    }
+
+private:
+    std::mutex mutex_;
+    size_t pass_ {};
+    std::unordered_map<std::string, size_t> reachable_;
+};
 }
 
 class CodeGen;
@@ -150,11 +170,13 @@ public:
     std::unordered_map<std::string, std::unique_ptr<ark::pandasm::Program>> EmitRecordsSimultIncMode();
     void AddProgramElement(ProgramElement *programElement);
 
-    static std::string NormalizePathSeparators(std::string_view path);
+    std::string const &SourceFile(parser::Program const *program);
+    lexer::LineIndex const &SourceLines(parser::Program const *program);
     // Handle a broken dependence between annotation handling and shared emitter code
     std::vector<pandasm::AnnotationData> GenCustomAnnotations(detail::EmitterDependencies *dependencies,
         const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName);
-    pandasm::AnnotationData GenAnnotationAsync(detail::EmitterDependencies *dependencies, ir::ScriptFunction *scriptFunc);
+    pandasm::AnnotationData GenAnnotationAsync(detail::EmitterDependencies *dependencies,
+                                               ir::ScriptFunction const *scriptFunc);
     util::StringView FieldReference(detail::EmitterDependencies *dependencies, tir::FieldLayout const &field);
     std::string const &AddDependence(detail::EmitterDependencies *dependencies, std::string const &str);
     detail::EmitterDependencies *DependenciesForProgram(const parser::Program *prg);
@@ -165,7 +187,7 @@ private:
     void EmitRecordsImpl(parser::Program *owner);
     void EmitRecordTable(detail::EmitterDependencies *dependencies, const parser::Program *owner,
                          bool programIsExternal, bool traverseExternals);
-    void GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, checker::RuntimeType const &view);
+    void GenGlobalArrayRecord(pandasm::Type type);
     void GenClassRecord(detail::EmitterDependencies *dependencies, const parser::Program *owner,
                         const ir::ClassDefinition *classDef, bool external);
     pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, std::string &baseName);
@@ -184,7 +206,10 @@ private:
     void GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptFunction const *scriptFunc, bool external);
     void GenClassInheritedFields(const checker::ObjectType *baseType, pandasm::Record &classRecord);
     pandasm::AnnotationData GenAnnotationFunctionalReference(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
-    ir::MethodDefinition *FindAsyncImpl(ir::ScriptFunction *asyncFunc);
+
+    std::unordered_map<parser::Program const *, std::string> sourceFiles_;
+    std::mutex linesMutex_;
+    std::unordered_map<parser::Program const *, lexer::LineIndex> sourceLines_;
 
     // NOTE(mshimenkov): Is used in simultaneous mode after code gen stage to add functions functions from different
     // modules to the corresponding pandasm::Programs

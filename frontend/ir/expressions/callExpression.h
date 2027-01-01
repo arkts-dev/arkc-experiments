@@ -101,7 +101,6 @@ public:
         signature_ = nullptr;
         arrowView_ = nullptr;
         factory_ = nullptr;
-        uncheckedType_ = nullptr;
     }
 
     [[nodiscard]] checker::Signature const *Signature() noexcept
@@ -143,16 +142,6 @@ public:
 
     void SetTypeParams(TSTypeParameterInstantiation *typeParams) noexcept;
 
-    [[nodiscard]] checker::Type *UncheckedType() const noexcept
-    {
-        return uncheckedType_;
-    }
-
-    void SetUncheckedType(checker::Type *type) noexcept
-    {
-        uncheckedType_ = type;
-    }
-
     void SetTrailingLambda(ArrowFunctionExpression *lambda) noexcept;
 
     bool IsExtensionAccessorCall();
@@ -190,7 +179,6 @@ protected:
     EPtr<ClassFactory const> factory_ {};
     // for trailing lambda feature in ets
     EPtr<ArrowFunctionExpression> trailingLambda_ {};
-    EPtr<checker::Type> uncheckedType_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 }  // namespace ark::es2panda::ir

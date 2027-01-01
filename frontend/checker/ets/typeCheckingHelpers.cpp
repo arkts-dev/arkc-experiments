@@ -23,7 +23,6 @@
 #include "checker/queryCacheScope.h"
 #include "checker/scopeContext.h"
 #include "checker/typeCreation.h"
-#include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/differenceType.h"
@@ -312,92 +311,6 @@ Type *Checker::GetTypeOfVariable(varbinder::Variable *const var)
     }
 
     return GetTypeFromVariableDeclaration(this, var);
-}
-
-bool Checker::NeedsErasureGuard(Type const *carrier, Type const *result)
-{
-    return carrier != result &&
-           (!Relation()->IsRuntimeSubtypeOf(carrier, result) ||
-            (!Relation()->IsDisjointFromUndefined(carrier) && Relation()->IsDisjointFromUndefined(result)));
-}
-
-Type *Checker::GuaranteedTypeForUncheckedCast(Type *base, Type const *substituted)
-{
-    return NeedsErasureGuard(base, substituted) ? base : nullptr;
-}
-
-Type *Checker::GuaranteedTypeForUncheckedArrayRead(Type const *array, Type const *result)
-{
-    auto *element = const_cast<Type *>(array->AsArrayType()->ElementType());
-    RuntimeTypeQuery query(array->Domain());
-    auto const &slot = query.GetArrayElement(array);
-    if (slot.kind == RuntimeType::Kind::PRIMITIVE) {
-        return nullptr;
-    }
-    // Recursive arrays may have a wider descriptor than their source view.
-    // A write through that wider view can invalidate the next typed read.
-    if (!TypeRelation::IsRuntimeSubtypeOf(array->Domain(), slot, query.Get(element))) {
-        element = GlobalAnyType();
-    }
-    return GuaranteedTypeForUncheckedCast(element, result);
-}
-
-// Determine if substituted property access requires cast from erased type
-Type *Checker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *const prop)
-{
-    if (IsVariableStatic(prop)) {
-        return nullptr;
-    }
-
-    if (prop->TsType() != nullptr && prop->TsType()->IsTypeError()) {
-        return nullptr;
-    }
-
-    ES2PANDA_ASSERT(!IsVariableGetterSetter(prop));
-    if (prop->Declaration() == nullptr || prop->Declaration()->Node() == nullptr) {
-        return nullptr;
-    }
-
-    switch (auto node = prop->Declaration()->Node(); node->Type()) {
-        case ir::AstNodeType::CLASS_PROPERTY: {
-            auto *baseProp = prop->AsLocalVariable()->Original();
-            if (baseProp == prop) {
-                return nullptr;
-            }
-
-            return GuaranteedTypeForUncheckedCast(GetTypeOfVariable(baseProp), GetTypeOfVariable(prop));
-        }
-        case ir::AstNodeType::METHOD_DEFINITION:
-        case ir::AstNodeType::CLASS_DEFINITION:
-            return GetTypeOfVariable(prop);
-        default:
-            return nullptr;
-    }
-}
-
-// Determine if substituted method cast requires cast from erased type
-Type *Checker::GuaranteedTypeForUncheckedCallReturn(Signature const *sig)
-{
-    ES2PANDA_ASSERT(sig != nullptr);
-    ES2PANDA_ASSERT(sig->HasFunction());
-    ES2PANDA_ASSERT(sig);
-    auto *const baseSig = sig->Function()->Signature();
-    if (baseSig == nullptr || baseSig == sig) {
-        return nullptr;
-    }
-
-    // An unchecked guard narrows a returned reference. Primitive and void slots
-    // require representation adaptation by lowering, never a reference guard.
-    // Specializations may retain their boxed source spelling after lowering has
-    // replaced the declaration's immutable signature with a primitive prototype.
-    auto const &slot = RuntimeTypeQuery(Types()).Get(baseSig->ReturnType(), RuntimeTypeUse::RETURN);
-    if (slot.kind == RuntimeType::Kind::PRIMITIVE || slot.kind == RuntimeType::Kind::UNDEFINED ||
-        slot.kind == RuntimeType::Kind::NON_RETURNING) {
-        return nullptr;
-    }
-    // Receiver binding can refine the source result without changing the
-    // declaration return slot. Guard from that slot, as for generic substitution.
-    return GuaranteedTypeForUncheckedCast(baseSig->ReturnType(), sig->ReturnType());
 }
 
 // Only an array or a nominal generic application breaks an alias cycle.

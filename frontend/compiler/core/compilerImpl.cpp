@@ -188,6 +188,7 @@ static void MarkAsLowered(public_lib::Context *ctx)
 std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(public_lib::Context *context)
 {
     ES2PANDA_PERF_SCOPE("@EmitProgram");
+    EHeap::ReadOnlyScope readOnly;
     if (!context->queue->CompileFunctions(context)) {
         return {};
     }

@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_TIR_VALUE_H
 #define ES2PANDA_COMPILER_TIR_VALUE_H
 
+#include "checker/types/nullishDomain.h"
 #include "compiler/tir/call.h"
 #include "generated/tokenType.h"
 #include "libarkbase/compat/macros.h"
@@ -32,6 +33,7 @@
 namespace ark::es2panda::checker {
 class ArrowType;
 class Checker;
+struct InstanceofCheck;
 class ObjectType;
 class TypeRelation;
 }
@@ -104,15 +106,36 @@ struct Trap {
     checker::Type const *type;
 };
 
+// Lowered once the input's representation is known. A cast can require
+// an arity test even when the VM already knows the carrier.
+struct ReferenceGuard {
+    struct Arity {
+        Span<size_t const> accepted;
+        Span<checker::Type const *const> alternatives;
+    };
+
+    checker::Type const *source;
+    checker::Type const *target;
+    checker::Type const *carrier;
+    Arity const *arity;
+    bool rejectsUndefined;
+    bool throwOnSuccess;
+};
+
 struct LocalRead {
     varbinder::LocalVariable const *variable;
     // Unboxing rebuilds a plain read if the slot changes representation.
     // A flow refinement can require an additional check.
     checker::Type const *refinement {};
-    bool guard {};
+    ReferenceGuard const *guard {};
 };
 
 bool NeedsReadGuard(checker::TypeRelation *relation, checker::Type const *carrier, checker::Type const *result);
+// The physical source of a required runtime check, or null when the load is sufficient.
+checker::Type const *ErasureGuardSource(checker::TypeRelation *relation, checker::Type const *carrier,
+                                        checker::Type const *result);
+checker::Type const *ArrayGuardSource(checker::TypeRelation *relation, checker::Type const *array,
+                                      checker::Type const *result);
 
 struct LocalWrite {
     varbinder::LocalVariable const *variable;
@@ -154,7 +177,7 @@ struct Field {
     checker::Type const *type {};
     ReadCheck readCheck {ReadCheck::NONE};
     bool checkInitialization {};
-    bool guard {};
+    ReferenceGuard const *guard {};
     FieldLayout const *layout {};
 
     ReadCheck RequiredCheck(checker::TypeRelation *relation) const;
@@ -181,12 +204,17 @@ struct ArrayLiteral {
     ArenaVector<Value const *> elements;
 };
 
+struct ArrayRead {
+    ReferenceGuard const *guard {};
+    bool checkUndefined {};
+};
+
 struct ArrayAccess {
     struct Length {};
 
     struct Element {
         Value const *index;
-        checker::Type const *unchecked;
+        ArrayRead checks {};
     };
 
     // Visit receiver, index and value in order, then store and yield the
@@ -219,7 +247,7 @@ struct ArrayCopy {
     // Only copies from an indexed object need virtual length and element calls.
     Calls const *calls {};
     // A fixed array may have a wider runtime element descriptor.
-    checker::Type const *unchecked {};
+    ArrayRead checks {};
 };
 
 struct Arithmetic {
@@ -240,12 +268,14 @@ struct StringConcat {
     ArenaVector<Value const *> parts;
     checker::Type const *type;
     StringOperation operation;
+    Span<bool const> objectReceivers {};
 };
 
 struct InstanceOf {
     Value const *operand;
     checker::Type const *target;
     checker::Type const *type;
+    checker::InstanceofCheck const *check {};
 };
 
 struct TypeOf {
@@ -265,16 +295,19 @@ struct StringConversion {
     Value const *operand;
     checker::Type const *parameter;
     checker::Type const *type;
+    bool objectReceiver {};
 };
 
 struct Await {
     Value const *operand;
     checker::Type const *type;
+    ReferenceGuard const *guard {};
 };
 
 struct NonNull {
     Value const *operand;
     checker::Type const *type;
+    checker::NullishDomain domain {};
 };
 
 struct Cast {
@@ -285,6 +318,7 @@ struct Cast {
     Value const *operand;
     checker::Type const *type;
     Mode mode {Mode::REQUIRED};
+    ReferenceGuard const *guard {};
 };
 
 // The receiver, if any, is the first input. Inputs are evaluated once in order.
@@ -318,6 +352,7 @@ struct Condition {
     struct Predicate {
         Kind kind;
         Value const *operand;
+        checker::NullishDomain domain {};
     };
 
     struct Logical {
@@ -347,7 +382,19 @@ struct Evaluate {
     // runtime check at the read or call that produced it.
     // A local destination introduces the binding. Generated locals have
     // the same identity and lifetime rules without a source declaration.
-    std::variant<std::monostate, varbinder::LocalVariable *, Field> destination {};
+    // Keep an uncommon field destination out of every Statement.
+    std::variant<std::monostate, varbinder::LocalVariable *, Field const *> destination {};
+
+    static Evaluate StoreField(ArenaAllocator *allocator, Value const *input, Field const &field)
+    {
+        return {input, allocator->New<Field>(field)};
+    }
+
+    Field const *FieldDestination() const
+    {
+        auto *slot = std::get_if<Field const *>(&destination);
+        return slot == nullptr ? nullptr : *slot;
+    }
 };
 
 struct FinalizerPath {
@@ -651,6 +698,7 @@ private:
     struct Entry {
         checker::Signature const *signature {};
         util::StringView name {};
+        bool uninhabited {};
     };
 
 public:
@@ -669,6 +717,10 @@ public:
     static Body const *Create(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
     static bool Publish(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
     bool MatchesEntry(public_lib::Context const *context, ir::ScriptFunction const *function) const;
+    bool HasImpossibleEntry() const
+    {
+        return entry_.uninhabited;
+    }
 
 private:
     Entry const entry_ {};

@@ -52,14 +52,17 @@ public:
     std::unordered_map<ObjectType const *, ObjectType *> erasedApplications;
     std::unordered_map<Type const *, bool> referenceCycles;
     std::unordered_map<Type const *, bool> layoutCycles;
-    std::vector<RuntimeType const *> records;
-    std::unordered_set<RuntimeType const *> registered;
 };
 
 RuntimeTypeStorage::RuntimeTypeStorage(GlobalTypeContext const &types) : impl_(std::make_unique<Impl>(types)) {}
 RuntimeTypeStorage::~RuntimeTypeStorage() = default;
-RuntimeTypeQuery::RuntimeTypeQuery(GlobalTypeContext const &types)
-    : types_(types), storage_(*types.runtimeTypes_->impl_)
+RuntimeTypeQuery::RuntimeTypeQuery(GlobalTypeContext const &types) : RuntimeTypeQuery(*types.runtimeTypes_)
+{
+    ES2PANDA_ASSERT(!EHeap::IsReadOnly());
+}
+
+RuntimeTypeQuery::RuntimeTypeQuery(RuntimeTypeStorage &storage)
+    : types_(storage.impl_->types), storage_(*storage.impl_)
 {
 }
 
@@ -99,10 +102,7 @@ RuntimeType const &RuntimeTypeQuery::Intern(RuntimeType value, std::string const
         }
     }
     auto it = storage_.representations.emplace(name, std::move(value));
-    // A cache miss can occur during parallel emission, outside the checker
-    // lock that protects the shared frontend heap. Borrow the map's owned key
-    // instead of allocating another copy in that heap. Map nodes and their
-    // immutable keys remain alive across rehashes and query invalidation.
+    // Map keys outlive all borrowed descriptors, including across rehashes.
     it->second.name = util::StringView(it->first);
     return it->second;
 }
@@ -142,7 +142,7 @@ Type const *RuntimeTypeQuery::IntersectionCarrier(IntersectionType const *type)
     for (auto *candidate : type->ConstituentTypes()) {
         auto const &view = Read(candidate);
         if (std::all_of(type->ConstituentTypes().begin(), type->ConstituentTypes().end(),
-                        [&](auto *other) { return TypeRelation::IsRuntimeSubtypeOf(types_, view, Read(other)); }))
+                        [&](auto *other) { return TypeRelation::IsRuntimeSubtypeOf(*this, view, Read(other)); }))
             return candidate;
     }
     // A storage carrier is not a proof of the simultaneous source memberships.
@@ -556,32 +556,10 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
     return result;
 }
 
-// Descriptor lifetime and emission registration are distinct. Provisional
-// projections can be borrowed during recursive construction, but their compound
-// records must never be emitted just because Intern allocated storage for them.
-void RuntimeTypeQuery::Register(RuntimeType const &type)
-{
-    if ((type.kind != Kind::ARRAY && type.kind != Kind::UNION) || !storage_.registered.insert(&type).second)
-        return;
-    for (auto *member : type.members)
-        Register(*member);
-    storage_.records.push_back(&type);
-}
-
 RuntimeType const &RuntimeTypeQuery::Get(Type const *type, RuntimeTypeUse use)
 {
     auto lock = Lock();
     return ReadForUse(type, use);
-}
-
-RuntimeType const &RuntimeTypeQuery::GetForEmission(Type const *type, RuntimeTypeUse use)
-{
-    auto lock = Lock();
-    QueryCacheScope publication;
-    auto const &result = ReadForUse(type, use);
-    if (!provisional_ && publication.IsComplete())
-        Register(result);
-    return result;
 }
 
 RuntimeType const &RuntimeTypeQuery::ReadForUse(Type const *type, RuntimeTypeUse use)
@@ -615,11 +593,6 @@ RuntimeType const &RuntimeTypeQuery::ReadForUse(Type const *type, RuntimeTypeUse
         return Intern({Kind::NON_RETURNING}, std::string(compiler::Signatures::NOVALUE_ASSEMBLY_TYPE));
     }
     return Read(type);
-}
-
-std::vector<RuntimeType const *> const &RuntimeTypeQuery::Records() const
-{
-    return storage_.records;
 }
 
 static void WalkAwaitedConstituents(GlobalTypeContext const &types, Type const *type,

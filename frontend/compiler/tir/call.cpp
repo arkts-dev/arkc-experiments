@@ -151,9 +151,6 @@ AccessorCall::AccessorCall(ir::Expression const *access, checker::Signature cons
                                   : CallSite {AccessorDispatch(access, target), access, access->TsType(), target}),
       member_(access->IsMemberExpression() ? access->AsMemberExpression() : nullptr)
 {
-    if (member_ != nullptr && assignment == nullptr) {
-        site_.unchecked = member_->UncheckedType();
-    }
     auto *object = member_ != nullptr ? member_->Object() : nullptr;
     // Extensions receive the object as an argument. An indexer receives
     // the key before a stored value. A static enum indexer has no receiver.
@@ -197,8 +194,7 @@ SourceCall SourceCall::From(ir::CallExpression const *expr)
     ES2PANDA_ASSERT(signature != nullptr && !callee->TsType()->IsArrowType());
     auto build = [expr, signature](Kind kind, ir::Expression const *object = nullptr,
                                    checker::Type const *objectType = nullptr) {
-        return SourceCall {{kind, expr, expr->TsType(), signature, expr->UncheckedType()}, Operands(expr->Arguments()),
-                           object, objectType};
+        return SourceCall {{kind, expr, expr->TsType(), signature}, Operands(expr->Arguments()), object, objectType};
     };
     if (signature->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         return build(Kind::STATIC);

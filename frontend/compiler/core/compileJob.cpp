@@ -27,6 +27,7 @@
 namespace ark::es2panda::compiler {
 
 CompileJob::CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope, tir::Body const *body)
+    : emitter_(context->emitter)
 {
     RegSpiller regSpiller;
     CodeGen cg(&arena_, &regSpiller, context, scope, &programElement_);
@@ -43,6 +44,8 @@ void CompileJob::Run()
     output.resize(instructions_.size());
     size_t index = 0;
     const ir::AstNode *previous = nullptr;
+    parser::Program const *source = nullptr;
+    lexer::LineIndex const *lines = nullptr;
     uint32_t debugLine = 0;
     for (const auto *ins : instructions_) {
         auto &encoded = output[index++];
@@ -50,7 +53,12 @@ void CompileJob::Run()
         const auto *node = ins->Node() == FIRST_NODE_OF_FUNCTION ? entryOrigin_ : ins->Node();
         if (node != nullptr) {
             if (node != previous) {
-                const auto line = node->Start().Line();
+                auto pos = node->Start();
+                if (!pos.HasExplicitLine() && pos.Program() != source) {
+                    source = pos.Program();
+                    lines = source == nullptr ? nullptr : &emitter_->SourceLines(source);
+                }
+                auto line = pos.Line(lines);
                 debugLine = line == 0 ? static_cast<uint32_t>(-1) : static_cast<uint32_t>(line + 1U);
                 previous = node;
             }

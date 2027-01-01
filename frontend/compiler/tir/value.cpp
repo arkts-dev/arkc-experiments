@@ -124,6 +124,35 @@ checker::Type const *Field::ReadCarrier() const
     return readCheck == ReadCheck::DEFINITE_ASSIGNMENT ? layout->declared : layout->storage;
 }
 
+checker::Type const *ErasureGuardSource(checker::TypeRelation *relation, checker::Type const *carrier,
+                                        checker::Type const *result)
+{
+    if (carrier == result) {
+        return nullptr;
+    }
+    if (!relation->IsRuntimeSubtypeOf(carrier, result) ||
+        (!relation->IsDisjointFromUndefined(carrier) && relation->IsDisjointFromUndefined(result))) {
+        return carrier;
+    }
+    return nullptr;
+}
+
+checker::Type const *ArrayGuardSource(checker::TypeRelation *relation, checker::Type const *array,
+                                      checker::Type const *result)
+{
+    checker::RuntimeTypeQuery query(array->Domain());
+    auto const &slot = query.GetArrayElement(array);
+    if (slot.kind == checker::RuntimeType::Kind::PRIMITIVE) {
+        return nullptr;
+    }
+    // A recursive array may allow wider writes than its source element type suggests.
+    auto *element = array->AsArrayType()->ElementType();
+    if (!checker::TypeRelation::IsRuntimeSubtypeOf(query, slot, query.Get(element))) {
+        element = relation->GetChecker()->GlobalAnyType();
+    }
+    return ErasureGuardSource(relation, element, result);
+}
+
 bool NeedsReadGuard(checker::TypeRelation *relation, checker::Type const *carrier, checker::Type const *result)
 {
     // A refinement can narrow the source type without changing its descriptor.
@@ -131,7 +160,7 @@ bool NeedsReadGuard(checker::TypeRelation *relation, checker::Type const *carrie
     return result->IsReferenceType() &&
            (result->IsUndefinedType() ||
             (carrier != result &&
-             (!relation->IsSubtypeOf(carrier, result) || relation->GetChecker()->NeedsErasureGuard(carrier, result))));
+             (!relation->IsSubtypeOf(carrier, result) || ErasureGuardSource(relation, carrier, result) != nullptr)));
 }
 
 checker::Type const *ArrayElementType(checker::Checker const *checker, checker::Type const *array)
@@ -267,6 +296,25 @@ static bool Fits(checker::TypeRelation *relation, checker::Type const *value, ch
                                     relation->IsRuntimeSubtypeOf(value, slot));
 }
 
+static bool MatchesGuard(ReferenceGuard const *guard, checker::Type const *source, checker::Type const *target)
+{
+    return source == nullptr ? guard == nullptr : guard && guard->source == source && guard->target == target;
+}
+
+static bool VerifyReadGuard(checker::TypeRelation *relation, ReferenceGuard const *guard,
+                            checker::Type const *slot, checker::Type const *type)
+{
+    return MatchesGuard(guard, NeedsReadGuard(relation, slot, type) ? slot : nullptr, type);
+}
+
+static bool VerifyArrayRead(checker::TypeRelation *relation, ArrayRead const &read, checker::Type const *unchecked,
+                            checker::Type const *element)
+{
+    bool check = element->IsReferenceType() && relation->IsDisjointFromUndefined(element);
+    auto *target = unchecked == nullptr ? nullptr : relation->GetChecker()->MaybeBoxType(element);
+    return read.checkUndefined == check && MatchesGuard(read.guard, unchecked, target);
+}
+
 // The applied signature and the use site may agree even when the VM
 // returns a wider type. A discarded result still has to pass this check.
 static bool VerifyCallResult(checker::TypeRelation *relation, CallSite const &site)
@@ -276,8 +324,8 @@ static bool VerifyCallResult(checker::TypeRelation *relation, CallSite const &si
         return false;
     }
     auto *checker = relation->GetChecker();
-    auto *guard = checker->GuaranteedTypeForUncheckedCast(declaration->ReturnType(), site.result);
-    if (site.unchecked != guard) {
+    auto *guard = ErasureGuardSource(relation, declaration->ReturnType(), site.result);
+    if (!MatchesGuard(site.guard, guard, guard ? checker->MaybeBoxType(site.result) : nullptr)) {
         return false;
     }
     if (site.result == site.target->ReturnType()) {
@@ -320,7 +368,7 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
         auto *owner = target->Owner();
         if (!target->Function()->IsConstructor() || owner == nullptr || !site.result->IsObjectType() ||
             owner->GetConstOriginalBaseType() != site.result->AsObjectType()->GetConstOriginalBaseType() ||
-            site.unchecked != nullptr) {
+            site.guard != nullptr) {
             return false;
         }
     } else if (!VerifyCallResult(relation, site)) {
@@ -470,8 +518,8 @@ static bool VerifyArrayAccess(checker::TypeRelation *relation, ir::ScriptFunctio
                Fits(relation, store->value->Type(), element) &&
                (stops ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, store->value->Type()));
     }
-    auto *guard = relation->GetChecker()->GuaranteedTypeForUncheckedArrayRead(array.arrayType, element);
-    return read->unchecked == guard &&
+    auto *guard = ArrayGuardSource(relation, array.arrayType, element);
+    return VerifyArrayRead(relation, read->checks, guard, element) &&
            (stops ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, element));
 }
 
@@ -504,8 +552,10 @@ static bool VerifyArrayCopy(checker::TypeRelation *relation, ir::ScriptFunction 
         }
     }
     auto *source = copy.calls ? copy.calls->element.result : ArrayElementType(checker, copy.input->Type());
-    auto *guard = copy.calls ? nullptr : checker->GuaranteedTypeForUncheckedArrayRead(input, source);
-    if (copy.unchecked != guard || !relation->IsIdenticalTo(copy.element->TsType(), source)) {
+    auto *guard = copy.calls ? nullptr : ArrayGuardSource(relation, input, source);
+    if (!relation->IsIdenticalTo(copy.element->TsType(), source) ||
+        (copy.calls ? copy.checks.guard != nullptr || copy.checks.checkUndefined
+                    : !VerifyArrayRead(relation, copy.checks, guard, source))) {
         return false;
     }
     auto inner = locals;
@@ -632,8 +682,9 @@ static bool VerifyEvaluation(checker::TypeRelation *relation, ir::ScriptFunction
     if (statement.value == nullptr || !VerifyValue(relation, function, locals, *statement.value, initializing)) {
         return false;
     }
-    if (auto *field = std::get_if<Field>(&statement.destination)) {
-        if (field->readCheck != Field::ReadCheck::NONE || field->guard || field->checkInitialization ||
+    if (auto *destination = std::get_if<Field const *>(&statement.destination)) {
+        auto *field = *destination;
+        if (field == nullptr || field->readCheck != Field::ReadCheck::NONE || field->guard || field->checkInitialization ||
             !VerifyField(relation, function, locals, *field)) {
             return false;
         }
@@ -739,7 +790,7 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
                 return false;
             }
             auto *slot = read.variable->TsType();
-            if (read.guard != NeedsReadGuard(relation, slot, type)) {
+            if (!VerifyReadGuard(relation, read.guard, slot, type)) {
                 return false;
             }
             return slot->IsReferenceType() ? type->IsReferenceType() && relation->IsRuntimeSubtypeOf(type, slot)
@@ -751,7 +802,7 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         },
         [&](Field const &field) {
             return VerifyField(relation, function, locals, field) && field.readCheck == field.RequiredCheck(relation) &&
-                   field.guard == NeedsReadGuard(relation, field.ReadCarrier(), field.type);
+                   VerifyReadGuard(relation, field.guard, field.ReadCarrier(), field.type);
         },
         [&](ArrayAllocation const &array) { return VerifyArrayAllocation(relation, function, locals, array); },
         [&](ArrayLiteral const &literal) {
@@ -770,7 +821,8 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
                    relation->IsIdenticalTo(unary.operand->Type(), type);
         },
         [&](InstanceOf const &test) {
-            return type->IsBooleanType() && test.target != nullptr &&
+            return type->IsBooleanType() && test.target != nullptr && test.check != nullptr &&
+                   test.check->target == test.target &&
                    (test.target->IsReferenceType() || test.target->IsVoidType()) && operand(test.operand) &&
                    test.operand->Type()->IsReferenceType();
         },
@@ -782,7 +834,8 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
             return type->IsDoubleType() && operand(conversion.operand) && conversion.operand->Type()->IsBigIntType();
         },
         [&](Await const &await) {
-            return function->IsDeclaredAsync() && operand(await.operand) && await.operand->Type()->IsReferenceType();
+            return function->IsDeclaredAsync() && operand(await.operand) && await.operand->Type()->IsReferenceType() &&
+                   MatchesGuard(await.guard, relation->GetChecker()->GlobalAnyType(), type);
         },
         [&](StringConversion const &conversion) {
             auto *parameter = conversion.parameter;
@@ -791,7 +844,8 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
                                                Fits(relation, conversion.operand->Type(), parameter)));
         },
         [&](StringConcat const &text) {
-            if (text.operation == StringOperation::ADDITION && text.parts.size() < 2U) {
+            if ((!text.objectReceivers.Empty() && text.objectReceivers.Size() != text.parts.size()) ||
+                (text.operation == StringOperation::ADDITION && text.parts.size() < 2U)) {
                 return false;
             }
             bool abrupt = false;
@@ -815,8 +869,14 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
                         : relation->IsDisjointFromNullish(type) && relation->IsRuntimeSubtypeOf(type, input));
         },
         [&](Cast const &cast) {
-            return type->IsReferenceType() && valid(cast.operand) &&
-                   (cast.operand->Type()->IsReferenceType() || cast.operand->Type()->IsVoidType());
+            if (!type->IsReferenceType() || !valid(cast.operand)) {
+                return false;
+            }
+            auto *source = cast.operand->Type();
+            if (source->IsVoidType()) {
+                source = relation->GetChecker()->GlobalUndefinedType();
+            }
+            return source->IsReferenceType() && MatchesGuard(cast.guard, source, type);
         },
         [&](Call const &call) {
             return std::all_of(call.inputs.begin(), call.inputs.end(), valid) && VerifyCall(relation, call);
@@ -1212,7 +1272,8 @@ static bool VerifyConstructor(ir::ScriptFunction const *function, Block const &c
     return initialized && next == members.end();
 }
 
-bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &code)
+static bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &code,
+                       bool uninhabited)
 {
     Locals locals;
     auto *result =
@@ -1221,7 +1282,7 @@ bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *funct
     if (code.scope != function->Scope() || !VerifyBlock(relation, function, code, locals, targets)) {
         return false;
     }
-    if (HasUninhabitedParameter(relation, function->Signature())) {
+    if (uninhabited) {
         // An impossible entry traps before executing any initializer or handler.
         auto const &statements = code.statements;
         auto *entry = statements.size() == 1U ? std::get_if<Evaluate>(&statements.front()) : nullptr;
@@ -1231,19 +1292,25 @@ bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *funct
            (function->IsDeclaredAsync() || function->Signature()->ReturnType()->IsVoidType() || !code.FallsThrough());
 }
 
+bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &code)
+{
+    return VerifyBody(relation, function, code, HasUninhabitedParameter(relation, function->Signature()));
+}
+
 bool Body::Publish(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
 {
-    auto *checker = context->GetChecker();
-    if (!VerifyBody(checker->Relation(), function, code)) {
+    auto *relation = context->GetChecker()->Relation();
+    bool uninhabited = HasUninhabitedParameter(relation, function->Signature());
+    if (!VerifyBody(relation, function, code, uninhabited)) {
         return false;
     }
     auto it = context->bodies.find(function);
-    if (it == context->bodies.end() && (function->Body() == nullptr || !function->Body()->IsBlockStatement() ||
-                                        !HasUninhabitedParameter(checker->Relation(), function->Signature()))) {
+    if (it == context->bodies.end() && (!uninhabited || function->Body() == nullptr ||
+                                        !function->Body()->IsBlockStatement())) {
         return false;
     }
     auto *source = it == context->bodies.end() ? function->Body()->AsBlockStatement() : it->second->source;
-    Entry entry {function->Signature(), function->Scope()->InternalName()};
+    Entry entry {function->Signature(), function->Scope()->InternalName(), uninhabited};
     auto *body = context->Allocator()->New<Body>(source, std::move(code), entry);
     if (it == context->bodies.end()) {
         // An uninhabited function can be lowered directly to a trap.

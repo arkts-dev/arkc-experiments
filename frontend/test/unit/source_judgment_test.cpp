@@ -33,6 +33,7 @@
 #include "checker/types/ets/unionType.h"
 #include "checker/types/ets/wildcardType.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/core/runtimeTypeEncoding.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNodeHelpers.h"
@@ -1137,7 +1138,6 @@ TEST_F(GlobalObjectTypeTest, CallClonesRetainCheckedInvocationMetadata)
                           auto *copy = original->Clone(Allocator(), nullptr);
                           EXPECT_EQ(copy->ArrowView(), original->ArrowView());
                           EXPECT_EQ(copy->Signature(), original->Signature());
-                          EXPECT_EQ(copy->UncheckedType(), original->UncheckedType());
                           auto source = [](const ir::CallExpression *call) {
                               auto start = call->Start();
                               return start.Program()->SourceCode().substr(start.index, call->End().index - start.index);
@@ -1152,7 +1152,6 @@ TEST_F(GlobalObjectTypeTest, CallClonesRetainCheckedInvocationMetadata)
                           EXPECT_NE(original->Callee()->Variable(), nullptr);
                           EXPECT_EQ(copy->ArrowView(), nullptr);
                           EXPECT_EQ(copy->Signature(), nullptr);
-                          EXPECT_EQ(copy->UncheckedType(), nullptr);
                           EXPECT_NE(original->ArrowView(), nullptr);
                       });
 }
@@ -1418,26 +1417,64 @@ TEST_F(GlobalObjectTypeTest, UnionNormalizationWaitsForDependentArgumentBounds)
         checker->GetNormalizedType(joined), checker->GetNormalizedType(checker::CreateUnionType(checker, {two, one}))));
 }
 
+TEST_F(GlobalObjectTypeTest, RuntimeRecordsBelongToEachOutput)
+{
+    InitializeChecker("output_records.ets", "");
+    auto *object = Checker()->GlobalObjectType();
+    auto *array = Checker()->CreateArrayType(object);
+    auto const &semantic = checker::RuntimeTypeQuery(Checker()->Types()).Get(array);
+    auto bytes = EHeap::AllocatedSize();
+    {
+        EHeap::ReadOnlyScope readOnly;
+        compiler::TypeRecords first;
+        compiler::TypeRecords second;
+        EXPECT_TRUE(object->Interfaces().Empty());
+        auto const &record = first.Use(array);
+        EXPECT_EQ(record, semantic);
+        EXPECT_NE(&record, &semantic);
+        EXPECT_EQ(&first.Use(array), &record);
+        EXPECT_EQ(first.Records().size(), 1U);
+        EXPECT_EQ(second.Get(array), record);
+        EXPECT_TRUE(second.Records().empty());
+        EXPECT_NE(&second.Use(array), &record);
+        EXPECT_EQ(second.Records().size(), 1U);
+    }
+    EXPECT_EQ(EHeap::AllocatedSize(), bytes);
+}
+
+TEST_F(GlobalObjectTypeTest, ReadOnlyHeapRejectsAllocationsAndWrites)
+{
+    InitializeChecker("readonly_heap.ets", "");
+    auto *slot = Allocator()->New<int>(1);
+    {
+        EHeap::ReadOnlyScope readOnly;
+        EXPECT_TRUE(EHeap::IsReadOnly());
+        EXPECT_DEATH((void)EHeap::Alloc(1), "read-only frontend heap");
+#if !defined(NDEBUG) || defined(PANDA_FAST_VERIFY)
+        EXPECT_DEATH(*static_cast<volatile int *>(slot) = 2, "");
+#endif
+    }
+    EXPECT_FALSE(EHeap::IsReadOnly());
+    *slot = 3;
+    EXPECT_EQ(*slot, 3);
+}
+
 TEST_F(GlobalObjectTypeTest, ProvisionalRuntimeDescriptorsAreNotRegisteredForEmission)
 {
     InitializeChecker("runtime_publication.ets", "");
     auto *checker = Checker();
-    checker::RuntimeTypeQuery query(checker->Types());
+    compiler::TypeRecords query;
     auto *pending = Allocator()->New<checker::TypeParameter>(checker->Types());
     auto *array = checker->CreateArrayType(pending);
-    auto initialRecords = query.Records();
-    auto count = initialRecords.size();
-    auto const *provisional = &query.GetForEmission(array);
-    EXPECT_EQ(query.Records().size(), count);
+    auto const *provisional = &query.Use(array);
+    EXPECT_TRUE(query.Records().empty());
     pending->SetConstraintType(checker->GlobalBuiltinStringType());
     auto const *completed = &query.Get(array);
-    EXPECT_EQ(query.Records().size(), count);
+    EXPECT_TRUE(query.Records().empty());
     EXPECT_NE(provisional, completed);
-    EXPECT_EQ(&query.GetForEmission(array), completed);
+    EXPECT_EQ(&query.Use(array), completed);
     EXPECT_NE(std::find(query.Records().begin(), query.Records().end(), completed), query.Records().end());
-    // A completed request elsewhere may already have registered Any[].
-    EXPECT_EQ(std::find(query.Records().begin(), query.Records().end(), provisional) != query.Records().end(),
-              std::find(initialRecords.begin(), initialRecords.end(), provisional) != initialRecords.end());
+    EXPECT_EQ(std::find(query.Records().begin(), query.Records().end(), provisional), query.Records().end());
 }
 
 TEST_F(GlobalObjectTypeTest, AwaitedPayloadNullishnessDoesNotInheritPromiseExclusion)
@@ -1816,8 +1853,8 @@ TEST_F(GlobalObjectTypeTest, RecursiveIntersectionLayoutRegistersAStableNullable
     auto *nullable = checker::CreateUnionType(checker, {array, checker->GlobalNullType()});
     auto *wider = checker::CreateUnionType(checker, {nullable, checker->GlobalBuiltinStringType()});
     alias->SetTargetType(checker::CreateIntersectionType(checker, {nullable, wider}));
-    checker::RuntimeTypeQuery runtime(checker->Types());
-    auto const &first = runtime.GetForEmission(array);
+    compiler::TypeRecords runtime;
+    auto const &first = runtime.Use(array);
     ASSERT_EQ(first.kind, checker::RuntimeType::Kind::ARRAY);
     ASSERT_EQ(first.members.size(), 1U);
     auto const *element = first.members[0];

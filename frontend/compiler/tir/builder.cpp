@@ -85,7 +85,7 @@ Value const *ValueBuilder::CreateRead(varbinder::LocalVariable const *variable, 
 }
 
 Value const *ValueBuilder::CreatePhysicalRead(varbinder::LocalVariable const *variable, checker::Type const *refinement,
-                                              bool guard) const
+                                              ReferenceGuard const *guard) const
 {
     ES2PANDA_ASSERT(variable != nullptr);
     return Make(LocalRead {variable, refinement, guard});
@@ -204,7 +204,7 @@ Value const *ValueBuilder::CreateElement(Value const *array, Value const *index,
     auto *type = array->Type();
     auto *element = ArrayElementType(ctx_->GetChecker(), type);
     if (store == nullptr) {
-        return CreateArrayAccess({array, type, element, ArrayAccess::Element {index, nullptr}});
+        return CreateArrayAccess({array, type, element, ArrayAccess::Element {index}});
     }
     if (type->HasTypeFlag(checker::TypeFlag::READONLY) ||
         !ctx_->GetChecker()->Relation()->IsSubtypeOf(store->Type(), element)) {
@@ -230,6 +230,12 @@ Value const *ValueBuilder::CreateConversion(Value const *input, checker::Type co
 Value const *ValueBuilder::CreateSourceCast(Value const *input, checker::Type const *type) const
 {
     return Make(Cast {input, type, Cast::Mode::SOURCE_ASSERTION});
+}
+
+Value const *ValueBuilder::CreatePhysicalCast(Cast cast) const
+{
+    ES2PANDA_ASSERT(cast.guard != nullptr && cast.guard->target == cast.type);
+    return Make(cast);
 }
 
 Value const *ValueBuilder::CreateConditional(Condition const &condition, Value const *yes, Value const *no,
@@ -318,9 +324,10 @@ Value const *ValueBuilder::CreateAdd(Value const *left, Value const *right) cons
     return CreateBinary(lexer::TokenType::PUNCTUATOR_PLUS, left, right, type);
 }
 
-Value const *ValueBuilder::CreateInstanceOf(Value const *input, checker::Type const *target) const
+Value const *ValueBuilder::CreateInstanceOf(Value const *input, checker::Type const *target,
+                                            checker::InstanceofCheck const *check) const
 {
-    return Make(InstanceOf {input, target, ctx_->GetChecker()->GlobalBooleanType()});
+    return Make(InstanceOf {input, target, ctx_->GetChecker()->GlobalBooleanType(), check});
 }
 
 Value const *ValueBuilder::CreateSourceInstanceOf(Value const *input, checker::Type const *target) const
@@ -334,14 +341,14 @@ Value const *ValueBuilder::CreateTypeOf(Value const *input) const
     return Make(TypeOf {input, ctx_->GetChecker()->GlobalBuiltinStringType()});
 }
 
-Value const *ValueBuilder::CreateAwait(Value const *input, checker::Type const *type) const
+Value const *ValueBuilder::CreateAwait(Value const *input, checker::Type const *type, ReferenceGuard const *guard) const
 {
-    return Make(Await {input, type});
+    return Make(Await {input, type, guard});
 }
 
-Value const *ValueBuilder::CreateNonNull(Value const *input, checker::Type const *type) const
+Value const *ValueBuilder::CreateNonNull(Value const *input, checker::Type const *type, checker::NullishDomain domain) const
 {
-    return Make(NonNull {input, type});
+    return Make(NonNull {input, type, domain});
 }
 
 Value const *ValueBuilder::CreateBigIntToDouble(Value const *input) const
@@ -349,9 +356,10 @@ Value const *ValueBuilder::CreateBigIntToDouble(Value const *input) const
     return Make(BigIntToDouble {input, ctx_->GetChecker()->GlobalDoubleType()});
 }
 
-Value const *ValueBuilder::CreateStringConversion(Value const *input, checker::Type const *parameter) const
+Value const *ValueBuilder::CreateStringConversion(Value const *input, checker::Type const *parameter,
+                                                  bool objectReceiver) const
 {
-    return Make(StringConversion {input, parameter, ctx_->GetChecker()->GlobalBuiltinStringType()});
+    return Make(StringConversion {input, parameter, ctx_->GetChecker()->GlobalBuiltinStringType(), objectReceiver});
 }
 
 Value const *ValueBuilder::CreateStringConcat(StringConcat &&text) const

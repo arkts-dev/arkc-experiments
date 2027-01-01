@@ -829,7 +829,7 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value
             return;
         }
         auto *view = binding == nullptr ? field->TsType() : property.view;
-        steps.emplace_back(tir::Evaluate {input, tir::Field {receiver, field, view}});
+        steps.emplace_back(tir::Evaluate::StoreField(allocator, input, {receiver, field, view}));
     }
     for (auto &argument : arguments) {
         if (argument == nullptr) {

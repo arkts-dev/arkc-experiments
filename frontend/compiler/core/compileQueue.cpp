@@ -13,13 +13,14 @@
  * limitations under the License.
  */
 
-#include "checker/checker.h"
+#include "checker/types/signature.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/emitter.h"
 #include "compiler/tir/value.h"
 #include "ir/base/scriptFunction.h"
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "util/diagnosticEngine.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 
@@ -57,7 +58,7 @@ static bool VerifyEntries(public_lib::Context *context)
 {
     auto reject = [&](ir::ScriptFunction const *function, std::string message) {
         message += " before emission of " + function->Scope()->InternalName().Mutf8();
-        context->GetChecker()->LogError(diagnostic::POSTCONDITION_FAILED, {message}, function->Start());
+        context->diagnosticEngine->LogDiagnostic(diagnostic::POSTCONDITION_FAILED, {message}, function->Start());
         return false;
     };
     // The assembler has separate static and instance tables. Their mangled

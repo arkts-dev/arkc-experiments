@@ -55,9 +55,6 @@ void MemberExpression::SubstituteAccessTypes(checker::TypeRelation *relation, ch
     if (receiverType_ != nullptr) {
         receiverType_ = receiverType_->Substitute(relation, &substitution);
     }
-    if (uncheckedType_ != nullptr) {
-        uncheckedType_ = uncheckedType_->Substitute(relation, &substitution);
-    }
     if (accessors_ != nullptr) {
         auto substitute = [&](checker::Signature const *signature) {
             return signature != nullptr ? signature->Substitute(relation, &substitution) : nullptr;

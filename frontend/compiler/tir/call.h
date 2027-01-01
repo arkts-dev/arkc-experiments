@@ -50,6 +50,8 @@ checker::Signature const *PrependParameters(checker::Signature const *source,
 
 using Operands = Span<ir::Expression const *const>;
 
+struct ReferenceGuard;
+
 // Operand lowering may change the register layout but must retain the
 // selected declaration, dispatch and applied result type.
 struct CallSite {
@@ -59,7 +61,7 @@ struct CallSite {
     ir::AstNode const *origin;
     checker::Type const *result;
     checker::Signature const *target;
-    checker::Type const *unchecked {};
+    ReferenceGuard const *guard {};
     // Assignment returns the converted last argument, even when the setter returns void.
     checker::Type const *assignmentType {};
 

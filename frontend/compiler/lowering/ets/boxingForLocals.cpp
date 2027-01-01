@@ -187,16 +187,12 @@ static ir::Expression *AccessBox(public_lib::Context *ctx, varbinder::Variable *
         args.push_back(value);
     }
     auto *call = CreateBoundInstanceCall(ctx, source, Reference(ctx, box, source), method, std::move(args));
-    auto *entry = call->Signature();
-    // Guard the checked use directly from the declaration slot. The cell's
-    // element type may be wider than either the read or the assigned value.
+    // Keep the use-site refinement. Representation lowering checks it against the cell's return slot.
     auto *result = source->TsType();
     if (value != nullptr && result->IsNeverType()) {
-        result = entry->ReturnType();
+        result = call->Signature()->ReturnType();
     }
     call->SetTsType(result);
-    call->SetUncheckedType(
-        checker->GuaranteedTypeForUncheckedCast(entry->Function()->Signature()->ReturnType(), result));
     return call;
 }
 

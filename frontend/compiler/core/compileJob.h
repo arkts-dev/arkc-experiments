@@ -37,6 +37,7 @@ struct Body;
 }  // namespace ark::es2panda::tir
 
 namespace ark::es2panda::compiler {
+class Emitter;
 class IRNode;
 
 // The compiler thread selects instructions and records dependencies. Workers
@@ -57,6 +58,7 @@ public:
     }
 
 private:
+    Emitter *emitter_;
     SArenaAllocator arena_ {ScopedAllocatorsManager::CreateAllocator()};
     SArenaVector<IRNode *> instructions_ {arena_.Adapter()};
     const ir::AstNode *entryOrigin_ {};

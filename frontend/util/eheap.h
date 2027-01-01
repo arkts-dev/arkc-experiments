@@ -93,6 +93,17 @@ public:
     static size_t FreedSize();
     static lexer::SourceMap &Sources() noexcept;
 
+    // Keep compiler-owned inputs alive while an independent output is built.
+    class ReadOnlyScope final {
+    public:
+        ReadOnlyScope();
+        ~ReadOnlyScope();
+        NO_COPY_SEMANTIC(ReadOnlyScope);
+        NO_MOVE_SEMANTIC(ReadOnlyScope);
+    };
+
+    static bool IsReadOnly() noexcept;
+
     class Scope final {
     public:
         Scope();

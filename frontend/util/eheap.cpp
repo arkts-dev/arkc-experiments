@@ -136,6 +136,44 @@ lexer::SourceMap &EHeap::Sources() noexcept
     return gEHeapSpace_->Sources();
 }
 
+static bool readOnly = false;
+
+bool EHeap::IsReadOnly() noexcept
+{
+    return readOnly;
+}
+
+#if !defined(NDEBUG) || defined(PANDA_FAST_VERIFY)
+static void SetReadOnly(void *base, size_t size, bool protect)
+{
+#ifdef _WIN32
+    DWORD old;
+    if (VirtualProtect(base, size, protect ? PAGE_READONLY : PAGE_READWRITE, &old) == 0) {
+#else
+    if (mprotect(base, size, protect ? PROT_READ : PROT_READ | PROT_WRITE) != 0) {
+#endif
+        MappingFailureAction("Cannot change compiler heap protection");
+    }
+}
+#endif
+
+EHeap::ReadOnlyScope::ReadOnlyScope()
+{
+    ES2PANDA_ASSERT(!readOnly);
+    readOnly = true;
+#if !defined(NDEBUG) || defined(PANDA_FAST_VERIFY)
+    SetReadOnly(gEHeapSpace_->BaseAddr(), CommittedSize(), true);
+#endif
+}
+
+EHeap::ReadOnlyScope::~ReadOnlyScope()
+{
+#if !defined(NDEBUG) || defined(PANDA_FAST_VERIFY)
+    SetReadOnly(gEHeapSpace_->BaseAddr(), CommittedSize(), false);
+#endif
+    readOnly = false;
+}
+
 EHeap::EHeapSpace::EHeapSpace(size_t size) : sources_(std::make_unique<lexer::SourceMap>()), bufferSize_(size)
 {
     buffer_ = ReserveMapping(bufferSize_);
@@ -156,6 +194,10 @@ EHeap::EHeapSpace::~EHeapSpace()
 
 [[nodiscard]] __attribute__((returns_nonnull)) void *EHeap::EHeapSpace::Alloc(size_t sz)
 {
+    if (UNLIKELY(readOnly)) {
+        std::cerr << "Internal compiler error. Allocation from a read-only frontend heap." << std::endl;
+        std::abort();
+    }
     constexpr size_t COMMIT_GRANNULARITY = 256_KB;
     static_assert(COMMIT_GRANNULARITY >= PAGE_SIZE);
 

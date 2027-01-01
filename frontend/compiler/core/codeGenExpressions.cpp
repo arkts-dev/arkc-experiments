@@ -22,7 +22,6 @@
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
-#include "checker/types/typeRelation.h"
 #include "codeGen-inl.h"  // IWYU pragma: keep; MoveImmediateToRegister template definitions.
 #include "compiler/base/catchTable.h"
 #include "compiler/core/codeGen.h"
@@ -51,6 +50,8 @@
 
 namespace ark::es2panda::compiler {
 
+using checker::GlobalTypeId;
+
 static inline bool IsWidePrimitiveType(checker::Type const *type)
 {
     return type->IsLongType() || type->IsDoubleType();
@@ -67,6 +68,7 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
                  varbinder::FunctionScope *scope, ProgramElement *element) noexcept
     : allocator_(allocator),
       context_(context),
+      globals_(*scope->Node()->AsScriptFunction()->Signature()->Domain().GlobalTypes()),
       debugInfo_(allocator_),
       topScope_(scope),
       scope_(topScope_),
@@ -98,9 +100,11 @@ const checker::Type *CodeGen::GetAccumulatorType() const
     return GetVRegType(acc_);
 }
 
-const checker::Checker *CodeGen::Checker() const noexcept
+checker::Type const *CodeGen::Global(GlobalTypeId id) const noexcept
 {
-    return Context()->GetChecker();
+    auto *type = globals_.Get(id);
+    ES2PANDA_ASSERT(type != nullptr);
+    return type;
 }
 
 const checker::Type *CodeGen::ReturnType() const noexcept
@@ -180,7 +184,7 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
     } else if (auto *boolean = std::get_if<bool>(&data)) {
         LoadAccumulatorBoolean(node, *boolean);
     } else if (auto *reflected = std::get_if<checker::Type const *>(&data)) {
-        EmitLdaType(node, checker::RuntimeTypeQuery((*reflected)->Domain()).GetForEmission(*reflected).name);
+        EmitLdaType(node, Dependencies()->types.Use(*reflected).name);
         SetAccumulatorType(constant.type);
     } else if (auto *token = std::get_if<tir::Constant::ClassToken>(&data)) {
         EmitLdaType(node, token->name);
@@ -259,9 +263,9 @@ bool CodeGen::EmitCondition(tir::Condition const &condition, Label *target, bool
             break;
         case Kind::IS_NOT_NULLISH:
             if (onTrue) {
-                BranchIfNotNullish(condition.origin, target);
+                BranchIfNotNullish(condition.origin, target, predicate.domain);
             } else {
-                BranchIfNullish(condition.origin, target);
+                BranchIfNullish(condition.origin, target, predicate.domain);
             }
             break;
     }
@@ -304,7 +308,7 @@ static void EmitArrayAccess(CodeGen *codegen, ir::AstNode const *origin, tir::Ar
     if (auto *read = std::get_if<tir::ArrayAccess::Element>(&array.operation)) {
         codegen->EmitValue(*read->index);
         if (!codegen->GetAccumulatorType()->IsNeverType()) {
-            codegen->LoadArrayElement(origin, receiver, array.type, read->unchecked);
+            codegen->LoadArrayElement(origin, receiver, array.type, read->checks);
         }
         return;
     }
@@ -316,8 +320,7 @@ static void EmitArrayAccess(CodeGen *codegen, ir::AstNode const *origin, tir::Ar
         auto index = codegen->MoveAccToReg(store->index->origin);
         codegen->EmitValue(*store->value);
         if (!codegen->GetAccumulatorType()->IsNeverType()) {
-            auto *element = tir::ArrayElementType(codegen->Checker(), array.arrayType);
-            codegen->StoreArrayElement(origin, receiver, index, element);
+            codegen->StoreArrayElement(origin, receiver, index);
         }
         return;
     }
@@ -333,7 +336,7 @@ void CodeGen::EmitEvaluation(tir::Evaluate const &statement)
         AllocateLocal(*local);
     }
     RegScope scope(this);
-    auto *field = std::get_if<tir::Field>(&statement.destination);
+    auto *field = statement.FieldDestination();
     VReg receiver;
     if (field != nullptr && field->receiver != nullptr) {
         EmitValue(*field->receiver);
@@ -370,7 +373,7 @@ void CodeGen::EmitValue(tir::Value const &value)
         },
         [&](tir::LocalRead const &read) {
             LoadAccumulator(origin, RegisterFor(read.variable));
-            ApplyReadType(origin, read.variable->TsType(), value.Type(), read.guard);
+            ApplyReadType(origin, value.Type(), read.guard);
         },
         [&](tir::LocalWrite const &write) {
             RegScope scope(this);
@@ -411,12 +414,12 @@ void CodeGen::EmitValue(tir::Value const &value)
         [&](tir::Await const &await) {
             RegScope scope(this);
             EmitValue(*await.operand);
-            EmitAwait(origin, await.type);
+            EmitAwait(origin, *await.guard);
         },
         [&](tir::InstanceOf const &test) {
             RegScope scope(this);
             EmitValue(*test.operand);
-            IsInstance(origin, MoveAccToReg(test.operand->origin), test.target);
+            IsInstance(origin, MoveAccToReg(test.operand->origin), *test.check);
         },
         [&](tir::TypeOf const &tag) {
             RegScope scope(this);
@@ -432,21 +435,18 @@ void CodeGen::EmitValue(tir::Value const &value)
         [&](tir::StringConversion const &text) {
             RegScope scope(this);
             EmitValue(*text.operand);
-            EmitStringConversion(origin, text.parameter);
+            EmitStringConversion(origin, text);
         },
-        [&](tir::StringConcat const &text) {
-            EmitStringParts(origin, text.type, text.operation, Span<tir::Value const *const>(text.parts));
-        },
+        [&](tir::StringConcat const &text) { EmitStringParts(origin, text); },
         [&](tir::Conditional const &branch) { EmitConditional(this, origin, branch); },
         [&](tir::NonNull const &check) {
             EmitValue(*check.operand);
-            AssertNonNullish(origin, check.type);
+            AssertNonNullish(origin, check);
         },
         [&](tir::Cast const &cast) {
             EmitValue(*cast.operand);
             auto *source = GetAccumulatorType();
-            if (source->IsNeverType() || (cast.mode == tir::Cast::Mode::SOURCE_ASSERTION &&
-                                          Checker()->Relation()->IsIdenticalTo(source, cast.type))) {
+            if (source->IsNeverType()) {
                 return;
             }
             // A void invocation leaves the accumulator undefined. Materialize
@@ -454,7 +454,7 @@ void CodeGen::EmitValue(tir::Value const &value)
             if (source->IsVoidType()) {
                 LoadAccumulatorUndefined(origin);
             }
-            CheckedReferenceNarrowing(origin, cast.type);
+            EmitReferenceGuard(origin, *cast.guard);
         },
         [&](tir::Call const &call) { EmitCall(call); }, [](tir::DefaultValue const &) { ES2PANDA_UNREACHABLE(); },
         [](tir::ObjectLiteral const &) { ES2PANDA_UNREACHABLE(); },
@@ -505,7 +505,7 @@ void CodeGen::EmitInvocation(tir::CallSite const &call, VReg first, size_t argc)
         }
     }
 
-    GuardUncheckedType(node, call.unchecked, call.result);
+    GuardUncheckedType(node, call.guard, call.result);
     // The bytecode optimizer cannot infer that the call has no successor.
     // Terminate the block before any consumer of its absent result.
     if (call.target->ReturnType()->IsNeverType()) {
@@ -522,7 +522,8 @@ VReg CodeGen::StoreError(const ir::AstNode *node)
     VReg error = AllocReg();
     Ra().Emit<StaObj>(node, error);
 
-    SetAccumulatorType(Checker()->GlobalBuiltinThrowableType());
+    // The catch-all handler only rethrows the saved reference or rejects a promise.
+    SetAccumulatorType(Global(GlobalTypeId::OBJECT_BUILTIN));
     SetVRegType(error, GetAccumulatorType());
     return error;
 }
@@ -555,7 +556,7 @@ void CodeGen::LoadAccumulator(const ir::AstNode *node, VReg vreg)
     const auto *const vregType = GetVRegType(vreg);
 
     ES2PANDA_ASSERT(vregType != nullptr);
-    if (Checker()->Relation()->IsSubtypeOf(vregType, Checker()->GlobalNeverType())) {
+    if (vregType->IsNeverType()) {
         EmitNeverError(node);
     } else if (vregType->IsReferenceType()) {
         Ra().Emit<LdaObj>(node, vreg);
@@ -644,7 +645,6 @@ void CodeGen::StoreField(ir::AstNode const *node, tir::FieldLayout const &field,
 {
     auto name = FieldReference(field, receiver);
     auto *type = field.storage;
-    ApplyConversion(node, type);
     if (receiver.IsInvalid()) {
         if (type->IsReferenceType()) {
             Sa().Emit<StstaticObj>(node, name);
@@ -711,16 +711,16 @@ void CodeGen::EmitField(ir::AstNode const *origin, tir::Field const &read)
         LoadAccumulator(origin, value);
         SetAccumulatorType(read.layout->declared);
     }
-    ApplyReadType(origin, GetAccumulatorType(), read.type, read.guard);
+    ApplyReadType(origin, read.type, read.guard);
 }
 
 void CodeGen::CreateBigIntObject(const ir::AstNode *node, VReg arg0, std::string_view signature)
 {
     Ra().Emit<InitobjShort>(node, AssemblerSignatureReference(signature), arg0, dummyReg_);
-    SetAccumulatorType(Checker()->GlobalBigIntType());
+    SetAccumulatorType(Global(GlobalTypeId::BIG_INT_BUILTIN));
 }
 
-void CodeGen::EmitAwait(ir::AstNode const *origin, checker::Type const *result)
+void CodeGen::EmitAwait(ir::AstNode const *origin, tir::ReferenceGuard const &guard)
 {
     RegScope scope(this);
     auto *type = GetAccumulatorType();
@@ -731,7 +731,7 @@ void CodeGen::EmitAwait(ir::AstNode const *origin, checker::Type const *result)
         LoadAccumulatorUndefined(origin);
     }
     auto argument = MoveAccToReg(origin);
-    auto *promise = Checker()->GlobalBuiltinPromiseType();
+    auto *promise = Global(GlobalTypeId::PROMISE_BUILTIN);
     // Resolve preserves an existing promise, including one hidden by a wider type.
     if (!type->IsObjectType() || type->AsObjectType()->GetConstOriginalBaseType() != promise) {
         CallExact(origin, Signatures::BUILTIN_PROMISE_RESOLVE, argument);
@@ -744,8 +744,8 @@ void CodeGen::EmitAwait(ir::AstNode const *origin, checker::Type const *result)
     } else {
         CallVirtual(origin, Signatures::BUILTIN_PROMISE_AWAIT_RESOLUTION, argument);
     }
-    SetAccumulatorType(Checker()->GlobalAnyType());
-    CheckedReferenceNarrowing(origin, result);
+    SetAccumulatorType(Global(GlobalTypeId::ANY));
+    EmitReferenceGuard(origin, guard);
 }
 
 void CodeGen::EmitEtsAsyncAwait([[maybe_unused]] const ir::AstNode *node, [[maybe_unused]] const VReg promise)
@@ -816,9 +816,8 @@ void CodeGen::ReturnAcc(const ir::AstNode *node)
     }
 }
 
-void CodeGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const checker::Type *target)
+void CodeGen::IsInstance(const ir::AstNode *node, VReg srcReg, checker::InstanceofCheck const &check)
 {
-    auto const check = checker::GetInstanceofCheck(Checker(), target);
     using Kind = checker::RuntimeType::Kind;
     ES2PANDA_ASSERT(check.target != nullptr && (check.target->IsReferenceType() || check.target->IsVoidType()) &&
                     GetAccumulatorType() != nullptr);
@@ -837,7 +836,7 @@ void CodeGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const
     if (check.carrier != nullptr && !anyCarrier && !check.acceptsNull && !check.acceptsUndefined &&
         (check.target->IsObjectType() || check.target->IsArrayType())) {
         EmitIsInstance(node, ToAssemblerType(check.target));
-        SetAccumulatorType(Checker()->GlobalBooleanType());
+        SetAccumulatorType(Global(GlobalTypeId::BOOLEAN));
         return;
     }
 
@@ -862,7 +861,7 @@ void CodeGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const
     SetLabel(node, end);
 }
 
-void CodeGen::CheckFunctionArity(const ir::AstNode *node, const checker::ReferenceCastCheck &check)
+void CodeGen::CheckFunctionArity(const ir::AstNode *node, tir::ReferenceGuard const &check)
 {
     RegScope scope(this);
     auto value = MoveAccToReg(node);
@@ -870,21 +869,21 @@ void CodeGen::CheckFunctionArity(const ir::AstNode *node, const checker::Referen
     if (!check.rejectsUndefined) {
         BranchIfUndefined(node, success);
     }
-    for (auto *alternative : check.alternatives) {
+    for (auto *alternative : check.arity->alternatives) {
         LoadAccumulator(node, value);
         EmitIsInstance(node, ToAssemblerType(alternative));
         BranchIfTrue(node, success);
     }
     auto function = value;
-    if (!check.alternatives.empty()) {
+    if (!check.arity->alternatives.Empty()) {
         LoadAccumulator(node, value);
         EmitCheckCast(node, Signatures::BUILTIN_FUNCTIONN, true);
         function = MoveAccToReg(node);
     }
     CallExact(node, Signatures::BUILTIN_RUNTIME_FUNCTION_ARITY, function);
-    SetAccumulatorType(Checker()->GlobalIntType());
+    SetAccumulatorType(Global(GlobalTypeId::INT));
     auto actual = MoveAccToReg(node);
-    for (auto expected : check.functionArities) {
+    for (auto expected : check.arity->accepted) {
         LoadNumber(node, checker::TypeFlag::INT, static_cast<int32_t>(expected));
         Ra().Emit<Jeq>(node, actual, success);
     }
@@ -893,108 +892,43 @@ void CodeGen::CheckFunctionArity(const ir::AstNode *node, const checker::Referen
     LoadAccumulator(node, value);
 }
 
-static bool IsInvocationInterface(checker::Type const *source, checker::Type const *target)
+void CodeGen::ApplyReadType(const ir::AstNode *node, const checker::Type *type, tir::ReferenceGuard const *guard)
 {
-    if (!source->IsArrowType() || !target->IsObjectType()) {
-        return false;
-    }
-    checker::RuntimeTypeQuery runtime(source->Domain());
-    return runtime.Get(source) == runtime.Get(target);
-}
-
-void CodeGen::ApplyReadType(const ir::AstNode *node, const checker::Type *slot, const checker::Type *type, bool guard)
-{
-    if (type->IsReferenceType()) {
-        SetAccumulatorType(slot);
-        if (guard) {
-            CheckedReferenceNarrowing(node, type);
-        }
+    if (guard != nullptr) {
+        EmitReferenceGuard(node, *guard);
     } else if (type->IsPrimitiveType()) {
-        ApplyConversionCast(node, type);
+        TargetTypeContext context(this, type);
+        ApplyCast(node, type);
     }
     SetAccumulatorType(type);
 }
 
-void CodeGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target)
+void CodeGen::EmitReferenceGuard(const ir::AstNode *node, tir::ReferenceGuard const &guard)
 {
-    auto const *source = GetAccumulatorType();
-    ES2PANDA_ASSERT(target != nullptr && source != nullptr);
-    auto const check = checker::GetReferenceCastCheck(Checker(), source, target);
-    ES2PANDA_ASSERT(check.target->IsReferenceType() || check.target->IsVoidType());
-
-    using Kind = checker::ReferenceCastCheck::Kind;
-    if (check.kind != Kind::NO_CHECK) {
-        // Lambda lowering casts the callee to its invocation interface for member lookup.
-        // The arrow already has that descriptor. Null and arity checks remain independent.
-        if (check.rejectsUndefined || !IsInvocationInterface(source, check.carrier)) {
-            EmitCheckCast(node, ToAssemblerType(check.carrier), check.rejectsUndefined);
-        }
-        if (!check.functionArities.empty()) {
-            CheckFunctionArity(node, check);
-        }
-        if (check.kind == Kind::THROW_ON_SUCCESS) {
-            // NOTE(kurnevichstanislav): #34489 Workaround for verifier and BCO.
-            EmitNeverError(node);
-        }
+    if (guard.carrier != nullptr) {
+        EmitCheckCast(node, ToAssemblerType(guard.carrier), guard.rejectsUndefined);
     }
-    SetAccumulatorType(check.target);
+    if (guard.arity != nullptr) {
+        SetAccumulatorType(guard.source);
+        CheckFunctionArity(node, guard);
+    }
+    if (guard.throwOnSuccess) {
+        EmitNeverError(node);
+    }
+    SetAccumulatorType(guard.target);
 }
 
-void CodeGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *unchecked, const checker::Type *target)
+void CodeGen::GuardUncheckedType(const ir::AstNode *node, tir::ReferenceGuard const *guard, const checker::Type *target)
 {
-    if (unchecked != nullptr) {
-        SetAccumulatorType(unchecked);
+    if (guard != nullptr) {
         // A generic read checks its boxed carrier before any primitive conversion.
-        CheckedReferenceNarrowing(node, Checker()->MaybeBoxType(target));
-        ES2PANDA_ASSERT(GetAccumulatorType() != nullptr);
-        if (target->IsPrimitiveType() && GetAccumulatorType()->IsUnboxableObject()) {
-            ApplyConversion(node, target);
+        EmitReferenceGuard(node, *guard);
+        if (target->IsPrimitiveType() && guard->target->IsUnboxableObject()) {
+            TargetTypeContext context(this, target);
+            ApplyCast(node, target);
         }
     }
     SetAccumulatorType(target);
-}
-
-// LEGACY numeric/void operand adaptation. The target may be an operation's
-// representation hint, so this helper must not assert reference membership.
-// Source assertions and concrete reference assignment/call/return boundaries
-// perform their own runtime checks.
-void CodeGen::ApplyConversionCast(const ir::AstNode *node, const checker::Type *targetType)
-{
-    if (targetType == nullptr) {
-        return;
-    }
-
-    auto *accType = GetAccumulatorType();
-    if (accType != nullptr && accType->IsVoidType()) {
-        auto *checker = Checker();
-        if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), targetType) ||
-            targetType->IsBooleanType()) {
-            LoadAccumulatorUndefined(node);
-            return;
-        }
-    }
-
-    auto ttctx = TargetTypeContext(this, targetType);
-
-    ApplyCast(node, targetType);
-}
-
-void CodeGen::ApplyConversion(const ir::AstNode *node, const checker::Type *targetType)
-{
-    if (targetType == nullptr) {
-        return;
-    }
-
-    ApplyConversionCast(node, targetType);
-    auto *source = GetAccumulatorType();
-    if (source != nullptr && source != targetType && source->IsReferenceType() && targetType->IsReferenceType() &&
-        !Checker()->Relation()->IsRuntimeSubtypeOf(source, targetType)) {
-        // A source subtype can still have a wider bytecode representation, e.g.
-        // NonNullable<T> with an Any bound, or a recursive erased array. Establish
-        // the target representation at assignment/call/return boundaries instead
-        // of passing an incompatible register to the VM. This guard changes no value.
-        CheckedReferenceNarrowing(node, targetType);
-    }
 }
 
 void CodeGen::ApplyCast(const ir::AstNode *node, const checker::Type *targetType)
@@ -1083,7 +1017,7 @@ void CodeGen::CastToBoolean([[maybe_unused]] const ir::AstNode *node)
         }
     }
 
-    SetAccumulatorType(Checker()->GlobalBooleanType());
+    SetAccumulatorType(Global(GlobalTypeId::BOOLEAN));
 }
 
 void CodeGen::CastToByte([[maybe_unused]] const ir::AstNode *node)
@@ -1127,7 +1061,7 @@ void CodeGen::CastToByte([[maybe_unused]] const ir::AstNode *node)
         }
     }
 
-    SetAccumulatorType(Checker()->GlobalByteType());
+    SetAccumulatorType(Global(GlobalTypeId::BYTE));
 }
 
 void CodeGen::CastToChar([[maybe_unused]] const ir::AstNode *node)
@@ -1170,7 +1104,7 @@ void CodeGen::CastToChar([[maybe_unused]] const ir::AstNode *node)
         }
     }
 
-    SetAccumulatorType(Checker()->GlobalCharType());
+    SetAccumulatorType(Global(GlobalTypeId::CHAR));
 }
 
 void CodeGen::CastToShort([[maybe_unused]] const ir::AstNode *node)
@@ -1216,7 +1150,7 @@ void CodeGen::CastToShort([[maybe_unused]] const ir::AstNode *node)
         }
     }
 
-    SetAccumulatorType(Checker()->GlobalShortType());
+    SetAccumulatorType(Global(GlobalTypeId::SHORT));
 }
 
 void CodeGen::CastToDouble(const ir::AstNode *node)
@@ -1254,7 +1188,7 @@ void CodeGen::CastToDouble(const ir::AstNode *node)
         }
     }
 
-    SetAccumulatorType(Checker()->GlobalDoubleType());
+    SetAccumulatorType(Global(GlobalTypeId::DOUBLE));
 }
 
 void CodeGen::CastToFloat(const ir::AstNode *node)
@@ -1292,7 +1226,7 @@ void CodeGen::CastToFloat(const ir::AstNode *node)
         }
     }
 
-    SetAccumulatorType(Checker()->GlobalFloatType());
+    SetAccumulatorType(Global(GlobalTypeId::FLOAT));
 }
 
 void CodeGen::CastToLong(const ir::AstNode *node)
@@ -1331,7 +1265,7 @@ void CodeGen::CastToLong(const ir::AstNode *node)
         }
     }
 
-    SetAccumulatorType(Checker()->GlobalLongType());
+    SetAccumulatorType(Global(GlobalTypeId::LONG));
 }
 
 void CodeGen::CastToInt(const ir::AstNode *node)
@@ -1368,7 +1302,7 @@ void CodeGen::CastToInt(const ir::AstNode *node)
         }
     }
 
-    SetAccumulatorType(Checker()->GlobalIntType());
+    SetAccumulatorType(Global(GlobalTypeId::INT));
 }
 
 static bool HasImmediate(lexer::TokenType op, int64_t value)
@@ -1384,7 +1318,7 @@ void CodeGen::EmitImmediate(ir::AstNode const *origin, lexer::TokenType op, int3
     } else {
         Ra().Emit<Subi>(origin, value);
     }
-    SetAccumulatorType(Checker()->GlobalIntType());
+    SetAccumulatorType(Global(GlobalTypeId::INT));
 }
 
 void CodeGen::EmitArithmetic(tir::Value const &value)
@@ -1493,7 +1427,7 @@ void CodeGen::Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, 
 {
     if (targetType_->IsBigIntType() && tir::Comparison::IsOrdered(op)) {
         CallExact(node, tir::BigIntOperator(op), lhs, MoveAccToReg(node));
-        SetAccumulatorType(Checker()->GlobalBooleanType());
+        SetAccumulatorType(Global(GlobalTypeId::BOOLEAN));
         BranchIfFalse(node, ifFalse);
         return;
     }
@@ -1596,25 +1530,22 @@ void CodeGen::BranchConditionalIfTrue(const ir::AstNode *node, Label *endLabel)
     BranchConditional<Jnez>(node, endLabel);
 }
 
-void CodeGen::BranchIfNullish(const ir::AstNode *node, Label *ifNullish)
+void CodeGen::BranchIfNullish(const ir::AstNode *node, Label *ifNullish, checker::NullishDomain domain)
 {
-    auto *const type = GetAccumulatorType();
-    ES2PANDA_ASSERT(type != nullptr);
-
-    if (type->IsVoidType()) {
+    if (GetAccumulatorType()->IsVoidType()) {
         Sa().Emit<Jmp>(node, ifNullish);
-    } else if (Checker()->Relation()->IsDisjointFromNullish(type)) {
-        // no action
-    } else if (Checker()->Relation()->IsNullishOnly(type)) {
+    } else if (!domain.nullValue && !domain.undefinedValue) {
+        return;
+    } else if (!domain.other) {
         Sa().Emit<Jmp>(node, ifNullish);
-    } else if (Checker()->Relation()->IsDisjointFromNull(type)) {
+    } else if (!domain.nullValue) {
         Sa().Emit<JeqzObj>(node, ifNullish);
     } else {
         RegScope rs(this);
         auto tmpObj = AllocReg();
         auto notTaken = AllocLabel();
 
-        if (!Checker()->Relation()->IsDisjointFromUndefined(type)) {
+        if (domain.undefinedValue) {
             Sa().Emit<JeqzObj>(node, ifNullish);
         }
 
@@ -1630,15 +1561,15 @@ void CodeGen::BranchIfNullish(const ir::AstNode *node, Label *ifNullish)
     }
 }
 
-void CodeGen::BranchIfNotNullish(const ir::AstNode *node, Label *ifNotNullish)
+void CodeGen::BranchIfNotNullish(const ir::AstNode *node, Label *ifNotNullish, checker::NullishDomain domain)
 {
     auto notTaken = AllocLabel();
-    BranchIfNullish(node, notTaken);
+    BranchIfNullish(node, notTaken, domain);
     JumpTo(node, ifNotNullish);
     SetLabel(node, notTaken);
 }
 
-void CodeGen::AssertNonNullish(ir::AstNode const *node, checker::Type const *type)
+void CodeGen::AssertNonNullish(ir::AstNode const *node, tir::NonNull const &check)
 {
     if (GetAccumulatorType()->IsNeverType()) {
         return;
@@ -1646,22 +1577,20 @@ void CodeGen::AssertNonNullish(ir::AstNode const *node, checker::Type const *typ
     if (GetAccumulatorType()->IsVoidType()) {
         LoadAccumulatorUndefined(node);
     }
-    auto *relation = Checker()->Relation();
-    if (!relation->IsDisjointFromNullish(GetAccumulatorType())) {
-        if (relation->IsDisjointFromNull(GetAccumulatorType())) {
-            EmitNullcheck(node);
-        } else {
-            RegScope scope(this);
-            auto value = MoveAccToReg(node);
-            auto *defined = AllocLabel();
-            BranchIfNotNullish(node, defined);
-            EmitNullishException(node);
-            SetLabel(node, defined);
-            LoadAccumulator(node, value);
-            if (!type->IsNeverType()) {
-                AssumeNonNullish(node, type);
-            }
+    auto *type = check.type;
+    if (check.domain.nullValue) {
+        RegScope scope(this);
+        auto value = MoveAccToReg(node);
+        auto *defined = AllocLabel();
+        BranchIfNotNullish(node, defined, check.domain);
+        EmitNullishException(node);
+        SetLabel(node, defined);
+        LoadAccumulator(node, value);
+        if (!type->IsNeverType()) {
+            EmitCheckCast(node, ToAssemblerType(type), true);
         }
+    } else if (check.domain.undefinedValue) {
+        EmitNullcheck(node);
     }
     // A check can still appear to fall through to the bytecode verifier.
     // Close that edge before a join with a scalar accumulator.
@@ -1669,18 +1598,6 @@ void CodeGen::AssertNonNullish(ir::AstNode const *node, checker::Type const *typ
         EmitNeverError(node);
     }
     SetAccumulatorType(type);
-}
-
-void CodeGen::AssumeNonNullish(const ir::AstNode *node, checker::Type const *targetType)
-{
-    auto const *nullishType = GetAccumulatorType();
-    ES2PANDA_ASSERT(nullishType != nullptr);
-    checker::RuntimeTypeQuery runtimeTypes(Checker()->Types());
-    if (!Checker()->Relation()->IsDisjointFromNull(nullishType) ||
-        !(runtimeTypes.GetForEmission(nullishType) == runtimeTypes.GetForEmission(targetType))) {
-        EmitCheckCast(node, ToAssemblerType(targetType), true);
-    }
-    SetAccumulatorType(targetType);
 }
 
 void CodeGen::EmitNullishException(const ir::AstNode *node)
@@ -1697,7 +1614,7 @@ void CodeGen::EmitNullishException(const ir::AstNode *node)
 
     Ra().Emit<InitobjShort>(node, AssemblerSignatureReference(Signatures::BUILTIN_NULLPOINTER_ERROR_CTOR), messageReg,
                             optionsReg);
-    SetAccumulatorType(Checker()->GlobalObjectType());
+    SetAccumulatorType(Global(GlobalTypeId::OBJECT_BUILTIN));
     StoreAccumulator(node, exception);
 
     EmitThrow(node, exception);
@@ -1710,7 +1627,7 @@ void CodeGen::EmitNeverError(const ir::AstNode *node)
     RegScope rs(this);
     VReg exception = AllocReg();
     CallExact(node, Signatures::BUILTIN_RUNTIME_CREATE_NEVER_ERROR);
-    SetAccumulatorType(Checker()->GlobalObjectType());
+    SetAccumulatorType(Global(GlobalTypeId::OBJECT_BUILTIN));
     StoreAccumulator(node, exception);
     EmitThrow(node, exception);
     SetAccumulatorType(savedAccType);
@@ -1725,7 +1642,7 @@ void CodeGen::BinaryEqualityCondition(const ir::AstNode *node, VReg lhs, Label *
         StoreAccumulator(node, rhs);
         Ra().Emit<Equality>(node, lhs, rhs);
         Sa().Emit<Branch>(node, ifFalse);
-        SetAccumulatorType(Checker()->GlobalBooleanType());
+        SetAccumulatorType(Global(GlobalTypeId::BOOLEAN));
         return;
     }
 
@@ -1780,7 +1697,7 @@ void CodeGen::CompareLongAndDouble(const ir::AstNode *node, VReg lhs, bool nanGr
     if (integerOnLeft) {
         Sa().Emit<Neg>(node);
     }
-    SetAccumulatorType(Checker()->GlobalIntType());
+    SetAccumulatorType(Global(GlobalTypeId::INT));
 }
 
 template <typename IntCompare, typename CondCompare>
@@ -1791,7 +1708,7 @@ void CodeGen::BinaryRelationCondition(const ir::AstNode *node, VReg lhs, Label *
         RegScope scope(this);
         auto rhs = MoveAccToReg(node);
         CallExactDevirtual(node, Signatures::BUILTIN_STRING_COMPARE_TO, lhs, rhs);
-        SetAccumulatorType(Checker()->GlobalIntType());
+        SetAccumulatorType(Global(GlobalTypeId::INT));
         StoreAccumulator(node, lhs);
         LoadNumber(node, checker::TypeFlag::INT, 0);
         typeKind = checker::TypeFlag::INT;
@@ -1828,7 +1745,7 @@ void CodeGen::BinaryRelationCondition(const ir::AstNode *node, VReg lhs, Label *
         }
     }
 
-    SetAccumulatorType(Checker()->GlobalBooleanType());
+    SetAccumulatorType(Global(GlobalTypeId::BOOLEAN));
 }
 
 template <typename IntOp, typename LongOp, typename FloatOp, typename DoubleOp>
@@ -1839,12 +1756,12 @@ void CodeGen::BinaryArithmetic(ir::AstNode const *node, VReg reg, checker::Type 
     switch (typeKind) {
         case checker::TypeFlag::DOUBLE: {
             Ra().Emit<DoubleOp>(node, reg);
-            SetAccumulatorType(Checker()->GlobalDoubleType());
+            SetAccumulatorType(Global(GlobalTypeId::DOUBLE));
             break;
         }
         case checker::TypeFlag::FLOAT: {
             Ra().Emit<FloatOp>(node, reg);
-            SetAccumulatorType(Checker()->GlobalFloatType());
+            SetAccumulatorType(Global(GlobalTypeId::FLOAT));
             break;
         }
         default: {
@@ -1862,7 +1779,7 @@ void CodeGen::BinaryBitwiseArithmetic(ir::AstNode const *node, VReg reg, checker
     switch (typeKind) {
         case checker::TypeFlag::LONG: {
             Ra().Emit<LongOp>(node, reg);
-            SetAccumulatorType(Checker()->GlobalLongType());
+            SetAccumulatorType(Global(GlobalTypeId::LONG));
             break;
         }
         case checker::TypeFlag::BYTE:
@@ -1870,12 +1787,12 @@ void CodeGen::BinaryBitwiseArithmetic(ir::AstNode const *node, VReg reg, checker
         case checker::TypeFlag::CHAR:
         case checker::TypeFlag::INT: {
             Ra().Emit<IntOp>(node, reg);
-            SetAccumulatorType(Checker()->GlobalIntType());
+            SetAccumulatorType(Global(GlobalTypeId::INT));
             break;
         }
         case checker::TypeFlag::BOOLEAN: {
             Ra().Emit<IntOp>(node, reg);
-            SetAccumulatorType(Checker()->GlobalBooleanType());
+            SetAccumulatorType(Global(GlobalTypeId::BOOLEAN));
             break;
         }
         default: {
@@ -1887,33 +1804,31 @@ void CodeGen::BinaryBitwiseArithmetic(ir::AstNode const *node, VReg reg, checker
 void CodeGen::LoadAccumulatorBoolean(const ir::AstNode *node, bool value)
 {
     Sa().Emit<Ldai>(node, value ? 1 : 0);
-    SetAccumulatorType(Checker()->GlobalBooleanType());
-    ApplyConversion(node, Checker()->GlobalBooleanType());
+    SetAccumulatorType(Global(GlobalTypeId::BOOLEAN));
 }
 
 void CodeGen::LoadAccumulatorString(const ir::AstNode *node, util::StringView str)
 {
     Sa().Emit<LdaStr>(node, str);
-    SetAccumulatorType(Checker()->GlobalBuiltinStringType());
+    SetAccumulatorType(Global(GlobalTypeId::STRING_BUILTIN));
 }
 
 void CodeGen::LoadAccumulatorUndefined(const ir::AstNode *node)
 {
     Sa().Emit<LdaNull>(node);
-    SetAccumulatorType(Checker()->GlobalUndefinedType());
+    SetAccumulatorType(Global(GlobalTypeId::UNDEFINED));
 }
 
 void CodeGen::LoadAccumulatorNull([[maybe_unused]] const ir::AstNode *node)
 {
     Sa().Emit<EtsLdnullvalue>(node);
-    SetAccumulatorType(Checker()->GlobalNullType());
+    SetAccumulatorType(Global(GlobalTypeId::NULL_TYPE));
 }
 
 void CodeGen::LoadAccumulatorChar(const ir::AstNode *node, char16_t value)
 {
     Sa().Emit<Ldai>(node, value);
-    SetAccumulatorType(Checker()->GlobalCharType());
-    ApplyConversion(node, Checker()->GlobalCharType());
+    SetAccumulatorType(Global(GlobalTypeId::CHAR));
 }
 
 void CodeGen::Unary(const ir::AstNode *node, lexer::TokenType op)
@@ -1975,7 +1890,7 @@ void CodeGen::UnaryTilde(const ir::AstNode *node)
         const VReg value = AllocReg();
         StoreAccumulator(node, value);
         CallExact(node, Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_NOT, value);
-        SetAccumulatorType(Checker()->GlobalBigIntType());
+        SetAccumulatorType(Global(GlobalTypeId::BIG_INT_BUILTIN));
         return;
     }
 
@@ -1997,8 +1912,9 @@ void CodeGen::UnaryTilde(const ir::AstNode *node)
     }
 }
 
-void CodeGen::EmitStringConversion(ir::AstNode const *origin, checker::Type const *parameter)
+void CodeGen::EmitStringConversion(ir::AstNode const *origin, tir::StringConversion const &text)
 {
+    auto *parameter = text.parameter;
     RegScope scope(this);
     if (GetAccumulatorType()->IsNeverType() || parameter->IsStringType()) {
         return;
@@ -2009,7 +1925,7 @@ void CodeGen::EmitStringConversion(ir::AstNode const *origin, checker::Type cons
     auto value = AllocReg();
     StoreAccumulator(origin, value);
     if (parameter->IsAnyType()) {
-        ToString(origin, value);
+        ToString(origin, value, text.objectReceiver);
         return;
     }
 
@@ -2020,7 +1936,7 @@ void CodeGen::EmitStringConversion(ir::AstNode const *origin, checker::Type cons
     Ra().Emit<StaObj>(origin, value);
     Ra().Emit<InitobjShort>(origin, AssemblerSignatureReference(Signatures::BUILTIN_STRING_CTOR_CHARS), value,
                             dummyReg_);
-    SetAccumulatorType(Checker()->GlobalBuiltinStringType());
+    SetAccumulatorType(Global(GlobalTypeId::STRING_BUILTIN));
 }
 
 struct PrimitiveStringMethods {
@@ -2054,7 +1970,7 @@ static PrimitiveStringMethods StringMethods(checker::Type const *type)
     }
 }
 
-void CodeGen::ToString(const ir::AstNode *node, VReg arg)
+void CodeGen::ToString(const ir::AstNode *node, VReg arg, bool objectReceiver)
 {
     const auto regType = GetVRegType(arg);
     if (regType->IsReferenceType()) {
@@ -2063,28 +1979,23 @@ void CodeGen::ToString(const ir::AstNode *node, VReg arg)
             return;
         }
 
-        // A source-level non-nullish fact does not necessarily give the bytecode
-        // value an Object representation: a generic value may still have type Y.
-        // The Object receiver ABI requires both the value fact and runtime view.
-        auto *object = Checker()->GlobalObjectType();
-        if (Checker()->Relation()->IsSubtypeOf(regType, object) &&
-            Checker()->Relation()->IsRuntimeSubtypeOf(regType, object)) {
+        if (objectReceiver) {
             CallVirtual(node, Signatures::BUILTIN_OBJECT_TO_STRING, arg);
         } else {
             CallExact(node, Signatures::BUILTIN_RUNTIME_TO_STRING_STUB, arg);
         }
-        SetAccumulatorType(Checker()->GlobalBuiltinStringType());
+        SetAccumulatorType(Global(GlobalTypeId::STRING_BUILTIN));
         return;
     }
 
     CallExact(node, StringMethods(regType).format, arg);
-    SetAccumulatorType(Checker()->GlobalBuiltinStringType());
+    SetAccumulatorType(Global(GlobalTypeId::STRING_BUILTIN));
 }
 
-void CodeGen::AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg builder)
+void CodeGen::AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg builder, bool objectReceiver)
 {
     if (GetAccumulatorType()->IsReferenceType() && !GetAccumulatorType()->IsStringType()) {
-        ToString(node, MoveAccToReg(node));
+        ToString(node, MoveAccToReg(node), objectReceiver);
     }
 
     auto signature = GetAccumulatorType()->IsStringType() ? Signatures::BUILTIN_STRING_BUILDER_APPEND_BUILTIN_STRING
@@ -2093,12 +2004,14 @@ void CodeGen::AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg bui
     StoreAccumulator(node, arg0);
 
     CallExactDevirtual(node, signature, builder, arg0);
-    SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
+    SetAccumulatorType(Global(GlobalTypeId::OBJECT_BUILTIN));
 }
 
-void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type, tir::StringOperation operation,
-                              Span<tir::Value const *const> parts)
+void CodeGen::EmitStringParts(ir::AstNode const *node, tir::StringConcat const &text)
 {
+    auto *type = text.type;
+    auto operation = text.operation;
+    Span<tir::Value const *const> parts(text.parts);
     auto const concat = Context()->options->IsEtsStringsConcat();
     if (parts.Empty()) {
         LoadAccumulatorString(node, "");
@@ -2110,7 +2023,7 @@ void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type
     if (!concat && operation == tir::StringOperation::INTERPOLATION) {
         Ra().Emit<InitobjShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_STRING_BUILDER_CTOR),
                                    dummyReg_, dummyReg_);
-        SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
+        SetAccumulatorType(Global(GlobalTypeId::OBJECT_BUILTIN));
         StoreAccumulator(node, result);
     }
     auto evaluate = [&](tir::Value const *part) -> ir::AstNode const * {
@@ -2122,24 +2035,25 @@ void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type
         return origin;
     };
     bool first = true;
-    auto append = [&](ir::AstNode const *origin) {
+    auto append = [&](ir::AstNode const *origin, size_t index) {
+        bool objectReceiver = !text.objectReceivers.Empty() && text.objectReceivers[index];
         if (!concat && (!first || operation == tir::StringOperation::INTERPOLATION)) {
-            AppendAccumulatorToStringBuilder(origin, result);
+            AppendAccumulatorToStringBuilder(origin, result, objectReceiver);
             return;
         }
         if (!GetAccumulatorType()->IsStringType()) {
             StoreAccumulator(origin, argument);
-            ToString(origin, argument);
+            ToString(origin, argument, objectReceiver);
         }
         if (!concat) {
             StoreAccumulator(origin, argument);
             Ra().Emit<InitobjShort>(node, AssemblerSignatureReference(Signatures::BUILTIN_STRING_BUILDER_CTOR_STRING),
                                     argument, dummyReg_);
-            SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
+            SetAccumulatorType(Global(GlobalTypeId::OBJECT_BUILTIN));
         } else if (!first) {
             StoreAccumulator(origin, argument);
             CallExact(node, Signatures::BUILTIN_STRING_BUILDER_CONCAT_STRING, result, argument);
-            SetAccumulatorType(Checker()->GlobalBuiltinStringType());
+            SetAccumulatorType(Global(GlobalTypeId::STRING_BUILTIN));
         }
         StoreAccumulator(node, result);
         first = false;
@@ -2160,11 +2074,11 @@ void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type
             }
             auto rhs = MoveAccToReg(right);
             LoadAccumulator(origin, lhs);
-            append(origin);
+            append(origin, i - 1U);
             LoadAccumulator(right, rhs);
             origin = right;
         }
-        append(origin);
+        append(origin, i);
     }
     if (concat) {
         LoadAccumulator(node, result);
@@ -2187,10 +2101,10 @@ void CodeGen::AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg len
     }
 }
 
-void CodeGen::InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index, const checker::Type *element)
+void CodeGen::InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index)
 {
     if (GetVRegType(array)->IsArrayType()) {
-        StoreArrayElement(node, array, index, element);
+        StoreArrayElement(node, array, index);
     } else {
         auto item = MoveAccToReg(node);
         Ra().Emit<CallVirt, 3>(node, AssemblerSignatureReference(Signatures::BUILTIN_ARRAY_SET), array, index, item,
@@ -2239,8 +2153,7 @@ void CodeGen::EmitArrayElements(ir::AstNode const *node, checker::Type const *ty
     RegScope scope(this);
     auto array = AllocReg();
     auto index = AllocReg();
-    auto *elementType = tir::ArrayElementType(Checker(), type);
-    TargetTypeContext context(this, Checker()->GlobalIntType());
+    TargetTypeContext context(this, Global(GlobalTypeId::INT));
     LoadNumber(node, checker::TypeFlag::INT, static_cast<int32_t>(elements.Size()));
     StoreAccumulator(node, index);
     AllocateArrayStorage(node, array, index, type);
@@ -2256,7 +2169,7 @@ void CodeGen::EmitArrayElements(ir::AstNode const *node, checker::Type const *ty
         if (GetAccumulatorType()->IsNeverType()) {
             return;
         }
-        InitializeArrayElement(value->origin, array, index, elementType);
+        InitializeArrayElement(value->origin, array, index);
     }
     LoadAccumulator(node, array);
 }
@@ -2294,7 +2207,7 @@ void CodeGen::EmitArrayCopy(ir::AstNode const *node, tir::ArrayCopy const &copy)
             MoveAccToReg(node);
             EmitInvocation(copy.calls->element, first, 2U);
         } else {
-            LoadArrayElement(node, source, copy.element->TsType(), copy.unchecked);
+            LoadArrayElement(node, source, copy.element->TsType(), copy.checks);
         }
         StoreAccumulator(node, RegisterFor(copy.element));
         EmitValue(*copy.converted);
@@ -2315,7 +2228,9 @@ void CodeGen::InitializeArray(ir::AstNode const *node, checker::Type const *type
         LoadAccumulator(node, index);
         Ra().Emit<Jge>(node, length, end);
         load();
-        InitializeArrayElement(node, result, index, tir::ArrayElementType(Checker(), type));
+        if (!GetAccumulatorType()->IsNeverType()) {
+            InitializeArrayElement(node, result, index);
+        }
     }
     LoadAccumulator(node, index);
     EmitImmediate(node, lexer::TokenType::PUNCTUATOR_PLUS, 1);
@@ -2336,24 +2251,23 @@ void CodeGen::NewArray(const ir::AstNode *const node, const VReg arr, const VReg
 void CodeGen::LoadArrayLength(const ir::AstNode *node, VReg arrayReg)
 {
     Ra().Emit<Lenarr>(node, arrayReg);
-    SetAccumulatorType(Checker()->GlobalIntType());
+    SetAccumulatorType(Global(GlobalTypeId::INT));
 }
 
 void CodeGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg, const checker::Type *type,
-                               const checker::Type *unchecked)
+                               tir::ArrayRead const &read)
 {
-    auto *elementType = tir::ArrayElementType(Checker(), GetVRegType(objectReg));
-    if (elementType->IsReferenceType()) {
+    if (type->IsReferenceType()) {
         Ra().Emit<LdarrObj>(node, objectReg);
         // A reference array can contain an undefined slot even when viewed as
         // FixedArray<Int>. The load itself must throw, including in an expression statement.
-        if (Checker()->Relation()->IsDisjointFromUndefined(elementType)) {
+        if (read.checkUndefined) {
             EmitNullcheck(node);
         }
-        GuardUncheckedType(node, unchecked, type);
+        GuardUncheckedType(node, read.guard, type);
         return;
     }
-    switch (checker::Checker::TypeKind(elementType)) {
+    switch (checker::Checker::TypeKind(type)) {
         case checker::TypeFlag::BOOLEAN:
         case checker::TypeFlag::BYTE: {
             Ra().Emit<Ldarr8>(node, objectReg);
@@ -2389,14 +2303,15 @@ void CodeGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg, const ch
         }
     }
 
-    SetAccumulatorType(elementType);
+    SetAccumulatorType(type);
 }
 
-void CodeGen::StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg index, const checker::Type *elementType)
+void CodeGen::StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg index)
 {
     // Array stores leave the converted RHS in the accumulator, just like field
     // stores. Its type can be narrower than the element slot: an assignment to
     // Object[] can still yield the concrete lambda object used by a following call.
+    auto *elementType = GetAccumulatorType();
     if (elementType->IsReferenceType()) {
         Ra().Emit<StarrObj>(node, objectReg, index);
         return;
@@ -2438,13 +2353,13 @@ void CodeGen::StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg in
 void CodeGen::FloatIsNaN(const ir::AstNode *node)
 {
     Ra().Emit<CallAccShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_FLOAT_IS_NAN), dummyReg_, 0);
-    SetAccumulatorType(Checker()->GlobalBooleanType());
+    SetAccumulatorType(Global(GlobalTypeId::BOOLEAN));
 }
 
 void CodeGen::DoubleIsNaN(const ir::AstNode *node)
 {
     Ra().Emit<CallAccShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_DOUBLE_IS_NAN), dummyReg_, 0);
-    SetAccumulatorType(Checker()->GlobalBooleanType());
+    SetAccumulatorType(Global(GlobalTypeId::BOOLEAN));
 }
 
 void CodeGen::ThrowAccumulator(const ir::AstNode *node)
@@ -2458,7 +2373,7 @@ util::StringView CodeGen::ToAssemblerType(const es2panda::checker::Type *type) c
 {
     ES2PANDA_ASSERT(type != nullptr && type->IsReferenceType());
 
-    auto const &view = checker::RuntimeTypeQuery(type->Domain()).GetForEmission(type);
+    auto const &view = Dependencies()->types.Use(type);
     return util::StringView(Emitter()->AddDependence(Dependencies(), view.name.Mutf8()));
 }
 
@@ -2468,35 +2383,35 @@ void CodeGen::LoadNumber(const ir::AstNode *node, checker::TypeFlag typeKind, T 
     switch (typeKind) {
         case checker::TypeFlag::FLOAT:
             Sa().Emit<Fldai>(node, static_cast<float>(number));
-            SetAccumulatorType(Checker()->GlobalFloatType());
+            SetAccumulatorType(Global(GlobalTypeId::FLOAT));
             break;
         case checker::TypeFlag::DOUBLE:
             Sa().Emit<FldaiWide>(node, static_cast<double>(number));
-            SetAccumulatorType(Checker()->GlobalDoubleType());
+            SetAccumulatorType(Global(GlobalTypeId::DOUBLE));
             break;
         case checker::TypeFlag::BYTE: {
             Sa().Emit<Ldai>(node, static_cast<checker::ByteType::UType>(number));
-            SetAccumulatorType(Checker()->GlobalByteType());
+            SetAccumulatorType(Global(GlobalTypeId::BYTE));
             break;
         }
         case checker::TypeFlag::CHAR: {
             Sa().Emit<Ldai>(node, static_cast<checker::CharType::UType>(number));
-            SetAccumulatorType(Checker()->GlobalCharType());
+            SetAccumulatorType(Global(GlobalTypeId::CHAR));
             break;
         }
         case checker::TypeFlag::SHORT: {
             Sa().Emit<Ldai>(node, static_cast<checker::ShortType::UType>(number));
-            SetAccumulatorType(Checker()->GlobalShortType());
+            SetAccumulatorType(Global(GlobalTypeId::SHORT));
             break;
         }
         case checker::TypeFlag::INT: {
             Sa().Emit<Ldai>(node, static_cast<checker::IntType::UType>(number));
-            SetAccumulatorType(Checker()->GlobalIntType());
+            SetAccumulatorType(Global(GlobalTypeId::INT));
             break;
         }
         case checker::TypeFlag::LONG: {
             Sa().Emit<LdaiWide>(node, static_cast<checker::LongType::UType>(number));
-            SetAccumulatorType(Checker()->GlobalLongType());
+            SetAccumulatorType(Global(GlobalTypeId::LONG));
             break;
         }
         default: {

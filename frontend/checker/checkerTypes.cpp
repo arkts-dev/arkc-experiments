@@ -102,6 +102,7 @@ ObjectType *Checker::Builtin(GlobalTypeId id) const
 
 ObjectType *Checker::BuiltinResolver::Resolve(GlobalTypeId id) const
 {
+    ES2PANDA_ASSERT_POS(!EHeap::IsReadOnly(), checker->GetPositionForDiagnostic());
     auto const &[program, name] = sources.at(static_cast<size_t>(id));
     if (program == nullptr) {
         return nullptr;

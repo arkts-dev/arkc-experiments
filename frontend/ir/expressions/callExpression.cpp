@@ -129,8 +129,7 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
       arguments_(allocator->Adapter()),
       signature_(other.signature_),
       arrowView_(other.arrowView_),
-      factory_(other.factory_),
-      uncheckedType_(other.uncheckedType_)
+      factory_(other.factory_)
 {
     callee_ = other.callee_->Clone(allocator, this)->AsExpression();
     typeParams_ = other.typeParams_ != nullptr ? other.typeParams_->Clone(allocator, this) : nullptr;

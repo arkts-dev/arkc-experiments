@@ -622,7 +622,7 @@ static void GetInterfacesOfInterface(Checker *checker, ObjectType *type)
     }
 }
 
-ArenaVector<ObjectType *> const &Checker::GetInterfaces(ObjectType *type)
+Span<ObjectType *const> Checker::GetInterfaces(ObjectType *type)
 {
     if (type->GetBaseType() != nullptr) {
         ResolveApplicationHeader(this, type);
@@ -1095,7 +1095,7 @@ static ComputedAbstracts::mapped_type ComputeAbstractsForClass(Checker *checker,
 static bool DoObjectImplementInterface(const ObjectType *interfaceType, const ObjectType *target,
                                        const Checker *checker)
 {
-    auto &interfaces = interfaceType->Interfaces();
+    auto interfaces = interfaceType->Interfaces();
     return std::any_of(interfaces.begin(), interfaces.end(), [&target, checker](auto *it) {
         return it->IsSameBasedGeneric(checker->Relation(), target) || DoObjectImplementInterface(it, target, checker);
     });
@@ -1554,7 +1554,7 @@ static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *ty
         return false;
     }
     auto visitDirect = [&](auto const &clauses) {
-        auto const &interfaces = type->Interfaces();
+        auto interfaces = type->Interfaces();
         for (size_t i = 0; i < interfaces.size(); ++i) {
             auto origin = clauses.size() == interfaces.size() ? clauses[i]->Start() : pos;
             if (!visit(visit, interfaces[i], origin)) {
@@ -1879,7 +1879,7 @@ std::optional<std::size_t> Checker::GetTupleElementAccessValue(const ir::Express
     return static_cast<std::size_t>(value->GetLong());
 }
 
-bool Checker::ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr, bool reportError)
+bool Checker::ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr)
 {
     auto *property = expr->Property();
     if (property->TsType() != nullptr && property->TsType()->IsTypeError()) {
@@ -1890,12 +1890,10 @@ bool Checker::ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *e
         static_cast<std::size_t>(number->GetLong()) < tuple->GetTupleSize()) {
         return true;
     }
-    if (reportError) {
-        auto const &error = !number                ? diagnostic::NON_CONSTANT_TUPLE_INDEX
-                            : !number->IsInteger() ? diagnostic::NON_INTEGER_TUPLE_INDEX
-                                                   : diagnostic::TUPLE_INDEX_OUT_OF_BOUNDS;
-        LogError(error, {}, property->Start());
-    }
+    auto const &error = !number                ? diagnostic::NON_CONSTANT_TUPLE_INDEX
+                        : !number->IsInteger() ? diagnostic::NON_INTEGER_TUPLE_INDEX
+                                               : diagnostic::TUPLE_INDEX_OUT_OF_BOUNDS;
+    LogError(error, {}, property->Start());
     return false;
 }
 

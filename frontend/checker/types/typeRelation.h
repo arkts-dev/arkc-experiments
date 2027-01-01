@@ -28,7 +28,7 @@
 
 namespace ark::es2panda::checker {
 class Signature;
-class GlobalTypeContext;
+class RuntimeTypeQuery;
 struct RuntimeType;
 struct InstanceofCheck;
 class Type;
@@ -87,6 +87,7 @@ public:
 
     // Source-set operations. Absent domain bits prove exclusion; present bits
     // are conservative upper bounds and do not prove a value exists.
+    NullishDomain GetNullishDomain(Type const *type);
     bool IsDisjointFromNull(Type const *type)
     {
         return !GetNullishDomain(type).nullValue;
@@ -122,8 +123,7 @@ public:
     // Runtime class judgments never establish source generic variance.
     bool IsRuntimeIdenticalTo(Type const *first, Type const *second);
     bool IsRuntimeSubtypeOf(Type const *sub, Type const *super);
-    // Descriptor judgments need their compilation domain, not active source proof state.
-    static bool IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super);
+    static bool IsRuntimeSubtypeOf(RuntimeTypeQuery &query, RuntimeType const &sub, RuntimeType const &super);
     // Every source value passes this actual emitted predicate, including its
     // nullish branches. This is not source inclusion in the written test type.
     bool IsCoveredByInstanceof(Type const *source, InstanceofCheck const &check);
@@ -135,7 +135,6 @@ public:
 
 private:
     static bool IsAtomicSubtypeOperand(Type const *type);
-    NullishDomain GetNullishDomain(Type const *type);
     Type const *GetLegacyAwaitedOperand(Type const *operand);
     class CompoundTypeRelation;
     bool CheckCompoundIdentity(Type const *first, Type const *second);

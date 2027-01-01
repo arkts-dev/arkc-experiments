@@ -36,7 +36,7 @@ pandasm::Function *ProgramElement::Function()
     return asmFunc_;
 }
 
-ir::ScriptFunction *ProgramElement::SrcFunction()
+ir::ScriptFunction const *ProgramElement::SrcFunction() const
 {
     return srcFunc_;
 }
@@ -46,7 +46,7 @@ void ProgramElement::SetFunction(pandasm::Function *func)
     asmFunc_ = func;
 }
 
-void ProgramElement::SetSrcFunction(ir::ScriptFunction *func)
+void ProgramElement::SetSrcFunction(ir::ScriptFunction const *func)
 {
     srcFunc_ = func;
 }

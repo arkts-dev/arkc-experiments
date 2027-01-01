@@ -123,12 +123,15 @@ size_t LineIndex::LineNumber(size_t offset) const noexcept
     return static_cast<size_t>(next - lines_.begin());
 }
 
-size_t SourcePosition::Line() const noexcept
+size_t SourcePosition::Line(const LineIndex *lines) const noexcept
 {
     if (HasExplicitLine()) {
         return line_;
     }
-    return index == 0 || program_ == nullptr ? 0 : Program()->GetLineIndex().LineNumber(index) - 1U;
+    if (index == 0 || program_ == nullptr) {
+        return 0;
+    }
+    return (lines == nullptr ? Program()->GetLineIndex() : *lines).LineNumber(index) - 1U;
 }
 
 SourceLocation SourcePosition::ToLocation() const

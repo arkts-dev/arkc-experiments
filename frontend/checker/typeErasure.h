@@ -74,26 +74,26 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-// Borrows shared storage, never a producing checker or an active inference scope.
-// All returned references and strings remain valid until compilation destruction.
+// The storage owns all returned references and strings. Clients can project
+// the same semantic types into independent stores.
 class RuntimeTypeQuery final {
 public:
     explicit RuntimeTypeQuery(GlobalTypeContext const &types);
+    explicit RuntimeTypeQuery(RuntimeTypeStorage &storage);
     static bool IsNullClass(ObjectType const *type);
     RuntimeType const &Get(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
-    RuntimeType const &GetForEmission(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
+    bool IsProvisional() const
+    {
+        return provisional_;
+    }
     RuntimeType const &GetArrayElement(Type const *array);
     bool HasKnownArrayClass(ArrayType const *array) const;
-    // Enumeration requires the code-generation join barrier; emission may register
-    // entries concurrently before that barrier. Values themselves are immutable.
-    std::vector<RuntimeType const *> const &Records() const;
 
 private:
     friend class TypeRelation;
     friend class EffectiveTypeQuery;
     std::unique_lock<std::recursive_mutex> Lock() const;
     RuntimeType const &ReadForUse(Type const *type, RuntimeTypeUse use);
-    void Register(RuntimeType const &type);
     Type const *UnboxedType(Type const *type) const;
     RuntimeType const &Read(Type const *type);
     Type const *IntersectionCarrier(IntersectionType const *type);

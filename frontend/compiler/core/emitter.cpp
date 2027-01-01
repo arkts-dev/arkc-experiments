@@ -144,7 +144,8 @@ void FunctionEmitter::GenFunctionCatchTables(pandasm::Function *func)
     }
 }
 
-static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebug, varbinder::Variable *var, VReg reg,
+static void GenLocalVariableInfo(TypeRecords &types, pandasm::debuginfo::LocalVariable &variableDebug,
+                                 varbinder::Variable *var, VReg reg,
                                  std::tuple<uint32_t, uint32_t, uint32_t> info, uint32_t spillOffset)
 {
     const auto [start, varsLength, totalRegsNum] = info;
@@ -158,9 +159,7 @@ static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebu
 
     {
         ES2PANDA_ASSERT(var->AsLocalVariable()->TsType() != nullptr);
-        auto descriptor =
-            EncodeRuntimeType(checker::RuntimeTypeQuery(var->TsType()->Domain()).GetForEmission(var->TsType()))
-                .GetDescriptor();
+        auto descriptor = EncodeRuntimeType(types.Use(var->TsType())).GetDescriptor();
         variableDebug.signature = descriptor;
         variableDebug.signatureType = std::move(descriptor);  // NOTE: Handle typeParams, either class or interface
     }
@@ -205,7 +204,7 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
     if (scope->IsFunctionScope()) {
         for (auto *param : scope->AsFunctionScope()->ParamScope()->Params()) {
             auto &variableDebug = func->localVariableDebug.emplace_back();
-            GenLocalVariableInfo(variableDebug, param, cg_->RegisterFor(param),
+            GenLocalVariableInfo(cg_->Dependencies()->types, variableDebug, param, cg_->RegisterFor(param),
                                  std::make_tuple(scopeStart, varsLength, cg_->TotalRegsNum()), 0U);
         }
     }
@@ -229,7 +228,7 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
         }
 
         auto &variableDebug = func->localVariableDebug.emplace_back();
-        GenLocalVariableInfo(variableDebug, variable, cg_->RegisterFor(variable->AsLocalVariable()),
+        GenLocalVariableInfo(cg_->Dependencies()->types, variableDebug, variable, cg_->RegisterFor(variable->AsLocalVariable()),
                              std::make_tuple(localStart, localLength, cg_->TotalRegsNum()), cg_->GetSpillDebugOffset());
     }
 }

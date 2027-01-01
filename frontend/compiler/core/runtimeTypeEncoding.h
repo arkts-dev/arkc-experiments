@@ -16,11 +16,35 @@
 #ifndef ES2PANDA_COMPILER_RUNTIME_TYPE_ENCODING_H
 #define ES2PANDA_COMPILER_RUNTIME_TYPE_ENCODING_H
 #include "assembly-type.h"
+#include "checker/typeErasure.h"
 
-namespace ark::es2panda::checker {
-struct RuntimeType;
-}
+#include <optional>
+#include <unordered_set>
+#include <vector>
+
 namespace ark::es2panda::compiler {
+// One output owns its descriptors and their dependency order. A type query
+// alone (e.g. comparing two carriers) does not request an ABC record.
+class TypeRecords final {
+public:
+    checker::RuntimeType const &Get(checker::Type const *type);
+    checker::RuntimeType const &Use(checker::Type const *type,
+                                    checker::RuntimeTypeUse use = checker::RuntimeTypeUse::VALUE);
+
+    auto const &Records() const
+    {
+        return records_;
+    }
+
+private:
+    checker::RuntimeTypeQuery Query(checker::Type const *type);
+    void Register(checker::RuntimeType const &view);
+
+    std::optional<checker::RuntimeTypeStorage> storage_;
+    std::unordered_set<checker::RuntimeType const *> registered_;
+    std::vector<checker::RuntimeType const *> records_;
+};
+
 // The backend boundary consumes a structured runtime projection. Descriptor
 // grammar belongs to the assembler; never reproduce it on semantic types.
 pandasm::Type EncodeRuntimeType(checker::RuntimeType const &type);

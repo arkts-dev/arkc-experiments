@@ -218,8 +218,8 @@ static bool HasMoreSpecificClassCarrier(checker::Checker *checker, checker::Type
         !right.nominal->HasObjectFlag(checker::ObjectFlags::CLASS)) {
         return false;
     }
-    return checker::TypeRelation::IsRuntimeSubtypeOf(checker->Types(), left, right) &&
-           !checker::TypeRelation::IsRuntimeSubtypeOf(checker->Types(), right, left) && publication.IsComplete();
+    return checker::TypeRelation::IsRuntimeSubtypeOf(query, left, right) &&
+           !checker::TypeRelation::IsRuntimeSubtypeOf(query, right, left) && publication.IsComplete();
 }
 
 // Each guard must establish its own source facet relative to the remaining

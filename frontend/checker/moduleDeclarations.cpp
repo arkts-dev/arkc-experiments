@@ -358,8 +358,8 @@ private:
              !MatchAnnotations(first->AsTSInterfaceDeclaration(), second->AsTSInterfaceDeclaration()))) {
             return false;
         }
-        auto &bases = left->Interfaces();
-        auto &other = right->Interfaces();
+        auto bases = left->Interfaces();
+        auto other = right->Interfaces();
         if (!std::equal(bases.begin(), bases.end(), other.begin(), other.end(),
                         [this](auto *a, auto *b) { return CompareType(a, b); })) {
             return false;

@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_CORE_CODEGEN_H
 #define ES2PANDA_COMPILER_CORE_CODEGEN_H
 
+#include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "compiler/base/literals.h"
 #include "compiler/core/emitter.h"
@@ -36,8 +37,8 @@
 #include <utility>
 
 namespace ark::es2panda::checker {
-class Checker;
-struct ReferenceCastCheck;
+struct InstanceofCheck;
+struct NullishDomain;
 }
 
 namespace ark::es2panda::ir {
@@ -55,9 +56,13 @@ struct SourceCall;
 struct Call;
 struct CallSite;
 struct ArrayCopy;
+struct ArrayRead;
+struct NonNull;
+struct ReferenceGuard;
 struct Sequence;
+struct StringConcat;
+struct StringConversion;
 struct Value;
-enum class StringOperation : uint8_t;
 }
 
 namespace ark::es2panda::compiler {
@@ -204,6 +209,7 @@ private:
 private:
     SArenaAllocator *allocator_ {};
     public_lib::Context *context_ {};
+    checker::GlobalTypesHolder const &globals_;
     detail::EmitterDependencies *dependencies_ {};
     DebugInfo debugInfo_;
     varbinder::FunctionScope *topScope_ {};
@@ -238,7 +244,7 @@ public:
     explicit CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,
                      varbinder::FunctionScope *scope, ProgramElement *element) noexcept;
 
-    [[nodiscard]] const checker::Checker *Checker() const noexcept;
+    [[nodiscard]] checker::Type const *Global(checker::GlobalTypeId id) const noexcept;
     [[nodiscard]] const checker::Type *ReturnType() const noexcept;
     [[nodiscard]] bool IsAsync() const noexcept;
     Emitter *Emitter() const;
@@ -271,8 +277,7 @@ public:
     void EmitReturnVoid(const ir::AstNode *node);
     void ReturnAcc(const ir::AstNode *node);
 
-    void BranchIfIsInstanceUnion(const ir::AstNode *node, VReg srcReg, const checker::Type *target, Label *ifTrue);
-    void IsInstance(const ir::AstNode *node, VReg srcReg, checker::Type const *target);
+    void IsInstance(const ir::AstNode *node, VReg srcReg, checker::InstanceofCheck const &check);
 
     void EmitNullcheck([[maybe_unused]] const ir::AstNode *node)
     {
@@ -324,10 +329,9 @@ public:
         BranchIfFalse(node, ifTaken);
     }
 
-    void BranchIfNullish(const ir::AstNode *node, Label *ifNullish);
-    void BranchIfNotNullish(const ir::AstNode *node, Label *ifNotNullish);
-    void AssertNonNullish(const ir::AstNode *node, checker::Type const *type);
-    void AssumeNonNullish(const ir::AstNode *node, checker::Type const *targetType);
+    void BranchIfNullish(const ir::AstNode *node, Label *ifNullish, checker::NullishDomain domain);
+    void BranchIfNotNullish(const ir::AstNode *node, Label *ifNotNullish, checker::NullishDomain domain);
+    void AssertNonNullish(const ir::AstNode *node, tir::NonNull const &check);
 
     void JumpTo(const ir::AstNode *node, Label *labelTo)
     {
@@ -356,16 +360,14 @@ public:
 
     void LoadAccumulatorChar(const ir::AstNode *node, char16_t value);
 
-    void ApplyReadType(const ir::AstNode *node, const checker::Type *slot, const checker::Type *type, bool guard);
-    void ApplyConversionCast(const ir::AstNode *node, const checker::Type *targetType);
-    void ApplyConversion(const ir::AstNode *node, const checker::Type *targetType);
+    void ApplyReadType(const ir::AstNode *node, const checker::Type *type, tir::ReferenceGuard const *guard);
     void ApplyCast(const ir::AstNode *node, const checker::Type *targetType);
     VReg MoveAccToReg(const ir::AstNode *node);
 
     void LoadArrayLength(const ir::AstNode *node, VReg arrayReg);
     void LoadArrayElement(const ir::AstNode *node, VReg objectReg, const checker::Type *type,
-                          const checker::Type *unchecked);
-    void StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg index, const checker::Type *elementType);
+                          tir::ArrayRead const &read);
+    void StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg index);
 
     template <typename T>
     void MoveImmediateToRegister(const ir::AstNode *node, VReg reg, const checker::TypeFlag valueType, T const value);
@@ -384,13 +386,13 @@ public:
     void CastToLong(const ir::AstNode *node);
     void CastToInt(const ir::AstNode *node);
 
-    void CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target);
-    void GuardUncheckedType(const ir::AstNode *node, const checker::Type *unchecked, const checker::Type *target);
+    void EmitReferenceGuard(const ir::AstNode *node, tir::ReferenceGuard const &guard);
+    void GuardUncheckedType(const ir::AstNode *node, tir::ReferenceGuard const *guard, const checker::Type *target);
 
     // Call, Construct
     void NewArray(const ir::AstNode *node, VReg arr, VReg dim, const checker::Type *arrType);
-    void EmitStringConversion(ir::AstNode const *origin, checker::Type const *parameter);
-    void ToString(const ir::AstNode *node, VReg arg);
+    void EmitStringConversion(ir::AstNode const *origin, tir::StringConversion const &text);
+    void ToString(const ir::AstNode *node, VReg arg, bool objectReceiver);
     void EmitEvaluation(tir::Evaluate const &statement);
     // Returns false if evaluating the condition always exits abruptly.
     bool EmitCondition(tir::Condition const &condition, Label *target, bool branchOnTrue = false);
@@ -492,7 +494,7 @@ public:
     }
 
     void EmitEtsAsyncAwait(const ir::AstNode *node, const VReg promise);
-    void EmitAwait(ir::AstNode const *origin, checker::Type const *result);
+    void EmitAwait(ir::AstNode const *origin, tir::ReferenceGuard const &guard);
     void EmitEtsAsyncDispatch(const ir::AstNode *node);
     void EmitEtsAsyncUnpack(const ir::AstNode *node, const VReg promise);
     void EmitEtsAsyncResolve(const ir::AstNode *node, const VReg value);
@@ -509,9 +511,8 @@ private:
 
     util::StringView AssemblerReference(checker::Signature const *sig);
 
-    void AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg builder);
-    void EmitStringParts(ir::AstNode const *node, checker::Type const *type, tir::StringOperation operation,
-                         Span<tir::Value const *const> parts);
+    void AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg builder, bool objectReceiver);
+    void EmitStringParts(ir::AstNode const *node, tir::StringConcat const &text);
     void UnaryMinus(const ir::AstNode *node);
     void UnaryTilde(const ir::AstNode *node);
 
@@ -522,7 +523,7 @@ private:
         Sa().Emit<EtsIsnullvalue>(node);
     }
 
-    void CheckFunctionArity(const ir::AstNode *node, const checker::ReferenceCastCheck &check);
+    void CheckFunctionArity(const ir::AstNode *node, tir::ReferenceGuard const &check);
 
     void EmitIsInstance(const ir::AstNode *node, util::StringView target)
     {
@@ -591,7 +592,7 @@ private:
     void InitializeArray(ir::AstNode const *node, checker::Type const *type, VReg array, Limit limit, Load load);
     void EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<tir::Value const *const> elements);
     void AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type);
-    void InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index, const checker::Type *element);
+    void InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index);
     void EmitArrayCopy(const ir::AstNode *node, tir::ArrayCopy const &copy);
     void EmitField(ir::AstNode const *origin, tir::Field const &field);
     void EmitSequence(tir::Sequence const &sequence);

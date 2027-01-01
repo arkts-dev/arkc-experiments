@@ -473,6 +473,80 @@ static tir::ValueBuilder Values(UnboxContext *ctx, ir::AstNode const *origin)
     return {ctx->varbinder->GetContext(), origin};
 }
 
+template <class T>
+static Span<T const> Freeze(ArenaAllocator *allocator, std::vector<T> const &values)
+{
+    if (values.empty()) {
+        return {};
+    }
+    auto *data = allocator->New<T[]>(values.size());
+    std::copy(values.begin(), values.end(), data);
+    return {data, values.size()};
+}
+
+static tir::ReferenceGuard const *LowerGuard(UnboxContext *ctx, checker::Type const *source,
+                                             checker::Type const *target)
+{
+    auto check = checker::GetReferenceCastCheck(ctx->checker, source, target);
+    // Lambda lowering projects a callable onto its own invocation interface.
+    // The value already has that descriptor. Arity checks still apply.
+    if (!check.rejectsUndefined && source->IsArrowType() && check.carrier != nullptr && check.carrier->IsObjectType()) {
+        checker::RuntimeTypeQuery runtime(source->Domain());
+        if (runtime.Get(source) == runtime.Get(check.carrier)) {
+            check.carrier = nullptr;
+        }
+    }
+    using Arity = tir::ReferenceGuard::Arity;
+    Arity const *arity = nullptr;
+    if (!check.functionArities.empty()) {
+        arity = ctx->allocator->New<Arity>(
+            Arity {Freeze(ctx->allocator, check.functionArities), Freeze(ctx->allocator, check.alternatives)});
+    }
+    bool trap = check.kind == checker::ReferenceCastCheck::Kind::THROW_ON_SUCCESS;
+    return ctx->allocator->New<tir::ReferenceGuard>(
+        tir::ReferenceGuard {source, target, check.carrier, arity, check.rejectsUndefined, trap});
+}
+
+static tir::ReferenceGuard const *LowerUncheckedRead(UnboxContext *ctx, checker::Type const *unchecked,
+                                                    checker::Type const *target)
+{
+    return unchecked == nullptr ? nullptr : LowerGuard(ctx, unchecked, ctx->checker->MaybeBoxType(target));
+}
+
+static tir::ArrayRead LowerArrayRead(UnboxContext *ctx, checker::Type const *array, checker::Type const *element)
+{
+    auto *unchecked = tir::ArrayGuardSource(ctx->checker->Relation(), array, element);
+    // Even a well-typed reference array can contain an uninitialized slot.
+    return {LowerUncheckedRead(ctx, unchecked, element),
+            element->IsReferenceType() && ctx->checker->Relation()->IsDisjointFromUndefined(element)};
+}
+
+static tir::Value const *ReferenceCast(UnboxContext *ctx, tir::ValueBuilder const &values, tir::Value const *input,
+                                        checker::Type const *type, tir::Cast::Mode mode = tir::Cast::Mode::REQUIRED)
+{
+    auto *source = input->Type();
+    if (source->IsNeverType() ||
+        (mode == tir::Cast::Mode::SOURCE_ASSERTION && ctx->checker->Relation()->IsIdenticalTo(source, type))) {
+        return input;
+    }
+    if (source->IsVoidType()) {
+        source = ctx->checker->GlobalUndefinedType();
+    }
+    return values.CreatePhysicalCast({input, type, mode, LowerGuard(ctx, source, type)});
+}
+
+static bool HasObjectReceiver(UnboxContext *ctx, checker::Type const *type)
+{
+    // A non-nullish generic can still erase to Any. Object.toString requires
+    // both a source-level guarantee and a compatible VM receiver.
+    if (!type->IsReferenceType() || type->IsStringType()) {
+        return false;
+    }
+    auto *object = ctx->checker->GlobalObjectType();
+    auto *relation = ctx->checker->Relation();
+    return relation->IsSubtypeOf(type, object) && relation->IsRuntimeSubtypeOf(type, object);
+}
+
 // A checked reference cast and a change of storage are distinct. For example,
 // a parameter entering through an erased slot must pass the Int check before
 // the primitive implementation can read its payload.
@@ -487,7 +561,7 @@ static tir::Value const *ConvertValue(UnboxContext *ctx, tir::Value const *input
     auto *origin = input->origin;
     auto values = Values(ctx, origin);
     if (source->IsVoidType()) {
-        return values.CreateConversion(input, type);
+        return ReferenceCast(ctx, values, input, type);
     }
 
     using Kind = tir::CallSite::Kind;
@@ -509,11 +583,11 @@ static tir::Value const *ConvertValue(UnboxContext *ctx, tir::Value const *input
     } else if (type->IsPrimitiveType()) {
         auto *box = ctx->checker->MaybeBoxType(type)->AsObjectType();
         if (!relation->IsRuntimeSubtypeOf(source, box)) {
-            input = values.CreateConversion(input, box);
+            input = ReferenceCast(ctx, values, input, box);
         }
         return invoke(Kind::VIRTUAL, UnboxMethod(ctx, type), type);
     }
-    return relation->IsRuntimeSubtypeOf(input->Type(), type) ? input : values.CreateConversion(input, type);
+    return relation->IsRuntimeSubtypeOf(input->Type(), type) ? input : ReferenceCast(ctx, values, input, type);
 }
 
 // Flow refinement changes the type observed on a read, never the register
@@ -556,6 +630,9 @@ static tir::Condition LowerCondition(UnboxContext *ctx, tir::Condition condition
         type = ctx->checker->GlobalBooleanType();
     }
     predicate.operand = ConvertValue(ctx, operand, type);
+    if (predicate.kind == tir::Condition::Kind::IS_NOT_NULLISH) {
+        predicate.domain = ctx->checker->Relation()->GetNullishDomain(predicate.operand->Type());
+    }
     return condition;
 }
 
@@ -603,7 +680,9 @@ static tir::Value const *LowerFieldRead(UnboxContext *ctx, ir::AstNode const *or
     }
 
     read.readCheck = read.RequiredCheck(relation);
-    read.guard = tir::NeedsReadGuard(relation, read.ReadCarrier(), read.type);
+    if (tir::NeedsReadGuard(relation, read.ReadCarrier(), read.type)) {
+        read.guard = LowerGuard(ctx, read.ReadCarrier(), read.type);
+    }
     return values.CreateFieldRead(read);
 }
 
@@ -617,7 +696,7 @@ static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *
     if (auto *read = std::get_if<tir::ArrayAccess::Element>(&access.operation)) {
         read->index = LowerValue(ctx, read->index);
         auto *element = tir::ArrayElementType(ctx->checker, access.arrayType);
-        read->unchecked = ctx->checker->GuaranteedTypeForUncheckedArrayRead(access.arrayType, element);
+        read->checks = LowerArrayRead(ctx, access.arrayType, element);
         access.type = read->index->Type()->IsNeverType() ? ctx->checker->GlobalNeverType() : element;
     } else if (auto *store = std::get_if<tir::ArrayAccess::Store>(&access.operation)) {
         store->index = LowerValue(ctx, store->index);
@@ -648,7 +727,8 @@ static tir::CallSite LowerCallSite(UnboxContext *ctx, tir::CallSite site)
             result = ctx->checker->MaybeBoxType(const_cast<checker::Type *>(site.result));
         }
         site.result = result;
-        site.unchecked = ctx->checker->GuaranteedTypeForUncheckedCast(function->Signature()->ReturnType(), result);
+        auto *unchecked = tir::ErasureGuardSource(ctx->checker->Relation(), function->Signature()->ReturnType(), result);
+        site.guard = LowerUncheckedRead(ctx, unchecked, result);
     }
     return site;
 }
@@ -666,7 +746,7 @@ static tir::Value const *LowerArrayCopy(UnboxContext *ctx, ir::AstNode const *or
     }
     auto *element = copy.calls ? copy.calls->element.result : tir::ArrayElementType(ctx->checker, copy.input->Type());
     if (!copy.calls) {
-        copy.unchecked = ctx->checker->GuaranteedTypeForUncheckedArrayRead(copy.input->Type(), element);
+        copy.checks = LowerArrayRead(ctx, copy.input->Type(), element);
     }
     copy.element->SetTsType(const_cast<checker::Type *>(element));
     auto *result = tir::ArrayElementType(ctx->checker, copy.type);
@@ -726,10 +806,11 @@ static tir::Evaluate LowerEvaluation(UnboxContext *ctx, tir::Evaluate statement)
         return statement;
     }
     statement.value = LowerValue(ctx, statement.value);
-    if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
-        *field = LowerField(ctx, *field);
-        statement.value = ConvertValue(ctx, statement.value, field->type);
-        statement.value = ConvertValue(ctx, statement.value, field->layout->storage);
+    if (auto *destination = statement.FieldDestination()) {
+        auto field = LowerField(ctx, *destination);
+        auto *value = ConvertValue(ctx, statement.value, field.type);
+        value = ConvertValue(ctx, value, field.layout->storage);
+        return tir::Evaluate::StoreField(ctx->allocator, value, field);
     }
     return statement;
 }
@@ -786,7 +867,7 @@ static tir::Value const *LowerCast(UnboxContext *ctx, tir::ValueBuilder const &v
     // A source cast can check undefined or function arity even when
     // both sides erase to the same VM class.
     if (operand->Type()->IsReferenceType() && cast.type->IsReferenceType()) {
-        return assertion ? values.CreateSourceCast(operand, cast.type) : values.CreateConversion(operand, cast.type);
+        return ReferenceCast(ctx, values, operand, cast.type, cast.mode);
     }
     return ConvertValue(ctx, operand, cast.type);
 }
@@ -857,12 +938,15 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
             auto *slot = read.variable->TsType();
             auto *type = read.refinement == nullptr ? slot : LowerReadType(ctx, read.refinement, slot);
             auto *relation = ctx->checker->Relation();
+            if (relation->IsSubtypeOf(slot, ctx->checker->GlobalNeverType())) {
+                return values.CreateTrap();
+            }
             // A non-null T in an Object slot can still erase to Any. Load the
             // actual register type and check the refinement separately.
             if (slot != type && slot->IsReferenceType() && !relation->IsRuntimeSubtypeOf(type, slot)) {
-                return values.CreateConversion(values.CreateRead(read.variable), type);
+                return ReferenceCast(ctx, values, values.CreateRead(read.variable), type);
             }
-            bool const guard = tir::NeedsReadGuard(relation, slot, type);
+            auto *guard = tir::NeedsReadGuard(relation, slot, type) ? LowerGuard(ctx, slot, type) : nullptr;
             if (value->Type() == type && read.guard == guard) {
                 return value;
             }
@@ -901,25 +985,32 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
                            [&](auto *input) { return values.CreateBigIntToDouble(input); });
         },
         [&](tir::Await const &await) {
-            return operand(await.operand, ctx->checker->GlobalAnyType(),
-                           [&](auto *input) { return values.CreateAwait(input, await.type); });
+            auto *any = ctx->checker->GlobalAnyType();
+            return operand(await.operand, any, [&](auto *input) {
+                return values.CreateAwait(input, await.type, LowerGuard(ctx, any, await.type));
+            });
         },
         [&](tir::InstanceOf const &test) {
-            return operand(test.operand, ctx->checker->GlobalAnyType(),
-                           [&](auto *input) { return values.CreateInstanceOf(input, test.target); });
+            return operand(test.operand, ctx->checker->GlobalAnyType(), [&](auto *input) {
+                auto check = checker::GetInstanceofCheck(ctx->checker, test.target);
+                return values.CreateInstanceOf(input, test.target, ctx->allocator->New<checker::InstanceofCheck>(check));
+            });
         },
         [&](tir::StringConversion const &text) {
             auto *storage = text.parameter->IsAnyType() ? nullptr : text.parameter;
-            return operand(text.operand, storage,
-                           [&](auto *input) { return values.CreateStringConversion(input, text.parameter); });
+            return operand(text.operand, storage, [&](auto *input) {
+                return values.CreateStringConversion(input, text.parameter, HasObjectReceiver(ctx, input->Type()));
+            });
         },
         [&](tir::TypeOf const &tag) {
             auto *storage = tag.operand->Type()->IsVoidType() ? ctx->checker->GlobalUndefinedType() : nullptr;
             return operand(tag.operand, storage, [&](auto *input) { return values.CreateTypeOf(input); });
         },
         [&](tir::NonNull const &check) {
-            return operand(check.operand, nullptr,
-                           [&](auto *input) { return values.CreateNonNull(input, check.type); });
+            return operand(check.operand, nullptr, [&](auto *input) {
+                auto *type = input->Type()->IsVoidType() ? ctx->checker->GlobalUndefinedType() : input->Type();
+                return values.CreateNonNull(input, check.type, ctx->checker->Relation()->GetNullishDomain(type));
+            });
         },
         [&](tir::Constant const &constant) {
             auto *type = ctx->checker->MaybeUnboxType(constant.type);
@@ -928,13 +1019,21 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         [&](tir::StringConcat const &text) {
             auto parts = text.parts;
             auto *type = text.type;
-            for (auto *&part : parts) {
+            bool *receivers = nullptr;
+            for (size_t i = 0; i < parts.size(); ++i) {
+                auto *&part = parts[i];
                 part = LowerValue(ctx, part);
                 if (part->Type()->IsNeverType()) {
                     type = part->Type();
+                } else if (HasObjectReceiver(ctx, part->Type())) {
+                    if (receivers == nullptr) {
+                        receivers = ctx->allocator->New<bool[]>(parts.size());
+                    }
+                    receivers[i] = true;
                 }
             }
-            return values.CreateStringConcat({std::move(parts), type, text.operation});
+            Span<bool const> calls(receivers, receivers == nullptr ? 0U : parts.size());
+            return values.CreateStringConcat({std::move(parts), type, text.operation, calls});
         },
         [&](tir::Cast const &cast) { return LowerCast(ctx, values, cast, LowerValue(ctx, cast.operand)); },
         [&](tir::Conditional const &branch) { return LowerConditional(ctx, values, branch); },
