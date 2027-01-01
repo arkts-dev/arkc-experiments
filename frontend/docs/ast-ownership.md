@@ -17,7 +17,7 @@ borrows the context. Only the compiler advances or releases it.
 | Scope construction and desugaring | Module, declaration and parameter forms can change. Desugaring can consume its input. | Explicit lowerings construct or move syntax and create the scopes required by new declarations. |
 | Bound | Lexical declarations and references are available. Member lookup and overload selection can still depend on types. | Look up lexical names. |
 | Source checking | The checker receives the bound occurrences. | Record types, selected declarations, applied signatures, conversions, storage, control flow and diagnostics. Keep child order, parents and written modifiers unchanged. |
-| Checked, after-check hook | Field accessors have been constructed. Metadata and declaration processing have run. | Inspect selected signatures and register typed transformations. |
+| Checked, after-check hook | Field accessors have been constructed. The compiler has generated any requested declarations. | Inspect selected signatures and register typed transformations. |
 | Typed bodies and emission | Each installed body has a single executable representation in the context. | Transform and verify typed bodies before emission. |
 
 Check diagnostics and the evidence required by the consumer. A state name,
@@ -28,13 +28,20 @@ operand may lack a type. Instructions for that path cannot be inferred
 from its syntax. A method reference requires a selected declaration, and a
 call requires the selected invocation contract.
 
-Metadata is loaded before name resolution. A binary declaration can supply
-a signature and selected member without a source body. Simultaneous input
-uses a synthetic main program and separate source modules. Module lowering
+An [ETSD dependency](declaration-compilation.md#what-an-interface-preserves)
+has a root for its header, export clauses and namespace containers. The
+compilation retains one immutable file buffer. The program indexes byte
+ranges in that buffer by module or namespace member name. A lookup can
+load an independent syntax unit, desugar it and install its declarations
+in the existing scope. A class has all its syntax when it first appears.
+Member binding can still wait. Traversing the root alone cannot enumerate
+the public API. Use export lookup to resolve a name.
+
+Simultaneous input uses a synthetic main program and separate source modules. Module lowering
 drops the synthetic placeholders and puts the global class immediately
 after the last import. Binding can then visit declarations in the order it
-needs without sorting the tree it receives. Jump targets and copied annotations
-are established in separate phases after binding and before source checking.
+needs without sorting the tree it receives. The compiler sets jump targets
+after binding and before source checking.
 
 An expression can have a [checked constant value](../checker/constantFacts.cpp)
 without being a literal. The checker records successful evaluations on the
@@ -130,8 +137,9 @@ finishes constructing bodies. Verification here covers stackless execution.
 
 The [C++ plugin API](../public/include/arkts/plugin.h) exposes checked
 identities and operations. Its [callable descriptor](../public/include/arkts/callable.h)
-has static lifetime. Metadata stores the kind name. A compiler loading that
-metadata needs a matching registration. Neither header includes compiler
+has static lifetime. Compiling a client against an ETSD interface requires
+the same callable registration as the producer. Overload identities
+include the callable kind name. Neither header includes compiler
 implementation types. A native plugin and its host must use a compatible
 C++ toolchain and standard library.
 

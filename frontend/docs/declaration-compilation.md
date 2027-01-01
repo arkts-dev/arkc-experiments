@@ -53,6 +53,15 @@ ArkUI3 memo APIs. The producer must supply a matching implementation.
 A replaced executable with a missing entry can fail at runtime even when
 the client compiles successfully.
 
+The [Release comparison](compiled-interface-measurements.md) records
+compiler time, peak RSS and both output sizes for this change.
+
+Use the ETSD path as the dependency's `path`. Explicit ABC inputs,
+the older `declarations` key paired with an ABC and the experimental
+metadata flags still select legacy code paths. Those paths can read
+bytecode or embed metadata. The standard library and ArkUI3 builds
+use standalone interfaces.
+
 ```sh
 es2panda --extension=ets --arktsconfig=library.json --output=lib.abc \
     --declaration-output=lib.abc.etsd lib.ets
@@ -81,8 +90,8 @@ file in its own `arktsconfig.json`.
 * [Declaration generation](../compiler/lowering/ets/declGenPhase.cpp) writes
   one canonical ArkTS declaration per module, ordered by module name. The
   text includes public signatures, constants and imports used by declarations.
-  Imports used only in bodies can disappear. Name collisions can retain
-  extra imports.
+  A field name, parameter or member selection does not retain an
+  implementation-only import with the same spelling.
 * The producer resolves wildcard exports. If `A` exports `Y` from `C`,
   adding `B.Y` cannot redirect the binding through `A`. Rebuilding `A` checks
   both providers again. An unchanged re-export retains its original overload
@@ -92,9 +101,20 @@ file in its own `arktsconfig.json`.
   parser uses the normal grammar for imported declarations and builds a
   complete tree for a requested name, including the whole overload group
   or class. A module and its declaration trees share a binding scope.
+  The root still contains imports, explicit export clauses and namespace
+  containers. A client pays for those even when it uses one function.
+  Enums are lowered when their declaration is loaded. The compiler itself
+  requests built-in types and the runtime annotations used by the emitter.
 * A client can call `ready(): int` when a separate `process(t: B.Token)`
   refers to an absent dependency. Resolving `process` requires all its
   candidate signatures, even if a different overload looks applicable.
+
+[Interface tests](../test/options/interfaces.py) cover producer replacement,
+missing dependencies, independently compiled executables, interface-only
+projects and malformed indexes. An unchanged executable can still be
+incompatible with a replacement library. One test deliberately runs a
+successfully compiled client against a producer missing a required entry
+and checks for a runtime linkage failure.
 
 ## ArkUI3 rebuilds
 
@@ -111,13 +131,14 @@ file in its own `arktsconfig.json`.
   absent from its common ABC. The driver keeps those imports on the source
   path. `--source-depfile` records additional files read by the compiler.
 
-The SDK lists every transitive producer's declaration index as an input.
-When `app` imports `api` and `api` re-exports `numbers`, a signature change
-in `numbers` rebuilds both clients even when `api.abc.etsd` stays byte-identical.
-A body-only change rebuilds `numbers` alone. Comparing only the direct
-imports would miss changes to inherited members and subtype relationships.
-The [incremental build test](../../runtime/tests/arkui3/test-declarations.cjs)
-exercises both cases.
+The SDK lists each transitive producer's interface as a build input.
+In the [incremental test](../../runtime/tests/arkui3/test-declarations.cjs),
+`app` imports `answer` and `Box` from `api`, which re-exports both from
+`numbers`. Editing the body of `answer` rebuilds only `numbers`. Changing
+its return type also changes the signature stored by `api` and rebuilds
+`app`. Changing the type of `Box.value` leaves `api.abc.etsd` byte-identical
+because it publishes the class identity. The app still has to recompile
+against the new field type in `numbers`.
 
 Invalidation is per producer. A change to one module can rebuild clients
 of another module in the same index. Compiler runs share no syntax trees
@@ -288,10 +309,10 @@ The [module tests](../test/options/modules.py) exercise binary consumption
 after the producer sources are deleted, readonly types, explicit exports,
 interface defaults, string literals that match symbols and capture stores
 at O0 and O1. The [Ninja test](../../runtime/tests/arkui3/test-declarations.cjs)
-edits a producer body, then changes its return type and checks which outputs
+edits a producer body, a field type and a return type and checks which outputs
 were rebuilt. Run it after setting up the pinned SDK and local toolchain.
 
 ```sh
-PANDA_SDK_PATH="$PWD/build/arkui3-toolchain" \
-  node runtime/tests/arkui3/test-declarations.cjs "$PWD/build/arkui3-sdk-0.4.13"
+source build/arkui3-sdk-local/env.sh
+node runtime/tests/arkui3/test-declarations.cjs "$ARKUI3_SDK_ROOT"
 ```

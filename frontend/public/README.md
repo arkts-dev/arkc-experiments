@@ -21,7 +21,11 @@ rejects a library that exports neither hook.
 
 * After parsing, call `RegisterCallableKind` and keep the
   [callable descriptor](include/arkts/callable.h) alive for the lifetime
-  of the plugin. Its name identifies the callable kind in binary metadata.
+  of the plugin. Use the same registration when compiling the library
+  and its clients. The [ETSD interface](../docs/declaration-compilation.md)
+  supplies source signatures and annotations. Resolving a forwarded
+  overload also checks its callable kind. Only the runtime needs the
+  library executable.
 * Call `RequireModule` for dependencies of the plugin itself. A locator
   must select one provider across the selected inputs. After checking,
   `RequiredModule` takes the same locator and `LookupType` selects an

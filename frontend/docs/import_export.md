@@ -91,10 +91,11 @@ That import introduces only `Point`. It needs no module called `graphics`.
 
 For an exact request the compiler checks the selected source roots, an
 explicit dependency or path mapping for the name, then the module indexes
-of configured binaries. A binary must list the requested entry. Its
-declaration must name the same module. A lone binary entry, a package
-index or a file name cannot supply a missing declaration. Multiple paths
-to one binary agree. Competing binaries require a provider choice.
+of configured [ETSD files](declaration-compilation.md#compiling-a-library).
+An exact request requires an entry for that name and a matching module
+declaration. A lone entry, package index or file name cannot supply a
+missing declaration. Multiple paths to one interface agree. Competing
+providers require an explicit choice.
 
 A name and a locator selecting the same root share one program.
 The [type modifier](#66-the-type-modifier) can mark a whole clause or an
@@ -158,7 +159,7 @@ with ordered declaration parts.
 ### A declaration and its implementation
 
 A client that loads only a standalone declaration sees exactly its API.
-When the same compilation also loads the source or binary of the module,
+When the same compilation also loads the source or compiled interface of the module,
 the compiler checks the two public APIs. A mismatch is an error even if
 the second path is a private dependency or the caller uses only names
 common to both versions.
@@ -249,12 +250,21 @@ the enclosing export and skips ordinary import binding for its child.
 exports. An explicit export takes precedence over a wildcard. Reaching the
 same declaration along several paths does not introduce an ambiguity.
 
+These rules apply when building a module from source. Its ETSD records
+the names selected by each wildcard, the original provider and local name
+of each forwarded declaration and the ordered signatures of forwarded
+functions. If `A` exports `Y` from `C`, a new `B.Y` cannot change `A.Y`.
+Removing `C.Y` makes that lookup fail. A new overload in `C` is visible
+through a direct import of `C`. Importing it through `A` requires rebuilding
+`A`. Rebuilding also repeats the ambiguity checks.
+
 Import binding shares wildcard targets and successful wildcard lookups for
 the duration of `Binder::BindImports`. The key is the target program and
 the requested export name. A path through an alias can depend on an import
 that is still being bound. Such paths, misses and cycle detection stay local
 to the lookup. Every importer checks its own local name and reports errors
-at its own source location. Re-export validation still checks unused names.
+at its own source location. A producer checks all its re-exports. A client
+resolves a compiled interface's dependencies when it needs their names.
 
 A namespace re-export such as `export * as ns from "./source"` also
 leaves the forwarding module's scope alone. Its specifier owns the namespace
