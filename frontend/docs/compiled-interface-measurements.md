@@ -2,13 +2,13 @@
 
 The [interface changes](declaration-compilation.md#what-an-interface-preserves)
 help most when a small client uses a small fraction of a large API.
-Billboard compiled 1.245× faster and used 4.56 MiB less peak memory.
-The UI framework took 12 ms longer in a 2.75 s build and produced a
-1.68× larger interface. Its executable stayed byte-identical.
+Billboard compiled 1.345× faster and used 5.72 MiB less peak memory.
+The UI framework took 2.77 s on both compilers and produced a
+1.78× larger interface. Its executable stayed byte-identical.
 
 ## Release O1
 
-Linux x64, `85b2bcf05` → `146169ce9`. Both compilers used
+Linux x64, `85b2bcf05` → `d420c9e55`. Both compilers used
 `--opt-level=1 --thread=0`. Each built its own standard library and
 dependency graph before timing. The ArkUI3 inputs came from the same
 45 build targets, including their dependencies. Each measurement covers
@@ -22,27 +22,28 @@ one. Wins count pairs in which the new compiler finished sooner.
 
 | Target | Wall time, ms | Ratio | Wins | Peak RSS, MiB | ABC, bytes | ETSD, bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Empty file | 11.29 → 9.43 | 1.197× | 11 | 16.96 → 16.88 | 296 | — |
-| ArkUI3 Billboard app | 60.75 → 48.79 | 1.245× | 11 | 34.65 → 30.09 | 21,504 | 248 → 344 |
-| ArkUI3 Media demo | 56.81 → 48.48 | 1.172× | 11 | 31.45 → 28.84 | 23,768 | 1,008 → 1,396 |
-| ArkUI3 Preso demo | 542.46 → 526.29 | 1.031× | 11 | 79.43 → 77.50 | 682,376 | 2,780 → 3,852 |
-| ArkUI3 Chat app | 539.47 → 527.87 | 1.022× | 10 | 75.15 → 73.10 | 426,792 | 19,160 → 33,216 |
-| ArkUI3 UI demo | 743.90 → 728.62 | 1.021× | 10 | 92.81 → 91.12 | 732,060 | 12,476 → 15,900 |
-| ArkUI3 QR library | 324.33 → 322.98 | 1.004× | 8 | 36.81 → 36.04 | 118,156 | 17,160 → 25,752 |
-| ArkUI3 graphics library | 457.36 → 452.69 | 1.010× | 10 | 56.20 → 55.50 | 359,292 | 253,968 → 290,372 |
-| ArkUI3 UI framework | 2,750.15 → 2,762.39 | 0.996× | 3 | 206.48 → 206.07 | 1,686,812 | 362,936 → 611,168 |
+| Empty file | 11.15 → 9.43 | 1.182× | 11 | 16.91 → 16.88 | 296 | — |
+| ArkUI3 Billboard app | 60.85 → 45.23 | 1.345× | 11 | 34.65 → 28.93 | 21,504 | 248 → 344 |
+| ArkUI3 Media demo | 56.76 → 45.60 | 1.245× | 11 | 31.59 → 27.80 | 23,768 | 1,008 → 1,592 |
+| ArkUI3 Preso demo | 542.42 → 528.26 | 1.027× | 11 | 79.51 → 76.34 | 682,376 | 2,780 → 4,248 |
+| ArkUI3 Chat app | 540.09 → 522.96 | 1.033× | 11 | 75.18 → 71.82 | 426,792 | 19,160 → 35,900 |
+| ArkUI3 UI demo | 743.88 → 729.55 | 1.020× | 7 | 92.85 → 90.25 | 732,060 | 12,476 → 17,884 |
+| ArkUI3 QR library | 324.77 → 325.25 | 0.998× | 4 | 36.65 → 36.06 | 118,156 | 17,160 → 27,028 |
+| ArkUI3 graphics library | 457.44 → 455.29 | 1.005× | 7 | 56.11 → 55.56 | 359,292 | 253,968 → 304,804 |
+| ArkUI3 UI framework | 2,768.31 → 2,768.32 | 1.000× | 6 | 206.57 → 205.70 | 1,686,812 | 362,936 → 647,500 |
 
-Every ABC in the table matched byte for byte across both revisions
-and all runs. The ETSD sizes include the ranges used for lookup and
+The ABCs for all 45 targets in the dependency graph matched byte for
+byte across revisions. All 198 timed outputs matched their counterparts.
+The ETSD sizes include the ranges used for lookup and
 the identities of forwarded declarations and overloads. The standard
 library moved from a 1,234,308-byte executable with declarations to an
-870,740-byte executable plus a 390,880-byte interface. Distributing both
-costs 27,312 more bytes. Only the executable is needed at runtime.
+870,740-byte executable plus a 388,136-byte interface. Distributing both
+costs 24,568 more bytes. Only the executable is needed at runtime.
 
 The UI framework has 249 modules in both builds. Its declaration text
 grew from 348,991 to 384,778 bytes, in part because wildcard exports now
-list the selected names. The remaining bytes grew from 13,945 to 226,390.
-The new index contains 1,296 declaration ranges and 2,456 re-exports,
+list the selected names. The remaining bytes grew from 13,945 to 262,722.
+The index contains 1,299 declaration ranges, 903 imports and 2,456 re-exports,
 1,180 of them in `arktsx.ui.index`. The 1,156 signature references share
 430 distinct strings containing 77,066 bytes.
 
@@ -57,21 +58,21 @@ timed runs. Handwritten platform declarations were still available.
 Separate runs with `--dump-perf-metrics` provide the counts below.
 Each parsed unit holds a complete declaration or overload group.
 Pending entries have a name and a text range. The counts include the
-standard library. Modules also have a root for their imports, export
-clauses, namespace containers and declarations outside the index.
+standard library. The node counts include module requests and all loaded
+declaration units. A namespace and its children load independently.
 
 | Client | Parsed units | Bytes in those units | Pending entries | Identifiers in all trees |
 | --- | ---: | ---: | ---: | ---: |
-| Empty file | 90 | 55,663 | 480 | 4,241 → 6,615 |
-| Billboard | 239 | 126,438 | 3,303 | 31,614 → 23,385 |
-| Chat | 631 | 277,759 | 3,135 | 75,756 → 67,467 |
-| UI framework | 460 | 300,205 | 776 | 194,047 → 192,560 |
+| Empty file | 93 | 56,121 | 466 | 4,241 → 6,603 |
+| Billboard | 244 | 127,225 | 3,301 | 31,614 → 16,965 |
+| Chat | 637 | 279,038 | 3,132 | 75,756 → 60,603 |
+| UI framework | 466 | 301,275 | 768 | 194,047 → 191,197 |
 
 The empty file still needs compiler built-ins. Loading a class now parses
 its members in full, which explains the higher identifier count. Parsing
 also happens during name resolution. In three profiled runs, median
-`ParseSources` time fell from 1.86 to 0.15 ms while `ResolveIdentifiers`
-rose from 0.32 to 1.96 ms. Timing just the parser overstates the saving.
+`ParseSources` time fell from 1.74 to 0.10 ms while `ResolveIdentifiers`
+rose from 0.31 to 1.89 ms. Timing just the parser overstates the saving.
 
 ## Growth of an unused namespace
 
@@ -83,16 +84,41 @@ Use the same settings and paired runs as above.
 
 | Unused classes | Wall time, ms | Peak RSS, MiB | Class definitions in client trees | Library ETSD, bytes |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 11.77 → 10.03 | 17.13 → 17.04 | 216 → 90 | 160 → 236 |
-| 100 | 13.81 → 10.99 | 17.15 → 17.05 | 316 → 90 | 9,752 → 14,236 |
-| 1,000 | 13.93 → 10.27 | 17.30 → 17.08 | 1,216 → 90 | 97,052 → 141,136 |
-| 4,000 | 19.96 → 11.06 | 19.54 → 17.29 | 4,216 → 90 | 391,052 → 567,136 |
+| 0 | 11.55 → 9.86 | 17.03 → 17.06 | 216 → 80 | 160 → 292 |
+| 100 | 11.89 → 9.88 | 17.14 → 17.05 | 316 → 80 | 9,752 → 14,292 |
+| 1,000 | 13.51 → 10.13 | 17.25 → 17.08 | 1,216 → 80 | 97,052 → 141,192 |
+| 4,000 | 19.92 → 11.05 | 19.51 → 17.31 | 4,216 → 80 | 391,052 → 567,192 |
 
-The consumer parsed 94 units with 1,052 method definitions and 6,878
+The consumer parsed 98 units with 1,052 method definitions and 6,866
 identifiers across all its trees at every size. Every client ABC matched.
 Reading and validating the interface and indexing names still cost time
-and memory. At 4,000 classes, the new compiler added 1.03 ms and 0.25 MiB
+and memory. At 4,000 classes, the new compiler added 1.20 ms and 0.25 MiB
 over its own zero-class baseline.
+
+## Imports and re-exports
+
+This comparison starts at `146169ce9`, which already used ETSD and loaded
+individual declarations. The client compiled `export default (api.get().n)`.
+One library re-exported its provider with `export *`. The other imported
+types under aliases in a single clause and used each in a public return
+type. The client never referenced the extra names.
+
+| Extra names | Wall time, ms | Peak RSS, MiB | Identifiers | API ETSD, bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 4,000 wildcard exports | 13.62 → 11.52 | 17.37 → 17.33 | 10,638 → 6,624 | 195,184 → 211,216 |
+| 4,000 named imports | 16.45 → 13.04 | 18.42 → 17.90 | 14,637 → 6,624 | 403,768 → 607,432 |
+
+Both clients were faster in all 11 pairs at 4,000 names. Within each
+case the ABC matched across revisions and all sizes. Every AST node
+count stayed constant at zero, 150 and 4,000 extra names on the new
+compiler. Each separate clause still needs its own module request.
+At zero extra names the new compiler used about 0.5 MiB more peak RSS.
+
+Across the standard library and 45 ArkUI3 targets, indexing 4,963 forwarded
+names added 28,552 bytes. Indexing 2,763 named imports added 79,000 more.
+An independent comparison against the printed declarations checked all
+2,855 clause offsets, names and aliases. The 1,074 module texts matched
+the build before these two index changes.
 
 ## FastVerify interpreter checks
 
@@ -112,6 +138,15 @@ in the pass column. Exclusions were never executed.
 | Source dumper | 3,353 | 3,327 | 26 | 0 | 0 |
 | CTS 7.0 at O0 | 31,700 | 26,618 | 4,778 | 0 | 304 |
 | **Total** | **44,119** | **38,670** | **5,054** | **0** | **395** |
+
+All 43,724 executed cases matched their individual outcomes on the
+previous ETSD compiler, `146169ce9`.
+
+The first CTS run exposed a call to the unexported
+`arktest.failingAssertion` in a helper that the character comparison
+test never ran. The test now exercises its four original comparisons,
+checks `undefined` and uses `arktest.expectThrow` to check casts of
+`null` and a boxed integer. All seven cases passed at O0 and O1.
 
 Of the passes, 419 were on ignore lists. The count increased by 40.
 All 40 were CTS build-system cases under `24.build_system/binary-metadata`.
