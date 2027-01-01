@@ -53,28 +53,47 @@ async function test() {
     const config = JSON.parse(readFileSync(app + '.config.json', 'utf8'))
     assert.deepEqual(config.compilerOptions.dependencies.numbers, { path: lib + '.etsd' })
     const build = () => execFileSync('ninja', [app], { cwd: root, encoding: 'utf8' })
-    const write = (value, type = 'int') => writeFileSync(join(root, 'numbers/index.ets'),
-        'export function answer(): ' + type + ' { return ' + value + ' }')
-    writeFileSync(join(root, 'api/index.ets'), 'export {answer} from "numbers"')
-    writeFileSync(join(root, 'app/client.ets'), 'import {answer} from "api"\nfunction main(): void { console.log(answer()) }')
+    const write = (value, { type = 'int', field = 'int' } = {}) => writeFileSync(join(root, 'numbers/index.ets'),
+        `export function answer(): ${type} { return ${value} }
+         export class Box { value?: ${field} }`)
+    writeFileSync(join(root, 'api/index.ets'), 'export {answer, Box} from "numbers"')
+    writeFileSync(join(root, 'app/client.ets'), `import {answer, Box} from "api"
+        function main(): void { console.log(answer()); console.log(new Box().value) }`)
     write('42')
     build()
     const mtime = path => statSync(path, { bigint: true }).mtimeNs
     const original = [mtime(lib), mtime(app), mtime(lib + '.etsd')]
     const apiTime = mtime(api)
     const apiDeclaration = mtime(api + '.etsd')
+    const initialApi = readFileSync(api + '.etsd')
+    const initialApp = readFileSync(app)
     write('21')
     build()
     assert.notEqual(mtime(lib), original[0])
     assert.equal(mtime(app), original[1])
     assert.equal(mtime(lib + '.etsd'), original[2])
     assert.equal(mtime(api), apiTime)
-    write('"hello"', 'string')
+    assert.equal(mtime(api + '.etsd'), apiDeclaration)
+
+    // The facade publishes the identity of Box. Its field type belongs to
+    // numbers, so the app must track that producer even if api.etsd is unchanged.
+    write('21', { field: 'string' })
     build()
     assert.notEqual(mtime(app), original[1])
     assert.notEqual(mtime(lib + '.etsd'), original[2])
     assert.notEqual(mtime(api), apiTime)
     assert.equal(mtime(api + '.etsd'), apiDeclaration)
+    assert.deepEqual(readFileSync(api + '.etsd'), initialApi)
+    assert.notDeepEqual(readFileSync(app), initialApp)
+    assert.match(build(), /no work to do/)
+
+    // A re-exported function also publishes its overload signatures.
+    const fieldChange = mtime(app)
+    write('"hello"', { type: 'string', field: 'string' })
+    build()
+    assert.notEqual(mtime(app), fieldChange)
+    assert.notEqual(mtime(api + '.etsd'), apiDeclaration)
+    assert.notDeepEqual(readFileSync(api + '.etsd'), initialApi)
     assert.match(build(), /no work to do/)
 
     const valid = mtime(lib + '.etsd')
@@ -82,17 +101,22 @@ async function test() {
     write('missing')
     assert.throws(build)
     assert.equal(mtime(lib + '.etsd'), valid)
-    write('"hello"', 'string')
+    write('"hello"', { type: 'string', field: 'string' })
     assert.match((await generate(false)).rule, /--dependencies/)
     build()
     assert.deepEqual(readFileSync(app), image)
     assert.equal(mtime(lib + '.etsd'), valid)
     assert.match(build(), /no work to do/)
     const previous = mtime(app)
-    write('42')
+    write('42', { field: 'string' })
     build()
     assert.notEqual(mtime(app), previous)
-    assert.equal(mtime(api + '.etsd'), apiDeclaration)
+    assert.deepEqual(readFileSync(api + '.etsd'), initialApi)
+    const restored = mtime(api + '.etsd')
+    write('42')
+    build()
+    assert.equal(mtime(api + '.etsd'), restored)
+    assert.deepEqual(readFileSync(app), initialApp)
     assert.match(build(), /no work to do/)
 
     const read = path => readFileSync(path, 'utf8')

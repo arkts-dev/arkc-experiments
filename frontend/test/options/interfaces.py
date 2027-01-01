@@ -527,6 +527,9 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
         (root / f"{module}.ets").write_text(f"module {module}\n{text}")
     files = [f"{name}.ets" for name in graph]
     run(*configure(files), "--simultaneous", "--output=graph.abc", "--declaration-output=graph.etsd")
+    published = (root / "graph.etsd").read_bytes()
+    run(*configure(files[::-1]), "--declarations-only", "--declaration-output=graph.etsd")
+    assert (root / "graph.etsd").read_bytes() == published
     for path in files:
         (root / path).unlink()
     deps = dict.fromkeys(graph, "graph.etsd")
