@@ -27,7 +27,6 @@
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/typeRelation.h"
 #include "checker/unionDispatch.h"
-#include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
@@ -177,7 +176,7 @@ static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker
             }
         } else {
             auto *field = std::get<varbinder::LocalVariable *>(operation);
-            auto *declared = field->Declaration()->Node()->AsClassProperty()->TsType();
+            auto *declared = field->Original()->TsType();
             if (declared == nullptr ||
                 (store && !checker->Relation()->IsIdenticalTo(declared->Substitute(checker->Relation(), &substitution),
                                                               field->TsType()))) {

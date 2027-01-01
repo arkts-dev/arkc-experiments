@@ -60,6 +60,29 @@ def syntax_counts(report):
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"
+    (root / "api.ets").write_text("""module api
+export class Base { value: int = 42 }
+export class Left extends Base {}
+export class Right extends Base {}
+""")
+    run(*configure(["api.ets"]), "api.ets", "--output=api.abc", "--declaration-output=api.etsd")
+    # Checking an unrelated subclass must not change the dispatch of the shared field.
+    for extra in ("", "class Extra extends Base {}"):
+        (root / "app.ets").write_text(f"""module app
+import {{ Base, Left, Right }} from api
+{extra}
+function read(x: Left | Right): int {{ return x.value }}
+function main(): void {{ console.log(read(new Right())) }}
+""")
+        assembly = run(*configure(["app.ets"], {"api": "api.etsd"}), "app.ets", "--output=app.abc",
+                       "--dump-assembly")
+        assert assembly.count("api.Base.value") == 1 and "isinstance" not in assembly, assembly
+        execute("api.abc")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
     # Even valid ArkTS text cannot turn an ABC path into a source dependency.
     (root / "api.abc").write_text("export class Item {}\n")
     (root / "app.ets").write_text('import { Item } from "./api.abc"\nfunction make(): Item { return new Item() }')
