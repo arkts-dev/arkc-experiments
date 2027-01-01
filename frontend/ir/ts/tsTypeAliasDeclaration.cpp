@@ -97,29 +97,9 @@ void TSTypeAliasDeclaration::Dump(ir::AstDumper *dumper) const
                  {"typeParameters", AstDumper::Optional(TypeParams())}});
 }
 
-bool TSTypeAliasDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
-{
-    ES2PANDA_ASSERT(dumper->IsDeclgen());
-
-    if (dumper->GetDeclgen()->IsPostDumpIndirectDepsPhase()) {
-        return false;
-    }
-
-    if (ir::IsExported(id_->Parent()) || ir::IsDefaultExported(id_->Parent())) {
-        return false;
-    }
-
-    auto name = id_->Name().Mutf8();
-    dumper->GetDeclgen()->AddNode(name, this);
-    return true;
-}
-
 void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(id_);
-    if (dumper->IsDeclgen() && RegisterUnexportedForDeclGen(dumper)) {
-        return;
-    }
     DumpAnnotations(dumper);
     if (ir::IsExported(id_->Parent())) {
         dumper->Add("export ");

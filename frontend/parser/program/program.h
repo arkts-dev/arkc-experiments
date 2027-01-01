@@ -172,6 +172,7 @@ struct CompiledDeclarations {
     struct Range {
         uint32_t start;
         uint32_t end;
+        uint32_t firstChild;
         bool exported;
         bool record;
         bool defaultExport;

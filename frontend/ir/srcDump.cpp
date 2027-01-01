@@ -80,6 +80,14 @@ void SrcDumper::Endl([[maybe_unused]] size_t num)
 // positions to byte offsets in the final declaration file.
 static std::string FormatDeclarations(std::string result, std::string_view text, std::vector<DeclarationRange> &ranges)
 {
+    // The end of a namespace follows the ends of its children.
+    std::vector<uint32_t *> offsets;
+    offsets.reserve(ranges.size() * 2U);
+    for (auto &range : ranges) {
+        offsets.push_back(&range.start);
+        offsets.push_back(&range.end);
+    }
+    std::sort(offsets.begin(), offsets.end(), [](auto *a, auto *b) { return *a < *b; });
     size_t next = 0;
     bool empty = false;
     for (size_t start = 0; start < text.size();) {
@@ -90,14 +98,9 @@ static std::string FormatDeclarations(std::string result, std::string_view text,
         if (!blank) {
             result.append(line);
         }
-        while (next < ranges.size() * 2U) {
-            auto &range = ranges[next / 2U];
-            auto &offset = next % 2U == 0 ? range.start : range.end;
-            if (offset > end) {
-                break;
-            }
+        while (next < offsets.size() && *offsets[next] <= end) {
+            auto &offset = *offsets[next++];
             offset = static_cast<uint32_t>(blank ? at : at + offset - start);
-            ++next;
         }
         if (!empty || !blank) {
             result += '\n';
@@ -112,12 +115,6 @@ std::string SrcDumper::Str() const
 {
     std::vector<DeclarationRange> none;
     return IsDeclgen() ? FormatDeclarations({}, ss_.str(), none) : ss_.str();
-}
-
-std::string SrcDumper::FinishDeclarations(std::string header, std::vector<DeclarationRange> &ranges)
-{
-    ranges = std::move(declarations_);
-    return FormatDeclarations(std::move(header), ss_.str(), ranges);
 }
 
 void SrcDumper::Add(std::string_view const str)
@@ -281,7 +278,7 @@ static const Identifier *DeclarationName(const AstNode *node)
     }
     if (node->IsClassDefinition()) {
         auto *definition = node->AsClassDefinition();
-        return definition->IsGlobal() || definition->IsNamespaceTransformed() ? nullptr : definition->Ident();
+        return definition->IsGlobal() ? nullptr : definition->Ident();
     }
     if (node->IsTSInterfaceDeclaration()) {
         return node->AsTSInterfaceDeclaration()->Id();
@@ -305,10 +302,12 @@ void SrcDumper::DumpDeclaration(const AstNode *node)
         node->Dump(this);
         return;
     }
-    auto start = ss_.tellp();
-    node->Dump(this);
-    auto end = ss_.tellp();
-    if (start == end) {
+    auto *definition = node->IsClassDeclaration() ? node->AsClassDeclaration()->Definition() : node;
+    bool isNamespace = definition->IsClassDefinition() && definition->AsClassDefinition()->IsNamespaceTransformed();
+    // Namespace paths also reserve runtime record names. Other declarations
+    // must have their own export, including an alias in an export list.
+    bool isDefault = ir::IsDefaultExported(node) || id->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
+    if (!isNamespace && !ir::IsExported(node) && !ir::HasExportAlias(node) && !isDefault) {
         return;
     }
     std::string name(id->Name().Utf8());
@@ -317,60 +316,18 @@ void SrcDumper::DumpDeclaration(const AstNode *node)
     }
     bool record = node->IsClassDeclaration() || node->IsClassDefinition() || node->IsTSInterfaceDeclaration() ||
                   node->IsTSEnumDeclaration() || node->IsAnnotationDeclaration();
-    // The source clause owns the default modifier for an anonymous constant.
-    bool isDefault = ir::IsDefaultExported(node) || id->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
-    declarations_.push_back({std::move(name), static_cast<uint32_t>(start), static_cast<uint32_t>(end),
+    const auto index = declarations_.size();
+    declarations_.push_back({std::move(name), static_cast<uint32_t>(ss_.tellp()), 0, 0,
                              ir::IsExported(node), record, isDefault});
+    node->Dump(this);
+    auto &entry = declarations_[index];
+    entry.end = static_cast<uint32_t>(ss_.tellp());
+    if (entry.start == entry.end) {
+        declarations_.pop_back();
+    } else if (isNamespace) {
+        entry.subtreeEnd = static_cast<uint32_t>(declarations_.size());
+    }
 }
-
-struct PostDumper final {
-    explicit PostDumper(SrcDumper *dumper) : dumper_ {dumper} {}
-
-    void operator()(const ir::AstNode *node)
-    {
-        auto guard = dumper_->GetDeclgen()->BuildPostDumpIndirectDepsPhaseLockGuard();
-        dumper_->GetDeclgen()->SetPostDumpIndirectDepsPhase();
-        auto namespacesCount = ReconstructNamespaces(node);
-        dumper_->DumpDeclaration(node);
-        DestroyNamespaces(namespacesCount);
-    }
-
-    size_t ReconstructNamespaces(const ir::AstNode *node)
-    {
-        std::vector<const ir::ClassDefinition *> nsChain;
-
-        for (auto *classDef = EnclosingNamespace(node); classDef != nullptr; classDef = EnclosingNamespace(classDef)) {
-            nsChain.push_back(classDef);
-            nsChain.push_back(classDef->AsClassDefinition());
-        }
-
-        for (auto it = nsChain.rbegin(); it != nsChain.rend(); ++it) {
-            auto ns = *it;
-            if (ir::IsExported(ns)) {
-                dumper_->Add("export ");
-            }
-            dumper_->Add("namespace " + ns->Ident()->Name().Mutf8() + " {");
-        }
-        dumper_->Add('\n');
-        return nsChain.size();
-    }
-
-    void DestroyNamespaces(size_t namespacesCount)
-    {
-        std::string nsClose(namespacesCount, '}');
-        nsClose += '\n';
-        dumper_->Add(nsClose);
-    }
-
-    void operator()([[maybe_unused]] std::monostate /*unused*/)
-    {
-        ES2PANDA_UNREACHABLE();
-    }
-
-private:
-    // CC-OFFNXT(G.NAM.03-CPP) project codestyle
-    SrcDumper *dumper_ {};
-};
 
 void Declgen::CollectImport(const ir::ImportDeclaration *import)
 {
@@ -426,7 +383,7 @@ static const ImportDeclaration *ModuleImport(const Identifier *id)
     return origin->AsImportDeclaration();
 }
 
-void Declgen::Reference(SrcDumper *dumper, const Identifier *use)
+void Declgen::Reference(const Identifier *use)
 {
     auto *parent = use->Parent();
     // Only lexical uses can require a local declaration or import. The
@@ -457,21 +414,7 @@ void Declgen::Reference(SrcDumper *dumper, const Identifier *use)
         referencedModules_.insert(import);
         return;
     }
-    PushTask([this, dumper, key = std::string(use->Name())] { DumpNode(dumper, key); });
-}
-
-void Declgen::DumpNode(SrcDumper *dumper, const std::string &key)
-{
-    referencedNames_.insert(key);
-    auto it = unExportNode_.find(key);
-    if (it == unExportNode_.end()) {
-        return;
-    }
-
-    NodeVariant node = it->second;
-    unExportNode_.erase(it);
-
-    std::visit(PostDumper {dumper}, node);
+    referencedNames_.emplace(use->Name());
 }
 
 static bool NamesDeclaration(const varbinder::Variable *binding, const AstNode *decl)
@@ -601,7 +544,7 @@ static const char *BuiltinSpelling(const checker::GlobalTypesHolder *globals, co
     }
 }
 
-std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstNode *decl, std::string_view name)
+std::string Declgen::TypeName(const AstNode *site, const AstNode *decl, std::string_view name)
 {
     auto *scope = compiler::NearestScope(site);
     auto lookup = [scope, site](util::StringView spelling) {
@@ -631,7 +574,7 @@ std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstN
     for (auto *part = decl; part != nullptr; part = EnclosingNamespace(part)) {
         auto shortName = part == decl ? name : part->AsClassDefinition()->Ident()->Name().Utf8();
         if (NamesDeclaration(lookup(shortName), part)) {
-            PushTask([this, dumper, key = std::string(shortName)] { DumpNode(dumper, key); });
+            referencedNames_.emplace(shortName);
             return std::string(shortName) + suffix;
         }
         for (auto *import : imports_) {
@@ -684,18 +627,15 @@ std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstN
 void Declgen::Dump(ir::SrcDumper *dumper, const checker::Type *type, const AstNode *site)
 {
     dumper->Add(checker::TypePrinter::ToString(type, [&](auto name, auto *decl) {
-        return TypeName(dumper, site, decl, name);
+        return TypeName(site, decl, name);
     }));
 }
 
-void Declgen::Run()
+std::string Declgen::Generate(parser::Program &program, std::vector<DeclarationRange> *ranges)
 {
-    while (!taskQueue_.empty()) {
-        auto task = std::move(taskQueue_.front());
-        taskQueue_.pop();
-        task();
-    }
-
+    SrcDumper dumper(this);
+    program.Ast()->Dump(&dumper);
+    dumper.DumpExports(program);
     // Sibling paths may have the same first identifier. Only a selected
     // module or an explicit export of it belongs in the declaration header.
     auto unused = [this](const ImportDeclaration *import) {
@@ -710,6 +650,11 @@ void Declgen::Run()
         return local != nullptr && referencedNames_.count(std::string(local->Name())) == 0;
     };
     imports_.erase(std::remove_if(imports_.begin(), imports_.end(), unused), imports_.end());
+    if (ranges == nullptr) {
+        return Header(program) + dumper.Str();
+    }
+    *ranges = std::move(dumper.declarations_);
+    return FormatDeclarations(Header(program), dumper.ss_.str(), *ranges);
 }
 
 }  // namespace ark::es2panda::ir

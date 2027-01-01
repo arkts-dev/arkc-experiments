@@ -184,42 +184,10 @@ void ClassProperty::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
     dumper->GetDeclgen()->Dump(dumper, TsType(), this);
 }
 
-bool ClassProperty::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
-{
-    ES2PANDA_ASSERT(key_);
-    ES2PANDA_ASSERT(dumper->IsDeclgen());
-
-    auto name = key_->AsIdentifier()->Name().Mutf8();
-    if (name.rfind('#', 0) == 0) {
-        return true;
-    }
-
-    if (HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
-        return true;
-    }
-
-    if (!compiler::HasGlobalClassParent(this)) {
-        return false;
-    }
-
-    if (dumper->GetDeclgen()->IsPostDumpIndirectDepsPhase()) {
-        return false;
-    }
-
-    if (ir::IsExported(key_->Parent()) || ir::IsDefaultExported(key_->Parent())) {
-        return false;
-    }
-
-    dumper->GetDeclgen()->AddNode(name, this);
-    return true;
-}
-
 void ClassProperty::Dump(ir::SrcDumper *dumper) const
 {
-    bool isNamespaceTransformed =
-        Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsNamespaceTransformed();
-    // For declgen dump only if explicitly marked as export or it is public property of class (not namespace or module)
-    if (dumper->IsDeclgen() && !(ir::IsExported(this) || ir::IsDefaultExported(this) || (!isNamespaceTransformed && !HasAnyModifier(ir::ModifierFlags::PRIVATE)))) {
+    ES2PANDA_ASSERT(key_);
+    if (dumper->IsDeclgen() && (HasAnyModifier(ir::ModifierFlags::PRIVATE) || Id()->Name().Utf8().rfind('#', 0) == 0)) {
         return;
     }
     if (dumper->IsDeclgen() && compiler::HasGlobalClassParent(this) &&
@@ -229,9 +197,6 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
         DumpCheckerTypeForDeclGen(dumper);
         dumper->Add(";");
         dumper->SetDefaultExport();
-        return;
-    }
-    if (dumper->IsDeclgen() && RegisterUnexportedForDeclGen(dumper)) {
         return;
     }
     ForceDump(dumper);

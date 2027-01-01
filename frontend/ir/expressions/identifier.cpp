@@ -197,7 +197,7 @@ void Identifier::Dump(ir::SrcDumper *dumper) const
 
     dumper->Add(Name().Utf8());
     if (dumper->IsDeclgen()) {
-        dumper->GetDeclgen()->Reference(dumper, this);
+        dumper->GetDeclgen()->Reference(this);
     }
 }
 

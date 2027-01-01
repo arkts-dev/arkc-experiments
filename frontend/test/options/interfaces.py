@@ -230,6 +230,44 @@ export function result(): int {{ return {implementation} }}
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"
+    # Neither a public alias nor a reference to an imported type can make a
+    # same-named declaration inside another scope part of the interface.
+    (root / "helper.ets").write_text("module helper\nexport class Token { n: int = 21 }")
+    run(*configure(["helper.ets"]), "helper.ets", "--output=helper.abc", "--declaration-output=helper.etsd")
+    (root / "helper.ets").unlink()
+    deps = {"helper": "helper.etsd"}
+    header = root / "api.d.ets"
+
+    def publish_alias(hidden):
+        src = root / "api.ets"
+        src.write_text(f"""module api
+import {{ Token }} from helper
+class Thing {{ read(t: Token): int {{ return t.n * 2 }} }}
+export namespace N {{ {hidden} }}
+export {{ Thing as Named }}
+""")
+        run(*configure([src.name], deps), src, "--output=api.abc", "--declaration-output=api.etsd",
+            "--generate-decl:enabled", f"--generate-decl:path={header}")
+        src.unlink()
+        return (root / "api.etsd").read_bytes()
+
+    expected = publish_alias("")
+    assert publish_alias("class Thing { hidden: int = 0 } class Token {}") == expected
+    assert header.read_bytes() in expected
+    assert b"hidden" not in expected and b"class Token" not in expected
+    for path in ("api.etsd", "api.d.ets"):
+        (root / "app.ets").write_text("""module app
+import { Named } from api
+import { Token } from helper
+function main(): void { console.log(new Named().read(new Token())) }
+""")
+        run(*configure(["app.ets"], {**deps, "api": path}), "app.ets", "--output=app.abc")
+        execute("helper.abc", "api.abc")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
     (root / "types.d.ets").write_text("module types\nexport type Count = int\nexport type Weight = double")
     run(*configure(["types.d.ets"]), "--declarations-only", "--declaration-output=types.etsd")
     (root / "app.ets").write_text("""module app
@@ -332,6 +370,23 @@ export namespace N {{
 
     baseline = unused()
     assert baseline["@memory/parser.parsed_units"] > 0
+    assert unused("export namespace Inner { export class Item { n: int = 20 } }",
+                  "export namespace Cold { export namespace Leaf { export class Box { n: int = 22 } } }") == baseline
+    (root / "app.ets").write_text("""module app
+import { N, Cold } from api
+function main(): void { console.log(new N.Inner.Item().n + new Cold.Leaf.Box().n) }
+""")
+    args = configure(["app.ets"], {"api": "api.etsd"})
+    run(*args, "app.ets", "--output=app.abc")
+    execute("api.abc")
+    # A child cannot be indexed under a different namespace. Reject the
+    # inconsistent directory even if the client never requests that child.
+    index = root / "api.etsd"
+    original = index.read_bytes()
+    assert original.count(b"Cold.Leaf.Box") == 1
+    index.write_bytes(original.replace(b"Cold.Leaf.Box", b"Cold.Peer.Box"))
+    (root / "app.ets").write_text(client)
+    run(*args, "app.ets", "--output=app.abc", error="ESE702151")
     assert unused(top="export default (42)") == baseline
     (root / "app.ets").write_text("module app\nimport answer from api\nfunction main(): void { console.log(answer) }")
     run(*configure(["app.ets"], {"api": "api.etsd"}), "app.ets", "--output=app.abc")

@@ -57,13 +57,7 @@ static bool CheckOptionsBeforePhase(const public_lib::Context &context, const st
 
 static void HandleGenerateDecl(public_lib::Context *context, parser::Program *program, const std::string &outputPath)
 {
-    ir::Declgen dg {context};
-    ir::SrcDumper dumper {&dg};
-    program->Ast()->Dump(&dumper);
-    dumper.DumpExports(*program);
-    dumper.GetDeclgen()->Run();
-
-    auto text = dg.Header(*program) + dumper.Str();
+    auto text = ir::Declgen(context).Generate(*program);
     if (!context->outputs->Write(outputPath, text) || !context->options->IsStoreDeclarationCacheDirectlyInMemory()) {
         return;
     }
@@ -95,12 +89,6 @@ static void GenDeclsForStdlib(public_lib::Context *context)
 {
     ES2PANDA_ASSERT(context->options->IsGenStdlib());
     context->parserProgram->GetExternalDecls()->Visit([context](parser::SourceProgram *extProgram) {
-        ir::Declgen dg {context};
-        ir::SrcDumper dumper {&dg};
-        extProgram->Ast()->Dump(&dumper);
-        dumper.DumpExports(*extProgram);
-        dumper.GetDeclgen()->Run();
-
         // NOTE(dkofanov): #32416 'ImportPathManager::FormEtscacheFilePath' should be used instead.
         std::string path = std::string(extProgram->ModuleName()) + std::string(util::ImportPathManager::CACHE_SUFFIX);
         if (context->options->WasSetGenerateDeclPath()) {
@@ -110,8 +98,7 @@ static void GenDeclsForStdlib(public_lib::Context *context)
             path = parentDir.append("/").append(path);
         }
 
-        auto res = dg.Header(*extProgram) + dumper.Str();
-
+        auto res = ir::Declgen(context).Generate(*extProgram);
         std::ignore = context->outputs->Write(path, res);
     });
 }

@@ -326,9 +326,15 @@ void Parser::ParseSource(Program *program)
     auto *compiled = program->GetImportInfo().Interface();
     if (compiled != nullptr && !Context()->IsCompilationInput(program)) {
         nextDeclaration_ = 0;
-        declarationPrefix_.clear();
-        auto &declarations = program->InitDeclarations();
-        declarations.pending.reserve(compiled->entry->members()->size());
+        auto &pending = program->InitDeclarations().pending;
+        const auto *members = compiled->entry->members();
+        pending.reserve(members->size());
+        for (uint32_t i = 0; i < members->size(); ++i) {
+            auto *entry = members->Get(i);
+            pending.emplace(entry->name()->string_view(), CompiledDeclarations::Range {
+                entry->start(), entry->end(), entry->subtree_end() == 0 ? 0U : i + 1U,
+                entry->exported(), entry->record(), entry->default_export()});
+        }
     }
     program->SetAst(ParseGlobalScript(start, statements));
     if (program->Declarations() != nullptr && nextDeclaration_ != compiled->entry->members()->size()) {
@@ -347,8 +353,7 @@ void Parser::ParseSource(Program *program)
 bool Parser::SkipIndexedDeclaration()
 {
     auto *program = GetProgram();
-    auto *declarations = program->Declarations();
-    if (declarations == nullptr) {
+    if (program->Declarations() == nullptr) {
         return false;
     }
     const auto *members = program->GetImportInfo().Interface()->entry->members();
@@ -359,15 +364,7 @@ bool Parser::SkipIndexedDeclaration()
     if (entry->start() != Lexer()->GetToken().Start().index) {
         return false;
     }
-    ++nextDeclaration_;
-    auto key = entry->name()->string_view();
-    if (key.substr(0, declarationPrefix_.size()) != declarationPrefix_ ||
-        key.find('.', declarationPrefix_.size()) != std::string_view::npos) {
-        LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
-    } else {
-        declarations->pending.emplace(key, CompiledDeclarations::Range {
-            entry->start(), entry->end(), entry->exported(), entry->record(), entry->default_export()});
-    }
+    nextDeclaration_ = entry->subtree_end() == 0 ? nextDeclaration_ + 1 : entry->subtree_end();
     Lexer()->Reset(entry->end());
     Lexer()->NextToken();
     return true;
@@ -2167,6 +2164,9 @@ private:
 
 static const ir::Identifier *DeclaredName(const ir::Statement *statement)
 {
+    if (statement->IsModule() && statement->AsModule()->IsNamespace()) {
+        return statement->AsModule()->Ident();
+    }
     if (statement->IsTSEnumDeclaration()) {
         return statement->AsTSEnumDeclaration()->Key();
     }
@@ -2210,7 +2210,9 @@ ir::Module *Parser::ParseDeclarationUnit(Program *program, std::string_view name
     DeclarationParser parse(this, program, inNamespace ? ParserStatus::IN_NAMESPACE : ParserStatus::NO_OPTS);
     auto local = inNamespace ? name.substr(name.rfind('.') + 1U) : name;
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
+    const auto *members = program->GetImportInfo().Interface()->entry->members();
     for (const auto &range : ranges) {
+        nextDeclaration_ = range.firstChild == 0 ? members->size() : range.firstChild;
         Lexer()->Reset(range.start);
         Lexer()->NextToken();
         while (Lexer()->GetToken().Start().index < range.end && Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
@@ -2222,13 +2224,18 @@ ir::Module *Parser::ParseDeclarationUnit(Program *program, std::string_view name
             auto *id = statement == nullptr ? nullptr : DeclaredName(statement);
             if (id == nullptr || id->Name().Utf8() != local || ir::IsExported(statement) != range.exported ||
                 ir::IsDefaultExported(statement) != range.defaultExport ||
-                (statement->IsClassDeclaration() || statement->IsTSInterfaceDeclaration() ||
+                statement->IsModule() != (range.firstChild != 0) ||
+                (statement->IsModule() || statement->IsClassDeclaration() || statement->IsTSInterfaceDeclaration() ||
                  statement->IsTSEnumDeclaration() || statement->IsAnnotationDeclaration()) != range.record ||
                 statement->End().index > range.end) {
                 LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
                 return nullptr;
             }
             statements.emplace_back(statement);
+        }
+        if (range.firstChild != 0 && nextDeclaration_ != members->Get(range.firstChild - 1U)->subtree_end()) {
+            LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
+            return nullptr;
         }
     }
     if (statements.empty()) {

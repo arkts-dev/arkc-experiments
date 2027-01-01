@@ -74,30 +74,10 @@ void TSEnumDeclaration::Dump(ir::AstDumper *dumper) const
                  {"declare", HasAnyModifier(ir::ModifierFlags::DECLARE)}});
 }
 
-bool TSEnumDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
-{
-    ES2PANDA_ASSERT(dumper->IsDeclgen());
-
-    if (dumper->GetDeclgen()->IsPostDumpIndirectDepsPhase()) {
-        return false;
-    }
-
-    if (ir::IsDefaultExported(key_->Parent()) || ir::IsExported(key_->Parent())) {
-        return false;
-    }
-
-    auto name = key_->AsIdentifier()->Name().Mutf8();
-    dumper->GetDeclgen()->AddNode(name, this);
-    return true;
-}
-
 void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(isConst_ == false);
     ES2PANDA_ASSERT(key_ != nullptr);
-    if (dumper->IsDeclgen() && RegisterUnexportedForDeclGen(dumper)) {
-        return;
-    }
     DumpAnnotations(dumper);
     if (ir::IsExported(key_->Parent()) && dumper->IsDeclgen()) {
         dumper->Add("export ");

@@ -27,7 +27,7 @@ table Root {
 }
 
 // ETSD stores checked ArkTS declarations separately from runtime bytecode.
-enum InterfaceVersion:uint { UNKNOWN, CURRENT = 3 }
+enum InterfaceVersion:uint { UNKNOWN, CURRENT = 4 }
 
 // A re-export keeps the selected declaration and its ordered overload set.
 table ReExport {
@@ -47,6 +47,9 @@ table Member {
     exported:bool;
     record:bool;
     default_export:bool;
+    // Entries are in source order. A namespace and its descendants form
+    // [index, subtree_end). Other declarations leave this field at zero.
+    subtree_end:uint;
 }
 
 table Module {

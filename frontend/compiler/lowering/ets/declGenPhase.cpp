@@ -82,7 +82,7 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
         for (const auto &member : declaration.members) {
             auto spelling = builder.CreateSharedString(member.name);
             members.push_back(Metadata::CreateMember(builder, spelling, member.start, member.end, member.exported,
-                                                     member.record, member.defaultExport));
+                                                     member.record, member.defaultExport, member.subtreeEnd));
         }
         auto index = builder.CreateVector(members);
         modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(declaration.text), entries, index));
@@ -108,13 +108,8 @@ bool DeclGenPhase::Perform()
     ProgramsToBeEmittedSelector::Apply(context, [&](parser::Program *program) {
         if (!program->Is<util::ModuleKind::SIMULT_MAIN>() &&
             (program != context->parserProgram || !context->options->IsGenStdlib())) {
-            ir::Declgen dg {context};
-            ir::SrcDumper dumper {&dg};
-            program->Ast()->Dump(&dumper);
-            dumper.DumpExports(*program);
-            dg.Run();
             Declaration decl {program, {}, {}};
-            decl.text = dumper.FinishDeclarations(dg.Header(*program), decl.members);
+            decl.text = ir::Declgen(context).Generate(*program, &decl.members);
             if (embed) {
                 context->moduleDeclarations.emplace(program->GlobalClass(), decl.text);
             }

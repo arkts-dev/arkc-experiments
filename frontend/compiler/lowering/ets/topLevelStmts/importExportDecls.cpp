@@ -350,6 +350,9 @@ void ImportExportDecls::MarkExports()
 
 void ImportExportDecls::HandleDeclarationUnit(ir::Module *unit, const ir::ClassDefinition *owner)
 {
+    if (unit->Statements().size() > 1 && unit->Statements().front()->IsModule()) {
+        MergeNamespaces(unit, ctx_);
+    }
     const auto &exports = unit->Program()->Exports();
     const auto *names = &exports.named;
     if (owner->IsNamespaceTransformed()) {

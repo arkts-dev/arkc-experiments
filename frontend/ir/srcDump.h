@@ -30,19 +30,14 @@ class Program;
 
 namespace ark::es2panda::ir {
 
-// Forward declarations
-class ClassDefinition;
-class TSTypeAliasDeclaration;
-class ClassProperty;
-class TSInterfaceDeclaration;
-class TSEnumDeclaration;
-
 class SrcDumper;
 
 struct DeclarationRange {
     std::string name;
     uint32_t start;
     uint32_t end;
+    // One past the last entry in a namespace, zero for a leaf.
+    uint32_t subtreeEnd;
     bool exported;
     bool record;
     bool defaultExport;
@@ -50,128 +45,21 @@ struct DeclarationRange {
 
 class Declgen final {
 public:
-    using NodeVariant =
-        std::variant<std::monostate, const ark::es2panda::ir::ClassDefinition *,
-                     const ark::es2panda::ir::TSTypeAliasDeclaration *, const ark::es2panda::ir::ClassProperty *,
-                     const ark::es2panda::ir::TSInterfaceDeclaration *, const ark::es2panda::ir::TSEnumDeclaration *>;
-
     explicit Declgen(public_lib::Context *ctx) : ctx_ {ctx} {}
 
-    void Reference(SrcDumper *dumper, const Identifier *use);
-
+    std::string Generate(parser::Program &program, std::vector<DeclarationRange> *ranges = nullptr);
+    void Reference(const Identifier *use);
     void Dump(SrcDumper *dumper, const checker::Type *type, const AstNode *site);
-
     void CollectImport(const ir::ImportDeclaration *import);
 
-    class Lock final {
-    private:
-        class Releaser final {
-        public:
-            NO_COPY_SEMANTIC(Releaser);
-            Releaser &operator=(Releaser &&other) = delete;
-            Releaser(Releaser &&other) : lock_ {other.lock_}, prevAcquired_ {other.prevAcquired_}
-            {
-                other.lock_ = nullptr;
-            }
-
-            Releaser() : lock_ {nullptr}, prevAcquired_ {false} {}
-            explicit Releaser(Lock *lock) : lock_ {lock}, prevAcquired_ {lock->acquired_}
-            {
-                if (lock_ != nullptr) {
-                    lock_->releasers_++;
-                }
-            }
-
-            ~Releaser()
-            {
-                if (lock_ != nullptr) {
-                    lock_->acquired_ = prevAcquired_;
-                    lock_->releasers_--;
-                }
-            }
-
-        private:
-            Lock *lock_;
-            bool prevAcquired_;
-        };
-
-    public:
-        void Acquire()
-        {
-            ES2PANDA_ASSERT(releasers_ != 0);
-            acquired_ = true;
-        }
-
-        bool IsAcquired()
-        {
-            return acquired_;
-        }
-
-        [[nodiscard]] auto BuildReleaser()
-        {
-            return Releaser {this};
-        }
-
-        [[nodiscard]] static auto BuildEmptyReleaser()
-        {
-            return Releaser {};
-        }
-
-    private:
-        bool acquired_ {false};
-        size_t releasers_ {};
-    };
-
+private:
+    std::string TypeName(const AstNode *site, const AstNode *decl, std::string_view name);
     std::string Header(const parser::Program &program) const;
 
-    // Postdump
-    auto BuildPostDumpIndirectDepsPhaseLockGuard()
-    {
-        return postDumpIndirectDepsPhaseLock_.BuildReleaser();
-    }
-
-    void SetPostDumpIndirectDepsPhase()
-    {
-        postDumpIndirectDepsPhaseLock_.Acquire();
-    }
-
-    bool IsPostDumpIndirectDepsPhase()
-    {
-        return postDumpIndirectDepsPhaseLock_.IsAcquired();
-    }
-
-    template <typename T>
-    void AddNode(const std::string &key, T *value)
-    {
-        unExportNode_[key] = NodeVariant(value);
-    }
-
-    template <typename T>
-    void PushTask(T &&task)
-    {
-        taskQueue_.emplace(std::forward<T>(task));
-    }
-
-    void Run();
-
-private:
-    std::string TypeName(SrcDumper *dumper, const AstNode *site, const AstNode *decl, std::string_view name);
-
     public_lib::Context *ctx_;
-
-    /* "pre-dump": */
-    void DumpNode(SrcDumper *dumper, const std::string &key);
     std::vector<const ir::ImportDeclaration *> imports_;
     std::unordered_set<std::string> referencedNames_;
     std::unordered_set<const ImportDeclaration *> referencedModules_;
-
-    /* "post-dump": */
-    Lock postDumpIndirectDepsPhaseLock_;
-    // queued nodes that need to be post-dumped:
-    std::queue<std::function<void()>> taskQueue_ {};
-    // a dictionary with "hidden" nodes that may be dumped at post-dump.
-    // NOTE(dkofanov): it should be aware of names collision, 'string' is to be changed to 'Variable *'.
-    std::unordered_map<std::string, NodeVariant> unExportNode_ {};
 };
 
 class SrcDumper final {
@@ -197,14 +85,15 @@ public:
     bool IsDeclgen() const;
     Declgen *GetDeclgen() const;
 
-    void DumpExports(parser::Program &program);
     void DumpDeclaration(const AstNode *node);
-    std::string FinishDeclarations(std::string header, std::vector<DeclarationRange> &ranges);
 
     void SetDefaultExport() noexcept;
     [[nodiscard]] bool HasDefaultExport() const noexcept;
 
 private:
+    friend class Declgen;
+    void DumpExports(parser::Program &program);
+
     std::stringstream ss_;
     std::vector<DeclarationRange> declarations_;
     std::string indent_;

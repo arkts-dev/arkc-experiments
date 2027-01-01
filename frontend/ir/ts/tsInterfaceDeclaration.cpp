@@ -159,35 +159,9 @@ void TSInterfaceDeclaration::Dump(ir::AstDumper *dumper) const
                  {"typeParameters", AstDumper::Optional(TypeParams())}});
 }
 
-bool TSInterfaceDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
-{
-    // This method isn't used.
-    ES2PANDA_ASSERT(false);
-    ES2PANDA_ASSERT(dumper->IsDeclgen());
-
-    if (dumper->GetDeclgen()->IsPostDumpIndirectDepsPhase()) {
-        return false;
-    }
-
-    if (ir::IsDefaultExported(id_->Parent()) || ir::IsExported(id_->Parent())) {
-        return false;
-    }
-
-    auto name = id_->Name().Mutf8();
-    dumper->GetDeclgen()->AddNode(name, this);
-    return true;
-}
-
 void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(id_);
-
-    if (!ir::IsDefaultExported(id_->Parent()) && !ir::IsExported(id_->Parent()) && dumper->IsDeclgen() &&
-        !dumper->GetDeclgen()->IsPostDumpIndirectDepsPhase()) {
-        dumper->GetDeclgen()->AddNode(id_->Name().Mutf8(), this);
-        return;
-    }
-
     DumpAnnotations(dumper);
 
     if (ir::IsExported(id_->Parent())) {

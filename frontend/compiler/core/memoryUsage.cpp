@@ -22,6 +22,7 @@
 #include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "schemaMetadataGenerated.h"
 #include "util/memoryUsage.h"
 
 #include <iostream>
@@ -125,13 +126,20 @@ void DumpMemoryUsage(public_lib::Context *context,
     util::MemoryUsage parsed;
     for (auto const &program : context->programs) {
         if (auto *declarations = program->Declarations()) {
-            for (auto const &entry : declarations->pending) {
-                auto bytes = entry.second.end - entry.second.start;
-                pending.Add(1, bytes, bytes);
-            }
-            for (auto *unit : declarations->units) {
-                auto bytes = unit->End().index - unit->Start().index;
-                parsed.Add(1, bytes, bytes);
+            const auto *members = program->GetImportInfo().Interface()->entry->members();
+            parsed.Add(declarations->units.size(), 0, 0);
+            pending.Add(declarations->pending.size(), 0, 0);
+            for (uint32_t i = 0; i < members->size(); ++i) {
+                auto *entry = members->Get(i);
+                auto bytes = entry->end() - entry->start();
+                // Charge children individually, even if the namespace has been opened.
+                for (auto j = i + 1U; j < entry->subtree_end();) {
+                    auto *child = members->Get(j);
+                    bytes -= child->end() - child->start();
+                    j = child->subtree_end() == 0 ? j + 1U : child->subtree_end();
+                }
+                auto &usage = declarations->pending.count(entry->name()->string_view()) != 0 ? pending : parsed;
+                usage.Add(0, bytes, bytes);
             }
         }
     }

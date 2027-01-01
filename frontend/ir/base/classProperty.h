@@ -153,7 +153,6 @@ public:
 
 private:
     void DumpModifiers(ir::SrcDumper *dumper) const;
-    bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
 
     EPtr<TypeNode> typeAnnotation_;

@@ -157,8 +157,6 @@ public:
     void SetExtends(ArenaVector<TSInterfaceHeritage *> &&extendsList);
 
 private:
-    bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
-
     varbinder::LocalScope *scope_ {nullptr};
     Identifier *id_;
     TSTypeParameterDeclaration *typeParams_;

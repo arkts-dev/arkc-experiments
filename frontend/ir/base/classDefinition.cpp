@@ -333,23 +333,6 @@ void ClassDefinition::DumpPrefix(ir::SrcDumper *dumper) const
     }
 }
 
-bool ClassDefinition::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
-{
-    ES2PANDA_ASSERT(dumper->IsDeclgen());
-
-    if (dumper->GetDeclgen()->IsPostDumpIndirectDepsPhase()) {
-        return false;
-    }
-
-    if (ir::IsExported(this) || ir::IsDefaultExported(this)) {
-        return false;
-    }
-
-    const auto className = ident_->Name().Mutf8();
-    dumper->GetDeclgen()->AddNode(className, this);
-    return true;
-}
-
 void ClassDefinition::Dump(ir::SrcDumper *dumper) const
 {
     if (IsGlobal()) {
@@ -358,10 +341,6 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
     }
 
     ES2PANDA_ASSERT(ident_ != nullptr);
-
-    if (dumper->IsDeclgen() && !IsNamespaceTransformed() && RegisterUnexportedForDeclGen(dumper)) {
-        return;
-    }
 
     DumpAnnotations(dumper);
 

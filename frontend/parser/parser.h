@@ -394,7 +394,6 @@ private:
     Program *program_ {nullptr};
     ParserContext context_;
     size_t nextDeclaration_ {};
-    std::string declarationPrefix_;
     bool SkipIndexedDeclaration();
     uint32_t classId_ {};
     lexer::Lexer *lexer_ {};

@@ -99,8 +99,6 @@ public:
     [[nodiscard]] ArenaVector<checker::Type *> &TypeParamterTypesForUpdate();
 
 private:
-    bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
-
     Identifier *id_;
     TSTypeParameterDeclaration *typeParams_;
     ArenaVector<checker::Type *> typeParamTypes_;

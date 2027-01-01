@@ -430,7 +430,6 @@ private:
     void DumpBody(ir::SrcDumper *dumper) const;
     void DumpGlobalClass(ir::SrcDumper *dumper) const;
     void DumpPrefix(ir::SrcDumper *dumper) const;
-    bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
 
     EPtr<varbinder::LocalScope> scope_ {nullptr};
     util::StringView internalName_ {};

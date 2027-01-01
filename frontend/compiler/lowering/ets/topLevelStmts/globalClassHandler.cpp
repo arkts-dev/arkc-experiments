@@ -137,6 +137,9 @@ ir::ClassDefinition *GlobalClassHandler::LowerDeclarationUnit(ir::Module *unit, 
 {
     ImportExportDecls(context_).HandleDeclarationUnit(unit, owner);
     auto parts = GlobalDeclTransformer(allocator_, owner, context_->parser).Transform(unit);
+    for (auto *ns : parts.namespaces) {
+        unit->AddStatement(TransformNamespace(ns));
+    }
     if (owner->IsGlobal() && parts.members.empty()) {
         return nullptr;
     }

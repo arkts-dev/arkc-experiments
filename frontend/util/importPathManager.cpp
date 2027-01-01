@@ -937,6 +937,51 @@ parser::Program *ImportPathManager::LoadProgram(ImportInfo *info, std::string_vi
     return program;
 }
 
+// Namespace ranges contain exactly their descendants. Checking this once
+// lets a client jump past the whole scope without lexing any of its members.
+static bool ValidMembers(const Metadata::Module &module)
+{
+    const auto *members = module.members();
+    std::vector<const Metadata::Member *> scopes;
+    std::string_view defaultName;
+    uint32_t end = 0;
+    for (uint32_t i = 0; i < members->size(); ++i) {
+        while (!scopes.empty() && scopes.back()->subtree_end() == i) {
+            end = scopes.back()->end();
+            scopes.pop_back();
+        }
+        auto *entry = members->Get(i);
+        auto key = entry->name()->string_view();
+        auto *owner = scopes.empty() ? nullptr : scopes.back();
+        const auto limit = owner == nullptr ? module.text()->size() : owner->end() - 1U;
+        if (entry->start() < end || entry->start() >= entry->end() || entry->end() > limit ||
+            key.empty() || key.back() == '.' || key.find('\0') != std::string_view::npos) {
+            return false;
+        }
+        const auto dot = key.rfind('.');
+        if (owner == nullptr ? dot != std::string_view::npos :
+            dot == std::string_view::npos || key.substr(0, dot) != owner->name()->string_view()) {
+            return false;
+        }
+        if (entry->default_export()) {
+            if (entry->exported() || (!defaultName.empty() && defaultName != key)) {
+                return false;
+            }
+            defaultName = key;
+        }
+        if (auto after = entry->subtree_end()) {
+            if (!entry->record() || after <= i || after > (owner == nullptr ? members->size() : owner->subtree_end())) {
+                return false;
+            }
+            scopes.push_back(entry);
+            end = entry->start() + 1U;
+        } else {
+            end = entry->end();
+        }
+    }
+    return true;
+}
+
 struct ImportPathManager::AbcFile {
     explicit AbcFile(const ArkTsConfig::ExternalModuleData &dependency) : declarationsPath(dependency.Declarations())
     {
@@ -982,27 +1027,11 @@ struct ImportPathManager::AbcFile {
         std::string_view previous;
         for (auto *module : *root->modules()) {
             const auto name = module->name()->string_view();
-            if (name <= previous || name.find('\0') != std::string_view::npos || module->text()->size() == 0) {
+            if (name <= previous || name.find('\0') != std::string_view::npos || module->text()->size() == 0 ||
+                !ValidMembers(*module)) {
                 return;
             }
             previous = name;
-            size_t end = 0;
-            std::string_view defaultName;
-            for (auto *member : *module->members()) {
-                auto key = member->name()->string_view();
-                if (member->start() < end || member->start() >= member->end() ||
-                    member->end() > module->text()->size() || key.empty() || key.back() == '.' ||
-                    key.find('\0') != std::string_view::npos) {
-                    return;
-                }
-                if (member->default_export()) {
-                    if (member->exported() || (!defaultName.empty() && defaultName != key)) {
-                        return;
-                    }
-                    defaultName = key;
-                }
-                end = member->end();
-            }
             if (module->forwarded() == nullptr) {
                 continue;
             }

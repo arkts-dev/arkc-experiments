@@ -128,8 +128,6 @@ public:
     }
 
 private:
-    bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
-
     varbinder::LocalScope *scope_ {nullptr};
     Identifier *key_;
     ir::TypeNode *typeAnnotation_;
