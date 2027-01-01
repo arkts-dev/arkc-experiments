@@ -16,10 +16,11 @@
 #include "checker/checker.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/type.h"
-#include "libarkbase/utils/small_vector.h"
 
 #include <algorithm>
+#include <array>
 #include <unordered_set>
+#include <vector>
 
 namespace ark::es2panda::checker {
 
@@ -73,27 +74,37 @@ bool Type::TypeExpressionContains(TypePredicate const &pred) const
     // Bounds and object headers can still be filled in after this query.
     // Deduplicate within this search only. Small type graphs fit in the
     // worklist itself, including cycles through a generic constraint.
-    constexpr size_t INLINE_TYPES = 16;
-    SmallVector<Type const *, INLINE_TYPES> types {this};
-    std::unordered_set<Type const *> seen;
-    TypeTraverser enqueue = [&](Type const *child) {
+    struct Worklist {
+        std::array<Type const *, 16> local;
+        size_t count {1};
+        std::vector<Type const *> overflow;
+        std::unordered_set<Type const *> seen;
+    } work;
+    work.local[0] = this;
+    TypeTraverser enqueue = [&work](Type const *child) {
         if (child == nullptr) {
             return;
         }
-        bool fresh = seen.empty() ? std::find(types.begin(), types.end(), child) == types.end()
-                                  : seen.insert(child).second;
-        if (fresh) {
-            types.push_back(child);
-            if (types.size() == INLINE_TYPES) {
-                seen.insert(types.begin(), types.end());
+        if (work.count < work.local.size()) {
+            auto end = work.local.begin() + work.count;
+            if (std::find(work.local.begin(), end, child) == end) {
+                work.local[work.count++] = child;
             }
+            return;
+        }
+        if (work.seen.empty()) {
+            work.seen.insert(work.local.begin(), work.local.end());
+        }
+        if (work.seen.insert(child).second) {
+            work.overflow.push_back(child);
         }
     };
-    for (size_t i = 0; i < types.size(); ++i) {
-        if (pred(types[i])) {
+    for (size_t i = 0; i < work.count + work.overflow.size(); ++i) {
+        auto *type = i < work.count ? work.local[i] : work.overflow[i - work.count];
+        if (pred(type)) {
             return true;
         }
-        types[i]->Iterate(enqueue);
+        type->Iterate(enqueue);
     }
     return false;
 }

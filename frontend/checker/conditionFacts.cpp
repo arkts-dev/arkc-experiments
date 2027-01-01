@@ -298,6 +298,11 @@ struct ConditionInputs final {
     std::unordered_map<varbinder::Variable const *, varbinder::Variable const *> origins;
 };
 
+struct StringExclusions final {
+    ir::ScriptFunction const *observer;
+    std::vector<util::StringView> literals;
+};
+
 FlowState FlowState::ForkForTrial() const
 {
     auto trial = *this;
@@ -534,6 +539,71 @@ public:
         return usesMutableInput_;
     }
 
+    // A failed string comparison leaves the type unchanged. Its false atom
+    // satisfies the at-most-one constraint with every other spelling. We can
+    // omit it unless another formula tests the same spelling. Keep the guards
+    // themselves for reads that have to re-establish identity after a write.
+    std::shared_ptr<StringExclusions const> ExcludedStrings() const
+    {
+        if (predicates_.size() != 1 || !domains_.empty() || !storedFacts_.empty()) {
+            return {};
+        }
+        auto const &tests = predicates_.begin()->second;
+        if (tests.size() != nextAtom_ || std::any_of(tests.begin(), tests.end(), [](auto const &test) {
+                return test.kind != TestKind::STRING_EQUAL;
+            })) {
+            return {};
+        }
+        // Check each guard separately. A merge can retain only some operands
+        // of a disjunction, and each must imply only negative literals.
+        for (auto formula : observed_) {
+            while (formula > 1) {
+                auto const &node = diagram_.Nodes()[formula];
+                if (node.high != 0) {
+                    return {};
+                }
+                formula = node.low;
+            }
+            if (formula == 0) {
+                return {};
+            }
+        }
+        auto result = std::make_shared<StringExclusions>();
+        result->observer = observer_;
+        result->literals.reserve(tests.size());
+        for (auto const &test : tests) {
+            result->literals.push_back(std::get<util::StringView>(test.target));
+        }
+        return result;
+    }
+
+    void Replay(Span<FlowFacts::Condition const> conditions, ir::Expression const *test = nullptr)
+    {
+        bool deferred = false;
+        for (auto const &[guard, exclusions] : conditions) {
+            if (exclusions != nullptr && exclusions->observer == observer_) {
+                deferred = true;
+            } else {
+                Observe(guard.expression, guard.value);
+            }
+        }
+        if (!deferred) {
+            return;
+        }
+        // Build the query and all general guards first. Their operands include
+        // comparisons reached through saved booleans and initializers.
+        if (test != nullptr) {
+            Build(test);
+        }
+        for (auto const &[guard, exclusions] : conditions) {
+            if (exclusions != nullptr && exclusions->observer == observer_ &&
+                std::any_of(exclusions->literals.begin(), exclusions->literals.end(),
+                            [&](auto literal) { return expressions_.count(literal) != 0; })) {
+                Observe(guard.expression, guard.value);
+            }
+        }
+    }
+
     std::optional<bool> Evaluate(ir::Expression const *expression)
     {
         auto [yes, no] = Build(expression);
@@ -550,7 +620,7 @@ public:
         return diagram_.And(path, no) == 0 ? std::optional<bool>(true) : std::nullopt;
     }
 
-    Type *StoredType(ir::Expression const *read, std::vector<ConditionObservation> const &conditions, Type *current)
+    Type *StoredType(ir::Expression const *read, std::vector<FlowFacts::Condition> const &conditions, Type *current)
     {
         auto *variable = read->Variable();
         auto *frame = CheckedOperations::ReadFrame(checker_, read);
@@ -559,7 +629,7 @@ public:
         }
         bool observed = false;
         for (auto const &condition : conditions) {
-            observed |= Observe(condition.expression, condition.value);
+            observed |= Observe(condition.guard.expression, condition.guard.value);
         }
         if (!observed) {
             return current;
@@ -1364,9 +1434,7 @@ void RecordConditionValue(Checker *checker, ir::Expression *expression)
         }
         StableConditions inference(checker, *state.conditionInputs_, util::Helpers::GetContainingFunction(expression),
                                    StableConditions::Use::EVALUATION);
-        for (auto const &condition : state.facts_.conditions) {
-            inference.Observe(condition.expression, condition.value);
-        }
+        inference.Replay(Span<FlowFacts::Condition const>(state.facts_.conditions), expression);
         value = inference.Evaluate(expression);
     }
     if (publication.IsComplete()) {
@@ -1391,7 +1459,7 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     if (inference.Observe(expression, value)) {
         // Alias implications are valid in this counterfactual declared domain,
         // but prefix observations and prefix-specific type covers are not inputs.
-        state.facts_.conditions.push_back({expression, value});
+        state.facts_.conditions.push_back({{expression, value}});
         inference.Refine(state.facts_, &state.facts_, true);
     }
 }
@@ -1406,24 +1474,33 @@ void RefineConditions(Checker *checker, ir::ScriptFunction const *function, Flow
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
+    QueryCacheScope publication;
     StableConditions inference(checker, *state.conditionInputs_, function);
     auto &conditions = facts.conditions;
     auto const previousCount = conditions.size();
     bool hasObservation = false;
+    bool stable = true;
     for (auto const &observation : observations) {
         bool const observed = inference.Observe(observation.expression, observation.value);
         hasObservation |= observed;
+        stable &= !inference.UsesMutableInput();
         if ((observed || inference.UsesMutableInput()) &&
-            std::find(conditions.begin(), conditions.end(), observation) == conditions.end()) {
-            conditions.push_back(observation);
+            std::none_of(conditions.begin(), conditions.end(),
+                         [&](auto const &prior) { return prior.guard == observation; })) {
+            conditions.push_back({observation});
         }
     }
-    if (hasObservation) {
-        for (auto const &condition : Span<ConditionObservation const>(conditions.data(), previousCount)) {
-            inference.Observe(condition.expression, condition.value);
-        }
-        inference.Refine(facts, &facts, false);
+    if (!hasObservation) {
+        return;
     }
+    if (stable && publication.IsComplete() && conditions.size() > previousCount) {
+        auto exclusions = inference.ExcludedStrings();
+        for (auto i = previousCount; i < conditions.size(); ++i) {
+            conditions[i].exclusions = exclusions;
+        }
+    }
+    inference.Replay(Span<FlowFacts::Condition const>(conditions.data(), previousCount));
+    inference.Refine(facts, &facts, false);
 }
 
 Type *FlowState::GetSmartCast(ir::Expression const *read) const
@@ -1461,8 +1538,8 @@ Type *FlowState::GetSmartCast(ir::Expression const *read) const
                                Span<CheckedOperations::StoredValue const>(copies));
     bool observed = false;
     for (auto const &condition : facts_.conditions) {
-        if (CheckedOperations::IsReadGuardedBy(parent_, read, condition)) {
-            observed |= inference.Observe(condition.expression, condition.value);
+        if (CheckedOperations::IsReadGuardedBy(parent_, read, condition.guard)) {
+            observed |= inference.Observe(condition.guard.expression, condition.guard.value);
         }
     }
     auto *selected = observed ? inference.Refine(facts_, nullptr, false, type) : nullptr;

@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <memory_resource>
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
@@ -96,6 +97,8 @@ using FlowPoint = size_t;
 // domains attach facts to program points without retyping syntax.
 class ControlFlowGraph final {
 public:
+    using Points = std::pmr::vector<FlowPoint>;
+
     struct Node final {
         static constexpr std::uint32_t NO_CHECK = UINT32_MAX;
 
@@ -104,7 +107,7 @@ public:
         // edge. The outcome still depends on the current checker state.
         std::uint32_t checkIndex;
         ir::AstNode const *const source;
-        std::vector<FlowPoint> successors;
+        Points successors;
         // Present only for a completed, checked storage conversion. Bound
         // syntax and possible writes supply no checked value evidence.
         Type const *storedType {nullptr};
@@ -150,8 +153,8 @@ public:
     std::unordered_set<FlowPoint> ReachableWithin(ir::AstNode const *root, FlowOperation entry) const;
     std::unordered_set<FlowPoint> ReachableWithin(ir::AstNode const *root, FlowPoint entry) const;
     std::optional<FlowPoint> FindPoint(ir::AstNode const *source, FlowOperation operation) const;
-    std::vector<FlowPoint> const &PointsFor(ir::AstNode const *source) const;
-    std::vector<std::vector<FlowPoint>> const &Predecessors() const;
+    Span<FlowPoint const> PointsFor(ir::AstNode const *source) const;
+    Span<Points const> Predecessors() const;
     bool Assigns(varbinder::Variable const *variable) const;
     // An absent result means the source operation has no reachable occurrence.
     std::optional<std::unordered_set<varbinder::Variable const *>> AssignmentsAfter(
@@ -216,11 +219,14 @@ private:
     // Independent source checks may start without the incoming guards that
     // made these edges impossible in the function's execution.
     std::vector<std::pair<FlowPoint, FlowPoint>> guardEdges_;
+    // The small edge lists and source index live with this body. Keep
+    // construction-only data separate so Complete can release it early.
+    mutable std::pmr::monotonic_buffer_resource storage_ {512U};
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;
-    mutable std::vector<std::vector<FlowPoint>> predecessors_;
+    mutable std::pmr::vector<Points> predecessors_ {&storage_};
     mutable std::optional<std::unordered_set<varbinder::Variable const *>> assignedBindings_;
-    std::unordered_map<ir::AstNode const *, std::vector<FlowPoint>> sourcePoints_;
+    std::pmr::unordered_map<ir::AstNode const *, Points> sourcePoints_ {&storage_};
     std::unordered_map<ir::AstNode const *, std::variant<Evaluation, std::vector<Evaluation>>> evaluations_;
     ir::ScriptFunction const *const function_;
     static constexpr FlowPoint NORMAL_EXIT = 0;

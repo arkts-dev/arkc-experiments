@@ -44,6 +44,7 @@ namespace ark::es2panda::checker {
 class Type;
 class Checker;
 struct ConditionInputs;
+struct StringExclusions;
 
 struct ConditionObservation final {
     ir::Expression const *expression;
@@ -58,6 +59,11 @@ struct ConditionObservation final {
 struct FlowFacts final {
     using Types = std::unordered_map<varbinder::Variable const *, Type *>;
 
+    struct Condition {
+        ConditionObservation guard;
+        std::shared_ptr<StringExclusions const> exclusions {};
+    };
+
     static FlowFacts Unreachable()
     {
         return {{}, {}, false};
@@ -68,7 +74,7 @@ struct FlowFacts final {
 
     Types types;
     // Only predicates of stable source values may enter this path environment.
-    std::vector<ConditionObservation> conditions;
+    std::vector<Condition> conditions;
     // A snapshot can carry bindings for diagnostic-only checking even when
     // there is no executable normal predecessor.
     bool reachable {true};

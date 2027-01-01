@@ -534,7 +534,11 @@ bool TypeRelation::IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeTyp
 bool TypeRelation::IsRuntimeSubtypeOf(Type const *sub, Type const *super)
 {
     RuntimeTypeQuery query(checker_->Types());
-    return IsRuntimeSubtypeOf(checker_->Types(), query.Get(sub), query.Get(super));
+    auto const &source = query.Get(sub);
+    if (sub == super) {
+        return source.kind != RuntimeType::Kind::INVALID;
+    }
+    return IsRuntimeSubtypeOf(checker_->Types(), source, query.Get(super));
 }
 
 bool TypeRelation::IsCoveredByInstanceof(Type const *source, InstanceofCheck const &check)

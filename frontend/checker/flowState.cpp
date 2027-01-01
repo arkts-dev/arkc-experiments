@@ -72,12 +72,11 @@ void FlowState::JoinFacts(FlowFacts facts)
         return;
     }
     auto &conditions = facts_.conditions;
-    conditions.erase(std::remove_if(conditions.begin(), conditions.end(),
-                                    [&](auto const &condition) {
-                                        return std::find(other.conditions.begin(), other.conditions.end(),
-                                                         condition) == other.conditions.end();
-                                    }),
-                     conditions.end());
+    auto missing = [&](auto const &condition) {
+        return std::none_of(other.conditions.begin(), other.conditions.end(),
+                            [&](auto const &prior) { return prior.guard == condition.guard; });
+    };
+    conditions.erase(std::remove_if(conditions.begin(), conditions.end(), missing), conditions.end());
     for (auto it = facts_.types.begin(); it != facts_.types.end();) {
         auto candidate = other.types.find(it->first);
         if (candidate == other.types.end()) {

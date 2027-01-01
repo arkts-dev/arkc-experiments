@@ -66,6 +66,7 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <initializer_list>
 #include <limits>
 #include <memory>
 #include <optional>
@@ -492,7 +493,12 @@ private:
         return finalizers_.emplace(body, Finalizer {body, outer, {}})->second;
     }
 
-    FlowPoint Add(FlowOperation operation, ir::AstNode const *source, std::vector<FlowPoint> successors = {})
+    FlowPoint Add(FlowOperation operation, ir::AstNode const *source, std::initializer_list<FlowPoint> successors = {})
+    {
+        return Add(operation, source, ControlFlowGraph::Points(successors, &graph_->storage_));
+    }
+
+    FlowPoint Add(FlowOperation operation, ir::AstNode const *source, ControlFlowGraph::Points successors)
     {
         auto point = graph_->nodes_.size();
         graph_->nodes_.push_back({operation, ControlFlowGraph::Node::NO_CHECK, source, std::move(successors)});
@@ -994,7 +1000,7 @@ private:
                 ConnectWhen(search, exceptional, SwitchThrows);
             }
         }
-        std::vector<FlowPoint> matches;
+        ControlFlowGraph::Points matches(&graph_->storage_);
         auto unmatched = search;
         bool mayAllocate = false;
         for (size_t i = cases.size(); i > 0; --i) {
@@ -1412,7 +1418,7 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
                         }
                     }
                 }
-                disabled[point] = node.successors;
+                disabled[point].assign(node.successors.begin(), node.successors.end());
             }
         }
     } else if (reachable != nullptr) {
@@ -1423,7 +1429,7 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
     return disabled;
 }
 
-std::vector<std::vector<FlowPoint>> const &ControlFlowGraph::Predecessors() const
+Span<ControlFlowGraph::Points const> ControlFlowGraph::Predecessors() const
 {
     if (predecessors_.empty()) {
         predecessors_.resize(nodes_.size());
@@ -1433,7 +1439,7 @@ std::vector<std::vector<FlowPoint>> const &ControlFlowGraph::Predecessors() cons
             }
         }
     }
-    return predecessors_;
+    return Span<Points const>(predecessors_);
 }
 
 bool ControlFlowGraph::Assigns(varbinder::Variable const *variable) const
@@ -1454,10 +1460,12 @@ bool ControlFlowGraph::Assigns(varbinder::Variable const *variable) const
 std::optional<std::unordered_set<varbinder::Variable const *>> ControlFlowGraph::AssignmentsAfter(
     ir::AstNode const *source, FlowOperation operation) const
 {
-    auto entries = PointsFor(source);
-    entries.erase(std::remove_if(entries.begin(), entries.end(), [&](FlowPoint point) {
-        return !IsReachable(point) || nodes_[point].operation != operation;
-    }), entries.end());
+    std::vector<FlowPoint> entries;
+    for (auto point : PointsFor(source)) {
+        if (IsReachable(point) && nodes_[point].operation == operation) {
+            entries.push_back(point);
+        }
+    }
     if (entries.empty()) {
         return std::nullopt;
     }
@@ -1621,11 +1629,10 @@ bool ControlFlowGraph::ReadsSameValue(ir::Expression const *left, ir::Expression
     return preserves(left, right) && preserves(right, left) && connected;
 }
 
-std::vector<FlowPoint> const &ControlFlowGraph::PointsFor(ir::AstNode const *source) const
+Span<FlowPoint const> ControlFlowGraph::PointsFor(ir::AstNode const *source) const
 {
-    static const std::vector<FlowPoint> empty;
     auto found = sourcePoints_.find(source);
-    return found == sourcePoints_.end() ? empty : found->second;
+    return found == sourcePoints_.end() ? Span<FlowPoint const>() : Span<FlowPoint const>(found->second);
 }
 
 bool ControlFlowGraph::IsReachable(ir::AstNode const *source, FlowOperation operation) const
