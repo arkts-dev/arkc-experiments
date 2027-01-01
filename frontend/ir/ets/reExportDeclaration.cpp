@@ -17,7 +17,9 @@
 #include "ir/ets/reExportDeclaration.h"
 
 #include "ir/astDump.h"
+#include "ir/expressions/identifier.h"
 #include "ir/module/importNamespaceSpecifier.h"
+#include "ir/module/importSpecifier.h"
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
@@ -52,6 +54,10 @@ void ReExportDeclaration::Dump(ir::SrcDumper *dumper) const
         // DumpExports writes the names selected by the producer.
         return;
     }
+    const bool named = !specifiers.empty() && specifiers.front()->IsImportSpecifier();
+    if (named) {
+        dumper->BeginForwardingClause();
+    }
     dumper->Add(HasAnyModifier(ModifierFlags::TYPE_ONLY) ? "export type " : "export ");
     if (specifiers.size() == 1 &&
         (specifiers[0]->IsImportNamespaceSpecifier() || specifiers[0]->IsImportDefaultSpecifier())) {
@@ -59,6 +65,10 @@ void ReExportDeclaration::Dump(ir::SrcDumper *dumper) const
     } else {
         dumper->Add("{ ");
         for (auto specifier : specifiers) {
+            if (named && specifier->IsImportSpecifier()) {
+                auto *item = specifier->AsImportSpecifier();
+                dumper->ForwardName(item->Local()->Name().Utf8(), item->Imported()->Name().Utf8());
+            }
             specifier->Dump(dumper);
             if (specifier != specifiers.back()) {
                 dumper->Add(", ");
@@ -68,6 +78,9 @@ void ReExportDeclaration::Dump(ir::SrcDumper *dumper) const
     }
 
     dumper->Add(" from ");
+    if (named) {
+        dumper->EndForwardingClause();
+    }
     importDeclaration->Source()->Dump(dumper);
     dumper->Add(";");
     dumper->Endl();

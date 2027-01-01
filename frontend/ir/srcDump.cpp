@@ -78,14 +78,18 @@ void SrcDumper::Endl([[maybe_unused]] size_t num)
 
 // Discard redundant blank lines while translating the producer's stream
 // positions to byte offsets in the final declaration file.
-static std::string FormatDeclarations(std::string result, std::string_view text, std::vector<DeclarationRange> &ranges)
+static std::string FormatDeclarations(std::string result, std::string_view text, DeclarationIndex &index)
 {
     // The end of a namespace follows the ends of its children.
     std::vector<uint32_t *> offsets;
-    offsets.reserve(ranges.size() * 2U);
-    for (auto &range : ranges) {
+    offsets.reserve((index.members.size() + index.clauses.size()) * 2U);
+    for (auto &range : index.members) {
         offsets.push_back(&range.start);
         offsets.push_back(&range.end);
+    }
+    for (auto &clause : index.clauses) {
+        offsets.push_back(&clause.start);
+        offsets.push_back(&clause.request);
     }
     std::sort(offsets.begin(), offsets.end(), [](auto *a, auto *b) { return *a < *b; });
     size_t next = 0;
@@ -113,7 +117,7 @@ static std::string FormatDeclarations(std::string result, std::string_view text,
 
 std::string SrcDumper::Str() const
 {
-    std::vector<DeclarationRange> none;
+    DeclarationIndex none;
     return IsDeclgen() ? FormatDeclarations({}, ss_.str(), none) : ss_.str();
 }
 
@@ -177,6 +181,28 @@ bool SrcDumper::HasDefaultExport() const noexcept
     return IsDeclgen() && hasDefaultExport_;
 }
 
+void SrcDumper::BeginForwardingClause()
+{
+    if (index_ != nullptr) {
+        index_->clauses.push_back({static_cast<uint32_t>(ss_.tellp()), 0});
+    }
+}
+
+void SrcDumper::ForwardName(std::string_view name, std::string_view imported)
+{
+    if (index_ != nullptr) {
+        auto clause = static_cast<uint32_t>(index_->clauses.size());
+        index_->forwards.try_emplace(name, DeclarationIndex::Forward {clause, imported});
+    }
+}
+
+void SrcDumper::EndForwardingClause()
+{
+    if (index_ != nullptr) {
+        index_->clauses.back().request = static_cast<uint32_t>(ss_.tellp());
+    }
+}
+
 static void DumpWildcardExports(SrcDumper *dumper, parser::Program &program)
 {
     const auto &stars = program.Exports().wildcards;
@@ -188,14 +214,17 @@ static void DumpWildcardExports(SrcDumper *dumper, parser::Program &program)
         if (names[i].empty()) {
             continue;
         }
+        dumper->BeginForwardingClause();
         dumper->Add(stars[i]->Parent()->HasAnyModifier(ModifierFlags::TYPE_ONLY) ? "export type { " : "export { ");
         for (auto name : names[i]) {
             if (name != *names[i].begin()) {
                 dumper->Add(", ");
             }
+            dumper->ForwardName(name.Utf8(), name.Utf8());
             dumper->Add(name.Utf8());
         }
         dumper->Add(" } from ");
+        dumper->EndForwardingClause();
         stars[i]->Source()->Dump(dumper);
         dumper->Add(";");
         dumper->Endl();
@@ -310,22 +339,27 @@ void SrcDumper::DumpDeclaration(const AstNode *node)
     if (!isNamespace && !ir::IsExported(node) && !ir::HasExportAlias(node) && !isDefault) {
         return;
     }
+    if (index_ == nullptr) {
+        node->Dump(this);
+        return;
+    }
     std::string name(id->Name().Utf8());
     for (auto *owner = EnclosingNamespace(node); owner != nullptr; owner = EnclosingNamespace(owner)) {
         name.insert(0, ".").insert(0, owner->Ident()->Name().Utf8());
     }
     bool record = node->IsClassDeclaration() || node->IsClassDefinition() || node->IsTSInterfaceDeclaration() ||
                   node->IsTSEnumDeclaration() || node->IsAnnotationDeclaration();
-    const auto index = declarations_.size();
-    declarations_.push_back({std::move(name), static_cast<uint32_t>(ss_.tellp()), 0, 0,
-                             ir::IsExported(node), record, isDefault});
+    auto &members = index_->members;
+    const auto index = members.size();
+    members.push_back({std::move(name), static_cast<uint32_t>(ss_.tellp()), 0, 0,
+                       ir::IsExported(node), record, isDefault});
     node->Dump(this);
-    auto &entry = declarations_[index];
+    auto &entry = members[index];
     entry.end = static_cast<uint32_t>(ss_.tellp());
     if (entry.start == entry.end) {
-        declarations_.pop_back();
+        members.pop_back();
     } else if (isNamespace) {
-        entry.subtreeEnd = static_cast<uint32_t>(declarations_.size());
+        entry.subtreeEnd = static_cast<uint32_t>(members.size());
     }
 }
 
@@ -631,9 +665,10 @@ void Declgen::Dump(ir::SrcDumper *dumper, const checker::Type *type, const AstNo
     }));
 }
 
-std::string Declgen::Generate(parser::Program &program, std::vector<DeclarationRange> *ranges)
+std::string Declgen::Generate(parser::Program &program, DeclarationIndex *index)
 {
     SrcDumper dumper(this);
+    dumper.index_ = index;
     program.Ast()->Dump(&dumper);
     dumper.DumpExports(program);
     // Sibling paths may have the same first identifier. Only a selected
@@ -650,11 +685,10 @@ std::string Declgen::Generate(parser::Program &program, std::vector<DeclarationR
         return local != nullptr && referencedNames_.count(std::string(local->Name())) == 0;
     };
     imports_.erase(std::remove_if(imports_.begin(), imports_.end(), unused), imports_.end());
-    if (ranges == nullptr) {
+    if (index == nullptr) {
         return Header(program) + dumper.Str();
     }
-    *ranges = std::move(dumper.declarations_);
-    return FormatDeclarations(Header(program), dumper.ss_.str(), *ranges);
+    return FormatDeclarations(Header(program), dumper.ss_.str(), *index);
 }
 
 }  // namespace ark::es2panda::ir

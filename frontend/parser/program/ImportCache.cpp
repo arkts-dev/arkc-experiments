@@ -19,6 +19,7 @@
 #include "util/memoryUsage.h"
 #include "schemaMetadataGenerated.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace ark::es2panda::parser {
@@ -26,7 +27,14 @@ namespace ark::es2panda::parser {
 const Metadata::ReExport *CompiledModule::FindReExport(std::string_view name) const
 {
     const auto *entries = entry->forwarded();
-    return entries == nullptr ? nullptr : entries->LookupByKey(std::string(name).c_str());
+    if (entries == nullptr) {
+        return nullptr;
+    }
+    // The lookup key can be a slice of the declaration text.
+    auto it = std::lower_bound(entries->begin(), entries->end(), name, [](auto *item, auto key) {
+        return item->name()->string_view() < key;
+    });
+    return it != entries->end() && (*it)->name()->string_view() == name ? *it : nullptr;
 }
 
 std::string_view CompiledModule::ForwardedName(std::string_view provider, std::string_view local) const

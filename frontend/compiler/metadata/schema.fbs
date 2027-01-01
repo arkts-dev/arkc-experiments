@@ -27,7 +27,14 @@ table Root {
 }
 
 // ETSD stores checked ArkTS declarations separately from runtime bytecode.
-enum InterfaceVersion:uint { UNKNOWN, CURRENT = 4 }
+enum InterfaceVersion:uint { UNKNOWN, CURRENT = 5 }
+
+// Byte offsets of a forwarding clause and its module request. All its
+// bindings share the same request, including an expanded wildcard.
+struct ForwardingClause {
+    start:uint;
+    request:uint;
+}
 
 // A re-export keeps the selected declaration and its ordered overload set.
 table ReExport {
@@ -36,6 +43,10 @@ table ReExport {
     local:string (required);
     kind:ubyte;
     signatures:[string];
+    // The first hop is distinct from the final identity above. Zero means
+    // a local export list or a namespace binding. Other indices are one-based.
+    clause:uint;
+    imported:string;
 }
 
 // Byte ranges are recorded while printing whole declarations. Qualified
@@ -57,6 +68,7 @@ table Module {
     text:string (required);
     forwarded:[ReExport];
     members:[Member] (required);
+    clauses:[ForwardingClause];
 }
 
 table DeclarationIndex {

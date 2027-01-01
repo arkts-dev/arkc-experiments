@@ -229,7 +229,8 @@ private:
     void BuildImportDeclaration(ir::ImportDeclaration *decl, ExportLookup &lookup);
     void BindImportSpecifier(parser::Program *target, ir::AstNode *specifier, ExportLookup &lookup);
     void BindNamedImport(ir::ImportSpecifier *specifier, const ir::ImportDeclaration *import, Variable *variable,
-                         const ir::AstNode *exportNode);
+                         bool explicitExport);
+    parser::Program *ResolveProvider(parser::Program *target, const lexer::SourcePosition &position);
     void BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *specifier,
                            const ir::ImportDeclaration *import, ExportLookup &lookup);
     void InstallImport(ir::Identifier *local, Variable *variable);

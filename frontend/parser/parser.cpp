@@ -337,8 +337,12 @@ void Parser::ParseSource(Program *program)
         }
     }
     program->SetAst(ParseGlobalScript(start, statements));
-    if (program->Declarations() != nullptr && nextDeclaration_ != compiled->entry->members()->size()) {
-        LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()}, start);
+    if (auto *declarations = program->Declarations()) {
+        auto *clauses = compiled->entry->clauses();
+        if (nextDeclaration_ != compiled->entry->members()->size() ||
+            (clauses != nullptr && declarations->forwardingTargets.size() != clauses->size())) {
+            LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()}, start);
+        }
     }
 
     auto *imports = GetImportPathManager();
@@ -348,6 +352,36 @@ void Parser::ParseSource(Program *program)
         LogError(diagnostic::MODULE_OUTSIDE_PROJECT, {program->ModuleName()}, program->Ast()->Start());
     }
     imports->RegisterModule(program);
+}
+
+// The producer fixed the names and overloads. Only the module request
+// needs the client's path mapping and source/declaration selection.
+bool Parser::ParseIndexedForward()
+{
+    auto *program = GetProgram();
+    auto *declarations = program->Declarations();
+    if (declarations == nullptr || Lexer()->GetToken().Type() != lexer::TokenType::KEYW_EXPORT) {
+        return false;
+    }
+    const auto *clauses = program->GetImportInfo().Interface()->entry->clauses();
+    auto &targets = declarations->forwardingTargets;
+    if (clauses == nullptr || targets.size() == clauses->size()) {
+        return false;
+    }
+    auto *clause = clauses->Get(targets.size());
+    if (clause->start() != Lexer()->GetToken().Start().index) {
+        return false;
+    }
+    Lexer()->Reset(clause->request());
+    Lexer()->NextToken();
+    auto *source = ParseModuleRequest();
+    if (source == nullptr || !Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON)) {
+        LogError(diagnostic::INVALID_BINARY_METADATA, {program->GetImportInfo().LibraryPath()});
+        targets.push_back(nullptr);
+    } else {
+        targets.push_back(GetImportPathManager()->ResolveImport(program, *source));
+    }
+    return true;
 }
 
 bool Parser::SkipIndexedDeclaration()

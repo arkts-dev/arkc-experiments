@@ -40,6 +40,7 @@
 #include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "schemaMetadataGenerated.h"
 #include "util/helpers.h"
 #include "util/projectSources.h"
 #include "varbinder/earlyTypeLookup.h"
@@ -133,13 +134,12 @@ struct ModulePath;
 struct Binder::ExportLookup {
     explicit ExportLookup(Binder *owner) : binder(owner) {}
 
-    std::pair<Variable *, const ir::AstNode *> Find(parser::Program *program, util::StringView name,
-                                                   size_t *firstEdge = nullptr);
+    std::pair<Variable *, bool> Find(parser::Program *program, util::StringView name, size_t *firstEdge = nullptr);
 
     Variable *FindPublic(parser::Program *program, util::StringView name)
     {
-        auto [variable, alias] = Find(program, name);
-        if (variable == nullptr || (alias == nullptr && !ir::IsExported(variable->Declaration()->Node()))) {
+        auto [variable, explicitExport] = Find(program, name);
+        if (variable == nullptr || (!explicitExport && !ir::IsExported(variable->Declaration()->Node()))) {
             return nullptr;
         }
         return variable;
@@ -178,13 +178,12 @@ struct Binder::ExportLookup {
 // A re-export changes the requested name only on its own edge. Reaching the
 // same module with a different name can still lead to a distinct declaration.
 // Lookup must never install bindings in an intermediate module.
-std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Program *program, util::StringView name,
-                                                                    size_t *firstEdge)
+std::pair<Variable *, bool> Binder::ExportLookup::Find(parser::Program *program, util::StringView name, size_t *firstEdge)
 {
     struct Request {
         parser::Program *target;
         util::StringView imported;
-        const ir::AstNode *specifier;
+        bool explicitExport;
         size_t first;
         const Metadata::ReExport *published;
     };
@@ -200,24 +199,27 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
     // A private or default declaration is useful for a missing import diagnostic,
     // but does not hide a public name forwarded by a wildcard.
     Variable *hidden = nullptr;
-    const ir::AstNode *reexport = nullptr;
+    bool reexport = false;
     while (program != nullptr) {
         const auto &aliases = program->Exports().aliases;
         auto found = aliases.find(name);
         const auto *alias = found == aliases.end() ? nullptr : found->second.declaration;
-        if (alias != nullptr) {
+        auto *module = program->GetImportInfo().Interface();
+        auto *entry = module == nullptr ? nullptr : module->FindReExport(name.Utf8());
+        bool indexed = entry != nullptr && entry->clause() != 0 && program->Declarations() != nullptr;
+        if (alias != nullptr || indexed) {
             root = nullptr;
             // A newly built facade inherits the first published overload
             // set on this route, even through an intervening source alias.
-            if (auto *module = program->GetImportInfo().Interface(); module != nullptr && published == nullptr) {
-                published = module->FindReExport(name.Utf8());
+            if (published == nullptr) {
+                published = entry;
             }
         }
         if (alias != nullptr && alias->IsImportNamespaceSpecifier()) {
             auto *binding = alias->AsImportNamespaceSpecifier()->Local()->Variable();
-            return {apply(binding), reexport != nullptr ? reexport : alias};
+            return {apply(binding), true};
         }
-        bool forwarded = alias != nullptr && alias->IsImportDeclaration();
+        bool forwarded = indexed || (alias != nullptr && alias->IsImportDeclaration());
         auto local = alias == nullptr ? name : found->second.local;
         auto *spec = alias == nullptr ? nullptr : found->second.importSpecifier;
         bool imported = spec != nullptr && !spec->IsImportNamespaceSpecifier() && !spec->IsImportDeclaration();
@@ -234,7 +236,7 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
                 if (root != nullptr) {
                     root->resolved.emplace(name, variable);
                 }
-                return {apply(variable), reexport != nullptr ? reexport : alias};
+                return {apply(variable), reexport || alias != nullptr};
             }
             if (visited.empty()) {
                 hidden = variable;
@@ -246,22 +248,32 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
             if (visited.size() == 1) {
                 root = &stars;
                 if (auto match = root->resolved.find(name); match != root->resolved.end()) {
-                    return {match->second, nullptr};
+                    return {match->second, false};
                 }
             }
             for (size_t i = 0; i < stars.targets.size(); ++i) {
                 pending.push_back({stars.targets[i], name, reexport, visited.size() == 1 ? i : first, published});
             }
-        } else if (alias != nullptr && visited.emplace(program, name).second) {
-            if (forwarded) {
+        } else if ((alias != nullptr || indexed) && visited.emplace(program, name).second) {
+            if (indexed) {
+                auto index = entry->clause() - 1U;
+                auto *clause = module->entry->clauses()->Get(index);
+                auto *target = program->Declarations()->forwardingTargets[index];
+                target = binder->ResolveProvider(target, lexer::SourcePosition::AtOffset(clause->request(), program));
+                auto source = entry->imported() == nullptr ? name : util::StringView(entry->imported()->string_view());
+                pending.push_back({target, source, true, first, published});
+            } else if (forwarded) {
                 auto *target = binder->GetExternalProgram(alias->AsImportDeclaration());
-                pending.push_back({target, local, alias, first, published});
+                pending.push_back({target, local, true, first, published});
             } else if (imported) {
                 auto source = spec->IsImportDefaultSpecifier() ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
                                                                : spec->AsImportSpecifier()->Imported()->Name();
                 auto *target = binder->GetExternalProgram(spec->Parent()->AsImportDeclaration());
-                pending.push_back({target, source, alias, first, published});
+                pending.push_back({target, source, true, first, published});
             }
+        }
+        while (next < pending.size() && pending[next].target == nullptr) {
+            ++next;
         }
         if (next == pending.size()) {
             break;
@@ -269,14 +281,14 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
         const auto &request = pending[next++];
         program = request.target;
         name = request.imported;
-        reexport = request.specifier;
+        reexport = request.explicitExport;
         first = request.first;
         published = request.published;
         if (firstEdge != nullptr) {
             *firstEdge = first;
         }
     }
-    return {hidden, nullptr};
+    return {hidden, false};
 }
 
 // Collect requests before resolving any prefix. In particular, a parent
@@ -522,9 +534,9 @@ void Binder::ExportLookup::InstallImports(GlobalScope *scope, parser::Program *p
 // spelling. A direct lookup can also return a private declaration so
 // that both imports and re-exports diagnose the missing publication.
 static bool CheckImportAccess(Binder *binder, const ir::ImportDeclaration *import, const ir::Identifier *name,
-                              const ir::AstNode *declaration, const ir::AstNode *published)
+                              const ir::AstNode *declaration, bool explicitExport)
 {
-    if (published != nullptr || ir::IsExported(declaration)) {
+    if (explicitExport || ir::IsExported(declaration)) {
         return true;
     }
     if (ir::IsDefaultExported(declaration)) {
@@ -563,7 +575,7 @@ bool Binder::DetectNameConflict(const util::StringView localName, Variable *cons
 }
 
 void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::ImportDeclaration *import, Variable *var,
-                             const ir::AstNode *exportNode)
+                             bool explicitExport)
 {
     auto imported = importSpecifier->Imported()->Name();
     if (var == nullptr) {
@@ -573,7 +585,7 @@ void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::Imp
 
     auto *local = importSpecifier->Local();
     auto *node = var->Declaration()->Node();
-    if (!CheckImportAccess(this, import, importSpecifier->Imported(), node, exportNode)) {
+    if (!CheckImportAccess(this, import, importSpecifier->Imported(), node, explicitExport)) {
         return;
     }
 
@@ -619,7 +631,11 @@ void Binder::BindDefaultImport(parser::Program *importedProgram, ir::ImportDefau
 
 parser::Program *Binder::GetExternalProgram(const ir::ImportDeclaration *import)
 {
-    auto *target = import->Target();
+    return ResolveProvider(import->Target(), import->Start());
+}
+
+parser::Program *Binder::ResolveProvider(parser::Program *target, const lexer::SourcePosition &position)
+{
     if (target == nullptr || !target->IsDeclarationModule()) {
         return target;
     }
@@ -627,7 +643,7 @@ parser::Program *Binder::GetExternalProgram(const ir::ImportDeclaration *import)
     const auto &info = target->GetImportInfo();
     auto *program = GetContext()->parser->GetImportPathManager()->SearchResolved(info);
     if (program == nullptr) {
-        ThrowError(import->Start(), diagnostic::IMPORTED_MODULE_NOT_FOUND, {info.ResolvedSource()});
+        ThrowError(position, diagnostic::IMPORTED_MODULE_NOT_FOUND, {info.ResolvedSource()});
     }
     return program;
 }
@@ -947,8 +963,8 @@ void Binder::BindImportSpecifier(parser::Program *target, ir::AstNode *specifier
     auto *decl = specifier->Parent()->AsImportDeclaration();
     if (specifier->IsImportSpecifier()) {
         auto *named = specifier->AsImportSpecifier();
-        auto [variable, exportNode] = lookup.Find(target, named->Imported()->Name());
-        BindNamedImport(named, decl, variable, exportNode);
+        auto [variable, explicitExport] = lookup.Find(target, named->Imported()->Name());
+        BindNamedImport(named, decl, variable, explicitExport);
     } else {
         BindDefaultImport(target, specifier->AsImportDefaultSpecifier(), decl, lookup);
     }
@@ -1026,6 +1042,15 @@ void Binder::ExportLookup::VisitNames(parser::Program *target, Visit visit)
         } else {
             for (auto name : program->Exports().named.direct) {
                 visit(name, program, first);
+            }
+            if (auto *index = program->Declarations(); index != nullptr && !index->forwardingTargets.empty()) {
+                auto *module = program->GetImportInfo().Interface()->entry;
+                for (auto *entry : *module->forwarded()) {
+                    util::StringView name(entry->name()->string_view());
+                    if (entry->clause() != 0 && name != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
+                        visit(name, program, first);
+                    }
+                }
             }
         }
         for (auto const &[name, alias] : program->Exports().aliases) {

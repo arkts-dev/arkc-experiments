@@ -29,13 +29,14 @@ namespace ark::es2panda::compiler {
 struct Declaration {
     parser::Program *program;
     std::string text;
-    std::vector<ir::DeclarationRange> members;
+    ir::DeclarationIndex index;
 };
 
-static auto WriteReExports(flatbuffers::FlatBufferBuilder &builder, parser::Program *program)
+static auto WriteReExports(flatbuffers::FlatBufferBuilder &builder, const Declaration &declaration)
 {
     using Entries = std::vector<flatbuffers::Offset<Metadata::ReExport>>;
     Entries entries;
+    auto *program = declaration.program;
     const auto &exports = program->Exports();
     if (!exports.wildcards.empty() || !exports.aliases.empty()) {
         auto *binder = program->Binder();
@@ -49,9 +50,15 @@ static auto WriteReExports(flatbuffers::FlatBufferBuilder &builder, parser::Prog
         }
         for (auto [name, binding] : bindings) {
             const auto origin = checker::OriginOf(binding);
-            if (origin.module == program->ModuleName()) {
+            const auto &forwards = declaration.index.forwards;
+            auto route = forwards.find(name.Utf8());
+            if (origin.module == program->ModuleName() && route == forwards.end()) {
                 continue;
             }
+            auto clause = route == forwards.end() ? 0U : route->second.clause;
+            auto imported = clause != 0 && route->second.imported != name.Utf8()
+                                ? builder.CreateSharedString(route->second.imported)
+                                : 0;
             // A library can forward the same overload group through many
             // modules. Share the spelling and exact signature bytes.
             auto key = builder.CreateSharedString(name.Utf8());
@@ -62,7 +69,8 @@ static auto WriteReExports(flatbuffers::FlatBufferBuilder &builder, parser::Prog
                 signatures.push_back(builder.CreateSharedString(signature));
             }
             auto group = signatures.empty() ? 0 : builder.CreateVector(signatures);
-            entries.push_back(Metadata::CreateReExport(builder, key, provider, local, origin.kind, group));
+            entries.push_back(Metadata::CreateReExport(builder, key, provider, local, origin.kind, group, clause,
+                                                       imported));
         }
     }
     return entries.empty() ? 0 : builder.CreateVector(entries);
@@ -76,16 +84,22 @@ static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &pat
     std::vector<flatbuffers::Offset<Metadata::Module>> modules;
     for (const auto &[name, declaration] : declarations) {
         auto key = builder.CreateSharedString(name);
-        auto entries = WriteReExports(builder, declaration.program);
+        auto entries = WriteReExports(builder, declaration);
+        std::vector<Metadata::ForwardingClause> clauses;
+        for (auto clause : declaration.index.clauses) {
+            clauses.emplace_back(clause.start, clause.request);
+        }
+        auto routes = clauses.empty() ? 0 : builder.CreateVectorOfStructs(clauses);
         std::vector<flatbuffers::Offset<Metadata::Member>> members;
-        members.reserve(declaration.members.size());
-        for (const auto &member : declaration.members) {
+        members.reserve(declaration.index.members.size());
+        for (const auto &member : declaration.index.members) {
             auto spelling = builder.CreateSharedString(member.name);
             members.push_back(Metadata::CreateMember(builder, spelling, member.start, member.end, member.exported,
                                                      member.record, member.defaultExport, member.subtreeEnd));
         }
         auto index = builder.CreateVector(members);
-        modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(declaration.text), entries, index));
+        modules.push_back(Metadata::CreateModule(builder, key, builder.CreateString(declaration.text), entries, index,
+                                                 routes));
     }
     auto index = Metadata::CreateDeclarationIndex(builder, builder.CreateVector(modules),
                                                    Metadata::InterfaceVersion_CURRENT);
@@ -109,7 +123,7 @@ bool DeclGenPhase::Perform()
         if (!program->Is<util::ModuleKind::SIMULT_MAIN>() &&
             (program != context->parserProgram || !context->options->IsGenStdlib())) {
             Declaration decl {program, {}, {}};
-            decl.text = ir::Declgen(context).Generate(*program, &decl.members);
+            decl.text = ir::Declgen(context).Generate(*program, path.empty() ? nullptr : &decl.index);
             if (embed) {
                 context->moduleDeclarations.emplace(program->GlobalClass(), decl.text);
             }

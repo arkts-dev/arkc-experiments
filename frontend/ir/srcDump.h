@@ -18,6 +18,7 @@
 
 #include "ir/astNode.h"
 
+#include <unordered_map>
 #include <unordered_set>
 
 namespace ark::es2panda::public_lib {
@@ -43,11 +44,25 @@ struct DeclarationRange {
     bool defaultExport;
 };
 
+struct DeclarationIndex {
+    struct Clause {
+        uint32_t start;
+        uint32_t request;
+    };
+    struct Forward {
+        uint32_t clause;
+        std::string_view imported;
+    };
+    std::vector<DeclarationRange> members;
+    std::vector<Clause> clauses;
+    std::unordered_map<std::string_view, Forward> forwards;
+};
+
 class Declgen final {
 public:
     explicit Declgen(public_lib::Context *ctx) : ctx_ {ctx} {}
 
-    std::string Generate(parser::Program &program, std::vector<DeclarationRange> *ranges = nullptr);
+    std::string Generate(parser::Program &program, DeclarationIndex *index = nullptr);
     void Reference(const Identifier *use);
     void Dump(SrcDumper *dumper, const checker::Type *type, const AstNode *site);
     void CollectImport(const ir::ImportDeclaration *import);
@@ -86,6 +101,9 @@ public:
     Declgen *GetDeclgen() const;
 
     void DumpDeclaration(const AstNode *node);
+    void BeginForwardingClause();
+    void ForwardName(std::string_view name, std::string_view imported);
+    void EndForwardingClause();
 
     void SetDefaultExport() noexcept;
     [[nodiscard]] bool HasDefaultExport() const noexcept;
@@ -95,7 +113,7 @@ private:
     void DumpExports(parser::Program &program);
 
     std::stringstream ss_;
-    std::vector<DeclarationRange> declarations_;
+    DeclarationIndex *index_ {};
     std::string indent_;
 
     /* declgen-specific: */

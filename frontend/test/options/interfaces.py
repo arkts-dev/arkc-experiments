@@ -420,8 +420,9 @@ export function make(): Item {{ return new Item() }}
         run(*configure([source.name]), source, "--declarations-only", "--declaration-output=lib.etsd")
         source.unlink()
         results = []
+        aliases = "Item as Public, make" + (", Cold as Unused" if extra else "")
         for clause, spelling in [("", "lib.Item"), ("export * from lib", "api.Item"),
-                                 ("export { Item as Public, make } from lib", "api.Public")]:
+                                 (f"export {{ {aliases} }} from lib", "api.Public")]:
             deps = {"lib": "lib.etsd"}
             if clause:
                 facade = root / "api.ets"
@@ -435,10 +436,12 @@ export function make(): Item {{ return new Item() }}
                          "--declaration-output=app.etsd", "--dump-perf-metrics")
             published = (root / "app.etsd").read_bytes()
             assert f"export default const: {spelling};".encode() in published
-            results.append((syntax_counts(report)["@memory/parser.parsed_units"], published))
+            results.append((syntax_counts(report), published))
         return results
 
     assert inferred("") == inferred("export class Cold {}")
+    (root / "app.ets").write_text("module app\nimport { Unused } from api\nfunction make(): Unused { return new Unused() }")
+    run(*configure(["app.ets"], {"api": "api.etsd", "lib": "lib.etsd"}), "app.ets", "--output=app.abc")
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:

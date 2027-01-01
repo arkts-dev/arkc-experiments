@@ -178,6 +178,7 @@ struct CompiledDeclarations {
         bool defaultExport;
     };
     std::unordered_multimap<std::string_view, Range> pending;
+    std::vector<Program *> forwardingTargets;
     std::vector<ir::Module *> units;
 };
 
