@@ -20,6 +20,7 @@
 #include "libarkbase/utils/span.h"
 
 #include <memory>
+#include <vector>
 
 namespace ark::es2panda::checker {
 class ObjectMemberStorage final {
@@ -44,6 +45,7 @@ public:
     explicit ObjectMemberQuery(Checker *checker);
     void Resolve(ObjectType const *object);
     ArenaVector<Signature const *> const &Constructors(ObjectType const *object);
+    std::vector<Signature const *> AbstractSignatures(ObjectType const *object);
     bool IsComplete(ObjectType const *object) const;
     void Insert(ObjectType const *object, PropertyType kind, varbinder::LocalVariable *variable,
                 util::StringView name = util::StringView {});

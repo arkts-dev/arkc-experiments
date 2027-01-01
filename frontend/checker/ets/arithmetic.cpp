@@ -25,7 +25,6 @@
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/unionType.h"
-#include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
@@ -132,7 +131,7 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
     }
     if (kind == NumericOperatorKind::BITWISE &&
         CheckOpArgsTypeEq(checker, op.unboxedL, op.unboxedR, checker->GlobalBooleanType())) {
-        return checker->GetGlobalTypesHolder()->GlobalBooleanBuiltinType();
+        return checker->GlobalBooleanBuiltinType();
     }
     auto *left = NumericOperand(op.leftType);
     auto *right = NumericOperand(op.rightType);

@@ -447,6 +447,11 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
             }
             GenSyntheticRuntimeTypeRecord(dependencies, Signatures::ANY_ASSEMBLY_TYPE);
             GenSyntheticRuntimeTypeRecord(dependencies, Signatures::UNDEFINED_ASSEMBLY_TYPE);
+            // Direct calls and runtime inlining can require a class ID even
+            // when no source expression needed its declaration.
+            for (auto record : Signatures::STDLIB_RECORDS) {
+                GenSyntheticRuntimeTypeRecord(dependencies, util::StringView(record));
+            }
         }
     };
 

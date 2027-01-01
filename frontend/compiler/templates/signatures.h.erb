@@ -62,14 +62,6 @@ public:
 % end
     };
 
-    // Compiler dependencies imported from arkruntime under internal aliases.
-    static constexpr std::array ARKRUNTIME_CLASS_IMPORTS = {
-% Signatures::BUILTINS.each do |ref, desc|
-%   next unless desc[0].start_with?("arkruntime.")
-        <%= ref %>_CLASS,
-% end
-    };
-
     // Builtin signatures
 % Signatures::SIGNATURES.each do |ref, (name, _)|
     static constexpr std::string_view <%= ref %> = "<%= name %>";

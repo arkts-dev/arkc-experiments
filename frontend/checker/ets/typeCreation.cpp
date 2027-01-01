@@ -46,7 +46,6 @@
 
 namespace ark::es2panda::checker {
 
-static ObjectType *CreateObjectTypeOrBuiltin(Checker *checker, ir::AstNode *declNode, ObjectFlags flags);
 
 static bool CollectNominalApplications(Span<Type *const> sources, ObjectType *declaration,
                                        std::vector<ObjectType *> &applications)
@@ -322,7 +321,7 @@ ResizableArrayType *Checker::CreateResizableArrayType(Type *element)
 
 ObjectType *Checker::CreateReadonlyArrayType(Type *element)
 {
-    auto *base = GetGlobalTypesHolder()->GlobalReadonlyArrayBuiltinType();
+    auto *base = Builtin(GlobalTypeId::READONLY_ARRAY);
     return InstantiateArray(this, base->AsObjectType(), element);
 }
 
@@ -363,7 +362,7 @@ Type *Checker::GetReadonlyCollectionType(Type *type)
 
 static ObjectType *PrepareTupleWrapper(Checker *checker, const std::vector<Type *> &elements)
 {
-    auto *type = checker->GetGlobalTypesHolder()->GlobalTupleBuiltinType(elements.size())->AsObjectType();
+    auto *type = checker->Builtin(GlobalTypesHolder::TupleId(elements.size()));
     auto const &typeArguments = type->TypeArguments();
     ES2PANDA_ASSERT(typeArguments.size() == elements.size());
 
@@ -483,6 +482,9 @@ TypeAliasType *Checker::CreateTypeAliasType(util::StringView name, const ir::Ast
 ArrowType *Checker::CreateArrowType(Signature const *signature)
 {
     signature->CheckDomain(Types());
+    // Erasure reads the runtime interface without a checker, even for an
+    // arrow that is never called or materialized as a closure.
+    Builtin(GlobalTypesHolder::FunctionId(signature->RuntimeInvocationArity()));
     return Allocator()->New<ArrowType>(Types(), signature);
 }
 
@@ -566,110 +568,36 @@ static std::pair<util::StringView, util::StringView> GetObjectTypeDeclNames(ir::
     return {node->AsAnnotationDeclaration()->GetBaseName()->Name(), node->AsAnnotationDeclaration()->InternalName()};
 }
 
-static ObjectType *CreateBuiltinObjectType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags,
-                                           ObjectFlags addFlags = ObjectFlags::NO_OPTS)
+static ObjectFlags BuiltinFlags(GlobalTypeId id)
 {
-    return checker->CreateObjectType(declNode, flags | addFlags);
-}
-
-static ObjectType *InitializeObjectBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
-{
-    auto *objectType = CreateBuiltinObjectType(checker, declNode, flags);
-    auto *objType =
-        checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::OBJECT_BUILTIN, objectType)->AsObjectType();
-    auto null = checker->GlobalNullType();
-    auto undef = checker->GlobalUndefinedType();
-    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::UNION_UNDEFINED_NULL,
-                                                 checker::CreateUnionType(checker, {null, undef}));
-    return objType;
-}
-
-static ObjectType *InitializeStringBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
-{
-    auto *stringType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_STRING);
-    return checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();
-}
-
-static ObjectType *InitializeBigIntBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
-{
-    auto *bigIntType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BIGINT);
-    return checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::BIG_INT_BUILTIN, bigIntType)->AsObjectType();
-}
-
-static ObjectType *InitializeArrayBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
-{
-    ES2PANDA_ASSERT(declNode->IsClassDefinition());
-    auto *arrayType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_ARRAY);
-    return checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::ARRAY_BUILTIN, arrayType)->AsObjectType();
-}
-
-static ObjectType *InitializeReadonlyArrayBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
-{
-    ES2PANDA_ASSERT(declNode->IsTSInterfaceDeclaration());
-    auto *readonlyArrayType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_READONLY_ARRAY);
-    return checker->GetGlobalTypesHolder()
-        ->SetIfAbsent(GlobalTypeId::READONLY_ARRAY, readonlyArrayType)
-        ->AsObjectType();
-}
-
-static ObjectType *InitializeComplexGlobalBuiltinObjectType(Checker *checker, GlobalTypeId globalId,
-                                                            ir::AstNode *declNode, ObjectFlags flags)
-{
-    switch (globalId) {
-        case GlobalTypeId::OBJECT_BUILTIN:
-            return InitializeObjectBuiltinType(checker, declNode, flags);
+    switch (id) {
         case GlobalTypeId::STRING_BUILTIN:
-            return InitializeStringBuiltinType(checker, declNode, flags);
+            return ObjectFlags::BUILTIN_STRING;
         case GlobalTypeId::BIG_INT_BUILTIN:
-            return InitializeBigIntBuiltinType(checker, declNode, flags);
+            return ObjectFlags::BUILTIN_BIGINT;
         case GlobalTypeId::ARRAY_BUILTIN:
-            return InitializeArrayBuiltinType(checker, declNode, flags);
+            return ObjectFlags::BUILTIN_ARRAY;
         case GlobalTypeId::READONLY_ARRAY:
-            return InitializeReadonlyArrayBuiltinType(checker, declNode, flags);
-        case GlobalTypeId::ITERABLE_BUILTIN:
-        case GlobalTypeId::ITERATOR_BUILTIN:
-        case GlobalTypeId::ITERATOR_RESULT_BUILTIN:
-            return checker->GetGlobalTypesHolder()
-                ->SetIfAbsent(globalId, CreateBuiltinObjectType(checker, declNode, flags))
-                ->AsObjectType();
-        default:
-            return nullptr;
-    }
-}
-
-static ObjectType *InitializeSimpleGlobalBuiltinObjectType(Checker *checker, GlobalTypeId globalId,
-                                                           ir::AstNode *declNode, ObjectFlags flags)
-{
-    switch (globalId) {
+            return ObjectFlags::BUILTIN_READONLY_ARRAY;
         case GlobalTypeId::BOOLEAN_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BOOLEAN);
+            return ObjectFlags::BUILTIN_BOOLEAN;
         case GlobalTypeId::BYTE_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BYTE);
+            return ObjectFlags::BUILTIN_BYTE;
         case GlobalTypeId::CHAR_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_CHAR);
+            return ObjectFlags::BUILTIN_CHAR;
         case GlobalTypeId::SHORT_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_SHORT);
+            return ObjectFlags::BUILTIN_SHORT;
         case GlobalTypeId::INT_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_INT);
+            return ObjectFlags::BUILTIN_INT;
         case GlobalTypeId::LONG_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_LONG);
+            return ObjectFlags::BUILTIN_LONG;
         case GlobalTypeId::FLOAT_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_FLOAT);
+            return ObjectFlags::BUILTIN_FLOAT;
         case GlobalTypeId::DOUBLE_BUILTIN:
-            return CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_DOUBLE);
+            return ObjectFlags::BUILTIN_DOUBLE;
         default:
-            return CreateBuiltinObjectType(checker, declNode, flags);
+            return ObjectFlags::NO_OPTS;
     }
-}
-
-static ObjectType *InitializeGlobalBuiltinObjectType(Checker *checker, GlobalTypeId globalId, ir::AstNode *declNode,
-                                                     ObjectFlags flags)
-{
-    auto *const complexType = InitializeComplexGlobalBuiltinObjectType(checker, globalId, declNode, flags);
-    if (complexType != nullptr) {
-        return complexType;
-    }
-    return InitializeSimpleGlobalBuiltinObjectType(checker, globalId, declNode, flags);
 }
 
 // Lexical ownership is a declaration fact. Resolving a top-level class while
@@ -704,23 +632,29 @@ ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration)
         checker->Binder()->BindImportedType(declaration, variable->GetScope());
     }
     auto flags = declaration->IsClassDefinition() ? ObjectFlags::CLASS : ObjectFlags::INTERFACE;
-    auto *type = CreateObjectTypeOrBuiltin(checker, declaration, flags);
+    auto const id = checker->BuiltinId(declaration, GetObjectTypeDeclNames(declaration).second);
+    if (id) {
+        ES2PANDA_ASSERT(*id != GlobalTypeId::ARRAY_BUILTIN || declaration->IsClassDefinition());
+        ES2PANDA_ASSERT(*id != GlobalTypeId::READONLY_ARRAY || declaration->IsTSInterfaceDeclaration());
+        flags |= BuiltinFlags(*id);
+        variable->AddFlag(varbinder::VariableFlags::BUILTIN_TYPE);
+    }
+    auto *type = checker->CreateObjectType(declaration, flags);
     type->SetVariable(variable);
     variable->SetTsType(type);
+    // Publish the same identity for source references and compiler requests
+    // before resolving bounds or supertypes which may refer back to it.
+    if (id) {
+        auto *globals = checker->GetGlobalTypesHolder();
+        [[maybe_unused]] auto *canonical = globals->SetIfAbsent(*id, type);
+        ES2PANDA_ASSERT(canonical == type);
+        if (*id == GlobalTypeId::OBJECT_BUILTIN) {
+            globals->SetIfAbsent(GlobalTypeId::UNION_UNDEFINED_NULL,
+                                 CreateUnionType(checker, {checker->GlobalNullType(), checker->GlobalUndefinedType()}));
+        }
+    }
     type->SetEnclosingType(LexicalObjectOwner(checker, declaration));
     return type;
-}
-
-static ObjectType *CreateObjectTypeOrBuiltin(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
-{
-    if (LIKELY(checker->BuiltinsInitialized())) {
-        return checker->CreateObjectType(declNode, flags);
-    }
-    auto const globalId = checker->GetGlobalTypesHolder()->NameToId(GetObjectTypeDeclNames(declNode).second);
-    if (!globalId.has_value()) {
-        return checker->CreateObjectType(declNode, flags);
-    }
-    return InitializeGlobalBuiltinObjectType(checker, globalId.value(), declNode, flags);
 }
 
 ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, ObjectType *base,

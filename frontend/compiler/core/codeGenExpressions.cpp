@@ -20,7 +20,6 @@
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
-#include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
@@ -2094,7 +2093,7 @@ void CodeGen::AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg bui
     StoreAccumulator(node, arg0);
 
     CallExactDevirtual(node, signature, builder, arg0);
-    SetAccumulatorType(Checker()->GetGlobalTypesHolder()->GlobalStringBuilderBuiltinType());
+    SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
 }
 
 void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type, tir::StringOperation operation,

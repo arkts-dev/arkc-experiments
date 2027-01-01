@@ -61,7 +61,7 @@ checker::Signature const *EntryLayout::Apply(checker::Signature const *signature
 
 checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity)
 {
-    auto *type = checker->GetGlobalTypesHolder()->GlobalFunctionBuiltinType(arity)->AsObjectType();
+    auto *type = checker->Builtin(checker::GlobalTypesHolder::FunctionId(arity));
     ArenaVector<checker::Type *> arguments(type->TypeArguments().size(), checker->GlobalAnyType(),
                                            checker->Allocator()->Adapter());
     return type->SubstituteArguments(checker->Relation(), arguments);

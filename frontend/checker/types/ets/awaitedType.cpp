@@ -46,7 +46,7 @@ LegacyAwaitedInput ClassifyLegacyAwaitedInput(GlobalTypeContext const &types, Ty
         return {LegacyAwaitedInput::Kind::ANY};
     }
     if (type->IsObjectType() &&
-        type->AsObjectType()->GetConstOriginalBaseType() == types.GlobalTypes()->GlobalPromiseBuiltinType()) {
+        type->AsObjectType()->GetConstOriginalBaseType() == types.GlobalTypes()->Get(GlobalTypeId::PROMISE_BUILTIN)) {
         auto const &arguments = type->AsObjectType()->TypeArguments();
         if (arguments.size() == 1)
             return {LegacyAwaitedInput::Kind::PROMISE, arguments[0]};

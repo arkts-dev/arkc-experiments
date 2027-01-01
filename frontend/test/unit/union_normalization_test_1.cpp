@@ -51,7 +51,7 @@ TEST_F(UnionNormalizationTest, UnionWithObject)
     std::vector<checker::Type *> unionConstituents;
     unionConstituents.emplace_back(checker->GlobalIntBuiltinType());
     unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalObjectType());
-    unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalStringBuiltinType());
+    unionConstituents.emplace_back(checker->GlobalBuiltinStringType());
 
     // Construct the immutable disjunction; normalization is a separate query.
     auto *const un = checker::CreateUnionType(checker, std::move(unionConstituents));
@@ -88,7 +88,7 @@ TEST_F(UnionNormalizationTest, UnionWithIdenticalTypes1)
     ASSERT_TRUE(normalizedType->IsUnionType());
     auto *const unionType = normalizedType->AsUnionType();
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE3);
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+    ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GlobalDoubleBuiltinType());
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), baseType);
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX2), checker->GlobalBuiltinStringType());
 }
@@ -122,7 +122,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithIdenticalTypes2)
     auto *const unionType = normalizedType->AsUnionType();
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE2);
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), baseType);
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+    ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), checker->GlobalDoubleBuiltinType());
 }
 
 TEST_F(UnionNormalizationTest, DISABLED_UnionWithNumeric1)
@@ -145,8 +145,8 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNumeric1)
     ASSERT_TRUE(normalizedType->IsUnionType());
     auto *const unionType = normalizedType->AsUnionType();
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE2);
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GetGlobalTypesHolder()->GlobalBooleanBuiltinType());
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+    ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GlobalBooleanBuiltinType());
+    ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), checker->GlobalDoubleBuiltinType());
 }
 
 TEST_F(UnionNormalizationTest, DISABLED_UnionWithNumeric2)
@@ -178,6 +178,6 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNumeric2)
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE3);
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GlobalBuiltinStringType());
     ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), baseType);
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX2), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+    ASSERT_EQ(unionType->ConstituentTypes().at(IDX2), checker->GlobalDoubleBuiltinType());
 }
 }  // namespace ark::es2panda

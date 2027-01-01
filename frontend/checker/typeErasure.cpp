@@ -538,7 +538,7 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
             return Read(type->AsTupleType()->GetWrapperType());
         if (type->IsArrowType()) {
             auto arity = type->AsArrowType()->ArrowSignature()->RuntimeInvocationArity();
-            return Read(types_.GlobalTypes()->GlobalFunctionBuiltinType(arity));
+            return Read(types_.GlobalTypes()->Get(GlobalTypesHolder::FunctionId(arity)));
         }
         ES2PANDA_ASSERT(type->IsObjectType());
         RuntimeType value {Kind::NOMINAL};

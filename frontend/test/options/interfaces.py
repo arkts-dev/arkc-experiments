@@ -94,7 +94,11 @@ export class Parent {
     accept(t: Token): void { this.token = t }
     number(): int { return 21 }
 }
-export abstract class Middle extends Parent { abstract answer(): int }
+export abstract class Middle extends Parent {
+    static createAnother(): Token { return new Token() }
+    unused(t: Token): void { this.token = t }
+    abstract answer(): int
+}
 """)
     args = configure(["api.ets", "helper.ets"])
     run(*args, "helper.ets", "--output=helper.abc")
@@ -112,6 +116,28 @@ export abstract class Middle extends Parent { abstract answer(): int }
     execute("helper.abc", "api.abc")
     app.write_text(header + body + "function use(c: Child): boolean { return c.token == null }")
     run(*client, error="ESE0360")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
+    # Neither these shadows nor the absence of a source reference may remove
+    # the runtime records required by exponentiation and non-null assertions.
+    (root / "app.ets").write_text("""module app
+class Math {}
+class NullPointerError {}
+class StringBuilder {}
+function power(x: double, y: double): double { return x ** y }
+function require(x: Object | null): Object { return x! }
+function main(): void {
+    try { require(null) }
+    catch (e) { console.log(power(2, 5) == 32.0) }
+}
+""")
+    args = configure(["app.ets"])
+    for level in (0, 1):
+        run(*args, f"--opt-level={level}", "app.ets", "--output=app.abc")
+        execute(expected="true")
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:

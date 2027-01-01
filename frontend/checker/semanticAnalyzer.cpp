@@ -4753,7 +4753,7 @@ checker::Type *NodeChecker::Check(ir::NullLiteral *expr)
 static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, const lexer::Number &number)
 {
     auto relation = checker->Relation();
-    if (relation->IsSubtypeOf(type, checker->GetGlobalTypesHolder()->GlobalIntegralBuiltinType())) {
+    if (relation->IsSubtypeOf(type, checker->Builtin(GlobalTypeId::INTEGRAL_BUILTIN))) {
         if (number.IsReal()) {
             return false;
         }

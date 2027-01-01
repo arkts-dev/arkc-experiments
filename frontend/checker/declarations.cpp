@@ -1061,6 +1061,35 @@ void ObjectMemberQuery::ResolveBinding(ObjectType const *object, varbinder::Loca
     binding->SetTsType(type);
 }
 
+std::vector<Signature const *> ObjectMemberQuery::AbstractSignatures(ObjectType const *object)
+{
+    std::vector<Signature const *> result;
+    for (auto const &[_, member] : Bindings(object, PropertyType::INSTANCE_METHOD)) {
+        if (member->TsType() == nullptr) {
+            // A compiled overload group may mix concrete and abstract entries.
+            auto *group = member->Declaration()->Node()->AsMethodDefinition();
+            auto isAbstract = [](ir::MethodDefinition const *method) {
+                return method->Function()->HasAnyModifier(ir::ModifierFlags::ABSTRACT);
+            };
+            auto const &overloads = group->Overloads();
+            if (!isAbstract(group) && std::none_of(overloads.begin(), overloads.end(), isAbstract)) {
+                continue;
+            }
+            ResolveBinding(object, member);
+        }
+        if (!member->TsType()->IsMethodType()) {
+            continue;
+        }
+        for (auto *signature : member->TsType()->AsMethodType()->CallSignatures()) {
+            if (signature->HasSignatureFlag(SignatureFlags::ABSTRACT) &&
+                !signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
+                result.push_back(signature);
+            }
+        }
+    }
+    return result;
+}
+
 void ObjectMemberQuery::Specialize(ObjectType const *object, ObjectType const *base)
 {
     auto subst = BuildApplicationSubstitution(object);

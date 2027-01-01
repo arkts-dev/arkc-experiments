@@ -183,7 +183,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionLinearization)
     auto *ut1 = ut1Type->AsUnionType();
     ASSERT_EQ(ut1->ConstituentTypes().size(), SIZE2);
     ASSERT_EQ(ut1->ConstituentTypes().at(IDX0), checker->GlobalBuiltinStringType());
-    ASSERT_EQ(ut1->ConstituentTypes().at(IDX1), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+    ASSERT_EQ(ut1->ConstituentTypes().at(IDX1), checker->GlobalDoubleBuiltinType());
 
     // Test normalization: int | UT | number ==> string | number
     auto *const ut2Type = FindTypeAlias(checker, "UT2");
@@ -192,7 +192,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionLinearization)
     auto *ut2 = ut2Type->AsUnionType();
     ASSERT_EQ(ut2->ConstituentTypes().size(), SIZE2);
     ASSERT_EQ(ut2->ConstituentTypes().at(IDX0), checker->GlobalBuiltinStringType());
-    ASSERT_EQ(ut2->ConstituentTypes().at(IDX1), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+    ASSERT_EQ(ut2->ConstituentTypes().at(IDX1), checker->GlobalDoubleBuiltinType());
 
     // Test normalization:
     // int | (Derived2 | Base) | Derived1 | (string | number | short) | (int | string) ==> Base | string | number
@@ -203,7 +203,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionLinearization)
     ASSERT_EQ(ut3->ConstituentTypes().size(), SIZE3);
     ASSERT_EQ(ut3->ConstituentTypes().at(IDX0), baseType);
     ASSERT_EQ(ut3->ConstituentTypes().at(IDX1), checker->GlobalBuiltinStringType());
-    ASSERT_EQ(ut3->ConstituentTypes().at(IDX2), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+    ASSERT_EQ(ut3->ConstituentTypes().at(IDX2), checker->GlobalDoubleBuiltinType());
 }
 
 TEST_F(UnionNormalizationTest, DISABLED_UnionWithNever)
@@ -217,13 +217,13 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNever)
     std::vector<checker::Type *> unionConstituents;
     unionConstituents.emplace_back(checker->GlobalIntType());
     unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalNeverType());
-    unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+    unionConstituents.emplace_back(checker->GlobalDoubleBuiltinType());
 
     // Construct the immutable disjunction, then request its source normal form.
     auto *const normalizedType = checker::CreateUnionType(checker, std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
     ASSERT_TRUE(normalizedType->IsObjectType());
-    ASSERT_EQ(normalizedType, checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
+    ASSERT_EQ(normalizedType, checker->GlobalDoubleBuiltinType());
 }
 
 TEST_F(UnionNormalizationTest, ResizableArrayElementHasOneSourceOfTruth)

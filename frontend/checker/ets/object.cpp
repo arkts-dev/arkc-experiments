@@ -1001,26 +1001,6 @@ Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
     return classType;
 }
 
-static std::vector<Signature const *> CollectAbstractSignaturesFromObject(Checker *checker, const ObjectType *objType)
-{
-    std::vector<Signature const *> abstracts;
-    for (const auto &prop : objType->Methods(checker)) {
-        checker->GetTypeOfVariable(prop);
-
-        if (!prop->TsType()->IsMethodType()) {
-            continue;
-        }
-
-        for (auto *sig : prop->TsType()->AsMethodType()->CallSignatures()) {
-            if (sig->HasSignatureFlag(SignatureFlags::ABSTRACT) && !sig->HasSignatureFlag(SignatureFlags::PRIVATE)) {
-                abstracts.push_back(sig);
-            }
-        }
-    }
-
-    return abstracts;
-}
-
 static void CreateFunctionTypesFromAbstracts(Checker *checker, const std::vector<Signature const *> &abstracts,
                                              std::vector<MethodType *> *target)
 {
@@ -1049,7 +1029,7 @@ static void ComputeAbstractsFromInterface(Checker *checker, ComputedAbstracts &c
     }
 
     std::vector<MethodType *> merged;
-    CreateFunctionTypesFromAbstracts(checker, CollectAbstractSignaturesFromObject(checker, interfaceType), &merged);
+    CreateFunctionTypesFromAbstracts(checker, ObjectMemberQuery(checker).AbstractSignatures(interfaceType), &merged);
     std::unordered_set<ObjectType *> abstractInheritanceTarget;
 
     for (auto *interface : interfaceType->Interfaces()) {
@@ -1078,7 +1058,7 @@ static ComputedAbstracts::mapped_type ComputeAbstractsForClass(Checker *checker,
     // An abstract declaration in a concrete class is itself invalid. It cannot
     // also impose an implementation requirement on its own class or subclasses.
     if (classType->HasObjectFlag(ObjectFlags::ABSTRACT)) {
-        CreateFunctionTypesFromAbstracts(checker, CollectAbstractSignaturesFromObject(checker, classType), &merged);
+        CreateFunctionTypesFromAbstracts(checker, ObjectMemberQuery(checker).AbstractSignatures(classType), &merged);
     }
 
     std::unordered_set<ObjectType *> abstractInheritanceTarget;

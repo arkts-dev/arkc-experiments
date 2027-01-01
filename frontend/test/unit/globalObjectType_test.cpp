@@ -6125,6 +6125,41 @@ TEST_F(GlobalObjectTypeTest, LoopAssignmentInvalidatesConditionNarrowing)
     EXPECT_TRUE(Checker()->IsAnyError());
 }
 
+TEST_F(GlobalObjectTypeTest, EmptyProgramLeavesBuiltinHeadersAndObjectMembersUnresolved)
+{
+    ASSERT_TRUE(CheckSource("empty.ets", "module empty"));
+    auto *checker = Checker();
+    auto *globals = checker->GetGlobalTypesHolder();
+    auto *object = checker->GlobalObjectType();
+    ASSERT_NE(object, nullptr);
+    EXPECT_FALSE(object->GetDeclNode()->AsClassDefinition()->IsClassDefinitionChecked());
+    for (auto const &[name, id] : globals->BuiltinNames()) {
+        if (id != checker::GlobalTypeId::OBJECT_BUILTIN) {
+            EXPECT_EQ(globals->Get(id), nullptr) << name.Utf8();
+        }
+    }
+
+    auto *string = checker->GlobalBuiltinStringType();
+    ASSERT_NE(string, nullptr);
+    auto *prelude = checker->Binder()->TopScope()->Prelude();
+    auto *binding = prelude->FindLocal("String", varbinder::ResolveBindingOptions::ALL);
+    ASSERT_NE(binding, nullptr);
+    EXPECT_EQ(binding->TsType(), string);
+    EXPECT_TRUE(binding->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE));
+    EXPECT_EQ(globals->Get(checker::GlobalTypesHolder::FunctionId(1)), nullptr);
+    EXPECT_EQ(globals->Get(checker::GlobalTypesHolder::TupleId(2)), nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, DeclaredArrowRequiresOnlyItsInvocationArity)
+{
+    ASSERT_TRUE(CheckSource("arrow.ets", "function use(f: (n: int) => int): void {}"));
+    auto *globals = Checker()->GetGlobalTypesHolder();
+    EXPECT_EQ(globals->Get(checker::GlobalTypesHolder::FunctionId(0)), nullptr);
+    EXPECT_NE(globals->Get(checker::GlobalTypesHolder::FunctionId(1)), nullptr);
+    EXPECT_EQ(globals->Get(checker::GlobalTypesHolder::FunctionId(2)), nullptr);
+    EXPECT_EQ(globals->Get(checker::GlobalTypeId::FUNCTIONN_CLASS), nullptr);
+}
+
 TEST_F(GlobalObjectTypeTest, UnusedImportedTypesPublishNamesWithoutBindingMembers)
 {
     ASSERT_TRUE(CheckSource("empty.ets", "module empty"));
@@ -7367,8 +7402,9 @@ TEST_F(GlobalObjectTypeTest, TypePrinterUsesNominalBuiltinNames)
     auto *bigint = checker->GlobalBuiltinBigIntType();
     EXPECT_EQ(checker::TypePrinter::ToString(string), string->Name().Utf8());
     EXPECT_EQ(checker::TypePrinter::ToString(bigint), bigint->Name().Utf8());
-    EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalStringBuiltinType()), "String");
-    EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalBigIntBuiltinType()), "BigInt");
+    auto *globals = checker->GetGlobalTypesHolder();
+    EXPECT_EQ(checker::TypePrinter::ToString(globals->Get(checker::GlobalTypeId::STRING_BUILTIN)), "String");
+    EXPECT_EQ(checker::TypePrinter::ToString(globals->Get(checker::GlobalTypeId::BIG_INT_BUILTIN)), "BigInt");
 }
 
 TEST_F(GlobalObjectTypeTest, HierarchyConstructionDoesNotSnapshotUnfinishedAncestors)
@@ -7580,7 +7616,7 @@ TEST_F(GlobalObjectTypeTest, UnrelatedSubstitutionSharesTheFunctionalInterface)
     auto *declaration = FindClassType(checker->Binder(), "SharingParameter")->AsObjectType();
     checker::Substitution substitution;
     substitution.emplace(declaration->TypeArguments()[0]->AsTypeParameter(), checker->GlobalBuiltinStringType());
-    auto *function = checker->GetGlobalTypesHolder()->GlobalFunctionBuiltinType(1)->AsObjectType();
+    auto *function = checker->Builtin(checker::GlobalTypesHolder::FunctionId(1));
     EXPECT_EQ(function->Substitute(checker->Relation(), &substitution), function);
 }
 

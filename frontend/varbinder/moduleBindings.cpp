@@ -16,7 +16,6 @@
 #include "varbinder/binder.h"
 
 #include "checker/checker.h"
-#include "checker/types/globalTypesHolder.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "generated/keywords.h"
@@ -780,19 +779,8 @@ GlobalScope *Binder::BuildPrelude()
     auto *scope = Allocator()->New<GlobalScope>(Allocator());
     for (auto *program : GetContext()->parser->GetImportPathManager()->Prelude()) {
         if (program->ModuleName() != "arkruntime" && program->Declarations() != nullptr) {
-            auto *globals = GetContext()->GetChecker()->GetGlobalTypesHolder();
-            ExportLookup lookup(this);
-            lookup.VisitNames(program, [&](auto name, auto *, size_t) {
-                std::string full(program->ModuleName());
-                full += '.';
-                full += name.Utf8();
-                constexpr auto &records = compiler::Signatures::STDLIB_RECORDS;
-                if (!globals->NameToId(util::StringView(full)) &&
-                    std::find(records.begin(), records.end(), full) == records.end()) {
-                    scope->AddPreludeName(name, program);
-                } else if (auto *variable = lookup.FindPublic(program, name)) {
-                    scope->InsertForeignBinding(name, variable);
-                }
+            ExportLookup(this).VisitNames(program, [&](auto name, auto *, size_t) {
+                scope->AddPreludeName(name, program);
             });
             continue;
         }
@@ -813,9 +801,6 @@ GlobalScope *Binder::BuildPrelude()
         };
         add("stub");
         add("annotation");
-        for (auto name : compiler::Signatures::ARKRUNTIME_CLASS_IMPORTS) {
-            add(util::StringView(name));
-        }
     }
     ExportLookup(this).InstallImports(scope, nullptr);
 

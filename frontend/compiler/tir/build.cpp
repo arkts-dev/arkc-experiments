@@ -244,7 +244,7 @@ static void CheckInvocationArity(public_lib::Context *ctx, tir::Block &code, tir
     auto *expected = values.CreateInt32(static_cast<int32_t>(arity));
     tir::Condition test {origin, tir::Comparison {lexer::TokenType::PUNCTUATOR_NOT_EQUAL, length, expected, integer}};
 
-    auto *error = checker->GetGlobalTypesHolder()->GlobalRangeErrorBuiltinType()->AsObjectType();
+    auto *error = checker->Builtin(checker::GlobalTypeId::RANGE_ERROR_BUILTIN);
     auto const &constructors = error->ConstructSignatures(checker);
     ES2PANDA_ASSERT(constructors.size() == 1U);
     ArenaVector<tir::Value const *> args(allocator->Adapter());

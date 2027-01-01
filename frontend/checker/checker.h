@@ -21,6 +21,7 @@
 #include "checker/signatureMatch.h"
 #include "checker/typeCheckRootContext.h"
 #include "checker/typeContext.h"
+#include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "checker/verifiedType.h"
@@ -28,6 +29,7 @@
 #include "util/diagnosticEngine.h"
 #include "util/ustring.h"
 
+#include <array>
 #include <cstddef>
 
 namespace ark::es2panda::util {
@@ -86,7 +88,6 @@ struct SpreadInfo;
 enum class CallCheck { SELECT, PROBE };
 
 class Checker;
-class GlobalTypesHolder;
 class SemanticAnalyzer;
 class ScopeContext;
 enum class PropertySearchFlags : std::uint32_t;
@@ -226,6 +227,16 @@ private:
     GlobalTypeContext &types_;
     ArenaAllocator *allocator_;
     TypeCheckRootContext root_;
+    struct BuiltinResolver {
+        struct Source {
+            parser::Program *program {};
+            util::StringView name {};
+        };
+        Checker *checker;
+        std::array<Source, static_cast<size_t>(GlobalTypeId::COUNT)> sources {};
+
+        ObjectType *Resolve(GlobalTypeId id) const;
+    } builtins_ {this};
     MethodImplementations implementations_ {this};
     std::vector<FieldImplementation> fieldImplementations_;
     std::vector<ir::ScriptFunction *> literalConstructors_;
@@ -293,6 +304,8 @@ public:
                                   const util::DiagnosticMessageParams &list, const lexer::SourcePosition &at);
 
     void InitializeBuiltins(varbinder::Binder *varbinder);
+    ObjectType *Builtin(GlobalTypeId id) const;
+    std::optional<GlobalTypeId> BuiltinId(ir::AstNode const *declaration, util::StringView qualifiedName) const;
     bool StartChecker([[maybe_unused]] varbinder::Binder *varbinder, const util::Options &options);
     Type *GetTypeOfVariable([[maybe_unused]] varbinder::Variable *var);
     bool NeedsErasureGuard(Type const *carrier, Type const *result);

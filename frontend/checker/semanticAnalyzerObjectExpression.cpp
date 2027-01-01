@@ -52,8 +52,8 @@ namespace ark::es2panda::checker {
 
 static bool IsMap(Checker *checker, const ObjectType *type)
 {
-    return checker->IsTypeIdenticalTo(type->GetOriginalBaseType(),
-                                      checker->GetGlobalTypesHolder()->GlobalMapBuiltinType());
+    auto *map = checker->GetGlobalTypesHolder()->Get(GlobalTypeId::MAP_BUILTIN);
+    return map != nullptr && checker->IsTypeIdenticalTo(type->GetOriginalBaseType(), map);
 }
 
 static bool CheckLiteralConstructor(Checker *checker, ir::ObjectExpression *expr, ObjectType *type)

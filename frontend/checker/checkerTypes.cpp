@@ -48,78 +48,75 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typed.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/helpers.h"
+#include "util/importPathManager.h"
 #include "util/options.h"
 #include "varbinder/binder.h"
 
-#include <array>
 #include <unordered_set>
-#include <utility>
 
 namespace ark::es2panda::checker {
 
-
-void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
+void Checker::InitializeBuiltins(varbinder::Binder *binder)
 {
-    if (BuiltinsInitialized()) {
+    if (BuiltinsInitialized() || binder->TopScope()->Prelude() == nullptr) {
         return;
     }
-
-    // Imported names are local aliases. Collect the declarations by their
-    // qualified identities before resolving any supertypes.
-    auto *globals = GetGlobalTypesHolder();
-    std::array<ir::AstNode *, static_cast<size_t>(GlobalTypeId::COUNT)> declarations {};
-    auto *prelude = varbinder->TopScope()->Prelude();
-    if (prelude == nullptr) {
-        return;
-    }
-    for (const auto &[name, var] : prelude->Bindings()) {
-        if (var->Declaration()->IsIntrinsicTypeDecl()) {
-            continue;
-        }
-        auto *decl = var->Declaration()->Node();
-        if (!(decl->IsClassDefinition() && decl->AsClassDefinition()->IsFromExternal()) &&
-            !(decl->IsTSInterfaceDeclaration() && decl->AsTSInterfaceDeclaration()->IsFromExternal())) {
-            continue;
-        }
-        auto internalName = decl->IsClassDefinition() ? decl->AsClassDefinition()->InternalName()
-                                                      : decl->AsTSInterfaceDeclaration()->InternalName();
-        if (auto id = globals->NameToId(internalName)) {
-            var->AddFlag(varbinder::VariableFlags::BUILTIN_TYPE);
-            declarations[static_cast<size_t>(*id)] = decl;
+    // A built-in is identified by its defining module, even when a local
+    // declaration shadows its name or the source uses a qualified reference.
+    auto const &prelude = binder->GetContext()->parser->GetImportPathManager()->Prelude();
+    for (auto const &[qualified, id] : GetGlobalTypesHolder()->BuiltinNames()) {
+        auto const full = qualified.Utf8();
+        auto const dot = full.rfind('.');
+        for (auto *program : prelude) {
+            if (program->ModuleName() == full.substr(0, dot)) {
+                builtins_.sources[static_cast<size_t>(id)] = {program, util::StringView(full.substr(dot + 1U))};
+                break;
+            }
         }
     }
-    if (declarations[static_cast<size_t>(GlobalTypeId::OBJECT_BUILTIN)] == nullptr) {
-        return;
-    }
-
-    auto initialize = [&](GlobalTypeId id) {
-        auto *decl = std::exchange(declarations[static_cast<size_t>(id)], nullptr);
-        if (decl == nullptr) {
-            return;
-        }
-        auto *type = decl->IsClassDefinition() ? BuildBasicClassProperties(decl->AsClassDefinition())
-                                               : BuildBasicInterfaceProperties(decl->AsTSInterfaceDeclaration());
-        globals->SetIfAbsent(id, type);
-    };
-    // Generic constraints can reference any boxed primitive.
-    for (auto id : {GlobalTypeId::OBJECT_BUILTIN, GlobalTypeId::STRING_BUILTIN, GlobalTypeId::BIG_INT_BUILTIN,
-                    GlobalTypeId::BOOLEAN_BUILTIN, GlobalTypeId::BYTE_BUILTIN, GlobalTypeId::CHAR_BUILTIN,
-                    GlobalTypeId::SHORT_BUILTIN, GlobalTypeId::INT_BUILTIN, GlobalTypeId::LONG_BUILTIN,
-                    GlobalTypeId::FLOAT_BUILTIN, GlobalTypeId::DOUBLE_BUILTIN}) {
-        initialize(id);
-    }
-    // Resolving ReadonlyMap<K, V> already constructs [K, V] for its Iterable
-    // supertype. Tuple parameters must be bound before collection headers.
-    for (size_t i = 0; i <= GlobalTypesHolder::MAX_TUPLE_SIZE; ++i) {
-        initialize(static_cast<GlobalTypeId>(static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS) + i));
-    }
-    for (size_t i = 0; i < declarations.size(); ++i) {
-        initialize(static_cast<GlobalTypeId>(i));
-    }
+    // Every nominal header needs Object. Other headers can request each
+    // other, including tuple wrappers used in generic supertypes.
+    Builtin(GlobalTypeId::OBJECT_BUILTIN);
     root_.builtinsInitialized_ = true;
+}
+
+std::optional<GlobalTypeId> Checker::BuiltinId(ir::AstNode const *declaration, util::StringView qualifiedName) const
+{
+    auto id = GetGlobalTypesHolder()->NameToId(qualifiedName);
+    if (!id || declaration->Scope() == nullptr ||
+        builtins_.sources[static_cast<size_t>(*id)].program != declaration->Scope()->DeclaringProgram()) {
+        return std::nullopt;
+    }
+    return id;
+}
+
+ObjectType *Checker::Builtin(GlobalTypeId id) const
+{
+    auto *type = GetGlobalTypesHolder()->Get(id);
+    return type != nullptr ? type->AsObjectType() : builtins_.Resolve(id);
+}
+
+ObjectType *Checker::BuiltinResolver::Resolve(GlobalTypeId id) const
+{
+    auto const &[program, name] = sources.at(static_cast<size_t>(id));
+    if (program == nullptr) {
+        return nullptr;
+    }
+    auto *variable = program->GlobalScope()->FindExplicit(name, varbinder::ResolveBindingOptions::ALL);
+    if (variable == nullptr) {
+        checker->LogError(diagnostic::IMPORTED_NAME_NOT_FOUND, {name}, program->Ast()->Start());
+        return nullptr;
+    }
+    auto *decl = variable->Declaration()->Node();
+    auto *type = decl->IsClassDefinition() ? checker->BuildBasicClassProperties(decl->AsClassDefinition())
+                                           : checker->BuildBasicInterfaceProperties(decl->AsTSInterfaceDeclaration());
+    ES2PANDA_ASSERT_POS(type->IsTypeError() || checker->GetGlobalTypesHolder()->Get(id) == type,
+                       checker->GetPositionForDiagnostic());
+    return type->IsObjectType() ? type->AsObjectType() : nullptr;
 }
 
 Type *Checker::ExpectedType(const ir::AstNode *node) const
@@ -154,8 +151,7 @@ bool Checker::StartChecker(varbinder::Binder *varbinder, const util::Options &op
     ES2PANDA_ASSERT(!root_.checkingSource_);
     root_.checkingSource_ = true;
 
-    auto *binder = varbinder;
-    InitializeBuiltins(binder);
+    InitializeBuiltins(varbinder);
 
     CheckProgram(Program(), true);
     implementations_.FinishSourceChecks();
@@ -471,22 +467,6 @@ bool Checker::IsClassStaticMethod(checker::ObjectType *objType, checker::Signatu
     return res;
 }
 
-template <typename... Args>
-static ObjectType *GetGlobalObjectType(GlobalTypesHolder *globals, Type *(GlobalTypesHolder::*typeFunctor)(Args...),
-                                       Args... args)
-{
-    auto *ret = (globals->*typeFunctor)(args...);
-    return ret != nullptr ? ret->AsObjectType() : nullptr;
-}
-
-template <typename... Args>
-static ObjectType *GetGlobalObjectType(GlobalTypesHolder *globals,
-                                       Type *(GlobalTypesHolder::*typeFunctor)(Args...) const, Args... args)
-{
-    auto *ret = (globals->*typeFunctor)(args...);
-    return ret != nullptr ? ret->AsObjectType() : nullptr;
-}
-
 Type *Checker::GlobalByteType() const
 {
     return GetGlobalTypesHolder()->GlobalByteType();
@@ -494,7 +474,7 @@ Type *Checker::GlobalByteType() const
 
 Type *Checker::GlobalByteBuiltinType() const
 {
-    return GetGlobalTypesHolder()->GlobalByteBuiltinType();
+    return Builtin(GlobalTypeId::BYTE_BUILTIN);
 }
 
 Type *Checker::GlobalShortType() const
@@ -504,7 +484,7 @@ Type *Checker::GlobalShortType() const
 
 Type *Checker::GlobalShortBuiltinType() const
 {
-    return GetGlobalTypesHolder()->GlobalShortBuiltinType();
+    return Builtin(GlobalTypeId::SHORT_BUILTIN);
 }
 
 Type *Checker::GlobalIntType() const
@@ -514,7 +494,7 @@ Type *Checker::GlobalIntType() const
 
 Type *Checker::GlobalIntBuiltinType() const
 {
-    return GetGlobalTypesHolder()->GlobalIntegerBuiltinType();
+    return Builtin(GlobalTypeId::INT_BUILTIN);
 }
 
 Type *Checker::GlobalLongType() const
@@ -524,7 +504,7 @@ Type *Checker::GlobalLongType() const
 
 Type *Checker::GlobalLongBuiltinType() const
 {
-    return GetGlobalTypesHolder()->GlobalLongBuiltinType();
+    return Builtin(GlobalTypeId::LONG_BUILTIN);
 }
 
 Type *Checker::GlobalFloatType() const
@@ -534,7 +514,7 @@ Type *Checker::GlobalFloatType() const
 
 Type *Checker::GlobalFloatBuiltinType() const
 {
-    return GetGlobalTypesHolder()->GlobalFloatBuiltinType();
+    return Builtin(GlobalTypeId::FLOAT_BUILTIN);
 }
 
 Type *Checker::GlobalDoubleType() const
@@ -544,7 +524,7 @@ Type *Checker::GlobalDoubleType() const
 
 Type *Checker::GlobalDoubleBuiltinType() const
 {
-    return GetGlobalTypesHolder()->GlobalDoubleBuiltinType();
+    return Builtin(GlobalTypeId::DOUBLE_BUILTIN);
 }
 
 Type *Checker::GlobalCharType() const
@@ -553,7 +533,7 @@ Type *Checker::GlobalCharType() const
 }
 Type *Checker::GlobalCharBuiltinType() const
 {
-    return GetGlobalTypesHolder()->GlobalCharBuiltinType();
+    return Builtin(GlobalTypeId::CHAR_BUILTIN);
 }
 
 Type *Checker::GlobalBooleanType() const
@@ -563,7 +543,7 @@ Type *Checker::GlobalBooleanType() const
 
 Type *Checker::GlobalBooleanBuiltinType() const
 {
-    return GetGlobalTypesHolder()->GlobalBooleanBuiltinType();
+    return Builtin(GlobalTypeId::BOOLEAN_BUILTIN);
 }
 
 Type *Checker::GlobalVoidType() const
@@ -593,80 +573,81 @@ Type *Checker::GlobalNeverType() const
 
 Type *Checker::GlobalBigIntType() const
 {
-    return GetGlobalTypesHolder()->GlobalBigIntBuiltinType();
+    return GlobalBuiltinBigIntType();
 }
 
 ObjectType *Checker::GlobalObjectType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalObjectType);
+    auto *type = GetGlobalTypesHolder()->GlobalObjectType();
+    return type == nullptr ? nullptr : type->AsObjectType();
 }
 
 UnionType *Checker::GlobalUnionUndefinedNull() const
 {
-    auto *ret = (GetGlobalTypesHolder()->*&GlobalTypesHolder::GlobalUnionUndefinedNull)();
+    auto *ret = GetGlobalTypesHolder()->GlobalUnionUndefinedNull();
     return ret != nullptr ? ret->AsUnionType() : nullptr;
 }
 
 ObjectType *Checker::GlobalBuiltinClassType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalClassBuiltinType);
+    return Builtin(GlobalTypeId::CLASS_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinResizableArrayType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalArrayBuiltinType);
+    return Builtin(GlobalTypeId::ARRAY_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinStringType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalStringBuiltinType);
+    return Builtin(GlobalTypeId::STRING_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinBigIntType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalBigIntBuiltinType);
+    return Builtin(GlobalTypeId::BIG_INT_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinThrowableType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalThrowableBuiltinType);
+    return Builtin(GlobalTypeId::THROWABLE_BUILTIN);
 }
 
 ObjectType *Checker::GlobalStringBuilderBuiltinType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalStringBuilderBuiltinType);
+    return Builtin(GlobalTypeId::STRING_BUILDER_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinPromiseType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalPromiseBuiltinType);
+    return Builtin(GlobalTypeId::PROMISE_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinFunctionType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalFunctionBuiltinType);
+    return Builtin(GlobalTypeId::FUNCTION_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinIterableType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalIterableBuiltinType);
+    return Builtin(GlobalTypeId::ITERABLE_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinIteratorType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalIteratorBuiltinType);
+    return Builtin(GlobalTypeId::ITERATOR_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinIteratorResultType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalIteratorResultBuiltinType);
+    return Builtin(GlobalTypeId::ITERATOR_RESULT_BUILTIN);
 }
 
 ObjectType *Checker::GlobalBuiltinBoxType(Type *contents)
 {
     ES2PANDA_ASSERT(contents->IsReferenceType());
     if (!contents->IsObjectType() || !contents->IsUnboxableObject()) {
-        auto *base = GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalBoxBuiltinType);
+        auto *base = Builtin(GlobalTypeId::BOX_BUILTIN);
         auto substitution = Substitution {};
         ES2PANDA_ASSERT(base != nullptr);
         substitution.emplace(base->TypeArguments()[0]->AsTypeParameter(), contents);
@@ -675,21 +656,21 @@ ObjectType *Checker::GlobalBuiltinBoxType(Type *contents)
 
     switch (contents->AsObjectType()->UnboxableKind()) {
         case ObjectFlags::BUILTIN_BOOLEAN:
-            return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalBooleanBoxBuiltinType);
+            return Builtin(GlobalTypeId::BOOLEAN_BOX_BUILTIN);
         case ObjectFlags::BUILTIN_BYTE:
-            return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalByteBoxBuiltinType);
+            return Builtin(GlobalTypeId::BYTE_BOX_BUILTIN);
         case ObjectFlags::BUILTIN_SHORT:
-            return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalShortBoxBuiltinType);
+            return Builtin(GlobalTypeId::SHORT_BOX_BUILTIN);
         case ObjectFlags::BUILTIN_CHAR:
-            return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalCharBoxBuiltinType);
+            return Builtin(GlobalTypeId::CHAR_BOX_BUILTIN);
         case ObjectFlags::BUILTIN_INT:
-            return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalIntBoxBuiltinType);
+            return Builtin(GlobalTypeId::INT_BOX_BUILTIN);
         case ObjectFlags::BUILTIN_LONG:
-            return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalLongBoxBuiltinType);
+            return Builtin(GlobalTypeId::LONG_BOX_BUILTIN);
         case ObjectFlags::BUILTIN_FLOAT:
-            return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalFloatBoxBuiltinType);
+            return Builtin(GlobalTypeId::FLOAT_BOX_BUILTIN);
         case ObjectFlags::BUILTIN_DOUBLE:
-            return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalDoubleBoxBuiltinType);
+            return Builtin(GlobalTypeId::DOUBLE_BOX_BUILTIN);
         default: {
             ES2PANDA_UNREACHABLE();
         }

@@ -135,49 +135,13 @@ public:
     Type *GlobalAnyType();
     Type *GlobalNeverType();
     Type *GlobalUnionUndefinedNull();
-    Type *GlobalBooleanBuiltinType();
-    Type *GlobalByteBuiltinType();
-    Type *GlobalClassBuiltinType();
-    Type *GlobalCharBuiltinType();
-    Type *GlobalDoubleBuiltinType();
-    Type *GlobalFloatBuiltinType();
-    Type *GlobalIntegerBuiltinType();
-    Type *GlobalIntegralBuiltinType();
-    Type *GlobalLongBuiltinType();
-    Type *GlobalNumericBuiltinType();
-    Type *GlobalThrowableBuiltinType();
-    Type *GlobalRangeErrorBuiltinType();
-    Type *GlobalShortBuiltinType();
-    Type *GlobalStringBuiltinType();
-    Type *GlobalBigIntBuiltinType();
-    Type *GlobalStringBuilderBuiltinType();
-    Type *GlobalPromiseBuiltinType();
-    Type *GlobalFunctionBuiltinType();
-    Type *GlobalIterableBuiltinType();
-    Type *GlobalIteratorBuiltinType();
-    Type *GlobalIteratorResultBuiltinType();
-    Type *GlobalBoxBuiltinType();
-    Type *GlobalBooleanBoxBuiltinType();
-    Type *GlobalByteBoxBuiltinType();
-    Type *GlobalCharBoxBuiltinType();
-    Type *GlobalShortBoxBuiltinType();
-    Type *GlobalIntBoxBuiltinType();
-    Type *GlobalLongBoxBuiltinType();
-    Type *GlobalFloatBoxBuiltinType();
-    Type *GlobalDoubleBoxBuiltinType();
-
-    [[nodiscard]] Type *GlobalFunctionBuiltinType(size_t arity) const noexcept;
     static constexpr size_t FUNCTION_N_ARITY =
         static_cast<size_t>(GlobalTypeId::FUNCTIONN_CLASS) - static_cast<size_t>(GlobalTypeId::FUNCTION0_CLASS);
-
-    // Tuple types
-    [[nodiscard]] Type *GlobalTupleBuiltinType(size_t nargs) const noexcept;
     static constexpr size_t MAX_TUPLE_SIZE =
         static_cast<size_t>(GlobalTypeId::TUPLE15_CLASS) - static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS);
 
-    Type *GlobalArrayBuiltinType();
-    Type *GlobalReadonlyArrayBuiltinType();
-    Type *GlobalMapBuiltinType();
+    static GlobalTypeId FunctionId(size_t arity);
+    static GlobalTypeId TupleId(size_t arity);
 
     Type *GlobalTypeError();
 
@@ -186,9 +150,15 @@ public:
 
     Type *SetIfAbsent(GlobalTypeId id, Type *type);
 
-    const Holder &GlobalTypes() const
+    // A read from the type domain never binds or parses a declaration.
+    Type *Get(GlobalTypeId id) const
     {
-        return globalTypes_;
+        return globalTypes_.at(static_cast<size_t>(id));
+    }
+
+    auto const &BuiltinNames() const
+    {
+        return builtinNameMappings_;
     }
 
     std::optional<GlobalTypeId> NameToId(util::StringView name) const
