@@ -2471,3 +2471,32 @@ enum. Changing the payload or reordering the members must still select
 **Implementation pending.** The current emitter stores the payload.
 It encodes both members above as `7`. Their identities cannot be recovered
 from that encoding alone.
+
+## 107. Which accessors receive an annotation on an interface property?
+
+**Decision.** Apply each declaration annotation to every accessor that
+the property declares. Check each application against the annotation's
+permitted targets. Retire the separate `INTERFACE_PROPERTY` target.
+
+The shorthand in `Short` places `@Audit` exactly as shown in `Expanded`.
+
+```ets
+interface Short {
+    @Audit x: int
+}
+interface Expanded {
+    @Audit get x(): int
+    @Audit set x(value: int)
+}
+```
+
+A getter-only annotation is valid on `readonly x: int`. On `x: int` or
+`x?: int` it is an error because both declare a setter. To annotate just
+the getter of a required writable property, write the accessors separately.
+Optional properties retain their default accessors and the behavior of
+omitted keys in object literals (Q63).
+
+**Implementation pending.** The checker still classifies both generated
+accessors as `INTERFACE_PROPERTY`. For a required property it can accept
+an annotation and then reject the explicit accessors in its own generated
+declaration.
