@@ -1413,15 +1413,32 @@ enum Named { Value = answer }
 base type. Evaluate it when initializing the enum. A reference to a
 module-level constant retains its ordinary meaning as a value read. Access
 to an enum member and to its payload uses the initialized member at runtime,
-even when the initializer is a literal. **Open.** Define the rule for an
-omitted initializer after an explicit runtime initializer.
+even when the initializer is a literal.
 
-**Implementation.** A declared base or a literal initializer supplies the
-base type. Runtime initializer expressions are checked against that type and
-evaluated in declaration order. An omitted initializer after a runtime
-initializer remains rejected. Whether to infer a base from a runtime
-initializer alone remains open. Annotation metadata still requires a
-compile-time value.
+**Base type.** If the base is omitted, use `string` when the first
+member's initializer has type `string` without an expected type. Otherwise
+use `int`, including for an empty enum or an omitted first initializer.
+Check every member against that base. Later members cannot widen it or
+change overload selection in an earlier initializer. A `long` base must
+be explicit, even when the first value requires it.
+
+**Integer numbering.** An omitted first value is zero. For each later
+omission, add one to the preceding member's stored value at the width of
+the enum base. Overflow wraps as for ordinary increment. Evaluate each
+written initializer once, in declaration order. Arithmetic inside the
+initializer still uses the operand widths (Q59).
+
+```ets
+function start(): int { return 41 }
+enum Code { A = start(), B }                    // B holds 42
+enum Wide: long { A = 2147483647, B }           // B holds 2147483648
+enum Small: byte { A = 127, B }                 // B holds -128
+```
+
+**Implementation pending.** The compiler still infers the base from
+constant expressions and can widen it to `long`. It rejects omissions
+after a runtime initializer and can increment a constant before converting
+it to the base type. See Q106 for enum members in annotations.
 
 ## 67. Do static fields and blocks initialize in declaration order?
 
@@ -2424,3 +2441,33 @@ The unbound function `bar<int>` is already available by its lexical name.
 and takes no arguments? If so, apply the rule to assignments, arguments
 and returns together. Keep ordinary member precedence and overload selection
 consistent with calls.
+
+## 106. How does an annotation identify an enum member?
+
+```ets
+enum Code { A = 7, B = 7 }
+@interface Mark { code: Code }
+@Mark({code: Code.B})
+class Example {}
+```
+
+**Decision.** An enum-typed annotation field accepts a direct reference
+to a member of its declared enum. Apply the same rule to every element
+of an enum array, including the standard `@Target` list. Resolve names
+and aliases by the ordinary lookup rules. A variable holding a member
+or a call returning one cannot supply the argument.
+
+The argument identifies the member declaration. Checking it never
+evaluates the enum initializer. An enum member access remains a runtime
+expression (Q28) and cannot supply a numeric or string annotation field
+through implicit conversion.
+
+**Publication.** Preserve the resolved enum and member in declarations
+and ETSD. Retained ABC annotations reference the member's static field.
+When runtime access requires the object, resolve that field in the loaded
+enum. Changing the payload or reordering the members must still select
+`Code.B` in the example.
+
+**Implementation pending.** The current emitter stores the payload.
+It encodes both members above as `7`. Their identities cannot be recovered
+from that encoding alone.
