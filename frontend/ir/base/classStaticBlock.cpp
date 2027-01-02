@@ -25,11 +25,7 @@
 namespace ark::es2panda::ir {
 void ClassStaticBlock::TransformChildren(const NodeTransformer &cb)
 {
-    auto const value = Value();
-    if (auto *transformedNode = cb(value); value != transformedNode) {
-        value->SetTransformedNode(transformedNode);
-        SetValue(transformedNode->AsExpression());
-    }
+    SetValue(cb(Value())->AsExpression());
 }
 
 void ClassStaticBlock::Iterate(const NodeTraverser &cb) const

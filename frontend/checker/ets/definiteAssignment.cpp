@@ -482,8 +482,7 @@ static bool PrecedesDeclaration(ir::AstNode const *use, ir::AstNode const *decla
     // after immediate initializers, even when written before a declaration.
     for (auto *child = use; child != nullptr && child != moduleBody; child = child->Parent()) {
         if (child->Parent() == moduleBody) {
-            auto *origin = child->OriginalNode();
-            return origin == nullptr || !origin->IsClassStaticBlock();
+            return !child->IsBlockStatement() || !child->HasAnyModifier(ir::ModifierFlags::STATIC);
         }
     }
     return true;

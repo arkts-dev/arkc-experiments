@@ -280,6 +280,22 @@ function main(): void {{ let item = new behind.scene.Item() }}
             assert errors.count("error E") == 1, errors
 
 
+# The producer lowers defaults into the body. An importing compiler binds
+# the same defaults in the signature, including reads of later parameters.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    cfg = root / "config.json"
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": ["api.ets", "app.ets"]}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
+    (root / "app.ets").write_text("module app\nimport { read } from api\nfunction main() { read() }")
+    for params in ("x: int = y ?? 0, y?: int", "x: int = y.length, ...y: int[]"):
+        (root / "api.ets").write_text(f"module api\nconst y = 42\nexport function read({params}): int {{return x}}")
+        for module in ("api", "app"):
+            errors = run(*args, root / f"{module}.ets", f"--output={root / module}.abc",
+                         error="ESE0365: Variable 'y' is accessed before initialization.")
+            assert errors.count("error E") == 1, errors
+
+
 # A qualified name starts with the nearest binding, even when an outer
 # namespace has the requested member. Signature annotations precede the
 # parameter scope, including annotations on nested function types.

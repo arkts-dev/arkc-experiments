@@ -23,20 +23,9 @@ namespace ark::es2panda::ir {
 
 void ForOfStatement::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(left_); left_ != transformedNode) {
-        left_->SetTransformedNode(transformedNode);
-        left_ = transformedNode;
-    }
-
-    if (auto *transformedNode = cb(right_); right_ != transformedNode) {
-        right_->SetTransformedNode(transformedNode);
-        right_ = transformedNode->AsExpression();
-    }
-
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-        body_->SetTransformedNode(transformedNode);
-        body_ = transformedNode->AsStatement();
-    }
+    left_ = cb(left_);
+    right_ = cb(right_)->AsExpression();
+    body_ = cb(body_)->AsStatement();
 }
 
 void ForOfStatement::Iterate(const NodeTraverser &cb) const

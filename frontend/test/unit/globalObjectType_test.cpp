@@ -74,6 +74,7 @@
 #include "ir/statements/continueStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/returnStatement.h"
+#include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
@@ -486,8 +487,12 @@ TEST_F(GlobalObjectTypeTest, BindingOwnsTheTypeAndIdentifierIsALeaf)
                     EXPECT_TRUE(id->Name().Is("values"));
                     EXPECT_LT(parameter->Start().index, id->Start().index);
                 } else if (parameter->IsOptional()) {
-                    ASSERT_NE(id->OriginalNode(), nullptr);
-                    EXPECT_TRUE(id->OriginalNode()->AsIdentifier()->Name().Is("value"));
+                    auto *binding = parameter->DefaultDeclaration();
+                    ASSERT_NE(binding, nullptr);
+                    EXPECT_EQ(binding->InitializedParameter(), parameter);
+                    EXPECT_TRUE(parameter->DeclaredIdent()->Name().Is("value"));
+                    EXPECT_NE(id, parameter->DeclaredIdent());
+                    EXPECT_EQ(parameter->DeclaredIdent()->Parent(), binding->Declarators().front());
                 } else {
                     EXPECT_TRUE(id->IsReceiver());
                 }
@@ -7716,11 +7721,12 @@ TEST_F(GlobalObjectTypeTest, ObjectLiteralAccessorsUseBoundStorageWithoutSourceO
     size_t getters = 0;
     size_t setters = 0;
     for (auto const &[function, body] : context->bodies) {
-        auto *origin = function->OriginalNode();
-        if (!function->IsGetterOrSetter() || origin == nullptr || !origin->IsClassProperty()) {
+        auto *field = function->BackingField();
+        if (field == nullptr) {
             continue;
         }
-        auto *field = origin->AsClassProperty();
+        ASSERT_TRUE(function->IsGetterOrSetter());
+        EXPECT_EQ(function->InterfaceProperty(), nullptr);
         EXPECT_TRUE(body->source->Statements().empty());
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         ASSERT_EQ(body->code.statements.size(), 1U);

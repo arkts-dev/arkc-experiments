@@ -24,15 +24,9 @@
 namespace ark::es2panda::ir {
 void ImportSpecifier::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *replacement = cb(imported_); replacement != imported_) {
-        imported_->SetTransformedNode(replacement);
-        ReplaceChild(imported_, replacement->AsIdentifier());
-    }
+    imported_ = cb(imported_)->AsIdentifier();
     if (alias_ != nullptr) {
-        if (auto *replacement = cb(alias_); replacement != alias_) {
-            alias_->SetTransformedNode(replacement);
-            ReplaceChild(alias_, replacement->AsIdentifier());
-        }
+        alias_ = cb(alias_)->AsIdentifier();
     }
 }
 

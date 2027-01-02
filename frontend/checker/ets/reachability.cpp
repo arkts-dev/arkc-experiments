@@ -76,14 +76,7 @@ static void DiagnoseStatements(Checker *checker, ir::AstNode const *node, Contro
     }
     if (node->IsStatement() && !node->IsVariableDeclarator() &&
         !Reaches(graph, within, node, FlowOperation::STATEMENT)) {
-        // A plugin can append an implicit return to an authored body. It has no
-        // authored return to diagnose, even if the body cannot fall through.
-        const auto *origin = node->OriginalNode();
-        bool implicitReturn = node->IsReturnStatement() && origin != nullptr && origin->IsBlockStatement() &&
-                              node->Start().index == 0 && node->End().index == 0;
-        if (!implicitReturn) {
-            checker->LogDiagnostic(diagnostic::UNREACHABLE_STATEMENT, node->Start());
-        }
+        checker->LogDiagnostic(diagnostic::UNREACHABLE_STATEMENT, node->Start());
         return;
     }
     if (node->IsIfStatement()) {

@@ -103,7 +103,6 @@ public:
     }
 
     [[nodiscard]] const ArenaVector<AstNode *> &Properties();
-    [[nodiscard]] ArenaVector<AstNode *> &PropertiesForUpdate();
 
     [[nodiscard]] const ArenaVector<AstNode *> &Properties() const noexcept
     {
@@ -195,17 +194,11 @@ public:
 
     Identifier *GetBaseName() const;
 
-    void EmplaceProperties(AstNode *properties);
-    void ClearProperties();
-    void SetValueProperties(AstNode *properties, size_t index);
-
 private:
     RetentionPolicy Policy() const
     {
         return AsMutable<AnnotationDeclaration>()->policy_;
     }
-
-    void SetExpr(Expression *expr);
 
     util::StringView internalName_ {};
     varbinder::LocalScope *scope_ {};

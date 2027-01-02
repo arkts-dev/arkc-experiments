@@ -2195,8 +2195,12 @@ function f(T: T): T {
 
 The signature types see the enclosing class and any applicable type
 parameters. The function's own value parameters enter the environment
-for default expressions and the body. Defaults follow parameter
-initialization order and cannot capture body locals.
+for default expressions and the body. All parameter names shadow outer
+bindings in every default expression. Initialization proceeds left to
+right. A default can read an earlier parameter, including its initialized
+default value. Reading the current parameter or any later parameter is
+an error, even if it is optional or a rest parameter. Defaults cannot
+capture body locals.
 
 A local value Q hides a module alias Q in `Q.Item`, `new Q.Item()` and
 `Q.Item.create()` alike. The same rule lets a local Int hide the short

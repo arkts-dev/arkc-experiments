@@ -145,7 +145,6 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include "parser/program/program.h"
 #include "util/helpers.h"
 #include "varbinder/scope.h"
 
@@ -234,17 +233,6 @@ bool SemanticAnalyzer::ContainsInferenceParameter(Type const *type) const
                }
                return false;
            });
-}
-
-static std::string DiagnosticSourceSpelling(const ir::AstNode *node)
-{
-    const auto start = node->Start();
-    const auto end = node->End();
-    const auto *program = start.Program();
-    if (program == nullptr || start.index >= end.index || end.index > program->SourceCode().size()) {
-        return {};
-    }
-    return std::string(program->SourceCode().substr(start.index, end.index - start.index));
 }
 
 // Node dispatch borrows the analyzer's state for one visit. Its overloads and
@@ -533,10 +521,8 @@ checker::Type *NodeChecker::Check(ir::ClassProperty *st)
 
     // A module pattern binds its elements in the static block. A use of the
     // field can request the local's type before that block has been checked.
-    auto *origin = st->OriginalNode();
-    if (st->IsTopLevelLexicalDecl() && origin != nullptr && origin->IsIdentifier() && origin->Parent() != nullptr &&
-        origin->Parent()->IsDestructuring()) {
-        auto *binding = origin->Variable();
+    if (auto *local = st->DestructuringBinding()) {
+        auto *binding = local->Variable();
         st->Id()->Variable()->SetTsType(binding != nullptr ? checker->GetTypeOfVariable(binding)
                                                            : checker->GlobalTypeError());
     }
@@ -2162,7 +2148,7 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
             return nullptr;
         }
         if (setter->HasFunction() &&
-            !CheckReadonlyFieldWrite(checker, setter->Function()->OriginalNode(), expression, expression->Start())) {
+            !CheckReadonlyFieldWrite(checker, setter->Function()->BackingField(), expression, expression->Start())) {
             return nullptr;
         }
         checker->ValidateSignatureAccessibility(expression->ObjType(), setter, expression->Property());
@@ -2508,7 +2494,7 @@ static bool IsReadonlyFieldSetter(ir::Expression const *use, varbinder::Variable
     auto *declaration = variable->Declaration();
     auto *field = declaration == nullptr ? nullptr : declaration->Node();
     return field != nullptr && field->IsClassProperty() && field->HasAnyModifier(ir::ModifierFlags::READONLY) &&
-           func->OriginalNode() == field;
+           func->BackingField() == field;
 }
 
 static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable, ir::Expression *expr)
@@ -2568,8 +2554,7 @@ static varbinder::Variable *ResolveAssignmentExpressionTarget(ir::AssignmentExpr
     }
     auto *member = expr->Left()->AsMemberExpression();
     auto *receiver = member->ReceiverType();
-    if (!expr->IsIgnoreConstAssign() && !member->TsType()->IsTypeError() && receiver != nullptr &&
-        receiver->HasTypeFlag(TypeFlag::READONLY)) {
+    if (!member->TsType()->IsTypeError() && receiver != nullptr && receiver->HasTypeFlag(TypeFlag::READONLY)) {
         checker->LogError(diagnostic::WRITE_THROUGH_READONLY_RECEIVER, {}, member->Start());
     }
     return member->PropVar();
@@ -2779,14 +2764,6 @@ static bool CheckPrimitiveStoreType(Checker *checker, Type *type, lexer::SourceP
 static AssignmentOperatorResult CheckAssignmentExprOperatorType(Checker *checker, ir::AssignmentExpression *expr,
                                                                  Type *leftType);
 
-static ir::ClassProperty *GlobalInitializerField(ir::AssignmentExpression const *expr)
-{
-    auto *origin = expr->OriginalNode();
-    return origin != nullptr && origin->IsClassProperty() && origin->AsClassProperty()->IsTopLevelLexicalDecl()
-               ? origin->AsClassProperty()
-               : nullptr;
-}
-
 checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
 {
     if (expr->TsType() != nullptr) {
@@ -2801,7 +2778,7 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
 
     // A rejected top-level declaration has no storage. Its generated
     // initializer must never write to the declaration that won lookup.
-    if (auto *field = GlobalInitializerField(expr)) {
+    if (auto *field = expr->InitializedField()) {
         auto *binding = field->Id()->Variable();
         if (binding == nullptr || binding->Declaration()->Node() != field) {
             // Inferred fields keep their initializer. A moved initializer
@@ -2833,7 +2810,7 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
     }
 
     expr->target_ = ResolveAssignmentExpressionTarget(expr, checker);
-    if (expr->target_ != nullptr && !expr->IsIgnoreConstAssign()) {
+    if (expr->target_ != nullptr && !expr->InitializesConst()) {
         ValidateWriteTarget(checker, expr->target_, expr);
     }
 
@@ -2891,7 +2868,7 @@ static checker::Type *HandleSubstitution(Checker *checker, ir::AssignmentExpress
         auto *arrayExpr = expr->Right()->AsArrayExpression();
         // Reapplying the inferred element type to the cloned initializer
         // can make an unannotated array ambiguous.
-        auto const *field = GlobalInitializerField(expr);
+        auto const *field = expr->InitializedField();
         bool const skipContextualTyping = field != nullptr && field->TypeAnnotation() == nullptr &&
                                           ShouldSkipContextualTypingForArrayLiteral(checker, leftType);
         checker->ModifyPreferredType(arrayExpr, skipContextualTyping ? nullptr : leftType);
@@ -5808,7 +5785,7 @@ checker::Type *NodeChecker::Check(ir::VariableDeclarator *st)
     }
 
     auto *init = st->Init();
-    auto *parameter = ir::ParameterForDefaultInitializer(st->Parent());
+    auto *parameter = st->Parent()->AsVariableDeclaration()->InitializedParameter();
     auto *annotation = parameter == nullptr ? st->TypeAnnotation() : parameter->TypeAnnotation();
     auto *variableType = checker->CheckVariableDeclaration(ident, annotation, init, flags);
     if (variableType != nullptr) {
@@ -5918,22 +5895,9 @@ static bool ValueFitsTargetType(lexer::Number number, const ir::TypeNode *target
     }
 }
 
-// A plugin can replace an authored operand with a source-less expression.
-static lexer::SourcePosition OperandDiagnosticPosition(const ir::Expression *expression)
+static void CheckTypeAssertion(Checker *checker, ir::TSAsExpression *assertion, Type *source, Type *target)
 {
-    const auto *origin = expression->OriginalNode();
-    if (origin != nullptr) {
-        const auto authored = origin->Start();
-        if (authored.Program() != nullptr && authored.index != origin->End().index) {
-            // A replacement may carry the wider range of the enclosing expression.
-            return authored;
-        }
-    }
-    return expression->Start();
-}
-
-static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Type *source, Type *target)
-{
+    auto *expression = assertion->Expr();
     auto result = checker->Relation()->GetCastResult(source, target);
     if (result == TypeRelation::CastResult::REJECTED) {
         if (source->IsBuiltinNumeric() && target->IsBuiltinNumeric()) {
@@ -5950,14 +5914,11 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
     if (ContainsTypeError(accepted)) {
         return;
     }
-    if (!checker->Relation()->IsIntersectionSubtypeOf(source, accepted, target)) {
-        auto *assertion = expression->Parent();
-        bool generated = assertion != nullptr && assertion->OriginalNode() != nullptr;
-        if (!generated && !compiler::IsSyntheticIdentifier(expression)) {
-            checker->LogDiagnostic(diagnostic::UNCHECKED_CAST, {source, target},
-                                   OperandDiagnosticPosition(expression));
-        }
+    if (assertion->HasWrittenType() && !compiler::IsSyntheticIdentifier(expression) &&
+        !checker->Relation()->IsIntersectionSubtypeOf(source, accepted, target)) {
+        checker->LogDiagnostic(diagnostic::UNCHECKED_CAST, {source, target}, expression->Start());
     }
+
     if (auto *binding = ReadBinding(expression); HasLocalStorage(binding)) {
         checker->Analyzer().State().RefineByPredicate(binding, expression,
                                                       NarrowByCast(checker, source, target, accepted));
@@ -5996,11 +5957,11 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
         }
         if (!ValueFitsTargetType(*number, expr->TypeAnnotation())) {
             checker->LogError(diagnostic::CONSTANT_CAST_OUT_OF_RANGE,
-                              {ir::NumberLiteral::Format(*number), DiagnosticSourceSpelling(expr->TypeAnnotation())},
+                              {ir::NumberLiteral::Format(*number), ir::DiagnosticSourceSpelling(expr->TypeAnnotation())},
                               castExpr->Start());
         }
     }
-    CheckTypeAssertion(checker, castExpr, sourceType, targetType);
+    CheckTypeAssertion(checker, expr, sourceType, targetType);
 
     return expr->SetTsType(targetType);
 }
@@ -6067,7 +6028,7 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
             exprType = binding->TsType();
         }
     } else if (checker->Relation()->IsDisjointFromNullish(exprType)) {
-        checker->LogDiagnostic(diagnostic::NON_NULLISH_OPERAND, {"!"}, OperandDiagnosticPosition(expr->Expr()));
+        checker->LogDiagnostic(diagnostic::NON_NULLISH_OPERAND, {"!"}, expr->Expr()->Start());
     }
     // Construction retains an immutable subtraction while declarations are
     // being published. A checked body expression must expose the current normal

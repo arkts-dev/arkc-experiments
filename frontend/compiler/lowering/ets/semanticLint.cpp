@@ -534,7 +534,7 @@ public:
     {
         auto *source = node->Expr()->TsType();
         auto *target = node->TsType();
-        if (IsSourceNode(node) && node->OriginalNode() == nullptr && !IsSyntheticIdentifier(node->Expr()) &&
+        if (IsSourceNode(node) && node->HasWrittenType() && !IsSyntheticIdentifier(node->Expr()) &&
             source != nullptr && target != nullptr && !checker::ContainsTypeError(source) &&
             !checker::ContainsTypeError(target)) {
             if (IsRedundantCast(checker_, node->Expr(), target)) {

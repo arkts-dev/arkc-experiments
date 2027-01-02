@@ -15,6 +15,7 @@
 
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/base/classProperty.h"
 #include "ir/base/spreadElement.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -23,6 +24,11 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
+
+bool AssignmentExpression::InitializesConst() const noexcept
+{
+    return initializedField_ != nullptr && initializedField_->HasAnyModifier(ModifierFlags::CONST);
+}
 
 bool AssignmentExpression::ConvertibleToAssignmentPatternLeft(bool mustBePattern)
 {
@@ -86,15 +92,8 @@ bool AssignmentExpression::ConvertibleToAssignmentPattern(bool mustBePattern)
 
 void AssignmentExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(left_); left_ != transformedNode) {
-        left_->SetTransformedNode(transformedNode);
-        left_ = transformedNode->AsExpression();
-    }
-
-    if (auto *transformedNode = cb(right_); right_ != transformedNode) {
-        right_->SetTransformedNode(transformedNode);
-        right_ = transformedNode->AsExpression();
-    }
+    left_ = cb(left_)->AsExpression();
+    right_ = cb(right_)->AsExpression();
 }
 
 void AssignmentExpression::Iterate(const NodeTraverser &cb) const

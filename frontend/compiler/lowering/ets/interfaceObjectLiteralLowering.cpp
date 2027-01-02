@@ -390,7 +390,6 @@ static void AddTypedMembers(public_lib::Context *ctx, ArenaVector<ir::AstNode *>
             ir::MethodDefinitionKind::METHOD, id->Clone(allocator, nullptr),
             ctx->AllocNode<ir::FunctionExpression>(function), ir::ModifierFlags::PUBLIC | ir::ModifierFlags::OVERRIDE,
             allocator, false);
-        function->SetOriginalNode(origin);
         if (signature->Kind() != nullptr) {
             ctx->declaredCallableKinds.emplace(function, signature->Kind());
         }
@@ -523,9 +522,7 @@ static void BuildImplementationMember(public_lib::Context *ctx, ir::MethodDefini
         return;
     }
     // Binding may group overloads. Each accessor still identifies its own field.
-    auto *origin = method->OriginalNode();
-    auto *field = origin != nullptr && origin->IsClassProperty() ? origin->AsClassProperty() : nullptr;
-    if (field == nullptr || !BuildFieldAccessorBody(ctx, function, field)) {
+    if (!BuildFieldAccessorBody(ctx, function)) {
         ctx->GetChecker()->LogError(diagnostic::POSTCONDITION_FAILED, {"object accessor body"}, method->Start());
     }
 }
@@ -609,7 +606,6 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ch
     auto *classDecl = ctx->AllocNode<ir::ClassDeclaration>(classDef, allocator);
     classDecl->SetRange(range);
     classDef->SetRange(range);
-    classDef->SetOriginalNode(literal);
 
     auto *const varBinder = checker->Binder();
     auto *const program = varBinder->Program();

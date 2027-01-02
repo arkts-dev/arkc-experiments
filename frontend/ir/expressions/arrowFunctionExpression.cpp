@@ -35,11 +35,7 @@ void ArrowFunctionExpression::SetFunction(ScriptFunction *func)
 
 void ArrowFunctionExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(func_); func_ != transformedNode) {
-        func_->SetTransformedNode(transformedNode);
-        func_ = transformedNode->AsScriptFunction();
-    }
-
+    func_ = cb(func_)->AsScriptFunction();
     TransformAnnotations(cb);
 }
 

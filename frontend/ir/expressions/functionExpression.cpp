@@ -49,10 +49,7 @@ void FunctionExpression::SetId(ir::Identifier *id)
 
 void FunctionExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(func_); func_ != transformedNode) {
-        func_->SetTransformedNode(transformedNode);
-        func_ = transformedNode->AsScriptFunction();
-    }
+    func_ = cb(func_)->AsScriptFunction();
 }
 
 void FunctionExpression::Iterate(const NodeTraverser &cb) const

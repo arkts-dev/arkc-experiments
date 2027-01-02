@@ -35,16 +35,13 @@
 
 namespace ark::es2panda::compiler {
 
-static ir::Statement *TransformInitializer(public_lib::Context *ctx, ir::ParameterExpression *param)
+static ir::VariableDeclaration *TransformInitializer(public_lib::Context *ctx, ir::ParameterExpression *param)
 {
     auto *allocator = ctx->Allocator();
     auto *identifier = param->Ident();
     auto *initializer = param->Initializer();
     auto *incoming = Gensym(ctx);
     incoming->SetRange(identifier->Range());
-    // The local keeps the written name. Declaration output needs that name,
-    // but no copy of the initializer that moves into the prologue.
-    incoming->SetOriginalNode(identifier);
     param->SetIdent(incoming);
     param->SetInitializer(nullptr);
     ES2PANDA_ASSERT(param->IsOptional());
@@ -89,9 +86,7 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
         auto *const param = params[dfltIdx];
         auto stmt = TransformInitializer(ctx, param);
         bodyStmt[dfltIdx] = stmt;
-        // The initialized local is the parameter visible to the body.
-        // Keep its origin independent of the expression used for the default.
-        stmt->SetOriginalNode(param);
+        param->BindDefault(stmt);
         stmt->SetRange(param->Range());
         RefineSourceRanges(stmt);
         stmt->SetParent(body);

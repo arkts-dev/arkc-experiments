@@ -23,13 +23,9 @@ namespace ark::es2panda::ir {
 
 void Tuple::TransformChildren(const NodeTransformer &cb)
 {
-    for (auto *&it : GetTupleTypeAnnotationsList()) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformedNode);
-            it = static_cast<TypeNode *>(transformedNode);
-        }
+    for (auto *&type : GetTupleTypeAnnotationsList()) {
+        type = cb(type)->AsExpression()->AsTypeNode();
     }
-
     TransformAnnotations(cb);
 }
 

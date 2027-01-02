@@ -22,17 +22,10 @@
 namespace ark::es2panda::ir {
 void TSTypeAssertion::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformedNode);
-            SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
-        }
+    if (auto *annotation = TypeAnnotation()) {
+        SetTsTypeAnnotation(cb(annotation)->AsExpression()->AsTypeNode());
     }
-
-    if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
-        expression_->SetTransformedNode(transformedNode);
-        expression_ = transformedNode->AsExpression();
-    }
+    expression_ = cb(expression_)->AsExpression();
 }
 
 void TSTypeAssertion::Iterate(const NodeTraverser &cb) const

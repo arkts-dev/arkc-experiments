@@ -43,23 +43,14 @@ TypeReference::TypeReference(Identifier *target, TSTypeParameterInstantiation *a
 
 void TypeReference::TransformChildren(const NodeTransformer &cb)
 {
-    auto transform = [this, &cb](auto &slot) {
-        if (auto *replacement = cb(slot); replacement != slot) {
-            slot->SetTransformedNode(replacement);
-            ReplaceChild(slot, replacement->AsIdentifier());
-        }
-    };
     if (IsQualified()) {
         for (auto *&id : suffix_.qualified->qualifiers) {
-            transform(id);
+            id = cb(id)->AsIdentifier();
         }
     }
-    transform(target_);
+    target_ = cb(target_)->AsIdentifier();
     if (auto *arguments = TypeArguments()) {
-        if (auto *replacement = cb(arguments); replacement != arguments) {
-            arguments->SetTransformedNode(replacement);
-            ReplaceChild(ArgumentSlot(), replacement->AsTSTypeParameterInstantiation());
-        }
+        ArgumentSlot() = cb(arguments)->AsTSTypeParameterInstantiation();
     }
     TransformAnnotations(cb);
 }

@@ -32,11 +32,7 @@ bool TSArrayType::IsAnnotationField() const
 
 void TSArrayType::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(elementType_); elementType_ != transformedNode) {
-        elementType_->SetTransformedNode(transformedNode);
-        elementType_ = static_cast<TypeNode *>(transformedNode);
-    }
-
+    elementType_ = cb(elementType_)->AsExpression()->AsTypeNode();
     TransformAnnotations(cb);
 }
 

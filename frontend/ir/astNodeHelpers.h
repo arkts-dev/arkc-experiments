@@ -41,8 +41,7 @@ inline bool IsInSubtree(AstNode const *node, AstNode const *root) noexcept
 AstNode const *BindingWrite(Identifier const *identifier) noexcept;
 
 // A lowered default retains the parameter's scope and its single written type.
-ParameterExpression *ParameterForDefaultInitializer(AstNode const *statement) noexcept;
-varbinder::Scope *DefaultParameterScope(AstNode const *statement) noexcept;
+varbinder::Scope *DefaultParameterScope(VariableDeclaration const *statement) noexcept;
 
 Expression *GetExtensionReceiver(CallExpression *call);
 Expression const *GetExtensionReceiver(CallExpression const *call);
@@ -84,6 +83,7 @@ const parser::Program *EnclosingModule(const AstNode *node) noexcept;
 
 // Generated syntax can have no written position, or one from a different module.
 lexer::SourcePosition DiagnosticPosition(const AstNode *node) noexcept;
+std::string_view DiagnosticSourceSpelling(const AstNode *node) noexcept;
 
 inline bool IsInAnnotation(const AstNode *node)
 {
@@ -99,8 +99,8 @@ inline bool IsInAnnotation(const AstNode *node)
 inline varbinder::Scope *EnclosingScope(const AstNode *node) noexcept
 {
     while (node != nullptr && !node->IsScopeBearer()) {
-        if (node->IsVariableDeclaration() && node->OriginalNode() != nullptr) {
-            if (auto *parameters = DefaultParameterScope(node)) {
+        if (node->IsVariableDeclaration()) {
+            if (auto *parameters = DefaultParameterScope(node->AsVariableDeclaration())) {
                 return parameters;
             }
         }

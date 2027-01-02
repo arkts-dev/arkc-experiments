@@ -20,7 +20,6 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/value.h"
-#include "generated/signatures.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
@@ -33,7 +32,6 @@
 #include "ir/srcDump.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/typeNode.h"
 #include "public/public.h"
 
 #include <algorithm>
@@ -87,11 +85,8 @@ IntrinsicNode::IntrinsicNode(util::StringView id, ArenaVector<ir::Expression *> 
 
 void IntrinsicNode::TransformChildren(const NodeTransformer &cb)
 {
-    for (auto *&args : arguments_) {
-        if (auto *transformedNode = cb(args); args != transformedNode) {
-            args->SetTransformedNode(transformedNode);
-            args = transformedNode->AsExpression();
-        }
+    for (auto *&argument : VectorIterationGuard(arguments_)) {
+        argument = cb(argument)->AsExpression();
     }
 }
 

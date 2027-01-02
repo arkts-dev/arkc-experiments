@@ -118,11 +118,8 @@ bool ObjectExpression::HasMethodDefinition() const noexcept
 
 void ObjectExpression::TransformChildren(const NodeTransformer &cb)
 {
-    for (auto *&it : VectorIterationGuard(properties_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformedNode);
-            it = transformedNode->AsExpression();
-        }
+    for (auto *&property : VectorIterationGuard(properties_)) {
+        property = cb(property)->AsExpression();
     }
 }
 

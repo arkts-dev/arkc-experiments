@@ -52,11 +52,8 @@ BlockExpression *BlockExpression::Clone(ArenaAllocator *const allocator, AstNode
 
 void BlockExpression::TransformChildren(const NodeTransformer &cb)
 {
-    for (auto *&node : statements_) {
-        if (auto *transformedNode = cb(node); node != transformedNode) {
-            node->SetTransformedNode(transformedNode);
-            node = transformedNode->AsStatement();
-        }
+    for (auto *&statement : VectorIterationGuard(statements_)) {
+        statement = cb(statement)->AsStatement();
     }
 }
 

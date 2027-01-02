@@ -23,16 +23,9 @@
 namespace ark::es2panda::ir {
 void NewClassInstanceExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode) {
-        typeReference_->SetTransformedNode(transformedNode);
-        typeReference_ = transformedNode->AsExpression();
-    }
-
-    for (auto *&arg : arguments_) {
-        if (auto *transformedNode = cb(arg); arg != transformedNode) {
-            arg->SetTransformedNode(transformedNode);
-            arg = transformedNode->AsExpression();
-        }
+    typeReference_ = cb(typeReference_)->AsExpression();
+    for (auto *&argument : VectorIterationGuard(arguments_)) {
+        argument = cb(argument)->AsExpression();
     }
 }
 

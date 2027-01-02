@@ -4382,7 +4382,7 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
         return false;
     }
     auto *declarationScope = scope;
-    if (auto *parameters = ir::DefaultParameterScope(statement)) {
+    if (auto *parameters = ir::DefaultParameterScope(statement->AsVariableDeclaration())) {
         if (parameters != function->Scope()->ParamScope() || scope != root.scope) {
             return false;
         }
@@ -4453,7 +4453,7 @@ static bool BuildStaticInitializer(BodyBuilder const &builder, tir::Block &code,
     return true;
 }
 
-static varbinder::LocalVariable *OwnField(ir::ScriptFunction const *function, ir::ClassProperty *field)
+static varbinder::LocalVariable *OwnField(ir::ScriptFunction const *function, ir::ClassProperty const *field)
 {
     auto *binding = field->Id()->Variable();
     if (field->Parent() != function->Signature()->Owner()->GetDeclNode() ||
@@ -4597,9 +4597,10 @@ static bool HasFieldMethodLayout(ir::ScriptFunction *function, size_t count)
            scope->ParamScope()->Params().size() == count + 1U;
 }
 
-bool BuildFieldAccessorBody(public_lib::Context *ctx, ir::ScriptFunction *function, ir::ClassProperty *field)
+bool BuildFieldAccessorBody(public_lib::Context *ctx, ir::ScriptFunction *function)
 {
-    if (!function->IsGetterOrSetter() || !HasFieldMethodLayout(function, function->IsGetter() ? 0U : 1U)) {
+    auto *field = function->BackingField();
+    if (field == nullptr || !HasFieldMethodLayout(function, function->IsGetter() ? 0U : 1U)) {
         return false;
     }
     auto *self = ReadThis(ctx, function, field);
@@ -4686,7 +4687,8 @@ static std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::
     // Closures capture source slots directly or use a complete map. Defaults
     // relocate storage even when there are no shared mutable variables.
     const auto &statements = block->AsBlockStatement()->Statements();
-    bool hasDefaults = !statements.empty() && ir::ParameterForDefaultInitializer(statements.front()) != nullptr;
+    bool hasDefaults = !statements.empty() && statements.front()->IsVariableDeclaration() &&
+                       statements.front()->AsVariableDeclaration()->InitializedParameter() != nullptr;
     if (hasDefaults || !calls.locals.shared.empty()) {
         calls.bindings.try_emplace(function);
     }
@@ -4780,18 +4782,14 @@ FunctionBody::FunctionBody(BodyBuilder const &builder, Span<Parameter const> par
 static bool InitializeParameter(BodyBuilder const &builder, ir::ParameterExpression *param,
                                 Span<ir::Statement *const> &statements, FunctionBody::Parameter &binding)
 {
-    auto const *written = param->Ident() == nullptr ? nullptr : param->Ident()->OriginalNode();
-    if (written == nullptr || !written->IsIdentifier()) {
+    auto *declaration = param->DefaultDeclaration();
+    if (declaration == nullptr) {
         return param->Initializer() == nullptr;
     }
-    if (statements.Empty() || ir::ParameterForDefaultInitializer(statements[0]) != param) {
+    if (statements.Empty() || statements[0] != declaration || !builder.Statement(builder.root, declaration)) {
         return false;
     }
-    auto const &decls = statements[0]->AsVariableDeclaration()->Declarators();
-    if (decls.size() != 1 || decls.front()->Id() != written || !builder.Statement(builder.root, statements[0])) {
-        return false;
-    }
-    auto *local = decls.front()->Id()->Variable();
+    auto *local = param->DeclaredIdent()->Variable();
     binding = {local->AsLocalVariable(), builder.adaptation->Lookup(local)};
     statements = statements.SubSpan(1);
     return binding.input.slot != nullptr;

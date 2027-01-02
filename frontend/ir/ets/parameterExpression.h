@@ -25,6 +25,7 @@ namespace ark::es2panda::ir {
 
 struct ParameterExtras : AnnotationList {
     EPtr<Expression> initializer {};
+    EPtr<VariableDeclaration> defaultDeclaration {};
 };
 
 class ParameterExpression final : public AnnotationAllowed<Expression, ParameterExtras> {
@@ -108,6 +109,17 @@ public:
             ReplaceChild(EnsureStorage().initializer, initializer);
         }
     }
+
+    // After lowering, the body owns the default expression and the initialized
+    // binding. Ident() names the incoming, possibly undefined argument.
+    void BindDefault(VariableDeclaration *declaration);
+
+    [[nodiscard]] VariableDeclaration *DefaultDeclaration() const noexcept
+    {
+        return GetStorage() != nullptr ? GetStorage()->defaultDeclaration : nullptr;
+    }
+
+    [[nodiscard]] const Identifier *DeclaredIdent() const noexcept;
 
     [[nodiscard]] ParameterExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 

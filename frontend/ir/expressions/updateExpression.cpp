@@ -21,10 +21,7 @@
 namespace ark::es2panda::ir {
 void UpdateExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
-        argument_->SetTransformedNode(transformedNode);
-        argument_ = transformedNode->AsExpression();
-    }
+    argument_ = cb(argument_)->AsExpression();
 }
 
 void UpdateExpression::Iterate(const NodeTraverser &cb) const

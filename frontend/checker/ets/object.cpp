@@ -335,20 +335,17 @@ static void CheckGetterSetterOverride(varbinder::LocalVariable const *child, var
     if (subClass->IsFromLambda()) {
         return;
     }
-    auto pos = child->Declaration()->Node()->Start();
-    if (checker->IsVariableGetterSetter(child) && !checker->IsVariableGetterSetterClassProperty(parent) &&
-        childDeclNode->OriginalNode() == nullptr) {
+    // A storage accessor implements an existing field. It declares no new property.
+    if (childDeclNode->IsMethodDefinition() && childDeclNode->AsMethodDefinition()->Function()->BackingField()) {
+        return;
+    }
+    auto pos = childDeclNode->Start();
+    if (checker->IsVariableGetterSetter(child) && !checker->IsVariableGetterSetterClassProperty(parent)) {
         checker->LogError(diagnostic::ACCESSOR_OVERRIDES_FIELD,
                           {child->Name(), superClass->Ident()->Name(), subClass->Ident()->Name()}, pos);
         return;
     }
-    // If the getter or setter methods are generated due to "class implements interface", then skip the check.
-    if ((!checker->IsVariableGetterSetter(parent) && checker->IsVariableGetterSetter(child) &&
-         parentDeclNode->Parent()->IsClassDefinition()) ||
-        (checker->IsVariableGetterSetter(parent) && !checker->IsVariableGetterSetter(child))) {
-        if (childDeclNode->OriginalNode() != nullptr) {
-            return;
-        }
+    if (checker->IsVariableGetterSetter(parent) != checker->IsVariableGetterSetter(child)) {
         checker->LogError(diagnostic::FIELD_OVERRIDES_ACCESSOR,
                           {child->Name(), superClass->Ident()->Name(), subClass->Ident()->Name()}, pos);
     }
@@ -1417,12 +1414,11 @@ static void MaybeReportErrorsForOverridingValidation(Checker *checker,
     if (!abstractsToBeImplemented.empty() && reportError) {
         auto unimplementedSignature = abstractsToBeImplemented.front()->CallSignatures().front();
         auto containingObjectName = checker->GetContainingObjectNameFromSignature(unimplementedSignature);
-        auto *origin = classType->GetDeclNode()->OriginalNode();
-        if (origin != nullptr && origin->IsObjectExpression()) {
+        if (classType->GetDeclNode()->AsClassDefinition()->IsAnonymous()) {
             checker->LogError(diagnostic::OBJECT_LITERAL_MISSING_METHOD,
                               {unimplementedSignature->Function()->Id()->Name(), unimplementedSignature,
                                containingObjectName},
-                              origin->Start());
+                              pos);
             return;
         }
         if (unimplementedSignature->HasSignatureFlag(SignatureFlags::GETTER)) {

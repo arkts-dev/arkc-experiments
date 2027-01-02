@@ -95,8 +95,8 @@ std::optional<TypeofComparison> GetTypeofComparison(ir::BinaryExpression const *
     if (tag->IsTypeofExpression()) {
         std::swap(value, tag);
     }
-    // Only a written string literal can introduce a typeof guard.
-    if (!value->IsTypeofExpression() || !tag->IsStringLiteral() || tag->OriginalNode() != nullptr) {
+    // Test the operand syntax before folding. A constant string expression is not a guard.
+    if (!value->IsTypeofExpression() || !tag->IsStringLiteral()) {
         return std::nullopt;
     }
     return TypeofComparison {value->AsTypeofExpression()->Argument(), tag->AsStringLiteral()->Str()};

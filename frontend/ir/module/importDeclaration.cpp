@@ -51,18 +51,10 @@ Identifier *ImportBinding(AstNode *specifier)
 
 void ImportDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *replacement = cb(source_); replacement != source_) {
-        source_->SetTransformedNode(replacement);
-        ES2PANDA_ASSERT(replacement->IsModuleName() || replacement->IsStringLiteral());
-        source_ = replacement;
-        source_->SetParent(this);
-    }
-    for (auto *&spec : specifiers_) {
-        if (auto *replacement = cb(spec); replacement != spec) {
-            spec->SetTransformedNode(replacement);
-            spec = replacement;
-            spec->SetParent(this);
-        }
+    source_ = cb(source_);
+    ES2PANDA_ASSERT(source_->IsModuleName() || source_->IsStringLiteral());
+    for (auto *&specifier : VectorIterationGuard(specifiers_)) {
+        specifier = cb(specifier);
     }
 }
 

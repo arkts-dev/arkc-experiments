@@ -87,7 +87,6 @@ static ir::BlockStatement *CreateFieldAccessorBody(Context *ctx, checker::Object
         // here would recursively select the accessor we are building.
         auto *base = ctx->AllocNode<ir::OpaqueTypeNode>(storageOwner, allocator);
         receiver = ctx->AllocNode<ir::TSAsExpression>(receiver, base, false);
-        receiver->SetOriginalNode(field);
     }
     auto *member = ctx->AllocNode<ir::MemberExpression>(receiver, ctx->AllocNode<ir::Identifier>(name, allocator),
                                                         ir::MemberExpressionKind::PROPERTY_ACCESS);
@@ -134,12 +133,11 @@ static ir::MethodDefinition *CreateFieldAccessorDeclaration(Context *ctx, ir::Cl
     auto *function = ctx->AllocNode<ir::ScriptFunction>(
         allocator, ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), flags, modifiers});
     function->SetIdent(ctx->AllocNode<ir::Identifier>(name, allocator));
-    function->SetOriginalNode(field);
+    function->SetAccessorProperty(field);
     auto kind = setter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET;
     auto *method = ctx->AllocNode<ir::MethodDefinition>(kind, ctx->AllocNode<ir::Identifier>(name, allocator),
                                                        ctx->AllocNode<ir::FunctionExpression>(function), modifiers,
                                                        allocator, false);
-    method->SetOriginalNode(field);
     SetSourceRangesRecursively(method, field->Range());
     return method;
 }

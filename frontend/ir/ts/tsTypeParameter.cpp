@@ -71,28 +71,13 @@ TSTypeParameter *TSTypeParameter::Clone(ArenaAllocator *allocator, AstNode *pare
 
 void TSTypeParameter::TransformChildren(const NodeTransformer &cb)
 {
-    auto const name = Name();
-    if (auto *transformedNode = cb(name); name != transformedNode) {
-        name->SetTransformedNode(transformedNode);
-        SetName(transformedNode->AsIdentifier());
+    name_ = cb(name_)->AsIdentifier();
+    if (constraint_ != nullptr) {
+        constraint_ = cb(constraint_)->AsExpression()->AsTypeNode();
     }
-
-    auto const constraint = Constraint();
-    if (constraint != nullptr) {
-        if (auto *transformedNode = cb(constraint); constraint != transformedNode) {
-            constraint->SetTransformedNode(transformedNode);
-            SetConstraint(static_cast<TypeNode *>(transformedNode));
-        }
+    if (defaultType_ != nullptr) {
+        defaultType_ = cb(defaultType_)->AsExpression()->AsTypeNode();
     }
-
-    auto const defaultType = DefaultType();
-    if (defaultType != nullptr) {
-        if (auto *transformedNode = cb(defaultType); defaultType != transformedNode) {
-            defaultType->SetTransformedNode(transformedNode);
-            SetDefaultType(static_cast<TypeNode *>(transformedNode));
-        }
-    }
-
     TransformAnnotations(cb);
 }
 

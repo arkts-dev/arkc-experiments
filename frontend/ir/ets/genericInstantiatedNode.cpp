@@ -17,22 +17,15 @@
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
-#include "ir/typeNode.h"
 #include "genericInstantiatedNode.h"
 
 namespace ark::es2panda::ir {
 
 void GenericInstantiatedNode::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
-        expression_->SetTransformedNode(transformedNode);
-        expression_ = static_cast<TypeNode *>(transformedNode);
-    }
-
-    if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
-        typeParams_->SetTransformedNode(transformedNode);
-        typeParams_ = transformedNode->AsTSTypeParameterInstantiation();
-    }
+    expression_ = cb(expression_)->AsExpression();
+    ES2PANDA_ASSERT(expression_->IsIdentifier() || expression_->IsMemberExpression());
+    typeParams_ = cb(typeParams_)->AsTSTypeParameterInstantiation();
 }
 
 void GenericInstantiatedNode::Iterate(const NodeTraverser &cb) const

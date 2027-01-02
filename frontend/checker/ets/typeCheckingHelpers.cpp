@@ -34,10 +34,12 @@
 #include "checker/types/ets/unionType.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
@@ -190,9 +192,8 @@ static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::
     auto *declNode = var->Declaration()->Node();
     auto name = var->Declaration()->Name();
     if (declNode->IsIdentifier()) {
-        auto *origin = declNode->OriginalNode();
-        if (origin != nullptr && origin->IsIdentifier()) {
-            name = origin->AsIdentifier()->Name();
+        if (compiler::IsSyntheticIdentifier(declNode) && declNode->Parent()->IsDestructuring()) {
+            name = ir::DiagnosticSourceSpelling(declNode);
         }
         declNode = declNode->Parent();
     }

@@ -325,9 +325,9 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
         if (FilterForDeclGen()) {
             return;
         }
-        if (Parent() != nullptr && (IsGetter() || IsSetter()) && HasAnyModifier(ir::ModifierFlags::OPTIONAL) &&
-            Parent()->IsTSInterfaceBody() && OriginalNode() != nullptr && OriginalNode()->IsClassProperty()) {
-            OriginalNode()->AsClassProperty()->ForceDump(dumper);
+        if (Parent() != nullptr && Parent()->IsTSInterfaceBody() && HasAnyModifier(ir::ModifierFlags::OPTIONAL) &&
+            Function()->InterfaceProperty() != nullptr) {
+            Function()->InterfaceProperty()->ForceDump(dumper);
             dumper->Endl();
             return;
         }

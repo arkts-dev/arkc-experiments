@@ -204,6 +204,7 @@ private:
     void ResolveReferences(const ir::AstNode *parent);
     void VisitScriptFunctionWithPotentialTypeParams(ir::ScriptFunction *func);
     void VisitScriptFunction(ir::ScriptFunction *func);
+    void ResolveFunctionBody(ir::ScriptFunction *function);
     void HandleCustomNodes(ir::AstNode *childNode);
     void ResolveObjectDeclaration(ir::AstNode *declaration);
     void BuildObjectExpression(ir::ObjectExpression *obj);

@@ -48,26 +48,12 @@ void TSTypeAliasDeclaration::SetTypeAnnotation(TypeNode *typeAnnotation)
 void TSTypeAliasDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     TransformAnnotations(cb);
-
-    auto const id = Id();
-    if (auto *transformedNode = cb(id); id != transformedNode) {
-        id->SetTransformedNode(transformedNode);
-        SetId(transformedNode->AsIdentifier());
+    id_ = cb(id_)->AsIdentifier();
+    if (typeParams_ != nullptr) {
+        typeParams_ = cb(typeParams_)->AsTSTypeParameterDeclaration();
     }
-
-    auto const typeParams = TypeParams();
-    if (typeParams != nullptr) {
-        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
-            typeParams->SetTransformedNode(transformedNode);
-            SetTypeParameters(transformedNode->AsTSTypeParameterDeclaration());
-        }
-    }
-
-    if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformedNode);
-            SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
-        }
+    if (auto *annotation = TypeAnnotation()) {
+        SetTsTypeAnnotation(cb(annotation)->AsExpression()->AsTypeNode());
     }
 }
 

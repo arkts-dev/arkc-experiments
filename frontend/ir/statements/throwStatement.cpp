@@ -22,10 +22,7 @@
 namespace ark::es2panda::ir {
 void ThrowStatement::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
-        argument_->SetTransformedNode(transformedNode);
-        argument_ = transformedNode->AsExpression();
-    }
+    argument_ = cb(argument_)->AsExpression();
 }
 
 void ThrowStatement::Iterate(const NodeTraverser &cb) const

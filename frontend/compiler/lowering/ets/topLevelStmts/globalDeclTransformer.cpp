@@ -86,7 +86,7 @@ GlobalDeclTransformer::Result GlobalDeclTransformer::Transform(ir::Module *unit)
     for (auto *initializer : blocks_) {
         auto *block = initializer->Function()->Body()->AsBlockStatement();
         if (!block->Statements().empty()) {
-            block->SetOriginalNode(initializer);
+            block->AddModifiers(ir::ModifierFlags::STATIC);
             result_.initializers.emplace_back(block);
         }
     }
@@ -182,17 +182,13 @@ ir::ExpressionStatement *GlobalDeclTransformer::CreateAssignmentStatement(ir::Cl
     auto *assignmentExpression = util::NodeAllocator::Alloc<ir::AssignmentExpression>(
         allocator_, ident, initializer, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     ES2PANDA_ASSERT(assignmentExpression != nullptr);
-    assignmentExpression->SetOriginalNode(classProperty);
+    assignmentExpression->SetInitializedField(classProperty);
     assignmentExpression->SetRange({ident->Start(), initializer->End()});
     assignmentExpression->SetTsType(initializer->TsType());
 
     auto expressionStatement = util::NodeAllocator::Alloc<ir::ExpressionStatement>(allocator_, assignmentExpression);
     ES2PANDA_ASSERT(expressionStatement != nullptr);
     expressionStatement->SetRange(classProperty->Range());
-    if ((classProperty->Modifiers() & ir::ModifierFlags::CONST) != 0) {
-        assignmentExpression->SetIgnoreConstAssign();
-    }
-
     return expressionStatement;
 }
 
@@ -244,7 +240,7 @@ void GlobalDeclTransformer::ProcessDestructuringDeclarator(ir::VariableDeclarato
         field->SetRange(destructDecl->Range());
         field->SetIsTopLevelLexicalDecl();
         field->SetIsImmediateInit();
-        field->SetOriginalNode(local);
+        field->SetDestructuringBinding(local);
         if (varDecl->HasAnnotations()) {
             field->SetAnnotations(varDecl->Annotations());
         }

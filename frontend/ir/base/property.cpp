@@ -92,15 +92,8 @@ bool Property::ConvertibleToPatternProperty()
 
 void Property::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(key_); key_ != transformedNode) {
-        key_->SetTransformedNode(transformedNode);
-        key_ = transformedNode->AsExpression();
-    }
-
-    if (auto *transformedNode = cb(value_); value_ != transformedNode) {
-        value_->SetTransformedNode(transformedNode);
-        value_ = transformedNode->AsExpression();
-    }
+    key_ = cb(key_)->AsExpression();
+    value_ = cb(value_)->AsExpression();
 }
 
 void Property::Iterate(const NodeTraverser &cb) const

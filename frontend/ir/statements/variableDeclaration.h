@@ -27,6 +27,7 @@ class VariableDeclarator;
 
 class VariableDeclaration final : public AnnotationAllowed<Statement> {
 private:
+    friend class ParameterExpression;
     struct Tag final {};
 
 public:
@@ -67,6 +68,11 @@ public:
         return AsMutable<VariableDeclaration>()->kind_;
     }
 
+    [[nodiscard]] ParameterExpression *InitializedParameter() const noexcept
+    {
+        return initializedParameter_;
+    }
+
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
@@ -80,11 +86,8 @@ public:
     [[nodiscard]] VariableDeclaration *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
-    void SetValueDeclarators(VariableDeclarator *source, size_t index);
-    void EmplaceDeclarators(VariableDeclarator *source);
-    void ClearDeclarators();
-
     VariableDeclarationKind kind_;
+    EPtr<ParameterExpression> initializedParameter_ {};
     ArenaVector<VariableDeclarator *> declarators_;
 };
 }  // namespace ark::es2panda::ir

@@ -25,15 +25,8 @@
 namespace ark::es2panda::ir {
 void DoWhileStatement::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-        body_->SetTransformedNode(transformedNode);
-        body_ = transformedNode->AsStatement();
-    }
-
-    if (auto *transformedNode = cb(test_); test_ != transformedNode) {
-        test_->SetTransformedNode(transformedNode);
-        test_ = transformedNode->AsExpression();
-    }
+    body_ = cb(body_)->AsStatement();
+    test_ = cb(test_)->AsExpression();
 }
 
 void DoWhileStatement::Iterate(const NodeTraverser &cb) const

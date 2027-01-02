@@ -34,21 +34,12 @@ Expression *ExportSpecifier::BindDefaultValue(Identifier *local)
 void ExportSpecifier::TransformChildren(const NodeTransformer &cb)
 {
     if (value_ != nullptr) {
-        if (auto *replacement = cb(value_); replacement != value_) {
-            value_->SetTransformedNode(replacement);
-            ReplaceChild(value_, replacement->AsExpression());
-        }
+        value_ = cb(value_)->AsExpression();
         return;
     }
-    if (auto *replacement = cb(local_); replacement != local_) {
-        local_->SetTransformedNode(replacement);
-        ReplaceChild(local_, replacement->AsIdentifier());
-    }
+    local_ = cb(local_)->AsIdentifier();
     if (alias_ != nullptr) {
-        if (auto *replacement = cb(alias_); replacement != alias_) {
-            alias_->SetTransformedNode(replacement);
-            ReplaceChild(alias_, replacement->AsIdentifier());
-        }
+        alias_ = cb(alias_)->AsIdentifier();
     }
 }
 

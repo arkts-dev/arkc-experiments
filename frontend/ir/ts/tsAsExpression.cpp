@@ -21,6 +21,11 @@
 #include "tsAsExpression.h"
 
 namespace ark::es2panda::ir {
+bool TSAsExpression::HasWrittenType() const noexcept
+{
+    return !TypeAnnotation()->IsOpaqueTypeNode();
+}
+
 Expression *TSAsExpression::Expr() noexcept
 {
     return expression_;
@@ -36,16 +41,9 @@ void TSAsExpression::SetExpr(Expression *expr) noexcept
 
 void TSAsExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
-        expression_->SetTransformedNode(transformedNode);
-        expression_ = transformedNode->AsExpression();
-    }
-
-    if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformedNode);
-            SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
-        }
+    expression_ = cb(expression_)->AsExpression();
+    if (auto *annotation = TypeAnnotation()) {
+        SetTsTypeAnnotation(cb(annotation)->AsExpression()->AsTypeNode());
     }
 }
 

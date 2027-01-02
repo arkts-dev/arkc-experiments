@@ -246,7 +246,9 @@ void Binder::LookupIdentReference(ir::Identifier *ident)
     }
 
     // Module traversal order says nothing about when an imported value is initialized.
-    if (variable->Declaration()->IsLetOrConstDecl() && !variable->HasFlag(VariableFlags::INITIALIZED) &&
+    if ((variable->Declaration()->IsLetOrConstDecl() ||
+         (variable->Declaration()->IsParameterDecl() && variable->GetScope()->IsFunctionParamScope())) &&
+        !variable->HasFlag(VariableFlags::INITIALIZED) &&
         !variable->HasFlag(VariableFlags::INIT_IN_STATIC_BLOCK) && variable->GetScope()->DeclaringProgram() == Program()) {
         ThrowTDZ(ident->Start(), ident->Name());
     }
@@ -466,8 +468,7 @@ void Binder::BindMethodBody(ir::ScriptFunction *function)
         return;
     }
     GlobalScopeContext global(this, scope->DeclaringProgram());
-    auto lexical = LexicalScope<FunctionScope>::Enter(this, scope);
-    ResolveReference(body);
+    ResolveFunctionBody(function);
 }
 
 void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)

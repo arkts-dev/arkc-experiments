@@ -27,21 +27,10 @@ void IfStatement::SetTest(Expression *test)
 
 void IfStatement::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(test_); test_ != transformedNode) {
-        test_->SetTransformedNode(transformedNode);
-        test_ = transformedNode->AsExpression();
-    }
-
-    if (auto *transformedNode = cb(consequent_); consequent_ != transformedNode) {
-        consequent_->SetTransformedNode(transformedNode);
-        consequent_ = transformedNode->AsStatement();
-    }
-
+    test_ = cb(test_)->AsExpression();
+    consequent_ = cb(consequent_)->AsStatement();
     if (alternate_ != nullptr) {
-        if (auto *transformedNode = cb(alternate_); alternate_ != transformedNode) {
-            alternate_->SetTransformedNode(transformedNode);
-            alternate_ = transformedNode->AsStatement();
-        }
+        alternate_ = cb(alternate_)->AsStatement();
     }
 }
 

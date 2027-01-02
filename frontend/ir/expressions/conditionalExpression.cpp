@@ -21,20 +21,9 @@
 namespace ark::es2panda::ir {
 void ConditionalExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(test_); test_ != transformedNode) {
-        test_->SetTransformedNode(transformedNode);
-        test_ = transformedNode->AsExpression();
-    }
-
-    if (auto *transformedNode = cb(consequent_); consequent_ != transformedNode) {
-        consequent_->SetTransformedNode(transformedNode);
-        consequent_ = transformedNode->AsExpression();
-    }
-
-    if (auto *transformedNode = cb(alternate_); alternate_ != transformedNode) {
-        alternate_->SetTransformedNode(transformedNode);
-        alternate_ = transformedNode->AsExpression();
-    }
+    test_ = cb(test_)->AsExpression();
+    consequent_ = cb(consequent_)->AsExpression();
+    alternate_ = cb(alternate_)->AsExpression();
 }
 
 void ConditionalExpression::Iterate(const NodeTraverser &cb) const

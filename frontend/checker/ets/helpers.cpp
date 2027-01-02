@@ -1468,9 +1468,8 @@ static void CheckSignatureVariance(Checker *checker, ObjectType const *owner, Si
     auto *function = signature->HasFunction() ? signature->Function() : nullptr;
     if (signature->HasSignatureFlag(SignatureFlags::SETTER)) {
         ES2PANDA_ASSERT(function != nullptr);
-        auto *original = function->OriginalNode();
-        if (original != nullptr && original->IsClassProperty() &&
-            original->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY)) {
+        auto *field = function->BackingField();
+        if (field != nullptr && field->HasAnyModifier(ir::ModifierFlags::READONLY)) {
             return;
         }
     }

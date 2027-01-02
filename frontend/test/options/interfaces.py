@@ -938,6 +938,35 @@ function main(): void {
     run(*args, "app.ets", "--output=app.abc", error="ESE0358")
 
 
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
+    (root / "api.ets").write_text("""module api
+export enum Color { Red, Blue }
+export interface Options { name?: string }
+export function red(): Color { return Color.Red }
+export function answer(value: int = 42): int { return value }
+""")
+    run(*configure(["api.ets"]), "api.ets", "--output=api.abc", "--declaration-output=api.etsd",
+        "--generate-decl:enabled", "--generate-decl:path=api.d.ets")
+    header = (root / "api.d.ets").read_text()
+    assert "value?: int" in header and "gensym" not in header, header
+    (root / "api.ets").unlink()
+    run(*configure(["api.d.ets"]), "api.d.ets", "--declarations-only", "--declaration-output=copy.etsd")
+    (root / "api.d.ets").unlink()
+    (root / "app.ets").write_text("""module app
+import { Color, Options, red, answer } from api
+class Empty implements Options {}
+function main(): void {
+    let options: Options = new Empty()
+    if (red() == Color.Red && options.name == undefined) { console.log(answer()) }
+}
+""")
+    for path in ("api.etsd", "copy.etsd"):
+        run(*configure(["app.ets"], {"api": path}), "app.ets", "--output=app.abc")
+        execute("api.abc")
+
+
 # The serialization fixtures cover primitive and generic signatures, overloads,
 # enums and annotations. Publishing the same API three ways must agree exactly.
 fixtures = Path(__file__).resolve().parents[1] / "metadata/testData"

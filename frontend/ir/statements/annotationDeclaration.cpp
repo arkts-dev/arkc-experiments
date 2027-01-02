@@ -15,7 +15,6 @@
 
 #include "ir/astNodeHelpers.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ts/tsClassImplements.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
@@ -30,38 +29,7 @@ void AnnotationDeclaration::SetInternalName(util::StringView internalName)
     this->AsMutable<AnnotationDeclaration>()->internalName_ = internalName;
 }
 
-void AnnotationDeclaration::SetExpr(Expression *expr)
-{
-    this->AsMutable<AnnotationDeclaration>()->expr_ = expr;
-}
-
-void AnnotationDeclaration::EmplaceProperties(AstNode *properties)
-{
-    auto newNode = this->AsMutable<AnnotationDeclaration>();
-    newNode->properties_.emplace_back(properties);
-}
-
-void AnnotationDeclaration::ClearProperties()
-{
-    auto newNode = this->AsMutable<AnnotationDeclaration>();
-    newNode->properties_.clear();
-}
-
-void AnnotationDeclaration::SetValueProperties(AstNode *properties, size_t index)
-{
-    auto newNode = this->AsMutable<AnnotationDeclaration>();
-    auto &arenaVector = newNode->properties_;
-    ES2PANDA_ASSERT(arenaVector.size() > index);
-    arenaVector[index] = properties;
-}
-
 [[nodiscard]] const ArenaVector<AstNode *> &AnnotationDeclaration::Properties()
-{
-    auto newNode = this->AsMutable<AnnotationDeclaration>();
-    return newNode->properties_;
-}
-
-[[nodiscard]] ArenaVector<AstNode *> &AnnotationDeclaration::PropertiesForUpdate()
 {
     auto newNode = this->AsMutable<AnnotationDeclaration>();
     return newNode->properties_;
@@ -69,22 +37,12 @@ void AnnotationDeclaration::SetValueProperties(AstNode *properties, size_t index
 
 void AnnotationDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    auto const &properties = Properties();
-    for (size_t ix = 0; ix < properties.size(); ix++) {
-        if (auto *transformedNode = cb(properties[ix]); properties[ix] != transformedNode) {
-            properties[ix]->SetTransformedNode(transformedNode);
-            SetValueProperties(transformedNode->AsTSClassImplements(), ix);
-        }
+    for (auto *&property : VectorIterationGuard(properties_)) {
+        property = cb(property);
     }
-
-    auto const expr = Expr();
-    if (expr != nullptr) {
-        if (auto *transformedNode = cb(expr); expr != transformedNode) {
-            expr->SetTransformedNode(transformedNode);
-            SetExpr(transformedNode->AsIdentifier());
-        }
+    if (expr_ != nullptr) {
+        expr_ = cb(expr_)->AsExpression();
     }
-
     TransformAnnotations(cb);
 }
 void AnnotationDeclaration::Iterate(const NodeTraverser &cb) const

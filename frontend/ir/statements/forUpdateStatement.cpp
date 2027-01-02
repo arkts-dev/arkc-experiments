@@ -25,30 +25,15 @@ namespace ark::es2panda::ir {
 void ForUpdateStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (init_ != nullptr) {
-        if (auto *transformedNode = cb(init_); init_ != transformedNode) {
-            init_->SetTransformedNode(transformedNode);
-            init_ = transformedNode;
-        }
+        init_ = cb(init_);
     }
-
     if (test_ != nullptr) {
-        if (auto *transformedNode = cb(test_); test_ != transformedNode) {
-            test_->SetTransformedNode(transformedNode);
-            test_ = transformedNode->AsExpression();
-        }
+        test_ = cb(test_)->AsExpression();
     }
-
     if (update_ != nullptr) {
-        if (auto *transformedNode = cb(update_); update_ != transformedNode) {
-            update_->SetTransformedNode(transformedNode);
-            update_ = transformedNode->AsExpression();
-        }
+        update_ = cb(update_)->AsExpression();
     }
-
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-        body_->SetTransformedNode(transformedNode);
-        body_ = transformedNode->AsStatement();
-    }
+    body_ = cb(body_)->AsStatement();
 }
 
 void ForUpdateStatement::Iterate(const NodeTraverser &cb) const

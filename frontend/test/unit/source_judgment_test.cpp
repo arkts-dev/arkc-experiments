@@ -24,7 +24,6 @@
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/awaitedType.h"
-#include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
@@ -40,7 +39,7 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/ets/module.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expressions/arrayExpression.h"
@@ -50,6 +49,7 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/statements/variableDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/program/program.h"
@@ -172,6 +172,33 @@ TEST_F(GlobalObjectTypeTest, ParameterExtrasSurviveIndependentEdits)
     param->SetInitializer(nullptr);
     EXPECT_TRUE(param->HasAnnotations());
     EXPECT_EQ(param->Initializer(), nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, FunctionCopyOwnsItsDefaultBindings)
+{
+    ASSERT_TRUE(CheckSource("defaults.ets", R"(
+        function pick(a: int, b: int = a, c: int = b): int { return c; }
+    )"));
+    auto *node = Program()->Ast()->FindChild([](auto *n) {
+        return n->IsScriptFunction() && n->AsScriptFunction()->Params().size() == 3;
+    });
+    ASSERT_NE(node, nullptr);
+    auto *source = node->AsScriptFunction();
+    auto *copy = source->Clone(Allocator(), nullptr);
+    auto const &steps = copy->Body()->AsBlockStatement()->Statements();
+    ASSERT_EQ(steps.size(), 3U);
+    EXPECT_EQ(copy->Params()[0]->AsParameterExpression()->DefaultDeclaration(), nullptr);
+    for (size_t i = 1; i < copy->Params().size(); ++i) {
+        auto *param = copy->Params()[i]->AsParameterExpression();
+        auto *original = source->Params()[i]->AsParameterExpression();
+        auto *binding = param->DefaultDeclaration();
+        ASSERT_NE(binding, nullptr);
+        EXPECT_EQ(binding, steps[i - 1]);
+        EXPECT_EQ(binding->InitializedParameter(), param);
+        EXPECT_NE(binding, original->DefaultDeclaration());
+        EXPECT_NE(param->DeclaredIdent(), original->DeclaredIdent());
+        EXPECT_EQ(param->DeclaredIdent()->Name(), original->DeclaredIdent()->Name());
+    }
 }
 
 TEST_F(GlobalObjectTypeTest, TypeReferenceReplacesArgumentsInBothForms)
@@ -362,7 +389,7 @@ TEST_F(GlobalObjectTypeTest, TypeArgumentsOutliveTheirBuilderAndCloneIndependent
     EXPECT_EQ(view[2], next);
     EXPECT_EQ(previous->Parent(), nullptr);
     EXPECT_EQ(next->Parent(), copy);
-    EXPECT_EQ(next->OriginalNode(), previous);
+    EXPECT_FALSE(next->Range() != previous->Range());
 }
 
 TEST_F(GlobalObjectTypeTest, TypeParameterSlotsRetainOrderAndProvenance)
@@ -387,7 +414,7 @@ TEST_F(GlobalObjectTypeTest, TypeParameterSlotsRetainOrderAndProvenance)
     EXPECT_EQ(visited, 2U);
     EXPECT_EQ(copy->Params().front(), replacement);
     EXPECT_EQ(copy->Params().back(), second);
-    EXPECT_EQ(replacement->OriginalNode(), first);
+    EXPECT_FALSE(replacement->Range() != first->Range());
     EXPECT_EQ(replacement->Parent(), copy);
     EXPECT_EQ(first->Parent(), nullptr);
     EXPECT_FALSE(first->IsProgram());
@@ -421,7 +448,7 @@ TEST_F(GlobalObjectTypeTest, PreorderVisitsReplacementOperandsAndLeavesInPostord
                                                  outer->Right()}));
     EXPECT_EQ(middle->Left(), copy);
     EXPECT_EQ(copy->Parent(), middle);
-    EXPECT_EQ(copy->OriginalNode(), inner);
+    EXPECT_FALSE(copy->Range() != inner->Range());
     EXPECT_EQ(inner->Parent(), nullptr);
 }
 
@@ -448,7 +475,8 @@ TEST_F(GlobalObjectTypeTest, PostorderRewritesBinaryChainsInEvaluationOrder)
         return node;
     });
     EXPECT_EQ(visited, expected);
-    EXPECT_EQ(replacement->OriginalNode(), inner);
+    EXPECT_FALSE(replacement->Range() != inner->Left()->Range());
+    EXPECT_LT(replacement->End().index, inner->End().index);
     EXPECT_EQ(inner->Parent(), nullptr);
 }
 
@@ -475,7 +503,7 @@ TEST_F(GlobalObjectTypeTest, DirectAndRecursiveReplacementsAdoptBeforeDescent)
     EXPECT_EQ(stmt->GetExpression(), call);
     EXPECT_EQ(old->Parent(), nullptr);
     EXPECT_EQ(call->Parent(), stmt);
-    EXPECT_EQ(call->OriginalNode(), old);
+    EXPECT_FALSE(call->Range() != old->Range());
 
     auto *next = call->Clone(Allocator(), nullptr);
     bool descended = false;
@@ -485,7 +513,8 @@ TEST_F(GlobalObjectTypeTest, DirectAndRecursiveReplacementsAdoptBeforeDescent)
         }
         if (child == next->Callee()) {
             EXPECT_EQ(next->Parent(), stmt);
-            EXPECT_EQ(next->OriginalNode(), call);
+            EXPECT_EQ(call->Parent(), nullptr);
+            EXPECT_FALSE(next->Range() != call->Range());
             descended = true;
         }
         return child;
@@ -640,7 +669,11 @@ TEST_F(GlobalObjectTypeTest, CheckingFieldsPreservesSyntaxUntilAccessorLowering)
             auto *setter = getter->Overloads().front();
             EXPECT_TRUE(setter->IsSetter());
             EXPECT_EQ(setter->Parent(), getter);
-            EXPECT_EQ(setter->OriginalNode(), getter->OriginalNode());
+            auto *field = getter->Function()->BackingField();
+            ASSERT_NE(field, nullptr);
+            EXPECT_EQ(setter->Function()->BackingField(), field);
+            EXPECT_EQ(field->Parent() == definition, std::string_view(name) == "Own");
+            EXPECT_EQ(getter->Function()->InterfaceProperty(), nullptr);
             ASSERT_NE(getter->TsType(), nullptr);
             EXPECT_TRUE(getter->TsType()->AsMethodType()->HasSetter());
         }

@@ -48,15 +48,8 @@ AstNode const *FindJumpDestination(AstNode const *source, Identifier const *labe
 
 void LabelledStatement::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(ident_); ident_ != transformedNode) {
-        ident_->SetTransformedNode(transformedNode);
-        ident_ = transformedNode->AsIdentifier();
-    }
-
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-        body_->SetTransformedNode(transformedNode);
-        body_ = transformedNode->AsStatement();
-    }
+    ident_ = cb(ident_)->AsIdentifier();
+    body_ = cb(body_)->AsStatement();
 }
 
 void LabelledStatement::Iterate(const NodeTraverser &cb) const

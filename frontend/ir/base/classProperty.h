@@ -151,12 +151,24 @@ public:
         initMode_ |= InitMode::TOP_LEVEL_LEXICAL_DECL;
     }
 
+    void SetDestructuringBinding(Identifier *binding) noexcept
+    {
+        ES2PANDA_ASSERT(IsTopLevelLexicalDecl() && binding != nullptr && destructuringBinding_ == nullptr);
+        destructuringBinding_ = binding;
+    }
+
+    [[nodiscard]] const Identifier *DestructuringBinding() const noexcept
+    {
+        return destructuringBinding_;
+    }
+
 private:
     void DumpModifiers(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
 
     EPtr<TypeNode> typeAnnotation_;
     EPtr<varbinder::Variable> basePropertyVar_;
+    EPtr<Identifier> destructuringBinding_ {};
     FieldAccessors accessors_ {};
     bool isDefault_ = false;
     InitMode initMode_ = InitMode::NONE;

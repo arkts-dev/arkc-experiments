@@ -133,7 +133,6 @@ public:
     void SetTypeParams(TSTypeParameterDeclaration *typeParams);
 
     [[nodiscard]] const ArenaVector<TSInterfaceHeritage *> &Extends();
-    [[nodiscard]] ArenaVector<TSInterfaceHeritage *> &ExtendsForUpdate();
 
     const ArenaVector<TSInterfaceHeritage *> &Extends() const
     {
@@ -150,11 +149,6 @@ public:
     {
         v->Accept(this);
     }
-
-    void EmplaceExtends(TSInterfaceHeritage *extends);
-    void ClearExtends();
-    void SetValueExtends(TSInterfaceHeritage *extends, size_t index);
-    void SetExtends(ArenaVector<TSInterfaceHeritage *> &&extendsList);
 
 private:
     varbinder::LocalScope *scope_ {nullptr};

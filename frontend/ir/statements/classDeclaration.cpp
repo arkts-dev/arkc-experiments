@@ -18,6 +18,7 @@
 
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
+#include "ir/ts/tsEnumDeclaration.h"
 
 namespace ark::es2panda::ir {
 
@@ -28,11 +29,7 @@ void ClassDeclaration::SetDefinition(ClassDefinition *def)
 
 void ClassDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    auto const def = Definition();
-    if (auto *transformedNode = cb(def); def != transformedNode) {
-        def->SetTransformedNode(transformedNode);
-        SetDefinition(transformedNode->AsClassDefinition());
-    }
+    def_ = cb(def_)->AsClassDefinition();
 }
 
 void ClassDeclaration::Iterate(const NodeTraverser &cb) const
@@ -48,8 +45,8 @@ void ClassDeclaration::Dump(ir::AstDumper *dumper) const
 
 void ClassDeclaration::Dump(ir::SrcDumper *dumper) const
 {
-    if (dumper->IsDeclgen() && OriginalNode() != nullptr && OriginalNode()->IsTSEnumDeclaration()) {
-        OriginalNode()->Dump(dumper);
+    if (dumper->IsDeclgen() && Definition() != nullptr && Definition()->OrigEnumDecl() != nullptr) {
+        Definition()->OrigEnumDecl()->Dump(dumper);
     } else if (Definition() != nullptr) {
         Definition()->Dump(dumper);
     }

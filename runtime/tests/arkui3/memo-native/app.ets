@@ -86,6 +86,23 @@ function defaults(__memo_context: StateContext, __memo_id: int): int {
     return stored();
 }
 
+let defaultCalls = 0;
+
+function nextDefault(): int {
+    defaultCalls += 1;
+    return defaultCalls;
+}
+
+@memo
+function current(value: int = nextDefault()): int {
+    return value;
+}
+
+@memo_entry
+function readDefault(__memo_context: StateContext, __memo_id: int): int {
+    return current();
+}
+
 @memo
 function adjust(value: int): int {
     const read = (): int => value;
@@ -197,6 +214,10 @@ function main(): void {
     arktest.assertEQ(methods(context, 91), 42);
     arktest.assertEQ(returned(context, 79), 42);
     arktest.assertEQ(defaults(context, 80), 20);
+    // The omitted argument changes even when the context and call ID are unchanged.
+    arktest.assertEQ(readDefault(context, 81), 1);
+    arktest.assertEQ(readDefault(context, 81), 2);
+    arktest.assertEQ(defaultCalls, 2);
     arktest.assertEQ(ordinary(), 31);
     arktest.assertEQ(renderLocals(context, 311, 5), 711);
     arktest.assertEQ(renderNested(context, 337, 5), 15);

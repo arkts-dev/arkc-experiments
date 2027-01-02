@@ -129,15 +129,18 @@ public:
         return target_;
     }
 
-    void SetIgnoreConstAssign()
+    void SetInitializedField(ClassProperty *field) noexcept
     {
-        ignoreConstAssign_ = true;
+        ES2PANDA_ASSERT(field != nullptr && initializedField_ == nullptr);
+        initializedField_ = field;
     }
 
-    [[nodiscard]] bool IsIgnoreConstAssign() const
+    [[nodiscard]] ClassProperty *InitializedField() const noexcept
     {
-        return ignoreConstAssign_;
+        return initializedField_;
     }
+
+    [[nodiscard]] bool InitializesConst() const noexcept;
 
     [[nodiscard]] AssignmentExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
@@ -162,7 +165,6 @@ protected:
         operator_ = other.operator_;
         target_ = other.target_;
         operationType_ = other.operationType_;
-        ignoreConstAssign_ = other.ignoreConstAssign_;
     }
 
 private:
@@ -172,7 +174,7 @@ private:
     EPtr<varbinder::Variable> target_ {};
     EPtr<checker::Type> operationType_ {};
     lexer::TokenType operator_;
-    bool ignoreConstAssign_ = false;
+    EPtr<ClassProperty> initializedField_ {};
 };
 }  // namespace ark::es2panda::ir
 

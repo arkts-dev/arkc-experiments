@@ -54,43 +54,7 @@ void TSInterfaceDeclaration::SetBody(TSInterfaceBody *body)
     body->SetParent(newNode);
 }
 
-void TSInterfaceDeclaration::EmplaceExtends(TSInterfaceHeritage *extends)
-{
-    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
-    newNode->extends_.emplace_back(extends);
-}
-
-void TSInterfaceDeclaration::ClearExtends()
-{
-    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
-    newNode->extends_.clear();
-}
-
-void TSInterfaceDeclaration::SetValueExtends(TSInterfaceHeritage *extends, size_t index)
-{
-    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
-    auto &arenaVector = newNode->extends_;
-    arenaVector[index] = extends;
-}
-
-void TSInterfaceDeclaration::SetExtends(ArenaVector<TSInterfaceHeritage *> &&extendsList)
-{
-    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
-    auto &extends = newNode->extends_;
-    extends = std::move(extendsList);
-
-    for (auto *extend : extends) {
-        extend->SetParent(newNode);
-    }
-}
-
 [[nodiscard]] const ArenaVector<TSInterfaceHeritage *> &TSInterfaceDeclaration::Extends()
-{
-    auto newNode = this->AsMutable<TSInterfaceDeclaration>();
-    return newNode->extends_;
-}
-
-[[nodiscard]] ArenaVector<TSInterfaceHeritage *> &TSInterfaceDeclaration::ExtendsForUpdate()
 {
     auto newNode = this->AsMutable<TSInterfaceDeclaration>();
     return newNode->extends_;
@@ -99,34 +63,14 @@ void TSInterfaceDeclaration::SetExtends(ArenaVector<TSInterfaceHeritage *> &&ext
 void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     TransformAnnotations(cb);
-
-    auto const id = Id();
-    if (auto *transformedNode = cb(id); id != transformedNode) {
-        id->SetTransformedNode(transformedNode);
-        SetId(transformedNode->AsIdentifier());
+    id_ = cb(id_)->AsIdentifier();
+    if (typeParams_ != nullptr) {
+        typeParams_ = cb(typeParams_)->AsTSTypeParameterDeclaration();
     }
-
-    auto const typeParams = TypeParams();
-    if (typeParams != nullptr) {
-        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
-            typeParams->SetTransformedNode(transformedNode);
-            SetTypeParams(transformedNode->AsTSTypeParameterDeclaration());
-        }
+    for (auto *&base : VectorIterationGuard(extends_)) {
+        base = cb(base)->AsTSInterfaceHeritage();
     }
-
-    auto const &extends = Extends();
-    for (size_t ix = 0; ix < extends.size(); ix++) {
-        if (auto *transformedNode = cb(extends[ix]); extends[ix] != transformedNode) {
-            extends[ix]->SetTransformedNode(transformedNode);
-            SetValueExtends(transformedNode->AsTSInterfaceHeritage(), ix);
-        }
-    }
-
-    auto const &body = Body();
-    if (auto *transformedNode = cb(body); body != transformedNode) {
-        body->SetTransformedNode(transformedNode);
-        SetBody(transformedNode->AsTSInterfaceBody());
-    }
+    body_ = cb(body_)->AsTSInterfaceBody();
 }
 
 void TSInterfaceDeclaration::Iterate(const NodeTraverser &cb) const

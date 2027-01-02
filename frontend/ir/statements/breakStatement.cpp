@@ -29,10 +29,7 @@ AstNode const *BreakStatement::Target() const
 void BreakStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (ident_ != nullptr) {
-        if (auto *transformedNode = cb(ident_); ident_ != transformedNode) {
-            ident_->SetTransformedNode(transformedNode);
-            ident_ = transformedNode->AsIdentifier();
-        }
+        ident_ = cb(ident_)->AsIdentifier();
     }
 }
 

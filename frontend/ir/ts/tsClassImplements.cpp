@@ -23,10 +23,7 @@
 namespace ark::es2panda::ir {
 void TSClassImplements::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
-        expression_->SetTransformedNode(transformedNode);
-        expression_ = transformedNode->AsExpression();
-    }
+    expression_ = cb(expression_)->AsExpression();
 }
 
 void TSClassImplements::Iterate(const NodeTraverser &cb) const

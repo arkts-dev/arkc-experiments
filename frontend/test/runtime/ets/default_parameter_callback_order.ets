@@ -31,7 +31,17 @@ function callWithDefaults(
     return callback(value);
 }
 
+const outer: int = 6;
+
+function fromScope(first: int = outer, second: int = first + 1): int {
+    let outer: int = 20;
+    return second + outer;
+}
+
 function main(): void {
+    arktest.assertEQ(fromScope(), 27);
+    arktest.assertEQ(fromScope(10), 31);
+    arktest.assertEQ(fromScope(undefined, 2), 22);
     arktest.assertEQ(callWithDefaults(), 8);
     arktest.assertEQ(order, 1234);
 

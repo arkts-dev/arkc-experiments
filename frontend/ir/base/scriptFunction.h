@@ -243,6 +243,24 @@ public:
         return (Flags() & ir::ScriptFunctionFlags::INTERFACE_PROPERTY) != 0;
     }
 
+    // An interface accessor declares a property. A concrete accessor uses
+    // storage, which may belong to a base class.
+    void SetAccessorProperty(ClassProperty const *property) noexcept
+    {
+        ES2PANDA_ASSERT(IsGetterOrSetter() && property != nullptr && accessorProperty_ == nullptr);
+        accessorProperty_ = property;
+    }
+
+    [[nodiscard]] ClassProperty const *InterfaceProperty() const noexcept
+    {
+        return IsInterfaceProperty() ? accessorProperty_ : nullptr;
+    }
+
+    [[nodiscard]] ClassProperty const *BackingField() const noexcept
+    {
+        return IsInterfaceProperty() ? nullptr : accessorProperty_;
+    }
+
     // Note: This method has been written into CAPI, cannot remove it simply.
     [[nodiscard]] bool IsExtensionMethod() const noexcept
     {
@@ -355,6 +373,7 @@ private:
     void DumpBody(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
     EPtr<Identifier> id_ {};
+    EPtr<const ClassProperty> accessorProperty_ {};
     FunctionSignature irSignature_;
     EPtr<AstNode> body_;
     EPtr<varbinder::FunctionScope> scope_ {nullptr};

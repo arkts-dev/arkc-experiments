@@ -30,21 +30,12 @@ TypeNode *VariableDeclarator::TakeTypeAnnotation() noexcept
 
 void VariableDeclarator::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *id = cb(id_); id_ != id) {
-        id_->SetTransformedNode(id);
-        ReplaceChild(id_, id->AsExpression());
-    }
+    id_ = cb(id_)->AsExpression();
     if (annotation_ != nullptr) {
-        if (auto *type = cb(annotation_); type != annotation_) {
-            annotation_->SetTransformedNode(type);
-            ReplaceChild(annotation_, type->AsExpression()->AsTypeNode());
-        }
+        annotation_ = cb(annotation_)->AsExpression()->AsTypeNode();
     }
     if (init_ != nullptr) {
-        if (auto *init = cb(init_); init != init_) {
-            init_->SetTransformedNode(init);
-            SetInit(init->AsExpression());
-        }
+        init_ = cb(init_)->AsExpression();
     }
 }
 

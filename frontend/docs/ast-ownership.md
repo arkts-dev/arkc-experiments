@@ -51,7 +51,7 @@ original occurrences. In particular, a known condition can affect flow even
 when the compiler retains both arms for diagnostics. A typed operation uses
 the selected arithmetic width before any conversion to the destination.
 
-## Structure, origins and lifetimes
+## Structure, source ranges and lifetimes
 
 * A live child has one owner. A module is a root only when its program
   points back to it. A detached expression, copied block or former body
@@ -60,19 +60,30 @@ the selected arithmetic width before any conversion to the destination.
 * Use `Iterate` to visit immediate children. A `FindChild` search on a
   const root supplies const nodes to the predicate and returns a const node.
   Use `RewriteChildren` for immediate replacements. Recursive rewrites
-  run the same ownership logic before entering a replacement. A replacement
-  records its original occurrence. If the callback wrapped the old node,
-  the wrapper keeps that child. A no-op keeps the existing origin. An
-  overload reference owned by another declaration is skipped during both
-  traversals. Resolution can follow those references separately.
+  run the same ownership logic before entering a replacement. The old
+  child is detached unless the callback has moved it under a wrapper.
+  The replacement keeps its own range. Nodes carry no rewrite history.
+  Traversal skips overload references owned by another declaration.
+  Resolution can follow those references separately.
 * Re-exports own their import declaration. Ordinary traversal reaches it
   once. Scope initialization visits the re-export specifiers without
   declaring forwarded names as locals. A namespace qualifier belongs to
   the export only. See [re-exports](import_export.md#65-re-export).
 * The parsed interface field owns its type annotation. Its name is an
   identifier without a type child. During desugaring each accessor gets
-  its own annotation. Declaration output can still refer to the written
-  field through the accessor's origin.
+  its own annotation. An interface accessor retains its declared property
+  for checking and declaration output. A concrete accessor identifies its
+  backing field, which may be inherited. Grouping overloads preserves the
+  binding of each accessor.
+* A defaulted parameter has a possibly undefined incoming slot and an
+  initialized binding in the parameter scope. The body owns the default
+  expression in its leading declaration. Each such declaration identifies
+  the parameter it initializes. The binder visits them in parameter order.
+  TIR supplies the initialized values to body transforms before memo lookup.
+* A module initializer names its destination field even if a duplicate
+  declaration prevented binding. A destructured field gets its type from
+  the corresponding local. Static blocks keep their lexical scopes and run
+  after immediate initializers, regardless of their positions in the file.
 * Use an explicit list edit for insertion, deletion or reordering. Keep
   membership stable inside ordinary callbacks. The index-based block and
   class body loops also visit appended entries. Insertion before the cursor,
@@ -202,7 +213,7 @@ uses that driver on both sides of the comparison.
 ## Questions for review
 
 * **Where should the native read boundary end?** A const search preserves
-  constness. [`Iterate` and `OriginalNode`](../ir/astNode.h) still expose
+  constness. [`Iterate`](../ir/astNode.h) still exposes
   mutable nodes to readers of a const tree. The const vectors returned by
   [`Arguments`](../ir/expressions/callExpression.h) and
   [`Body`](../ir/base/classDefinition.h) protect membership only. Their
@@ -211,7 +222,7 @@ uses that driver on both sides of the comparison.
   [`StatementsForUpdates`](../ir/statements/blockStatement.h) are available
   to any caller with a mutable node.
 
-  Should readers receive const nodes throughout traversal, including origin
-  links and list elements? Binding and checking would have separate access
+  Should readers receive const nodes throughout traversal, including
+  list elements? Binding and checking would have separate access
   to semantic facts. Only construction and lowering would have access to
   structural edits. This can be done without a second tree.

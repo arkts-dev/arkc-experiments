@@ -51,6 +51,7 @@ AstNode *BlockStatement::Clone(ArenaAllocator *const allocator, AstNode *const p
     ES2PANDA_ASSERT(retVal != nullptr);
     retVal->SetParent(parent);
     retVal->SetRange(Range());
+    retVal->AddModifiers(Modifiers());
 
     return retVal;
 }

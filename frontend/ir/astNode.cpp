@@ -43,15 +43,8 @@ AstSourceRange::AstSourceRange(const lexer::SourceRange &range) noexcept
 }
 
 AstNode::AstNode(AstNode const &other)
+    : sourceOffset_(other.sourceOffset_), bitFields_(other.bitFields_), variable_(other.variable_)
 {
-    auto otherHistoryNode = other.AsMutable();
-    sourceOffset_ = otherHistoryNode->sourceOffset_;
-    bitFields_ = otherHistoryNode->bitFields_;
-
-    if (otherHistoryNode->variable_ != nullptr) {
-        variable_ = otherHistoryNode->variable_;
-    }
-    // boxing_unboxing_flags_ {};  leave default value!
 }
 
 template <bool PREORDER>
@@ -65,11 +58,7 @@ void AstNode::TransformDescendants(const NodeTransformer &rewrite, const NodeTra
         auto *left = binary->Left();
         ES2PANDA_ASSERT(left->Parent() == binary);
         if constexpr (PREORDER) {
-            auto *replacement = rewrite(left)->AsExpression();
-            if (replacement != left) {
-                binary->SetLeft(replacement);
-                replacement->SetOriginalNode(left);
-            }
+            binary->SetLeft(rewrite(left)->AsExpression());
         }
         node = binary->Left();
     }
@@ -132,6 +121,18 @@ lexer::SourcePosition DiagnosticPosition(const AstNode *node) noexcept
     return pos;
 }
 
+std::string_view DiagnosticSourceSpelling(const AstNode *node) noexcept
+{
+    const auto start = node->Start();
+    const auto end = node->End();
+    const auto *program = start.Program();
+    if (program == nullptr || end.Program() != program || start.index >= end.index ||
+        end.index > program->SourceCode().size()) {
+        return {};
+    }
+    return program->SourceCode().substr(start.index, end.index - start.index);
+}
+
 bool AstNode::IsScopeBearer() const noexcept
 {
     return false;
@@ -150,25 +151,6 @@ void AstNode::ClearScope() noexcept
 AstNode *AstNode::Clone([[maybe_unused]] ArenaAllocator *const allocator, [[maybe_unused]] AstNode *const parent)
 {
     ES2PANDA_UNREACHABLE();
-}
-
-void AstNode::SetOriginalNode(AstNode *originalNode) noexcept
-{
-    if (OriginalNode() != originalNode) {
-        AsMutable()->originalNode_ = originalNode;
-    }
-}
-
-AstNode *AstNode::OriginalNode() const noexcept
-{
-    return AsMutable()->originalNode_;
-}
-
-void AstNode::SetTransformedNode(AstNode *transformedNode)
-{
-    if (transformedNode != nullptr) {
-        transformedNode->SetOriginalNode(this);
-    }
 }
 
 // NOTE: For readonly parameter type

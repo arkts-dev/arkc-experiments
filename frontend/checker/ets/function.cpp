@@ -39,6 +39,7 @@
 #include "checker/types/type.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -1578,8 +1579,8 @@ static bool IsWritableInterfaceProperty(ir::ScriptFunction const *function)
     if (!function->IsInterfaceProperty()) {
         return false;
     }
-    auto const *field = function->OriginalNode();
-    ES2PANDA_ASSERT(field != nullptr && field->IsClassProperty());
+    auto const *field = function->InterfaceProperty();
+    ES2PANDA_ASSERT(field != nullptr);
     return !field->HasAnyModifier(ir::ModifierFlags::READONLY);
 }
 
@@ -2567,9 +2568,14 @@ static util::DiagnosticMessageElement ArgumentLabel(const ir::Expression *argume
     if (parent == nullptr) {
         return util::ArgumentNumber {number};
     }
-    const auto *origin = parent->OriginalNode();
-    if (origin != nullptr && origin->IsNewArrayInstanceExpression()) {
-        return number == 1 ? "Array length" : "Array initializer";
+    // Array fill syntax calls the prelude factory. An explicit Array.create
+    // call, even to that same factory, has ordinary numbered arguments.
+    if (parent->IsCallExpression() && parent->AsCallExpression()->Callee()->IsMemberExpression()) {
+        auto *receiver = parent->AsCallExpression()->Callee()->AsMemberExpression()->Object();
+        if (receiver->IsIdentifier() && receiver->AsIdentifier()->LookupOrigin() == ir::Identifier::Lookup::PRELUDE &&
+            receiver->AsIdentifier()->Name() == compiler::Signatures::ARRAY) {
+            return number == 1 ? "Array length" : "Array initializer";
+        }
     }
     if (parent->IsNewClassInstanceExpression()) {
         const auto *field = parent->Parent();

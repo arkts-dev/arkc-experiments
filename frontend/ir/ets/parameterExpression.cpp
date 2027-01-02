@@ -20,24 +20,30 @@
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
+#include "ir/statements/variableDeclaration.h"
 #include "ir/typeNode.h"
 #include "varbinder/variable.h"
 #include "parameterExpression.h"
 
 namespace ark::es2panda::ir {
 
-ParameterExpression *ParameterForDefaultInitializer(AstNode const *statement) noexcept
+void ParameterExpression::BindDefault(VariableDeclaration *declaration)
 {
-    if (statement == nullptr || !statement->IsVariableDeclaration()) {
-        return nullptr;
-    }
-    auto *origin = statement->OriginalNode();
-    return origin != nullptr && origin->IsParameterExpression() ? origin->AsParameterExpression() : nullptr;
+    ES2PANDA_ASSERT(IsOptional() && Initializer() == nullptr && DefaultDeclaration() == nullptr);
+    ES2PANDA_ASSERT(declaration->InitializedParameter() == nullptr && declaration->Declarators().size() == 1);
+    EnsureStorage().defaultDeclaration = declaration;
+    declaration->initializedParameter_ = this;
 }
 
-varbinder::Scope *DefaultParameterScope(AstNode const *statement) noexcept
+const Identifier *ParameterExpression::DeclaredIdent() const noexcept
 {
-    auto *parameter = ParameterForDefaultInitializer(statement);
+    auto *declaration = DefaultDeclaration();
+    return declaration == nullptr ? Ident() : declaration->Declarators().front()->Id()->AsIdentifier();
+}
+
+varbinder::Scope *DefaultParameterScope(VariableDeclaration const *statement) noexcept
+{
+    auto *parameter = statement->InitializedParameter();
     return parameter == nullptr || parameter->Variable() == nullptr ? nullptr : parameter->Variable()->GetScope();
 }
 
@@ -97,12 +103,8 @@ void ParameterExpression::Dump(ir::SrcDumper *dumper) const
     if (IsRestParameter()) {
         dumper->Add("...");
     }
-    auto const *ident = Ident();
+    auto const *ident = dumper->IsDeclgen() ? DeclaredIdent() : Ident();
     ES2PANDA_ASSERT(ident != nullptr);
-    auto const *original = ident->OriginalNode();
-    if (dumper->IsDeclgen() && original != nullptr && original->IsIdentifier()) {
-        ident = original->AsIdentifier();
-    }
     ident->Dump(dumper);
 
     // The implementation supplies the default. Callers only need to know that
@@ -111,9 +113,6 @@ void ParameterExpression::Dump(ir::SrcDumper *dumper) const
     if (auto const *type = TypeAnnotation()) {
         if (IsOptional() && !dumpDefault) {
             dumper->Add("?");
-        }
-        if (dumper->IsDeclgen() && type->OriginalNode() != nullptr) {
-            type = type->OriginalNode()->AsExpression()->AsTypeNode();
         }
         dumper->Add(": ");
         type->Dump(dumper);

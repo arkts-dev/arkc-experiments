@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/identifier.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/expression.h"
 #include "ir/srcDump.h"
 #include "ir/typed.h"
 #include "catchClause.h"
@@ -25,16 +25,9 @@ namespace ark::es2panda::ir {
 void CatchClause::TransformChildren(const NodeTransformer &cb)
 {
     if (param_ != nullptr) {
-        if (auto *transformedNode = cb(param_); param_ != transformedNode) {
-            param_->SetTransformedNode(transformedNode);
-            param_ = transformedNode->AsExpression();
-        }
+        param_ = cb(param_)->AsExpression();
     }
-
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-        body_->SetTransformedNode(transformedNode);
-        body_ = transformedNode->AsBlockStatement();
-    }
+    body_ = cb(body_)->AsBlockStatement();
 }
 
 void CatchClause::Iterate(const NodeTraverser &cb) const

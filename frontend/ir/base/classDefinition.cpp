@@ -235,7 +235,7 @@ void ClassDefinition::DumpGlobalClass(ir::SrcDumper *dumper) const
     for (auto *statement : bodyStmts) {
         if (statement->IsExpressionStatement() &&
             statement->AsExpressionStatement()->GetExpression()->IsAssignmentExpression() &&
-            statement->AsExpressionStatement()->GetExpression()->AsAssignmentExpression()->IsIgnoreConstAssign()) {
+            statement->AsExpressionStatement()->GetExpression()->AsAssignmentExpression()->InitializesConst()) {
             // skip the dummy assignment expression created for const variable decl in the class static block.
             continue;
         }

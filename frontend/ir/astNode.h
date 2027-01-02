@@ -468,20 +468,9 @@ public:
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;
 
-    void SetTransformedNode(AstNode *transformedNode);
-
     using ASTVisitorT = visitor::ASTAbstractVisitor;
 
     virtual void Accept(ASTVisitorT *v) = 0;
-
-    /**
-     * On each node you should implement:
-     *  void accept(AV* v) override {
-     *      ASTVisitorT::accept(this, v);
-     *  }
-     */
-    void SetOriginalNode(AstNode *originalNode) noexcept;
-    AstNode *OriginalNode() const noexcept;
 
 protected:
     // A lowering may already have moved the previous child into a wrapper.
@@ -552,7 +541,6 @@ private:
         if (replacement != child) {
             ES2PANDA_ASSERT(replacement != nullptr);
             DetachChild(child);
-            replacement->SetOriginalNode(child);
             replacement->SetParent(this);
         }
         return replacement;
@@ -600,7 +588,6 @@ private:
     }
 
     EPtr<varbinder::Variable> variable_ {};
-    EPtr<AstNode> originalNode_ = nullptr;
 };
 
 template <typename T>

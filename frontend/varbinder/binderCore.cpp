@@ -15,11 +15,11 @@
 
 #include "binder.h"
 #include "ir/astNode.h"
-#include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
@@ -186,8 +186,14 @@ void Binder::VisitScriptFunction(ir::ScriptFunction *func)
 
     // Parameter types and the return type share the enclosing type parameters.
     // The function's own value parameters are visible only to defaults and the body.
+    bool const imported = !GetContext()->IsCompilationInput(funcScope->DeclaringProgram());
     for (auto *param : func->Params()) {
         ResolveReference(param);
+        // Imported source still owns its defaults on the parameters. Its
+        // body may never be bound, so finish each binding after that visit.
+        if (imported && param->IsParameterExpression()) {
+            param->AsParameterExpression()->Variable()->AddFlag(VariableFlags::INITIALIZED);
+        }
     }
 
     if (func->ReturnTypeAnnotation() != nullptr) {
@@ -204,8 +210,36 @@ void Binder::VisitScriptFunction(ir::ScriptFunction *func)
         return;
     }
 
-    auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);
-    ResolveReference(func->Body());
+    ResolveFunctionBody(func);
+}
+
+void Binder::ResolveFunctionBody(ir::ScriptFunction *function)
+{
+    auto scope = LexicalScope<FunctionScope>::Enter(this, function->Scope());
+    auto *body = function->Body();
+    size_t defaults = 0;
+    // All names are already bound. Each incoming argument becomes available
+    // at its turn, then its default initializes the name visible to the body.
+    for (auto *param : function->Params()) {
+        if (!param->IsParameterExpression()) {
+            continue;  // Invalid arrow parameter.
+        }
+        auto *parameter = param->AsParameterExpression();
+        parameter->Variable()->AddFlag(VariableFlags::INITIALIZED);
+        if (auto *declaration = parameter->DefaultDeclaration()) {
+            ES2PANDA_ASSERT(body->AsBlockStatement()->Statements().at(defaults) == declaration);
+            auto parameters = LexicalScope<FunctionParamScope>::Enter(this, function->Scope()->ParamScope());
+            ResolveReferences(declaration);
+            ++defaults;
+        }
+    }
+    if (defaults == 0) {
+        return ResolveReference(body);
+    }
+    auto const &statements = body->AsBlockStatement()->Statements();
+    for (size_t i = defaults; i < statements.size(); ++i) {
+        ResolveReference(statements[i]);
+    }
 }
 
 void Binder::VisitScriptFunctionWithPotentialTypeParams(ir::ScriptFunction *func)
@@ -249,13 +283,8 @@ void Binder::ResolveReference(ir::AstNode *childNode)
         case ir::AstNodeType::SCRIPT_FUNCTION: {
             return VisitScriptFunctionWithPotentialTypeParams(childNode->AsScriptFunction());
         }
-        case ir::AstNodeType::VARIABLE_DECLARATION: {
-            if (auto *parameters = ir::DefaultParameterScope(childNode)) {
-                auto scopeCtx = LexicalScope<Scope>::Enter(this, parameters);
-                return ResolveReferences(childNode);
-            }
+        case ir::AstNodeType::VARIABLE_DECLARATION:
             return ResolveReferences(childNode);
-        }
         case ir::AstNodeType::VARIABLE_DECLARATOR:
             return BuildVarDeclarator(childNode->AsVariableDeclarator());
         case ir::AstNodeType::CLASS_DEFINITION:

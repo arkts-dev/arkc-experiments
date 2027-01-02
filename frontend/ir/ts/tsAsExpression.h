@@ -41,6 +41,7 @@ public:
 
     [[nodiscard]] Expression *Expr() noexcept;
     void SetExpr(Expression *expr) noexcept;
+    [[nodiscard]] bool HasWrittenType() const noexcept;
 
     [[nodiscard]] bool IsConst() const noexcept
     {

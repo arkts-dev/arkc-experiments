@@ -25,16 +25,9 @@
 namespace ark::es2panda::ir {
 void AnnotationUsage::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(expr_); expr_ != transformedNode) {
-        expr_->SetTransformedNode(transformedNode);
-        expr_ = transformedNode->AsExpression();
-    }
-
-    for (auto *&it : VectorIterationGuard(properties_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformedNode);
-            it = transformedNode;
-        }
+    expr_ = cb(expr_)->AsExpression();
+    for (auto *&property : VectorIterationGuard(properties_)) {
+        property = cb(property);
     }
 }
 void AnnotationUsage::Iterate(const NodeTraverser &cb) const

@@ -23,10 +23,7 @@
 namespace ark::es2panda::ir {
 void ImportDefaultSpecifier::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(local_); local_ != transformedNode) {
-        local_->SetTransformedNode(transformedNode);
-        local_ = transformedNode->AsIdentifier();
-    }
+    local_ = cb(local_)->AsIdentifier();
 }
 
 void ImportDefaultSpecifier::Iterate(const NodeTraverser &cb) const

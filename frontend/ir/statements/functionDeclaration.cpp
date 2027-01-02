@@ -36,12 +36,7 @@ void FunctionDeclaration::SetFunction(ScriptFunction *func)
 void FunctionDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     TransformAnnotations(cb);
-
-    auto const func = Function();
-    if (auto *transformedNode = cb(func); func != transformedNode) {
-        func->SetTransformedNode(transformedNode);
-        SetFunction(transformedNode->AsScriptFunction());
-    }
+    func_ = cb(func_)->AsScriptFunction();
 }
 
 void FunctionDeclaration::Iterate(const NodeTraverser &cb) const

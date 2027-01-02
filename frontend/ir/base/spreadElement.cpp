@@ -79,10 +79,7 @@ bool SpreadElement::ConvertibleToRest(bool isDeclaration, bool allowPattern)
 
 void SpreadElement::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
-        argument_->SetTransformedNode(transformedNode);
-        ReplaceChild(argument_, transformedNode->AsExpression());
-    }
+    argument_ = cb(argument_)->AsExpression();
 }
 
 void SpreadElement::Iterate(const NodeTraverser &cb) const

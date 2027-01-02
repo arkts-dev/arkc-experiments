@@ -39,24 +39,13 @@ void FunctionSignature::Iterate(const NodeTraverser &cb) const
 void FunctionSignature::TransformChildren(const NodeTransformer &cb)
 {
     if (typeParams_ != nullptr) {
-        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
-            typeParams_->SetTransformedNode(transformedNode);
-            typeParams_ = transformedNode->AsTSTypeParameterDeclaration();
-        }
+        typeParams_ = cb(typeParams_)->AsTSTypeParameterDeclaration();
     }
-
-    for (auto *&it : VectorIterationGuard(params_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformedNode);
-            it = transformedNode->AsExpression();
-        }
+    for (auto *&param : VectorIterationGuard(params_)) {
+        param = cb(param)->AsExpression();
     }
-
     if (returnTypeAnnotation_ != nullptr) {
-        if (auto *transformedNode = cb(returnTypeAnnotation_); returnTypeAnnotation_ != transformedNode) {
-            returnTypeAnnotation_->SetTransformedNode(transformedNode);
-            returnTypeAnnotation_ = static_cast<TypeNode *>(transformedNode);
-        }
+        returnTypeAnnotation_ = cb(returnTypeAnnotation_)->AsExpression()->AsTypeNode();
     }
 }
 

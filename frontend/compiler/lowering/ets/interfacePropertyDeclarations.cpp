@@ -108,8 +108,7 @@ static ir::MethodDefinition *CreateAccessor(public_lib::Context *ctx, ir::ClassP
         ctx->AllocNode<ir::MethodDefinition>(kind, ctx->AllocNode<ir::Identifier>(name, allocator),
                                              ctx->AllocNode<ir::FunctionExpression>(function), flags, allocator, false);
     function->SetIdent(ctx->AllocNode<ir::Identifier>(name, allocator));
-    method->SetOriginalNode(field);
-    function->SetOriginalNode(field);
+    function->SetAccessorProperty(field);
 
     auto range = field->Range();
     if (field->HasAnnotations()) {

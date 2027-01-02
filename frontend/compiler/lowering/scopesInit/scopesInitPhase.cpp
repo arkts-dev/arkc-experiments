@@ -720,8 +720,7 @@ static void AddOverload(ir::MethodDefinition *overload, varbinder::Variable *var
 
 static bool IsAccessorForField(const ir::MethodDefinition *method, const ir::AstNode *declaration)
 {
-    return declaration->IsClassProperty() && method->OriginalNode() == declaration &&
-           (method->IsGetter() || method->IsSetter());
+    return declaration->IsClassProperty() && method->Function()->BackingField() == declaration;
 }
 
 void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
@@ -850,9 +849,7 @@ void ScopesInitPhase::VisitReExportDeclaration(ir::ReExportDeclaration *reExport
 
 void ScopesInitPhase::VisitParameterExpression(ir::ParameterExpression *paramExpr)
 {
-    auto *const var = Binder()->AddParamDecl(paramExpr);
-    paramExpr->SetVariable(var);
-    var->AddFlag(varbinder::VariableFlags::INITIALIZED);
+    paramExpr->SetVariable(Binder()->AddParamDecl(paramExpr));
 
     {
         auto signature = varbinder::LexicalScope<varbinder::Scope>::Enter(Binder(), GetScope()->Parent());

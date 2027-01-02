@@ -848,6 +848,15 @@ def check_diagnostic_wording(root):
            "ESE0046", "Array length has type 'String'. Expected 'Int'.")
     reject("initializer.ets", "function f(x: int = , y: int = 0): int {return y}",
            "ESY0128", "Expected a default value after '='.")
+    for kind, params in (
+        ("self", "y: int = y"),
+        ("defaulted", "x: int = y, y: int = 1"),
+        ("optional", "x: int = y ?? 0, y?: int"),
+        ("rest", "x: int = y.length, ...y: int[]"),
+        ("captured", "x: () => int = (): int => y ?? 0, y?: int"),
+    ):
+        reject(f"default_{kind}.ets", f"const y: int = 1\nfunction f({params}) {{}}",
+               "ESE0365", "Variable 'y' is accessed before initialization.")
     reject("unresolved.ets", "let x = delete", "ESE0143", "Cannot resolve name 'delete'.")
     compile_source(root / "declared.ets", "function delete(): int { return 7 } let x = delete()", succeeds=True)
     for name, clause in (("subinterface", "interface B extends"), ("implements", "class B implements")):

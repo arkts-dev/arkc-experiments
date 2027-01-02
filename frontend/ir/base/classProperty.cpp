@@ -73,30 +73,15 @@ void ClassProperty::SetDefaultAccessModifier(bool isDefault)
 
 void ClassProperty::TransformChildren(const NodeTransformer &cb)
 {
-    auto *key = Key();
-    if (key != nullptr) {
-        if (auto *transformedNode = cb(key); key != transformedNode) {
-            key->SetTransformedNode(transformedNode);
-            SetKey(transformedNode->AsExpression());
-        }
+    if (auto *key = Key()) {
+        SetKey(cb(key)->AsExpression());
     }
-
-    auto *value = Value();
-    if (value != nullptr) {
-        if (auto *transformedNode = cb(value); value != transformedNode) {
-            value->SetTransformedNode(transformedNode);
-            SetValue(transformedNode->AsExpression());
-        }
+    if (auto *value = Value()) {
+        SetValue(cb(value)->AsExpression());
     }
-
-    auto *typeAnnotation = TypeAnnotation();
-    if (typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformedNode);
-            SetTypeAnnotation(static_cast<TypeNode *>(transformedNode));
-        }
+    if (typeAnnotation_ != nullptr) {
+        typeAnnotation_ = cb(typeAnnotation_)->AsExpression()->AsTypeNode();
     }
-
     TransformAnnotations(cb);
 }
 

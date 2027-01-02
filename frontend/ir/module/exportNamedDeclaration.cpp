@@ -22,11 +22,8 @@
 namespace ark::es2panda::ir {
 void ExportNamedDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    for (auto *&spec : VectorIterationGuard(specifiers_)) {
-        if (auto *replacement = cb(spec); spec != replacement) {
-            spec->SetTransformedNode(replacement);
-            ReplaceChild(spec, replacement->AsExportSpecifier());
-        }
+    for (auto *&specifier : VectorIterationGuard(specifiers_)) {
+        specifier = cb(specifier)->AsExportSpecifier();
     }
 }
 

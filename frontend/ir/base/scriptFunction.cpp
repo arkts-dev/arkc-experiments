@@ -21,11 +21,13 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/variableDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
 #include "util/helpers.h"
@@ -152,16 +154,24 @@ void ScriptFunction::SetIdent(Identifier *id) noexcept
 
 ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent)
 {
+    auto *body = Body() != nullptr ? Body()->Clone(allocator, nullptr) : nullptr;
     ArenaVector<ir::Expression *> params {allocator->Adapter()};
     params.reserve(Params().size());
+    size_t defaults = 0;
     for (auto *param : Params()) {
-        params.push_back(param->Clone(allocator, nullptr)->AsExpression());
+        auto *copy = param->Clone(allocator, nullptr)->AsExpression();
+        params.push_back(copy);
+        if (param->IsParameterExpression() && param->AsParameterExpression()->DefaultDeclaration() != nullptr) {
+            // Both ends of the binding must belong to this copy.
+            auto *declaration = body->AsBlockStatement()->Statements().at(defaults++);
+            copy->AsParameterExpression()->BindDefault(declaration->AsVariableDeclaration());
+        }
     }
 
     auto *clone = util::NodeAllocator::ForceSetParent<ScriptFunction>(
         allocator, allocator,
         ScriptFunctionData {
-            Body() != nullptr ? Body()->Clone(allocator, nullptr) : nullptr,
+            body,
             FunctionSignature {
                 TypeParams() != nullptr ? TypeParams()->Clone(allocator, nullptr)->AsTSTypeParameterDeclaration()
                                         : nullptr,
@@ -176,6 +186,7 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
     }
 
     clone->SetRange(Range());
+    clone->accessorProperty_ = accessorProperty_;
     clone->SetAnnotations(Annotations());
 
     return clone;
@@ -183,24 +194,13 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
 
 void ScriptFunction::TransformChildren(const NodeTransformer &cb)
 {
-    auto const id = Id();
-    if (id != nullptr) {
-        if (auto *transformedNode = cb(id); id != transformedNode) {
-            id->SetTransformedNode(transformedNode);
-            SetIdent(transformedNode->AsIdentifier());
-        }
+    if (id_ != nullptr) {
+        id_ = cb(id_)->AsIdentifier();
     }
-
-    AsMutable()->AsScriptFunction()->irSignature_.TransformChildren(cb);
-
-    auto const &body = Body();
-    if (body != nullptr) {
-        if (auto *transformedNode = cb(body); body != transformedNode) {
-            body->SetTransformedNode(transformedNode);
-            SetBody(transformedNode);
-        }
+    irSignature_.TransformChildren(cb);
+    if (body_ != nullptr) {
+        body_ = cb(body_);
     }
-
     TransformAnnotations(cb);
 }
 

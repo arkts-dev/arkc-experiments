@@ -304,13 +304,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
                 result = CreateUnionType(checker, {checker->CreatePromiseOf(result), result});
             }
             if (!exits.returns.empty()) {
-                const bool returnsReceiver = scriptFunc->IsMethod() && !exits.canFallThrough &&
-                    std::all_of(exits.returns.begin(), exits.returns.end(), [](auto *statement) {
-                        auto *value = statement->Argument();
-                        return value != nullptr && value->IsIdentifier() && value->OriginalNode() != nullptr &&
-                               value->OriginalNode()->IsThisExpression();
-                    });
-                flags |= returnsReceiver ? SignatureFlags::THIS_RETURN_TYPE : SignatureFlags::INFERRED_RETURN_TYPE;
+                flags |= SignatureFlags::INFERRED_RETURN_TYPE;
             }
             if (checker->IsCheckingSource() && !HasSourceSpelling(checker, result)) {
                 checker->LogError(diagnostic::INFERRED_RETURN_REQUIRES_ANNOTATION, {result}, scriptFunc->Id()->Start());
