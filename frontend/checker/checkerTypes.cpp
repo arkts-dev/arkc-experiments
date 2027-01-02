@@ -455,19 +455,6 @@ bool Checker::IsClassStaticMethod(checker::ObjectType *objType, checker::Signatu
            signature->HasSignatureFlag(checker::SignatureFlags::STATIC);
 }
 
-[[nodiscard]] TypeFlag Checker::TypeKind(const Type *const type) noexcept
-{
-    // These types were not present in the _TYPE list. Some of them are omitted intentionally, other are just bugs
-    static constexpr auto TO_CLEAR = TypeFlag::NUMERIC_ENUM | TypeFlag::STRING_ENUM |
-                                     TypeFlag::READONLY | TypeFlag::TYPE_ALIAS | TypeFlag::TYPE_ERROR;
-
-    CHECK_NOT_NULL(type);
-    auto res = static_cast<checker::TypeFlag>(type->TypeFlags() & ~(TO_CLEAR));
-    ES2PANDA_ASSERT_POS(res == TypeFlag::NONE || helpers::math::IsPowerOfTwo(res & ~(TypeFlag::NONE)),
-                        ark::es2panda::GetPositionForDiagnostic());
-    return res;
-}
-
 Type *Checker::GlobalByteType() const
 {
     return GetGlobalTypesHolder()->GlobalByteType();

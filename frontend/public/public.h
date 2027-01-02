@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_PUBLIC_PUBLIC_H
 #define ES2PANDA_PUBLIC_PUBLIC_H
 
-#include "compiler/base/literals.h"
 #include "util/eheap.h"
 #include "util/generatedNames.h"
 #include "util/memoryUsage.h"
@@ -74,8 +73,6 @@ namespace ark::es2panda::compiler {
 struct BodyTransforms;
 struct ClosurePlan;
 class PhaseManager;
-class CompileQueue;
-class Emitter;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::public_lib {
@@ -136,7 +133,6 @@ struct Context final {
 
     SourceFile const *sourceFile = nullptr;
     ArenaAllocator *allocator = nullptr;
-    compiler::CompileQueue *queue = nullptr;
     std::vector<util::Plugin> const *plugins = nullptr;
     // Plugins register descriptors before binding. Imported and generated
     // headers can carry a resolved kind without spelling an annotation.
@@ -144,7 +140,6 @@ struct Context final {
     std::unordered_map<std::string, parser::Program *> pluginModules;
     std::unordered_map<ir::AstNode const *, plugin::CallableKind const *> declaredCallableKinds;
     std::shared_ptr<compiler::BodyTransforms const> bodyTransforms;
-    std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body const *> bodies;
     util::MemoryUsage allocatedValues;
     // Only completed bodies contribute work to the allocation lowerings.
@@ -166,7 +161,6 @@ struct Context final {
     ark::es2panda::parser::Program *parserProgram = nullptr;
 
     parser::Parser *parser = nullptr;
-    compiler::Emitter *emitter = nullptr;
 
     util::DiagnosticEngine *diagnosticEngine = nullptr;
     util::OutputFiles *outputs = nullptr;

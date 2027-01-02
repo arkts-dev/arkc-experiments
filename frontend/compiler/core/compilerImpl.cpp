@@ -16,6 +16,7 @@
 #include "assembler/assembly-program.h"
 #include "ast_verifier/ASTVerifier.h"
 #include "checker/checker.h"
+#include "checker/types/signature.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/emitter.h"
@@ -23,7 +24,9 @@
 #include "compiler/lowering/ets/declGenPhase.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/resolveIdentifiers.h"
+#include "compiler/tir/value.h"
 #include "es2panda.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/srcDump.h"
 #include "libarkbase/os/filesystem.h"
 #include "parser/parser.h"
@@ -34,6 +37,7 @@
 #include "util/outputFiles.h"
 #include "util/perfMetrics.h"
 #include "varbinder/binder.h"
+#include "varbinder/scope.h"
 
 #include <set>
 #include <vector>
@@ -185,26 +189,108 @@ static void MarkAsLowered(public_lib::Context *ctx)
     });
 }
 
-std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(public_lib::Context *context)
+struct OutputModule {
+    const parser::Program *owner;
+    std::vector<CompileQueue::Function> functions;
+};
+
+// The binder registers executable scopes, including generated methods without
+// a syntax body. Validate the entire schedule before creating the first output.
+static bool ScheduleFunctions(const public_lib::Context &context, std::vector<OutputModule> &outputs)
+{
+    const auto *main = context.parserProgram;
+    const bool incremental = context.options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL;
+    std::unordered_map<std::string_view, size_t> byModule;
+    if (incremental) {
+        ES2PANDA_ASSERT(main->Binder()->Program() == main && main->Is<util::ModuleKind::SIMULT_MAIN>());
+        for (const auto &[path, program] : main->GetExternalDecls()->Direct()) {
+            ES2PANDA_ASSERT(program->IsBuiltSimultaneously());
+            byModule.emplace(program->GetImportInfo().Key(), outputs.size());
+            outputs.push_back({program, {}});
+        }
+    } else {
+        outputs.push_back({main, {}});
+        outputs.front().functions.reserve(context.bodies.size());
+    }
+
+    auto reject = [&](const ir::ScriptFunction *function, std::string message) {
+        message += " before emission of " + function->Scope()->InternalName().Mutf8();
+        context.diagnosticEngine->LogDiagnostic(diagnostic::POSTCONDITION_FAILED, {message}, function->Start());
+        return false;
+    };
+    // Static and instance methods can have the same mangled name.
+    std::unordered_map<util::StringView, const ir::ScriptFunction *> statics;
+    std::unordered_map<util::StringView, const ir::ScriptFunction *> instances;
+    auto entriesFor = [&](const ir::ScriptFunction *function) -> auto &
+    {
+        return function->Signature()->HasSignatureFlag(checker::SignatureFlags::STATIC) ? statics : instances;
+    };
+    for (const auto *scope : main->Binder()->FunctionScopes()) {
+        const auto *function = scope->Node()->AsScriptFunction();
+        if (!context.ShouldEmit(function)) {
+            continue;
+        }
+        auto it = context.bodies.find(function);
+        if (it == context.bodies.end() || it->second == nullptr) {
+            return reject(function, "missing typed function body");
+        }
+        auto layout = context.entryLayouts.find(function);
+        const auto *entry = layout == context.entryLayouts.end() ? nullptr : layout->second;
+        if (scope != function->Scope() || !it->second->MatchesEntry(function, entry)) {
+            return reject(function, "incompatible typed entry");
+        }
+        if (!entriesFor(function).emplace(scope->InternalName(), function).second) {
+            return reject(function, "duplicate typed entry");
+        }
+        size_t index = 0;
+        if (incremental) {
+            auto target = byModule.find(scope->DeclaringProgram()->ModuleRoot()->GetImportInfo().Key());
+            if (target == byModule.end()) {
+                return reject(function, "missing output module");
+            }
+            index = target->second;
+        }
+        outputs[index].functions.push_back({scope, it->second});
+    }
+    if (statics.size() + instances.size() != context.bodies.size()) {
+        for (auto const &[function, body] : context.bodies) {
+            auto const &entries = entriesFor(function);
+            auto it = entries.find(function->Scope()->InternalName());
+            if (context.ShouldEmit(function) && (it == entries.end() || it->second != function)) {
+                return reject(function, "unscheduled typed entry");
+            }
+        }
+    }
+    return true;
+}
+
+std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(const public_lib::Context &context,
+                                                                              CompileQueue &queue)
 {
     ES2PANDA_PERF_SCOPE("@EmitProgram");
     EHeap::ReadOnlyScope readOnly;
-    if (!context->queue->CompileFunctions(context)) {
+    std::vector<OutputModule> outputs;
+    if (!ScheduleFunctions(context, outputs)) {
         return {};
     }
 
-    if (context->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
-        return context->emitter->EmitRecordsSimultIncMode();
+    const bool incremental = context.options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL;
+    std::vector<Emitter::RecordSource> sources;
+    context.parserProgram->GetExternalDecls()->Visit([&](const auto *program) {
+        sources.push_back({program, incremental || !context.IsCompilationInput(program)});
+    });
+    const auto *checker = context.GetChecker();
+    const auto *paths = context.parser->GetImportPathManager();
+    std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> programs;
+    programs.reserve(outputs.size());
+    for (const auto &output : outputs) {
+        Emitter emitter(*context.options, *checker->GetGlobalTypesHolder(), checker->Constants());
+        queue.CompileFunctions(emitter, output.functions);
+        auto program = emitter.EmitRecords(output.owner, sources);
+        programs.emplace(paths->FormAbcFilePath(output.owner->GetImportInfo()), std::move(program));
     }
-
-    context->emitter->EmitRecords();
-    std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> res;
-    auto &imd = context->parserProgram->GetImportInfo();
-    res.emplace(context->parser->GetImportPathManager()->FormAbcFilePath(imd),
-                std::unique_ptr<pandasm::Program>(context->emitter->DumpDebugInfo()));
-    return res;
+    return programs;
 }
-
 static void ParseInputs(public_lib::Context *context)
 {
     ES2PANDA_PERF_SCOPE("@phases/ParseInputs");
@@ -295,7 +381,6 @@ static void ClearContext(public_lib::Context *context)
     context->ClearChecker();
     context->phaseManager = nullptr;
     context->parserProgram = nullptr;
-    context->emitter = nullptr;
 }
 
 static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compile(const CompilationUnit &unit,
@@ -307,7 +392,6 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     compiler::PhaseManager phaseManager;
     context->phaseManager = &phaseManager;
 
-    context->queue = compilerImpl->Queue();
     context->plugins = &compilerImpl->Plugins();
 
     context->sourceFile = &unit.input;
@@ -317,13 +401,10 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     context->diagnosticEngine = &unit.diagnosticEngine;
     context->SetChecker(context->CreateChecker());
 
-    auto emitter = compiler::Emitter(context);
-    context->emitter = &emitter;
-
     std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> res = {};
     if (ParseAndRunPhases(context) && !unit.options.IsDeclarationsOnly()) {
         MarkAsLowered(context);
-        res = EmitProgram(context);
+        res = EmitProgram(*context, *compilerImpl->Queue());
         if (unit.options.IsDumpPerfMetrics()) {
             DumpMemoryUsage(context, res);
         }

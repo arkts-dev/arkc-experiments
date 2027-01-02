@@ -48,7 +48,7 @@ protected:
 
 class LocalRegScope final : public RegScope {
 public:
-    explicit LocalRegScope(CodeGen *cg, varbinder::Scope *scope);
+    explicit LocalRegScope(CodeGen *cg, const varbinder::Scope *scope);
     NO_COPY_SEMANTIC(LocalRegScope);
     NO_MOVE_SEMANTIC(LocalRegScope);
     ~LocalRegScope();
@@ -57,7 +57,7 @@ public:
     void *operator new[](size_t) = delete;
 
 private:
-    varbinder::Scope *prevScope_ {};
+    const varbinder::Scope *prevScope_ {};
 };
 
 class FunctionRegScope final : public RegScope {

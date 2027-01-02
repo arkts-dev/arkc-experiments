@@ -18,7 +18,6 @@
 
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
-#include "compiler/base/literals.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/regAllocator.h"
 #include "compiler/core/regScope.h"
@@ -141,7 +140,6 @@ public:
     [[nodiscard]] const util::StringView &FunctionName() const noexcept;
 
     [[nodiscard]] Label *AllocLabel();
-    [[nodiscard]] std::uint32_t AddLiteralBuffer(LiteralBuffer &&buf);
 
 
     void SetLabel(const ir::AstNode *node, Label *label);
@@ -159,7 +157,10 @@ public:
 
     [[nodiscard]] const checker::Type *GetVRegType(VReg vreg) const;
 
-    [[nodiscard]] public_lib::Context *Context() const noexcept;
+    [[nodiscard]] Emitter &Output() const noexcept
+    {
+        return output_;
+    }
 
     [[nodiscard]] uint32_t GetSpillDebugOffset() const noexcept;
 
@@ -203,24 +204,19 @@ private:
     [[nodiscard]] const RegAllocator &Ra() const noexcept;
     [[nodiscard]] RangeRegAllocator &Rra() noexcept;
     [[nodiscard]] const RangeRegAllocator &Rra() const noexcept;
-    [[nodiscard]] TypeMap &GetTypeMap() noexcept;
-    [[nodiscard]] const TypeMap &GetTypeMap() const noexcept;
 
 private:
     SArenaAllocator *allocator_ {};
-    public_lib::Context *context_ {};
-    checker::GlobalTypesHolder const &globals_;
-    detail::EmitterDependencies *dependencies_ {};
+    Emitter &output_;
     DebugInfo debugInfo_;
-    varbinder::FunctionScope *topScope_ {};
-    varbinder::Scope *scope_ {};
+    const varbinder::FunctionScope *topScope_ {};
+    const varbinder::Scope *scope_ {};
     const ir::AstNode *rootNode_ {};
     SArenaVector<IRNode *> insns_;
     SArenaVector<CatchTable *> catchList_;
     uint32_t catchDepth_ {};
     TypeMap typeMap_;
     SArenaUnorderedMap<const varbinder::LocalVariable *, VReg> localRegs_;
-    ProgramElement *programElement_ {};
     SArenaUnorderedMap<varbinder::Scope const *, std::pair<const compiler::IRNode *, const compiler::IRNode *>>
         scopeInsnRanges_;
 
@@ -228,7 +224,6 @@ private:
     RegAllocator ra_;
     RangeRegAllocator rra_;
     std::size_t labelId_ {0};
-    std::uint32_t literalBufferIdx_ {0};
 
     std::uint32_t usedRegs_ {VReg::REG_START};
     std::uint32_t totalRegs_ {VReg::REG_START};
@@ -241,18 +236,16 @@ private:
     friend class CatchScope;
 
 public:
-    explicit CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,
-                     varbinder::FunctionScope *scope, ProgramElement *element) noexcept;
+    explicit CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, Emitter &output,
+                     const varbinder::FunctionScope *scope) noexcept;
 
-    [[nodiscard]] checker::Type const *Global(checker::GlobalTypeId id) const noexcept;
-    [[nodiscard]] const checker::Type *ReturnType() const noexcept;
-    [[nodiscard]] bool IsAsync() const noexcept;
-    Emitter *Emitter() const;
-    detail::EmitterDependencies *Dependencies() const
+    [[nodiscard]] const checker::Type *Global(checker::GlobalTypeId id) const noexcept
     {
-        return dependencies_;
+        return output_.Global(id);
     }
 
+    [[nodiscard]] const checker::Type *ReturnType() const noexcept;
+    [[nodiscard]] bool IsAsync() const noexcept;
     [[nodiscard]] VReg &Acc() noexcept;
     [[nodiscard]] VReg Acc() const noexcept;
 

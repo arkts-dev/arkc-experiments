@@ -39,6 +39,7 @@
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "parser/program/program.h"
+#include "public/public.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
 
@@ -301,7 +302,7 @@ void Checker::CheckAccessRestrictions(parser::Program *program)
 {
     auto module = std::string {program->ModuleName()};
     if (module.empty()) {
-        module = program->RelativeFilePath(Binder()->GetContext());
+        module = program->RelativeFilePath(Binder()->GetContext()->options->ArkTSConfig());
     }
 
     AccessRestrictions restrictions(this, module);

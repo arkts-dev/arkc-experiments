@@ -716,7 +716,7 @@ public:
 
     static Body const *Create(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
     static bool Publish(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
-    bool MatchesEntry(public_lib::Context const *context, ir::ScriptFunction const *function) const;
+    bool MatchesEntry(const ir::ScriptFunction *function, const EntryLayout *layout) const;
     bool HasImpossibleEntry() const
     {
         return entry_.uninhabited;

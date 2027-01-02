@@ -22,6 +22,8 @@
 #include <algorithm>
 #include <vector>
 
+#include "compiler/core/emissionBoundary.h"
+
 namespace ark::es2panda::compiler {
 // AllocatorBase
 

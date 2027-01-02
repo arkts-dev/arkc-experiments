@@ -200,10 +200,8 @@ varbinder::LocalVariable *LexicalReceiver(ir::ScriptFunction const *function)
     if (function == nullptr || function->Scope() == nullptr) {
         return nullptr;
     }
-    auto const &parameters = function->Scope()->ParamScope()->Params();
-    return !parameters.empty() && parameters.front()->Name() == varbinder::Binder::MANDATORY_PARAM_THIS
-               ? parameters.front()
-               : nullptr;
+    auto *parameters = function->Scope()->ParamScope();
+    return parameters->HasReceiver() ? parameters->Params().front() : nullptr;
 }
 
 static tir::Value const *ReadThis(public_lib::Context *context, ir::ScriptFunction const *function,

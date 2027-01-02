@@ -24,6 +24,16 @@
 
 namespace ark::es2panda::checker {
 
+TypeFlag Type::Kind() const noexcept
+{
+    constexpr auto MODIFIERS = TypeFlag::NUMERIC_ENUM | TypeFlag::STRING_ENUM | TypeFlag::READONLY |
+                               TypeFlag::TYPE_ALIAS | TypeFlag::TYPE_ERROR;
+    auto kind = static_cast<TypeFlag>(TypeFlags() & ~MODIFIERS);
+    ES2PANDA_ASSERT_POS(kind == TypeFlag::NONE || helpers::math::IsPowerOfTwo(kind & ~TypeFlag::NONE),
+                        ark::es2panda::GetPositionForDiagnostic());
+    return kind;
+}
+
 void Type::CheckDomain(const Type *type) const
 {
     domain_.CheckType(type);

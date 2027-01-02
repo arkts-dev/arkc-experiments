@@ -152,6 +152,11 @@ public:
         return functionScopes_;
     }
 
+    [[nodiscard]] const ArenaVector<FunctionScope *> &FunctionScopes() const noexcept
+    {
+        return functionScopes_;
+    }
+
     static constexpr std::string_view MANDATORY_PARAM_THIS = "=t";
 
     void ResolveReference(ir::AstNode *childNode);

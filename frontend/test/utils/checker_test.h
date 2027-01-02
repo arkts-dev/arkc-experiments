@@ -130,7 +130,6 @@ private:
     std::unique_ptr<util_alias::Options> options_;
     std::unique_ptr<ark::es2panda::SourceFile> input_;
     std::unique_ptr<parser_alias::Parser> parser_;
-    std::unique_ptr<compiler_alias::Emitter> emitter_;
 };
 
 }  // namespace test::utils

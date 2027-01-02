@@ -242,7 +242,7 @@ private:
     std::vector<FieldImplementation> fieldImplementations_;
     std::vector<ir::ScriptFunction *> literalConstructors_;
     std::unordered_map<const ir::AstNode *, Type *> expectedTypes_;
-    std::unordered_map<const ir::Expression *, constant::Value> constants_;
+    constant::Facts constants_;
     std::unordered_map<parser::Program *, constant::Checks> constantChecks_;
     struct PublishedMethod {
         const Metadata::ReExport *record;
@@ -255,8 +255,6 @@ private:
 public:
     varbinder::Variable *PublishedBinding(const Metadata::ReExport *published, varbinder::Variable *target);
     Type *PublishedMethodType(varbinder::Variable *binding, Type *group);
-
-    [[nodiscard]] static TypeFlag TypeKind(const Type *const type) noexcept;
 
     Type *GlobalByteType() const;
     Type *GlobalShortType() const;
@@ -499,8 +497,15 @@ public:
     Type *ExpectedType(const ir::AstNode *node) const;
     void Expect(const ir::AstNode *node, Type *type);
 
-    std::optional<constant::Value> ConstantValue(const ir::Expression *expr) const;
-    std::optional<constant::Value> AnnotationValue(const ir::Expression *expr) const;
+    const constant::Facts &Constants() const noexcept
+    {
+        return constants_;
+    }
+
+    std::optional<constant::Value> ConstantValue(const ir::Expression *expr) const
+    {
+        return constants_.Get(expr);
+    }
     std::optional<lexer::Number> ConstantNumber(const ir::Expression *expr) const;
     bool CanNarrowConstant(const ir::Expression *expr, const Type *target) const;
     bool PrepareEnumValue(const ir::Expression *expr, lexer::TokenType base, const varbinder::EarlyTypeLookup &bindings);

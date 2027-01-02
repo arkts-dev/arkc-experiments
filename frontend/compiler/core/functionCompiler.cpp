@@ -13,31 +13,25 @@
  * limitations under the License.
  */
 
-#include "checker/checker.h"
 #include "checker/typeErasure.h"
-#include "checker/types/ets/objectType.h"
-#include "checker/types/typeRelation.h"
 #include "compiler/base/catchTable.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/functionCompiler.h"
 #include "compiler/tir/value.h"
 #include "ir/astNode.h"
-#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/expressions/callExpression.h"
-#include "ir/expressions/identifier.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/expressionStatement.h"
-#include "public/public.h"
 #include "util/options.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <optional>
 #include <vector>
+
+#include "compiler/core/emissionBoundary.h"
 
 namespace ark::es2panda::compiler {
 
@@ -214,7 +208,7 @@ static bool CompileTry(CodeGen *etsg, tir::Try const &region, JumpLabels const *
         std::vector<CatchTable *> handlers;
         handlers.reserve(region.handlers.size());
         for (auto const &handler : region.handlers) {
-            auto const &type = etsg->Dependencies()->types.Get(handler.type);
+            auto const &type = etsg->Output().Types().Get(handler.type);
             handlers.push_back(etsg->CreateCatchTable(range, type.name));
         }
         if (region.finalizer) {
@@ -444,7 +438,7 @@ static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
 static void CompileFunction(CodeGen *etsg, tir::Body const &body)
 {
     auto *function = etsg->RootNode()->AsScriptFunction();
-    if (!function->IsAsyncFunc() || !etsg->Context()->options->IsStacklessCoros() || body.HasImpossibleEntry()) {
+    if (!function->IsAsyncFunc() || !etsg->Output().Options().IsStacklessCoros() || body.HasImpossibleEntry()) {
         CompileTypedBody(etsg, body);
         return;
     }

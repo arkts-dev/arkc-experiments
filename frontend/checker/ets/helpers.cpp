@@ -460,7 +460,7 @@ Type *Checker::ApplyUnaryOperatorPromotion(Type *type, bool isCondExpr)
         return nullptr;
     }
 
-    switch (TypeKind(unboxedType)) {
+    switch (unboxedType->Kind()) {
         case TypeFlag::BYTE:
             [[fallthrough]];
         case TypeFlag::SHORT:

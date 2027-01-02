@@ -1322,7 +1322,7 @@ bool Body::Publish(public_lib::Context *context, ir::ScriptFunction *function, B
     return true;
 }
 
-bool Body::MatchesEntry(public_lib::Context const *context, ir::ScriptFunction const *function) const
+bool Body::MatchesEntry(const ir::ScriptFunction *function, const EntryLayout *layout) const
 {
     auto *signature = entry_.signature;
     if (signature == nullptr || signature != function->Signature() || code.scope != function->Scope() ||
@@ -1354,8 +1354,8 @@ bool Body::MatchesEntry(public_lib::Context const *context, ir::ScriptFunction c
             return false;
         }
     }
-    if (auto it = context->entryLayouts.find(function); it != context->entryLayouts.end()) {
-        auto const &leading = it->second->leading;
+    if (layout != nullptr) {
+        auto const &leading = layout->leading;
         auto const offset = receiver + static_cast<size_t>(signature->IsExtensionFunction());
         if (offset + leading.size() > slots.size() ||
             !std::equal(leading.begin(), leading.end(), slots.begin() + offset)) {

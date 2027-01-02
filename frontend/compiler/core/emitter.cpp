@@ -17,108 +17,18 @@
 #include "checker/typeErasure.h"
 #include "checker/types/type.h"
 #include "compiler/base/catchTable.h"
-#include "compiler/base/literals.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/runtimeTypeEncoding.h"
 #include "generated/isa.h"
 #include "ir/irnode.h"
-#include "public/public.h"
 #include "util/es2pandaMacros.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
+#include "compiler/core/emissionBoundary.h"
+
 namespace ark::es2panda::compiler {
-using LiteralPair = std::pair<pandasm::LiteralArray::Literal, pandasm::LiteralArray::Literal>;
-
-static LiteralPair TransformMethodLiterals(const compiler::Literal *literal)
-{
-    pandasm::LiteralArray::Literal valueLit;
-    pandasm::LiteralArray::Literal tagLit;
-
-    compiler::LiteralTag tag = literal->Tag();
-
-    switch (tag) {
-        case compiler::LiteralTag::METHOD: {
-            valueLit.tag = panda_file::LiteralTag::METHOD;
-            valueLit.value = literal->GetMethod();
-            break;
-        }
-        case compiler::LiteralTag::ASYNC_METHOD: {
-            valueLit.tag = panda_file::LiteralTag::ASYNCMETHOD;
-            valueLit.value = literal->GetMethod();
-            break;
-        }
-        case compiler::LiteralTag::GENERATOR_METHOD: {
-            valueLit.tag = panda_file::LiteralTag::GENERATORMETHOD;
-            valueLit.value = literal->GetMethod();
-            break;
-        }
-        case compiler::LiteralTag::ASYNC_GENERATOR_METHOD: {
-            valueLit.tag = panda_file::LiteralTag::ASYNCGENERATORMETHOD;
-            valueLit.value = literal->GetMethod();
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-            break;
-        }
-    }
-
-    tagLit.tag = panda_file::LiteralTag::TAGVALUE;
-    tagLit.value = static_cast<uint8_t>(valueLit.tag);
-
-    return {tagLit, valueLit};
-}
-
-static LiteralPair TransformLiteral(const compiler::Literal *literal)
-{
-    pandasm::LiteralArray::Literal valueLit;
-    pandasm::LiteralArray::Literal tagLit;
-
-    compiler::LiteralTag tag = literal->Tag();
-
-    switch (tag) {
-        case compiler::LiteralTag::BOOLEAN: {
-            valueLit.tag = panda_file::LiteralTag::BOOL;
-            valueLit.value = literal->GetBoolean();
-            break;
-        }
-        case compiler::LiteralTag::INTEGER: {
-            valueLit.tag = panda_file::LiteralTag::INTEGER;
-            valueLit.value = literal->GetInteger();
-            break;
-        }
-        case compiler::LiteralTag::DOUBLE: {
-            valueLit.tag = panda_file::LiteralTag::DOUBLE;
-            valueLit.value = literal->GetDouble();
-            break;
-        }
-        case compiler::LiteralTag::STRING: {
-            valueLit.tag = panda_file::LiteralTag::STRING;
-            valueLit.value = literal->GetString();
-            break;
-        }
-        case compiler::LiteralTag::ACCESSOR: {
-            valueLit.tag = panda_file::LiteralTag::ACCESSOR;
-            valueLit.value = static_cast<uint8_t>(0);
-            break;
-        }
-        case compiler::LiteralTag::NULL_VALUE: {
-            valueLit.tag = panda_file::LiteralTag::NULLVALUE;
-            valueLit.value = static_cast<uint8_t>(0);
-            break;
-        }
-        default:
-            return TransformMethodLiterals(literal);
-    }
-
-    tagLit.tag = panda_file::LiteralTag::TAGVALUE;
-    tagLit.value = static_cast<uint8_t>(valueLit.tag);
-
-    return {tagLit, valueLit};
-}
-
 void FunctionEmitter::Generate()
 {
     auto *func = GenFunctionSignature();
@@ -136,7 +46,7 @@ void FunctionEmitter::GenFunctionCatchTables(pandasm::Function *func)
 
         auto &pandaCatchBlock = func->catchBlocks.emplace_back();
         pandaCatchBlock.exceptionRecord = catchBlock->Exception();
-        cg_->Emitter()->AddDependence(cg_->Dependencies(), catchBlock->Exception());
+        cg_->Output().AddDependence(catchBlock->Exception());
         pandaCatchBlock.tryBeginLabel = labelSet.TryBegin()->Id();
         pandaCatchBlock.tryEndLabel = labelSet.TryEnd()->Id();
         pandaCatchBlock.catchBeginLabel = labelSet.CatchBegin()->Id();
@@ -145,7 +55,7 @@ void FunctionEmitter::GenFunctionCatchTables(pandasm::Function *func)
 }
 
 static void GenLocalVariableInfo(TypeRecords &types, pandasm::debuginfo::LocalVariable &variableDebug,
-                                 varbinder::Variable *var, VReg reg,
+                                 const varbinder::Variable *var, VReg reg,
                                  std::tuple<uint32_t, uint32_t, uint32_t> info, uint32_t spillOffset)
 {
     const auto [start, varsLength, totalRegsNum] = info;
@@ -204,7 +114,7 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
     if (scope->IsFunctionScope()) {
         for (auto *param : scope->AsFunctionScope()->ParamScope()->Params()) {
             auto &variableDebug = func->localVariableDebug.emplace_back();
-            GenLocalVariableInfo(cg_->Dependencies()->types, variableDebug, param, cg_->RegisterFor(param),
+            GenLocalVariableInfo(cg_->Output().Types(), variableDebug, param, cg_->RegisterFor(param),
                                  std::make_tuple(scopeStart, varsLength, cg_->TotalRegsNum()), 0U);
         }
     }
@@ -228,7 +138,7 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
         }
 
         auto &variableDebug = func->localVariableDebug.emplace_back();
-        GenLocalVariableInfo(cg_->Dependencies()->types, variableDebug, variable, cg_->RegisterFor(variable->AsLocalVariable()),
+        GenLocalVariableInfo(cg_->Output().Types(), variableDebug, variable, cg_->RegisterFor(variable->AsLocalVariable()),
                              std::make_tuple(localStart, localLength, cg_->TotalRegsNum()), cg_->GetSpillDebugOffset());
     }
 }
@@ -288,18 +198,11 @@ void FunctionEmitter::GenVariablesDebugInfo(pandasm::Function *func)
 
 // Emitter
 
-void Emitter::AddProgramElementImpl(ProgramElement *programElement)
+void Emitter::AddProgramElement(ProgramElement *programElement)
 {
     prog_->strings.merge(programElement->Strings());
-
-    uint32_t newLiteralBufferIndex = literalBufferIndex_;
-    for (const auto &buff : programElement->BuffStorage()) {
-        AddLiteralBuffer(buff, newLiteralBufferIndex++);
-    }
-
-    literalBufferIndex_ = newLiteralBufferIndex;
-
     auto *function = programElement->Function();
+    ES2PANDA_ASSERT(function != nullptr);
     for (auto &ins : function->ins) {
         instructionIds_.Intern(ins);
     }
@@ -365,25 +268,4 @@ void Emitter::DumpAsm(const pandasm::Program *prog)
     ss << std::endl;
 }
 
-void Emitter::AddLiteralBuffer(const LiteralBuffer &literals, uint32_t index)
-{
-    std::vector<pandasm::LiteralArray::Literal> literalArray;
-
-    for (const auto &literal : literals) {
-        auto [tagLit, valueLit] = TransformLiteral(&literal);
-        literalArray.emplace_back(tagLit);
-        literalArray.emplace_back(valueLit);
-    }
-
-    auto literalArrayInstance = pandasm::LiteralArray(std::move(literalArray));
-    prog_->literalarrayTable.emplace(std::to_string(index), std::move(literalArrayInstance));
-}
-
-pandasm::Program *Emitter::DumpDebugInfo()
-{
-
-    auto *prog = prog_;
-    prog_ = nullptr;
-    return prog;
-}
 }  // namespace ark::es2panda::compiler

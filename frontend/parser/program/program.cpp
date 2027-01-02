@@ -43,18 +43,17 @@ Program::Program(const util::ImportInfo &importInfo, util::Path path, varbinder:
     SetSource(importInfo_.Kind() == util::ModuleKind::UNKNOWN ? std::string_view {} : importInfo_.Source());
 }
 
-std::string Program::RelativeFilePath(const public_lib::Context *context) const
+std::string Program::RelativeFilePath(const ArkTsConfig &config) const
 {
     if (!Is<util::ModuleKind::MODULE>()) {
         return std::string {ModuleName()};
     }
     auto relPath = util::Helpers::RelPathByStrippingPrefix(
-        sourceFile_.GetAbsolutePath().Mutf8(),
-        ark::os::GetAbsolutePath(context->options->ArkTSConfig().RootDir()));
+        sourceFile_.GetAbsolutePath().Mutf8(), ark::os::GetAbsolutePath(config.RootDir()));
     return relPath.empty() ? std::string {sourceFile_.GetFileNameWithExtension().Mutf8()} : relPath;
 }
 
-std::optional<std::string> Program::TryRelativeFilePathViaArkTsPaths(const public_lib::Context *context) const
+std::optional<std::string> Program::TryRelativeFilePathViaArkTsPaths(const ArkTsConfig &config) const
 {
     if (!Is<util::ModuleKind::MODULE>()) {
         return std::nullopt;
@@ -62,7 +61,7 @@ std::optional<std::string> Program::TryRelativeFilePathViaArkTsPaths(const publi
 
     auto normAbsPath = AbsoluteName().Mutf8();
     std::replace(normAbsPath.begin(), normAbsPath.end(), '\\', '/');
-    const auto &path = context->options->ArkTSConfig().Paths();
+    const auto &path = config.Paths();
     for (const auto &[key, values] : path) {
         for (const auto &value : values) {
             auto normValue = value;

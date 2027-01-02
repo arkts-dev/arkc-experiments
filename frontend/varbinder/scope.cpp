@@ -34,6 +34,11 @@
 #include <algorithm>
 
 namespace ark::es2panda::varbinder {
+bool FunctionParamScope::HasReceiver() const
+{
+    return !Params().empty() && Params().front()->Name() == Binder::MANDATORY_PARAM_THIS;
+}
+
 parser::Program *Scope::DeclaringProgram() const noexcept
 {
     auto *node = root_->Node();

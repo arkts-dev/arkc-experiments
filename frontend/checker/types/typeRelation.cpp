@@ -683,7 +683,7 @@ static bool CanWidenPrimitive(Type const *source, Type const *target)
     constexpr auto TO_LONG = TO_INT | TypeFlag::INT;
     constexpr auto TO_FLOAT = TO_LONG | TypeFlag::LONG;
     constexpr auto TO_DOUBLE = TO_FLOAT | TypeFlag::FLOAT;
-    switch (Checker::TypeKind(target)) {
+    switch (target->Kind()) {
         case TypeFlag::SHORT:
             return source->HasTypeFlag(TO_SHORT);
         case TypeFlag::INT:

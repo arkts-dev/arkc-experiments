@@ -18,8 +18,7 @@
 
 #include "annotation.h"
 #include "assembly-ins.h"
-#include "assembly-literals.h"
-#include "compiler/base/literals.h"
+#include "checker/types/globalTypesHolder.h"
 #include "compiler/core/runtimeTypeEncoding.h"
 #include "ir/astNodeForwards.h"
 #include "lexer/token/sourceLocation.h"
@@ -43,9 +42,13 @@ class Scope;
 class Variable;
 }  // namespace ark::es2panda::varbinder
 
-namespace ark::es2panda::public_lib {
-struct Context;
-}  // namespace ark::es2panda::public_lib
+namespace ark::es2panda::util {
+class Options;
+}
+
+namespace ark::es2panda::checker::constant {
+class Facts;
+}
 
 namespace ark::es2panda::parser {
 class Program;
@@ -54,11 +57,6 @@ class Program;
 namespace ark::es2panda::ir {
 class ClassDefinition;
 }  // namespace ark::es2panda::ir
-
-namespace ark::es2panda::checker {
-class ObjectType;
-struct RuntimeType;
-}  // namespace ark::es2panda::checker
 
 namespace ark::pandasm {
 struct Field;
@@ -71,31 +69,8 @@ struct FieldLayout;
 }  // namespace ark::es2panda::tir
 
 namespace ark::es2panda::compiler {
-namespace detail {
-class EmitterDependencies final {
-public:
-    TypeRecords types;
-    // Static and instance fields can share a name.
-    std::unordered_map<ir::ClassProperty const *, std::string> fields;
-
-    bool HasDependence(std::string_view name) const;
-    std::string const &AddDependence(std::string const &name);
-    bool IsNotRequired(std::string const &name, bool external = true);
-    void BeginExternalPass()
-    {
-        ++pass_;
-    }
-
-private:
-    std::mutex mutex_;
-    size_t pass_ {};
-    std::unordered_map<std::string, size_t> reachable_;
-};
-}
-
 class CodeGen;
 class ProgramElement;
-class Emitter;
 
 class FunctionEmitter final {
 public:
@@ -125,101 +100,90 @@ private:
     ProgramElement *const programElement_;
 };
 
+// Each ABC has its own function table, descriptors and record dependencies.
 class Emitter final {
 public:
+    Emitter(const util::Options &options, const checker::GlobalTypesHolder &globals,
+            const checker::constant::Facts &constants);
+    ~Emitter();
     NO_COPY_SEMANTIC(Emitter);
     NO_MOVE_SEMANTIC(Emitter);
 
-public:
-    void AddLiteralBuffer(const LiteralBuffer &literals, uint32_t index);
-    void AddProgramElementImpl(ProgramElement *programElement);
+    const util::Options &Options() const noexcept
+    {
+        return options_;
+    }
+
+    const checker::Type *Global(checker::GlobalTypeId id) const noexcept
+    {
+        const auto *type = globals_.Get(id);
+        ES2PANDA_ASSERT(type != nullptr);
+        return type;
+    }
+
+    TypeRecords &Types() noexcept
+    {
+        return types_;
+    }
+
+    struct RecordSource {
+        const parser::Program *program;
+        bool external;
+    };
+
+    void AddProgramElement(ProgramElement *element);
+    std::unique_ptr<pandasm::Program> EmitRecords(const parser::Program *owner, const std::vector<RecordSource> &sources);
     static void DumpAsm(const pandasm::Program *prog);
-    pandasm::Program *DumpDebugInfo();
 
-    uint32_t &LiteralBufferIndex()
-    {
-        return literalBufferIndex_;
-    }
+    const lexer::LineIndex &SourceLines(const parser::Program *program);
+    util::StringView FieldReference(const tir::FieldLayout &field);
+    const std::string &AddDependence(const std::string &name);
 
 private:
-    pandasm::Program *Program() const
-    {
-        return prog_;
-    }
-
-    pandasm::Program *SetProgram(pandasm::Program *prog)
-    {
-        return prog_ = prog;
-    }
-
-    const public_lib::Context *Context() const
-    {
-        return context_;
-    }
-
-private:
-    pandasm::Program *prog_ = nullptr;
-    const public_lib::Context *context_ = nullptr;
-    uint32_t literalBufferIndex_ {};
-    pandasm::Ins::IdTable instructionIds_;
-
-public:
-    explicit Emitter(const public_lib::Context *context);
-    ~Emitter();
-    void EmitRecords();
-    std::unordered_map<std::string, std::unique_ptr<ark::pandasm::Program>> EmitRecordsSimultIncMode();
-    void AddProgramElement(ProgramElement *programElement);
-
-    std::string const &SourceFile(parser::Program const *program);
-    lexer::LineIndex const &SourceLines(parser::Program const *program);
-    // Handle a broken dependence between annotation handling and shared emitter code
-    std::vector<pandasm::AnnotationData> GenCustomAnnotations(detail::EmitterDependencies *dependencies,
-        const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName);
-    pandasm::AnnotationData GenAnnotationAsync(detail::EmitterDependencies *dependencies,
-                                               ir::ScriptFunction const *scriptFunc);
-    util::StringView FieldReference(detail::EmitterDependencies *dependencies, tir::FieldLayout const &field);
-    std::string const &AddDependence(detail::EmitterDependencies *dependencies, std::string const &str);
-    detail::EmitterDependencies *DependenciesForProgram(const parser::Program *prg);
-    void GenSyntheticRuntimeTypeRecord(detail::EmitterDependencies *dependencies, util::StringView assemblerType);
-
-private:
-    pandasm::Program *GetOrCreatePandasmProgram(const parser::Program *prg);
-    void EmitRecordsImpl(parser::Program *owner);
-    void EmitRecordTable(detail::EmitterDependencies *dependencies, const parser::Program *owner,
-                         bool programIsExternal, bool traverseExternals);
+    friend class FunctionEmitter;
+    const std::string &SourceFile(const parser::Program *program);
+    bool HasDependence(std::string_view name) const;
+    bool IsNotRequired(const std::string &name, bool external = true);
+    pandasm::Type PandasmType(const checker::Type *type,
+                              checker::RuntimeTypeUse use = checker::RuntimeTypeUse::VALUE);
+    pandasm::Function GenScriptFunction(const ir::ScriptFunction *function, bool external, bool hasImplementation);
+    void EmitGeneratedCalls();
+    void EmitRecordTable(const parser::Program *owner, bool programIsExternal, bool traverseExternals);
+    void GenSyntheticRuntimeTypeRecord(util::StringView assemblerType);
     void GenGlobalArrayRecord(pandasm::Type type);
-    void GenClassRecord(detail::EmitterDependencies *dependencies, const parser::Program *owner,
-                        const ir::ClassDefinition *classDef, bool external);
-    pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, std::string &baseName);
-    pandasm::AnnotationData GenCustomAnnotation(detail::EmitterDependencies *dependencies, ir::AnnotationUsage *anno, std::string &baseName);
-    std::string EmitAnnotationArray(const std::string &baseName, const ir::ClassProperty *prop, const ir::Expression *value);
-    void GenCustomAnnotationProp(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, std::string &baseName, pandasm::Record &record,
+    void GenClassRecord(const parser::Program *owner, const ir::ClassDefinition *classDef, bool external);
+    void GenInterfaceRecord(const parser::Program *owner, const ir::TSInterfaceDeclaration *decl, bool external);
+    void EmitDefaultFieldValue(pandasm::Field &field, const ir::Expression *init, const checker::Type *type);
+    void GenClassField(const ir::ClassProperty *prop, pandasm::Record &record, bool external);
+    void GenMethodDefinition(const ir::MethodDefinition *method, bool external);
+    void GenFunction(const ir::ScriptFunction *function, bool external);
+
+    std::vector<pandasm::AnnotationData> GenCustomAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations,
+                                                              const std::string &baseName);
+    pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, const std::string &baseName);
+    pandasm::AnnotationData GenCustomAnnotation(const ir::AnnotationUsage *anno, const std::string &baseName);
+    std::string EmitAnnotationArray(const std::string &baseName, const ir::ClassProperty *prop,
+                                    const ir::Expression *value);
+    void GenCustomAnnotationProp(const ir::ClassProperty *prop, const std::string &baseName, pandasm::Record &record,
                                  bool external);
-    void GenCustomAnnotationRecord(detail::EmitterDependencies *dependencies, const ir::AnnotationDeclaration *annoDecl, std::string &baseName, bool external);
-    void GenEnumRecord(const ir::TSEnumDeclaration *enumDecl, bool external);
-    void GenInterfaceRecord(detail::EmitterDependencies *dependencies, const parser::Program *owner,
-                            const ir::TSInterfaceDeclaration *interfaceDecl, bool external);
-    void EmitDefaultFieldValue(pandasm::Field &classField, ir::Expression const *init, checker::Type const *type);
-    void GenClassField(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external);
+    void GenCustomAnnotationRecord(const ir::AnnotationDeclaration *decl, const std::string &baseName, bool external);
+    pandasm::AnnotationData GenAnnotationFunctionalReference(const ir::ClassDefinition *classDef);
+    pandasm::AnnotationData GenAnnotationAsync(const ir::ScriptFunction *function);
 
-    void GenMethodDefinition(detail::EmitterDependencies *dependencies, ir::MethodDefinition const *method, bool external);
-    void GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptFunction const *scriptFunc, bool external);
-    void GenClassInheritedFields(const checker::ObjectType *baseType, pandasm::Record &classRecord);
-    pandasm::AnnotationData GenAnnotationFunctionalReference(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
-
-    std::unordered_map<parser::Program const *, std::string> sourceFiles_;
-    std::mutex linesMutex_;
-    std::unordered_map<parser::Program const *, lexer::LineIndex> sourceLines_;
-
-    // NOTE(mshimenkov): Is used in simultaneous mode after code gen stage to add functions functions from different
-    // modules to the corresponding pandasm::Programs
-    // The created pandasm::Programs are then passed outside and the caller is responsible for the memory free
-    std::unordered_map<std::string_view, pandasm::Program *> prgMaps_;
-
-    // NOTE(mshimenkov): Is used in simultaneous mode during code gen stage to collect info which records should be
-    // emitted for the current pandasm::Program (external and non-external records)
+    const util::Options &options_;
+    const checker::GlobalTypesHolder &globals_;
+    const checker::constant::Facts &constants_;
+    std::unique_ptr<pandasm::Program> prog_;
+    pandasm::Ins::IdTable instructionIds_;
+    TypeRecords types_;
     std::mutex dependenciesMutex_;
-    std::unordered_map<std::string_view, std::unique_ptr<detail::EmitterDependencies>> depMaps_;
+    size_t pass_ {};
+    std::unordered_map<std::string, size_t> reachable_;
+    // Static and instance fields can share a name.
+    std::unordered_map<const ir::ClassProperty *, std::string> fields_;
+    std::unordered_map<const parser::Program *, std::string> sourceFiles_;
+    std::mutex linesMutex_;
+    std::unordered_map<const parser::Program *, lexer::LineIndex> sourceLines_;
 };
 }  // namespace ark::es2panda::compiler
 

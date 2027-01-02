@@ -275,8 +275,8 @@ private:
             return std::equal(a.begin(), a.end(), b.begin(), b.end(),
                               [this](auto *x, auto *y) { return MatchArgument(x, y); });
         }
-        auto x = checker_->AnnotationValue(left);
-        auto y = checker_->AnnotationValue(right);
+        auto x = checker_->Constants().Annotation(left);
+        auto y = checker_->Constants().Annotation(right);
         return x && y && SameConstant(*x, *y);
     }
 

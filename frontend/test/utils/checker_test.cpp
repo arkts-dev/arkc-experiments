@@ -57,8 +57,6 @@ bool CheckerTest::CheckSource(std::string_view fileName, std::string_view src, c
     parser_ = std::make_unique<parser_alias::Parser>(ctx, parser_alias::ParserStatus::NO_OPTS);
     ctx->parser = parser_.get();
     ctx->SetChecker(Checker());
-    emitter_ = std::make_unique<compiler_alias::Emitter>(ctx);
-    ctx->emitter = emitter_.get();
     parser_->ParseGlobal();
     while (auto phase = phaseManager_->NextPhase()) {
         if (beforeCheck && phase->Name() == "CheckerPhase") {
@@ -94,11 +92,12 @@ bool CheckerTest::RunPhases(std::string_view fileName, std::string_view src, con
 std::unique_ptr<ark::pandasm::Program> CheckerTest::EmitProgram()
 {
     compiler_alias::CompileQueue queue(options_->GetThread());
-    if (!queue.CompileFunctions(publicContext_.get())) {
+    auto programs = compiler_alias::EmitProgram(*publicContext_, queue);
+    if (programs.empty()) {
         return nullptr;
     }
-    emitter_->EmitRecords();
-    return std::unique_ptr<ark::pandasm::Program>(emitter_->DumpDebugInfo());
+    EXPECT_EQ(programs.size(), 1U);
+    return std::move(programs.begin()->second);
 }
 
 checker_alias::Type *CheckerTest::FindClassType(varbinder_alias::Binder *varbinder, std::string_view className)

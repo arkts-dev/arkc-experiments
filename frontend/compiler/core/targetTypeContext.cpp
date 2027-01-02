@@ -17,6 +17,8 @@
 
 #include "compiler/core/codeGen.h"
 
+#include "compiler/core/emissionBoundary.h"
+
 namespace ark::es2panda::compiler {
 TargetTypeContext::TargetTypeContext(CodeGen *etsg, const checker::Type *targetType)
     : etsg_(etsg), prev_(etsg->targetType_)

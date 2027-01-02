@@ -1030,7 +1030,7 @@ void Checker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotat
     }
 }
 
-std::optional<constant::Value> Checker::AnnotationValue(const ir::Expression *expr) const
+std::optional<constant::Value> constant::Facts::Annotation(const ir::Expression *expr) const
 {
     auto *type = expr->TsType();
     if (type != nullptr && type->IsEnumType()) {
@@ -1050,7 +1050,7 @@ std::optional<constant::Value> Checker::AnnotationValue(const ir::Expression *ex
         }
         expr = member->Init();
     }
-    auto value = ConstantValue(expr);
+    auto value = Get(expr);
     if (!value || std::holds_alternative<constant::Null>(*value) ||
         std::holds_alternative<constant::Undefined>(*value) || std::holds_alternative<constant::BigInt>(*value)) {
         return std::nullopt;
@@ -1081,7 +1081,7 @@ static bool IsValidAnnotationPropInitializer(Checker *checker, ir::Expression *i
         (target == nullptr || !checker->Relation()->IsSubtypeOf(type, target))) {
         return false;
     }
-    return checker->AnnotationValue(init).has_value();
+    return checker->Constants().Annotation(init).has_value();
 }
 
 static bool IsAnnotationFieldType(Checker *checker, Type *type)
@@ -1210,7 +1210,7 @@ static T *MaybeBoxTypeImpl(Checker const *checker, T *type)
     if (!type->IsPrimitiveType()) {
         return type;
     }
-    switch (Checker::TypeKind(type)) {
+    switch (type->Kind()) {
         case TypeFlag::BOOLEAN:
             return checker->GlobalBooleanBuiltinType();
         case TypeFlag::BYTE:
@@ -1235,32 +1235,33 @@ static T *MaybeBoxTypeImpl(Checker const *checker, T *type)
 }
 
 template <class T>
-static T *MaybeUnboxTypeImpl(Checker const *checker, T *type)
+static T *MaybeUnboxTypeImpl(T *type)
 {
     ES2PANDA_ASSERT(type != nullptr);
     if (!type->IsUnboxableObject()) {
         return type;
     }
+    auto *globals = type->Domain().GlobalTypes();
     if (type->IsUndefinedType()) {
-        return checker->GlobalUndefinedType();
+        return globals->GlobalUndefinedType();
     }
     switch (type->AsObjectType()->UnboxableKind()) {
         case ObjectFlags::BUILTIN_BOOLEAN:
-            return checker->GlobalBooleanType();
+            return globals->GlobalBooleanType();
         case ObjectFlags::BUILTIN_BYTE:
-            return checker->GlobalByteType();
+            return globals->GlobalByteType();
         case ObjectFlags::BUILTIN_SHORT:
-            return checker->GlobalShortType();
+            return globals->GlobalShortType();
         case ObjectFlags::BUILTIN_CHAR:
-            return checker->GlobalCharType();
+            return globals->GlobalCharType();
         case ObjectFlags::BUILTIN_INT:
-            return checker->GlobalIntType();
+            return globals->GlobalIntType();
         case ObjectFlags::BUILTIN_LONG:
-            return checker->GlobalLongType();
+            return globals->GlobalLongType();
         case ObjectFlags::BUILTIN_FLOAT:
-            return checker->GlobalFloatType();
+            return globals->GlobalFloatType();
         case ObjectFlags::BUILTIN_DOUBLE:
-            return checker->GlobalDoubleType();
+            return globals->GlobalDoubleType();
         default:
             ES2PANDA_UNREACHABLE();
     }
@@ -1278,12 +1279,17 @@ Type const *Checker::MaybeBoxType(Type const *type) const
 
 Type *Checker::MaybeUnboxType(Type *type) const
 {
-    return MaybeUnboxTypeImpl(this, type);
+    return MaybeUnboxTypeImpl(type);
 }
 
 Type const *Checker::MaybeUnboxType(Type const *type) const
 {
-    return MaybeUnboxTypeImpl(this, type);
+    return type->Unboxed();
+}
+
+Type const *Type::Unboxed() const
+{
+    return MaybeUnboxTypeImpl(this);
 }
 
 }  // namespace ark::es2panda::checker

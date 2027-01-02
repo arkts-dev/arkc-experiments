@@ -13,24 +13,25 @@
  * limitations under the License.
  */
 
-#include "assembler/assembly-program.h"
+#include "assembler/assembly-function.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/compileJob.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/functionCompiler.h"
 #include "compiler/core/regSpiller.h"
 #include "ir/irnode.h"
-#include "ir/statement.h"
-#include "public/public.h"
+#include "ir/astNode.h"
 #include "util/eheap.h"
+
+#include "compiler/core/emissionBoundary.h"
 
 namespace ark::es2panda::compiler {
 
-CompileJob::CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope, tir::Body const *body)
-    : emitter_(context->emitter)
+CompileJob::CompileJob(Emitter &emitter, const varbinder::FunctionScope *scope, const tir::Body *body)
+    : emitter_(emitter)
 {
     RegSpiller regSpiller;
-    CodeGen cg(&arena_, &regSpiller, context, scope, &programElement_);
+    CodeGen cg(&arena_, &regSpiller, emitter, scope);
     FunctionCompiler::Compile(&cg, body);
     FunctionEmitter(&cg, &programElement_).Generate();
     entryOrigin_ = cg.Debuginfo().EntryOrigin();
@@ -56,7 +57,7 @@ void CompileJob::Run()
                 auto pos = node->Start();
                 if (!pos.HasExplicitLine() && pos.Program() != source) {
                     source = pos.Program();
-                    lines = source == nullptr ? nullptr : &emitter_->SourceLines(source);
+                    lines = source == nullptr ? nullptr : &emitter_.SourceLines(source);
                 }
                 auto line = pos.Line(lines);
                 debugLine = line == 0 ? static_cast<uint32_t>(-1) : static_cast<uint32_t>(line + 1U);

@@ -14,12 +14,10 @@
  */
 
 #include "assembler/mangling.h"
-#include "checker/checker.h"
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/tupleType.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "codeGen-inl.h"  // IWYU pragma: keep; MoveImmediateToRegister template definitions.
@@ -36,17 +34,18 @@
 #include "ir/base/scriptFunction.h"
 #include "libarkbase/compat/macros.h"
 #include "libarkbase/utils/small_vector.h"
-#include "parser/program/program.h"
-#include "public/public.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
-#include "varbinder/binder.h"
+#include "util/options.h"
+#include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <cmath>
 #include <string_view>
 #include <type_traits>
 #include <utility>
+
+#include "compiler/core/emissionBoundary.h"
 
 namespace ark::es2panda::compiler {
 
@@ -64,11 +63,10 @@ static inline void AssertAccumulatorValueMaterialized(CodeGen const *etsg)
     ES2PANDA_ASSERT(!accType->IsVoidType());
 }
 
-CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,
-                 varbinder::FunctionScope *scope, ProgramElement *element) noexcept
+CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, Emitter &output,
+                 const varbinder::FunctionScope *scope) noexcept
     : allocator_(allocator),
-      context_(context),
-      globals_(*scope->Node()->AsScriptFunction()->Signature()->Domain().GlobalTypes()),
+      output_(output),
       debugInfo_(allocator_),
       topScope_(scope),
       scope_(topScope_),
@@ -77,17 +75,11 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
       catchList_(allocator_->Adapter()),
       typeMap_(allocator_->Adapter()),
       localRegs_(allocator_->Adapter()),
-      programElement_(element),
       scopeInsnRanges_(allocator->Adapter()),
       sa_(this),
       ra_(this, spiller),
       rra_(this, spiller)
 {
-    const auto *emissionProgram = context->parserProgram;
-    if (context->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
-        emissionProgram = topScope_->DeclaringProgram();
-    }
-    dependencies_ = Emitter()->DependenciesForProgram(emissionProgram);
 }
 
 void CodeGen::SetAccumulatorType(const checker::Type *type)
@@ -98,13 +90,6 @@ void CodeGen::SetAccumulatorType(const checker::Type *type)
 const checker::Type *CodeGen::GetAccumulatorType() const
 {
     return GetVRegType(acc_);
-}
-
-checker::Type const *CodeGen::Global(GlobalTypeId id) const noexcept
-{
-    auto *type = globals_.Get(id);
-    ES2PANDA_ASSERT(type != nullptr);
-    return type;
 }
 
 const checker::Type *CodeGen::ReturnType() const noexcept
@@ -119,11 +104,6 @@ bool CodeGen::IsAsync() const noexcept
      * for compatibility with existing logic
      */
     return RootNode()->AsScriptFunction()->IsDeclaredAsync();
-}
-
-Emitter *CodeGen::Emitter() const
-{
-    return Context()->emitter;
 }
 
 VReg &CodeGen::Acc() noexcept
@@ -174,9 +154,9 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
 {
     auto const &data = constant.data;
     if (auto *integer = std::get_if<int64_t>(&data)) {
-        LoadNumber(node, checker::Checker::TypeKind(constant.type), *integer);
+        LoadNumber(node, constant.type->Kind(), *integer);
     } else if (auto *real = std::get_if<double>(&data)) {
-        LoadNumber(node, checker::Checker::TypeKind(constant.type), *real);
+        LoadNumber(node, constant.type->Kind(), *real);
     } else if (auto *text = std::get_if<util::StringView>(&data)) {
         LoadAccumulatorString(node, *text);
     } else if (auto *character = std::get_if<char16_t>(&data)) {
@@ -184,7 +164,7 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
     } else if (auto *boolean = std::get_if<bool>(&data)) {
         LoadAccumulatorBoolean(node, *boolean);
     } else if (auto *reflected = std::get_if<checker::Type const *>(&data)) {
-        EmitLdaType(node, Dependencies()->types.Use(*reflected).name);
+        EmitLdaType(node, output_.Types().Use(*reflected).name);
         SetAccumulatorType(constant.type);
     } else if (auto *token = std::get_if<tir::Constant::ClassToken>(&data)) {
         EmitLdaType(node, token->name);
@@ -426,7 +406,7 @@ void CodeGen::EmitValue(tir::Value const &value)
             EmitValue(*tag.operand);
             auto *type = GetAccumulatorType();
             if (type->IsPrimitiveType()) {
-                LoadAccumulatorString(origin, checker::PrimitiveTypeofTag(checker::Checker::TypeKind(type)));
+                LoadAccumulatorString(origin, checker::PrimitiveTypeofTag(type->Kind()));
             } else {
                 EmitEtsTypeof(origin, MoveAccToReg(tag.operand->origin));
                 SetAccumulatorType(tag.type);
@@ -614,7 +594,7 @@ IRNode *CodeGen::AllocSpillMov(const ir::AstNode *node, VReg vd, VReg vs, Operan
 
 util::StringView CodeGen::AssemblerReference(util::StringView ref)
 {
-    Emitter()->AddDependence(Dependencies(), ref.Mutf8());
+    output_.AddDependence(ref.Mutf8());
     return ref;
 }
 
@@ -638,7 +618,7 @@ util::StringView CodeGen::FieldReference(tir::FieldLayout const &field, [[maybe_
     ES2PANDA_ASSERT(field.declaration != nullptr);
     ES2PANDA_ASSERT(receiver.IsInvalid() == field.isStatic);
     ES2PANDA_ASSERT(field.storage != nullptr);
-    return Emitter()->FieldReference(Dependencies(), field);
+    return output_.FieldReference(field);
 }
 
 void CodeGen::StoreField(ir::AstNode const *node, tir::FieldLayout const &field, VReg receiver)
@@ -738,7 +718,7 @@ void CodeGen::EmitAwait(ir::AstNode const *origin, tir::ReferenceGuard const &gu
         SetAccumulatorType(promise);
         StoreAccumulator(origin, argument);
     }
-    if (Context()->options->IsStacklessCoros()) {
+    if (output_.Options().IsStacklessCoros()) {
         EmitEtsAsyncAwait(origin, argument);
         EmitEtsAsyncUnpack(origin, argument);
     } else {
@@ -781,9 +761,9 @@ void CodeGen::EmitEtsAsyncReject([[maybe_unused]] const ir::AstNode *node, [[may
 
 VReg CodeGen::GetThisReg() const
 {
-    const auto &params = TopScope()->ParamScope()->Params();
-    ES2PANDA_ASSERT(!params.empty() && params.front()->Name() == varbinder::Binder::MANDATORY_PARAM_THIS);
-    return RegisterFor(params.front());
+    const auto *params = TopScope()->ParamScope();
+    ES2PANDA_ASSERT(params->HasReceiver());
+    return RegisterFor(params->Params().front());
 }
 
 void CodeGen::EmitReturnVoid(const ir::AstNode *node)
@@ -796,7 +776,7 @@ void CodeGen::ReturnAcc(const ir::AstNode *node)
 {
     // A finalizer can replace a pending return or throw. Settle the promise only
     // when the return actually exits the function, after unwinding finalizers.
-    if (IsAsync() && Context()->options->IsStacklessCoros()) {
+    if (IsAsync() && output_.Options().IsStacklessCoros()) {
         RegScope scope(this);
         auto result = AllocReg();
         StoreAccumulator(node, result);
@@ -933,7 +913,7 @@ void CodeGen::GuardUncheckedType(const ir::AstNode *node, tir::ReferenceGuard co
 
 void CodeGen::ApplyCast(const ir::AstNode *node, const checker::Type *targetType)
 {
-    auto typeKind = checker::Checker::TypeKind(targetType);
+    auto typeKind = targetType->Kind();
 
     switch (typeKind) {
         case checker::TypeFlag::DOUBLE: {
@@ -979,7 +959,7 @@ VReg CodeGen::MoveAccToReg(const ir::AstNode *const node)
 
 void CodeGen::CastToBoolean([[maybe_unused]] const ir::AstNode *node)
 {
-    auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
+    auto typeKind = GetAccumulatorType()->Kind();
     switch (typeKind) {
         case checker::TypeFlag::BOOLEAN: {
             return;
@@ -1022,7 +1002,7 @@ void CodeGen::CastToBoolean([[maybe_unused]] const ir::AstNode *node)
 
 void CodeGen::CastToByte([[maybe_unused]] const ir::AstNode *node)
 {
-    auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
+    auto typeKind = GetAccumulatorType()->Kind();
     switch (typeKind) {
         case checker::TypeFlag::BYTE: {
             return;
@@ -1066,7 +1046,7 @@ void CodeGen::CastToByte([[maybe_unused]] const ir::AstNode *node)
 
 void CodeGen::CastToChar([[maybe_unused]] const ir::AstNode *node)
 {
-    auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
+    auto typeKind = GetAccumulatorType()->Kind();
     switch (typeKind) {
         case checker::TypeFlag::CHAR: {
             return;
@@ -1109,7 +1089,7 @@ void CodeGen::CastToChar([[maybe_unused]] const ir::AstNode *node)
 
 void CodeGen::CastToShort([[maybe_unused]] const ir::AstNode *node)
 {
-    auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
+    auto typeKind = GetAccumulatorType()->Kind();
     switch (typeKind) {
         case checker::TypeFlag::SHORT: {
             return;
@@ -1155,7 +1135,7 @@ void CodeGen::CastToShort([[maybe_unused]] const ir::AstNode *node)
 
 void CodeGen::CastToDouble(const ir::AstNode *node)
 {
-    auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
+    auto typeKind = GetAccumulatorType()->Kind();
     switch (typeKind) {
         case checker::TypeFlag::DOUBLE: {
             return;
@@ -1193,7 +1173,7 @@ void CodeGen::CastToDouble(const ir::AstNode *node)
 
 void CodeGen::CastToFloat(const ir::AstNode *node)
 {
-    auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
+    auto typeKind = GetAccumulatorType()->Kind();
     switch (typeKind) {
         case checker::TypeFlag::FLOAT: {
             return;
@@ -1231,7 +1211,7 @@ void CodeGen::CastToFloat(const ir::AstNode *node)
 
 void CodeGen::CastToLong(const ir::AstNode *node)
 {
-    auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
+    auto typeKind = GetAccumulatorType()->Kind();
     switch (typeKind) {
         case checker::TypeFlag::LONG: {
             return;
@@ -1270,7 +1250,7 @@ void CodeGen::CastToLong(const ir::AstNode *node)
 
 void CodeGen::CastToInt(const ir::AstNode *node)
 {
-    auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
+    auto typeKind = GetAccumulatorType()->Kind();
     switch (typeKind) {
         case checker::TypeFlag::INT: {
             return;
@@ -1703,7 +1683,7 @@ void CodeGen::CompareLongAndDouble(const ir::AstNode *node, VReg lhs, bool nanGr
 template <typename IntCompare, typename CondCompare>
 void CodeGen::BinaryRelationCondition(const ir::AstNode *node, VReg lhs, Label *ifFalse)
 {
-    auto typeKind = checker::Checker::TypeKind(targetType_);
+    auto typeKind = targetType_->Kind();
     if (targetType_->IsStringType()) {
         RegScope scope(this);
         auto rhs = MoveAccToReg(node);
@@ -1751,7 +1731,7 @@ void CodeGen::BinaryRelationCondition(const ir::AstNode *node, VReg lhs, Label *
 template <typename IntOp, typename LongOp, typename FloatOp, typename DoubleOp>
 void CodeGen::BinaryArithmetic(ir::AstNode const *node, VReg reg, checker::Type const *type)
 {
-    auto typeKind = checker::Checker::TypeKind(type);
+    auto typeKind = type->Kind();
 
     switch (typeKind) {
         case checker::TypeFlag::DOUBLE: {
@@ -1774,7 +1754,7 @@ void CodeGen::BinaryArithmetic(ir::AstNode const *node, VReg reg, checker::Type 
 template <typename IntOp, typename LongOp>
 void CodeGen::BinaryBitwiseArithmetic(ir::AstNode const *node, VReg reg, checker::Type const *type)
 {
-    auto typeKind = checker::Checker::TypeKind(type);
+    auto typeKind = type->Kind();
 
     switch (typeKind) {
         case checker::TypeFlag::LONG: {
@@ -1857,7 +1837,7 @@ void CodeGen::UnaryMinus(const ir::AstNode *node)
         return;
     }
 
-    switch (checker::Checker::TypeKind(GetAccumulatorType())) {
+    switch (GetAccumulatorType()->Kind()) {
         case checker::TypeFlag::LONG: {
             Sa().Emit<NegWide>(node);
             break;
@@ -1894,7 +1874,7 @@ void CodeGen::UnaryTilde(const ir::AstNode *node)
         return;
     }
 
-    switch (checker::Checker::TypeKind(GetAccumulatorType())) {
+    switch (GetAccumulatorType()->Kind()) {
         case checker::TypeFlag::LONG: {
             Sa().Emit<NotWide>(node);
             break;
@@ -1947,7 +1927,7 @@ struct PrimitiveStringMethods {
 static PrimitiveStringMethods StringMethods(checker::Type const *type)
 {
     using checker::TypeFlag;
-    switch (checker::Checker::TypeKind(type)) {
+    switch (type->Kind()) {
         case TypeFlag::BOOLEAN:
             return {Signatures::BUILTIN_STRING_BUILDER_TO_STRING_BOOLEAN,
                     Signatures::BUILTIN_STRING_BUILDER_APPEND_BOOLEAN};
@@ -2012,7 +1992,7 @@ void CodeGen::EmitStringParts(ir::AstNode const *node, tir::StringConcat const &
     auto *type = text.type;
     auto operation = text.operation;
     Span<tir::Value const *const> parts(text.parts);
-    auto const concat = Context()->options->IsEtsStringsConcat();
+    auto const concat = output_.Options().IsEtsStringsConcat();
     if (parts.Empty()) {
         LoadAccumulatorString(node, "");
         return;
@@ -2267,7 +2247,7 @@ void CodeGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg, const ch
         GuardUncheckedType(node, read.guard, type);
         return;
     }
-    switch (checker::Checker::TypeKind(type)) {
+    switch (type->Kind()) {
         case checker::TypeFlag::BOOLEAN:
         case checker::TypeFlag::BYTE: {
             Ra().Emit<Ldarr8>(node, objectReg);
@@ -2316,7 +2296,7 @@ void CodeGen::StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg in
         Ra().Emit<StarrObj>(node, objectReg, index);
         return;
     }
-    switch (checker::Checker::TypeKind(elementType)) {
+    switch (elementType->Kind()) {
         case checker::TypeFlag::BOOLEAN:
         case checker::TypeFlag::BYTE: {
             Ra().Emit<Starr8>(node, objectReg, index);
@@ -2373,8 +2353,8 @@ util::StringView CodeGen::ToAssemblerType(const es2panda::checker::Type *type) c
 {
     ES2PANDA_ASSERT(type != nullptr && type->IsReferenceType());
 
-    auto const &view = Dependencies()->types.Use(type);
-    return util::StringView(Emitter()->AddDependence(Dependencies(), view.name.Mutf8()));
+    auto const &view = output_.Types().Use(type);
+    return util::StringView(output_.AddDependence(view.name.Mutf8()));
 }
 
 template <typename T>

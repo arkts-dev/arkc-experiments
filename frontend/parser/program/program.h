@@ -25,7 +25,6 @@
 #include "util/importPathManager.h"
 #include "util/path.h"
 #include "util/ustring.h"
-#include "varbinder/binder.h"
 #include "varbinder/recordTable.h"
 
 #include <memory>
@@ -43,7 +42,9 @@ class Statement;
 
 namespace ark::es2panda::varbinder {
 class Binder;
+class ClassScope;
 class FunctionScope;
+class GlobalScope;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::lexer {
@@ -295,9 +296,9 @@ public:
         return sourceFile_.GetAbsolutePath();
     }
 
-    std::string RelativeFilePath(const public_lib::Context *context) const;
+    std::string RelativeFilePath(const ArkTsConfig &config) const;
 
-    std::optional<std::string> TryRelativeFilePathViaArkTsPaths(const public_lib::Context *context) const;
+    std::optional<std::string> TryRelativeFilePathViaArkTsPaths(const ArkTsConfig &config) const;
 
     ir::BlockStatement *Ast()
     {

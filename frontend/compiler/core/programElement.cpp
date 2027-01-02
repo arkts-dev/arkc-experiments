@@ -13,46 +13,21 @@
  * limitations under the License.
  */
 
-#include "ir/base/scriptFunction.h"
-#include "programElement.h"
+#include "compiler/core/programElement.h"
 
-#include <assembly-program.h>
+#include "assembler/assembly-function.h"
+
+#include <utility>
+
+#include "compiler/core/emissionBoundary.h"
 
 namespace ark::es2panda::compiler {
-std::set<std::string> &ProgramElement::Strings()
+ProgramElement::ProgramElement() = default;
+ProgramElement::~ProgramElement() = default;
+
+pandasm::Function *ProgramElement::SetFunction(pandasm::Function function)
 {
-    return strings_;
-}
-
-
-
-std::vector<LiteralBuffer> &ProgramElement::BuffStorage()
-{
-    return buffStorage_;
-}
-
-pandasm::Function *ProgramElement::Function()
-{
-    return asmFunc_;
-}
-
-ir::ScriptFunction const *ProgramElement::SrcFunction() const
-{
-    return srcFunc_;
-}
-
-void ProgramElement::SetFunction(pandasm::Function *func)
-{
-    asmFunc_ = func;
-}
-
-void ProgramElement::SetSrcFunction(ir::ScriptFunction const *func)
-{
-    srcFunc_ = func;
-}
-
-ProgramElement::~ProgramElement()
-{
-    delete asmFunc_;
+    function_ = std::make_unique<pandasm::Function>(std::move(function));
+    return function_.get();
 }
 }  // namespace ark::es2panda::compiler

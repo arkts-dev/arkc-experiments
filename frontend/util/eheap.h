@@ -75,6 +75,7 @@ public:
     NO_COPY_SEMANTIC(EHeap);
     NO_MOVE_SEMANTIC(EHeap);
 
+private:
     [[nodiscard]] __attribute__((returns_nonnull)) static void *Alloc(size_t sz)
     {
         return gEHeapSpace_->Alloc(sz);
@@ -88,6 +89,7 @@ public:
         }
     }
 
+public:
     static size_t AllocatedSize();
     static size_t CommittedSize();
     static size_t FreedSize();
@@ -205,6 +207,7 @@ private:
 
         ALWAYS_INLINE void Free([[maybe_unused]] void *ptr, size_t sz)
         {
+            ES2PANDA_ASSERT(!EHeap::IsReadOnly());
             ASAN_POISON_MEMORY_REGION(ptr, sz);
 #ifndef NDEBUG
             freedSize_ += sz;

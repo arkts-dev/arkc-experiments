@@ -225,6 +225,8 @@ class FunctionParamScope final : public ParamScope {
 public:
     explicit FunctionParamScope(ArenaAllocator *allocator, Scope *parent) : ParamScope(allocator, parent) {}
 
+    [[nodiscard]] bool HasReceiver() const;
+
     FunctionScope *GetFunctionScope() const
     {
         return functionScope_;

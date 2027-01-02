@@ -5773,6 +5773,43 @@ TEST_F(GlobalObjectTypeTest, RestSlotIsSelectedWithoutRewritingSourceArguments)
     }
 }
 
+TEST_F(GlobalObjectTypeTest, EmissionCanReuseCheckedInputs)
+{
+    InitializeChecker("twice.ets", R"(
+        class Payload { static readonly code: int = 2 + 3; }
+        function first(values: FixedArray<Payload | null>): Payload | null { return values[0]; }
+        function number(): int { return Payload.code; }
+    )");
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    const auto &context = *Program()->Binder()->GetContext();
+    auto *lines = Program()->CachedLineIndex();
+    auto bytes = EHeap::AllocatedSize();
+    compiler::CompileQueue queue(2);
+    auto first = compiler::EmitProgram(context, queue);
+    ASSERT_EQ(first.size(), 1U);
+    EXPECT_FALSE(EHeap::IsReadOnly());
+    EXPECT_EQ(EHeap::AllocatedSize(), bytes);
+    EXPECT_EQ(Program()->CachedLineIndex(), lines);
+
+    SetDebugInfo(true);
+    auto second = compiler::EmitProgram(context, queue);
+    ASSERT_EQ(second.size(), 1U);
+    EXPECT_FALSE(EHeap::IsReadOnly());
+    EXPECT_EQ(EHeap::AllocatedSize(), bytes);
+    EXPECT_EQ(Program()->CachedLineIndex(), lines);
+    const auto &before = *first.begin()->second;
+    const auto &after = *second.at(first.begin()->first);
+    ASSERT_FALSE(before.functionStaticTable.empty());
+    ASSERT_EQ(before.functionStaticTable.size(), after.functionStaticTable.size());
+    for (const auto &[name, function] : before.functionStaticTable) {
+        const auto &other = after.functionStaticTable.at(name);
+        ASSERT_EQ(function.ins.size(), other.ins.size());
+        for (size_t i = 0; i < function.ins.size(); ++i) {
+            EXPECT_EQ(function.ins[i].ToString(), other.ins[i].ToString());
+        }
+    }
+}
+
 TEST_F(GlobalObjectTypeTest, EmissionRequiresATypedBody)
 {
     auto output =
@@ -5884,10 +5921,9 @@ TEST_F(GlobalObjectTypeTest, BackendRegistersBelongToEachJob)
         auto secondArena = ScopedAllocatorsManager::CreateAllocator();
         compiler::RegSpiller firstSpiller;
         compiler::RegSpiller secondSpiller;
-        compiler::ProgramElement firstElement;
-        compiler::ProgramElement secondElement;
-        compiler::CodeGen first(&firstArena, &firstSpiller, context, scope, &firstElement);
-        compiler::CodeGen second(&secondArena, &secondSpiller, context, scope, &secondElement);
+        compiler::Emitter emitter(*context->options, *Checker()->GetGlobalTypesHolder(), Checker()->Constants());
+        compiler::CodeGen first(&firstArena, &firstSpiller, emitter, scope);
+        compiler::CodeGen second(&secondArena, &secondSpiller, emitter, scope);
         auto const *body = context->bodies.at(node->AsScriptFunction());
         compiler::FunctionCompiler::Compile(&first, body);
         compiler::FunctionCompiler::Compile(&second, body);
@@ -5929,8 +5965,9 @@ TEST_F(GlobalObjectTypeTest, WideningAnIntegerIgnoresNegativeZeroInTheOrigin)
             result = tir::ValueBuilder(ctx, result->origin).CreateCall(call.site, std::move(call.inputs));
             tir::Body moved {nullptr, std::move(copy)};
             ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, moved));
-            compiler::CompileJob original(ctx, function->Scope(), body);
-            compiler::CompileJob changed(ctx, function->Scope(), &moved);
+            compiler::Emitter emitter(*ctx->options, *Checker()->GetGlobalTypesHolder(), Checker()->Constants());
+            compiler::CompileJob original(emitter, function->Scope(), body);
+            compiler::CompileJob changed(emitter, function->Scope(), &moved);
             original.Run();
             changed.Run();
             auto const &before = original.GetProgramElement()->Function()->ins;
@@ -5977,9 +6014,10 @@ TEST_F(GlobalObjectTypeTest, DebugStoresSurviveSpillingAndSharedOrigins)
         tir::Body moved {nullptr, std::move(copy)};
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, moved));
 
-        compiler::CompileJob original(ctx, function->Scope(), body);
+        compiler::Emitter emitter(*ctx->options, *Checker()->GetGlobalTypesHolder(), Checker()->Constants());
+        compiler::CompileJob original(emitter, function->Scope(), body);
         SetDebugInfo(true);
-        compiler::CompileJob debug(ctx, function->Scope(), &moved);
+        compiler::CompileJob debug(emitter, function->Scope(), &moved);
         SetDebugInfo(false);
         original.Run();
         debug.Run();
@@ -6043,9 +6081,10 @@ TEST_F(GlobalObjectTypeTest, ConcurrentEmissionRetainsGenericAndFinalizerProtoco
         std::array<std::size_t, 4> instructionCounts {};
         std::array<std::thread, 4> workers;
         auto const *body = context->bodies.at(node->AsScriptFunction());
+        compiler::Emitter emitter(*context->options, *Checker()->GetGlobalTypesHolder(), Checker()->Constants());
         std::array<std::unique_ptr<compiler::CompileJob>, 4> jobs;
         for (auto &job : jobs) {
-            job = std::make_unique<compiler::CompileJob>(context, scope, body);
+            job = std::make_unique<compiler::CompileJob>(emitter, scope, body);
         }
         std::atomic<std::size_t> ready {0};
         for (std::size_t i = 0; i < workers.size(); ++i) {
@@ -6565,33 +6604,28 @@ TEST_F(GlobalObjectTypeTest, EmitterDependenciesBelongToCompilationAndProgram)
     InitializeChecker("_.ets", "class A {}\n");
     util::DiagnosticEngine diagnostics;
     util::Options options("es2panda", diagnostics);
-    public_lib::Context first;
-    public_lib::Context second;
-    first.options = &options;
-    second.options = &options;
-    compiler::Emitter firstEmitter(&first);
-    compiler::Emitter secondEmitter(&second);
-    auto *program = Checker()->Binder()->Program();
-    auto *firstDependencies = firstEmitter.DependenciesForProgram(program);
-    auto *secondDependencies = secondEmitter.DependenciesForProgram(program);
-    EXPECT_NE(firstDependencies, secondDependencies);
-    std::array<compiler::detail::EmitterDependencies *, 4> observed {};
+    compiler::Emitter firstEmitter(options, *Checker()->GetGlobalTypesHolder(), Checker()->Constants());
+    compiler::Emitter secondEmitter(options, *Checker()->GetGlobalTypesHolder(), Checker()->Constants());
+    auto *firstName = &firstEmitter.AddDependence("shared");
+    auto *secondName = &secondEmitter.AddDependence("shared");
+    EXPECT_NE(firstName, secondName);
+    std::array<const std::string *, 4> observed {};
     std::array<std::thread, 4> jobs;
     for (std::size_t i = 0; i < jobs.size(); ++i) {
         jobs[i] = std::thread([&, i]() {
-            observed[i] = firstEmitter.DependenciesForProgram(program);
+            observed[i] = &firstEmitter.AddDependence("shared");
             for (std::size_t j = 0; j < 32; ++j) {
-                firstEmitter.AddDependence(observed[i], std::to_string(i) + ":" + std::to_string(j));
+                firstEmitter.AddDependence(std::to_string(i) + ":" + std::to_string(j));
             }
         });
     }
     for (auto &job : jobs) {
         job.join();
     }
-    for (auto *dependencies : observed) {
-        EXPECT_EQ(dependencies, firstDependencies);
+    for (auto *name : observed) {
+        EXPECT_EQ(name, firstName);
     }
-    EXPECT_EQ(secondEmitter.DependenciesForProgram(program), secondDependencies);
+    EXPECT_EQ(&secondEmitter.AddDependence("shared"), secondName);
 }
 
 TEST_F(GlobalObjectTypeTest, ImportCachesAreIsolatedAndRetainBorrowedBuffers)

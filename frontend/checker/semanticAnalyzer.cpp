@@ -5991,7 +5991,7 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
     }
 
     if (auto number = checker->ConstantNumber(castExpr)) {
-        if (targetType->IsBuiltinNumeric() && ConvertNumber(checker, *number, targetType)) {
+        if (targetType->IsBuiltinNumeric() && ConvertNumber(*number, targetType)) {
             return expr->SetTsType(targetType);
         }
         if (!ValueFitsTargetType(*number, expr->TypeAnnotation())) {

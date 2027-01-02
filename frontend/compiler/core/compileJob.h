@@ -28,10 +28,6 @@ namespace ark::es2panda::varbinder {
 class FunctionScope;
 }  // namespace ark::es2panda::varbinder
 
-namespace ark::es2panda::public_lib {
-struct Context;
-}  // namespace ark::es2panda::public_lib
-
 namespace ark::es2panda::tir {
 struct Body;
 }  // namespace ark::es2panda::tir
@@ -44,7 +40,7 @@ class IRNode;
 // encode the resulting instructions into a private program element.
 class CompileJob final {
 public:
-    CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope, tir::Body const *body);
+    CompileJob(Emitter &emitter, const varbinder::FunctionScope *scope, const tir::Body *body);
 
     NO_COPY_SEMANTIC(CompileJob);
     NO_MOVE_SEMANTIC(CompileJob);
@@ -58,7 +54,7 @@ public:
     }
 
 private:
-    Emitter *emitter_;
+    Emitter &emitter_;
     SArenaAllocator arena_ {ScopedAllocatorsManager::CreateAllocator()};
     SArenaVector<IRNode *> instructions_ {arena_.Adapter()};
     const ir::AstNode *entryOrigin_ {};

@@ -49,7 +49,7 @@ static Rank NumericRank(const Type *type)
     if (!type->IsPrimitiveType()) {
         return Rank::INVALID;
     }
-    switch (Checker::TypeKind(type)) {
+    switch (type->Kind()) {
         case TypeFlag::BYTE:
             return Rank::INT8;
         case TypeFlag::SHORT:
@@ -67,20 +67,20 @@ static Rank NumericRank(const Type *type)
     }
 }
 
-std::optional<lexer::Number> ConvertNumber(const Checker *checker, const lexer::Number &value, const Type *target)
+std::optional<lexer::Number> ConvertNumber(const lexer::Number &value, const Type *target)
 {
-    return constant::Convert(value, NumericRank(checker->MaybeUnboxType(target)));
+    return constant::Convert(value, NumericRank(target->Unboxed()));
 }
 
-static std::optional<constant::Value> WithType(const Checker *checker, const Type *type, constant::Value value)
+static std::optional<constant::Value> WithType(const Type *type, constant::Value value)
 {
     if (type == nullptr || type->IsTypeError()) {
         return std::nullopt;
     }
     if (auto *number = std::get_if<lexer::Number>(&value)) {
-        return ConvertNumber(checker, *number, type);
+        return ConvertNumber(*number, type);
     }
-    auto *unboxed = checker->MaybeUnboxType(type);
+    auto *unboxed = type->Unboxed();
     if ((std::holds_alternative<bool>(value) && unboxed->IsBooleanType()) ||
         (std::holds_alternative<char16_t>(value) && unboxed->IsCharType()) ||
         (std::holds_alternative<util::StringView>(value) && type->IsStringType()) ||
@@ -92,18 +92,18 @@ static std::optional<constant::Value> WithType(const Checker *checker, const Typ
     return std::nullopt;
 }
 
-std::optional<constant::Value> Checker::ConstantValue(const ir::Expression *expr) const
+std::optional<constant::Value> constant::Facts::Get(const ir::Expression *expr) const
 {
     if (expr->IsLiteral()) {
         auto value = constant::FromLiteral(expr);
         if (!value || expr->TsType() == nullptr || !expr->IsNumberLiteral()) {
             return value;
         }
-        auto typed = WithType(this, expr->TsType(), *value);
+        auto typed = WithType(expr->TsType(), *value);
         return typed ? typed : value;
     }
-    auto it = constants_.find(expr);
-    if (it == constants_.end()) {
+    auto it = values_.find(expr);
+    if (it == values_.end()) {
         return std::nullopt;
     }
     return it->second;
@@ -133,12 +133,12 @@ bool Checker::CanNarrowConstant(const ir::Expression *expr, const Type *target) 
         return false;
     }
     auto number = ConstantNumber(expr);
-    return number && number->IsInteger() && ConvertNumber(this, *number, target).has_value();
+    return number && number->IsInteger() && ConvertNumber(*number, target).has_value();
 }
 
 void Checker::ForgetConstant(const ir::Expression *expr)
 {
-    constants_.erase(expr);
+    constants_.values_.erase(expr);
 }
 
 // Follow only an earlier, immutable local. A field or a module read may trigger initialization.
@@ -246,7 +246,7 @@ void Checker::CheckConstant(ir::Expression *expr)
         }
     } else if (expr->IsBinaryExpression() || expr->IsUnaryExpression() || expr->IsConditionalExpression() ||
                expr->IsTemplateLiteral()) {
-        if (constants_.count(expr) != 0) {
+        if (constants_.values_.count(expr) != 0) {
             return;
         }
         auto result = EvaluateOperation(Allocator(), expr, [this](const auto *operand) { return ConstantValue(operand); });
@@ -278,8 +278,8 @@ void Checker::CheckConstant(ir::Expression *expr)
             }
         }
     }
-    if (auto typed = WithType(this, expr->TsType(), *value)) {
-        constants_.insert_or_assign(expr, *typed);
+    if (auto typed = WithType(expr->TsType(), *value)) {
+        constants_.values_.insert_or_assign(expr, *typed);
     }
 }
 
@@ -442,7 +442,7 @@ bool Checker::PrepareEnumValue(const ir::Expression *expr, lexer::TokenType base
         }
     }
     if (!expr->IsLiteral()) {
-        constants_.emplace(expr, *value);
+        constants_.values_.emplace(expr, *value);
     }
     return true;
 }

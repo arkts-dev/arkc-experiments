@@ -13,18 +13,15 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "ir/statement.h"
 #include "codeGen.h"
 
+#include "compiler/base/catchTable.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/regAllocator.h"
-#include "compiler/core/regScope.h"
-#include "public/public.h"
-#include "compiler/base/catchTable.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/expressions/identifier.h"
+#include "ir/astNode.h"
 #include "util/options.h"
+
+#include "compiler/core/emissionBoundary.h"
 
 namespace ark::es2panda::compiler {
 
@@ -128,7 +125,7 @@ Label *CodeGen::AllocLabel()
 
 bool CodeGen::IsDebug() const noexcept
 {
-    return context_->options->IsDebugInfo();
+    return output_.Options().IsDebugInfo();
 }
 
 const util::StringView &CodeGen::InternalName() const noexcept
@@ -140,14 +137,6 @@ const util::StringView &CodeGen::FunctionName() const noexcept
 {
     return topScope_->Name();
 }
-
-std::uint32_t CodeGen::AddLiteralBuffer(LiteralBuffer &&buf)
-{
-    programElement_->BuffStorage().emplace_back(std::move(buf));
-    return literalBufferIdx_++;
-}
-
-
 
 void CodeGen::SetLabel([[maybe_unused]] const ir::AstNode *node, Label *label)
 {
@@ -218,21 +207,6 @@ RangeRegAllocator &CodeGen::Rra() noexcept
 const RangeRegAllocator &CodeGen::Rra() const noexcept
 {
     return rra_;
-}
-
-public_lib::Context *CodeGen::Context() const noexcept
-{
-    return context_;
-}
-
-CodeGen::TypeMap &CodeGen::GetTypeMap() noexcept
-{
-    return typeMap_;
-}
-
-const CodeGen::TypeMap &CodeGen::GetTypeMap() const noexcept
-{
-    return typeMap_;
 }
 
 std::uint32_t CodeGen::GetSpillDebugOffset() const noexcept

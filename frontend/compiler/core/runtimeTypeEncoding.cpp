@@ -17,6 +17,9 @@
 #include "checker/types/type.h"
 #include "compiler/core/runtimeTypeEncoding.h"
 #include "util/es2pandaMacros.h"
+
+#include "compiler/core/emissionBoundary.h"
+
 namespace ark::es2panda::compiler {
 
 checker::RuntimeTypeQuery TypeRecords::Query(checker::Type const *type)

@@ -17,15 +17,21 @@
 #define ES2PANDA_COMPILER_INCLUDE_COMPILER_IMPL_H
 
 #include "compiler/core/compileQueue.h"
+#include "es2panda.h"
 #include "parser/program/ImportCache.h"
 
 namespace ark::pandasm {
 struct Program;
 }  // namespace ark::pandasm
 
+namespace ark::es2panda::public_lib {
+struct Context;
+}
+
 namespace ark::es2panda::compiler {
 
-std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(public_lib::Context *context);
+std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(const public_lib::Context &context,
+                                                                              CompileQueue &queue);
 void DumpMemoryUsage(public_lib::Context *context,
                      const std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> &programs);
 

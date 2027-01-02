@@ -13,19 +13,10 @@
  * limitations under the License.
  */
 
-#include "checker/types/signature.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/emitter.h"
-#include "compiler/tir/value.h"
-#include "ir/base/scriptFunction.h"
-#include "parser/program/program.h"
-#include "public/public.h"
-#include "util/diagnosticEngine.h"
-#include "varbinder/binder.h"
-#include "varbinder/scope.h"
 
-#include <unordered_map>
-#include <utility>
+#include "compiler/core/emissionBoundary.h"
 
 namespace ark::es2panda::compiler {
 
@@ -52,70 +43,11 @@ CompileQueue::~CompileQueue()
     }
 }
 
-// The binder registers executable scopes, including generated methods
-// without a syntax body. Bodyless declarations are emitted as records.
-static bool VerifyEntries(public_lib::Context *context)
+void CompileQueue::CompileFunctions(Emitter &emitter, const std::vector<Function> &functions)
 {
-    auto reject = [&](ir::ScriptFunction const *function, std::string message) {
-        message += " before emission of " + function->Scope()->InternalName().Mutf8();
-        context->diagnosticEngine->LogDiagnostic(diagnostic::POSTCONDITION_FAILED, {message}, function->Start());
-        return false;
-    };
-    // The assembler has separate static and instance tables. Their mangled
-    // names exclude the implicit receiver and can legitimately coincide.
-    std::unordered_map<util::StringView, ir::ScriptFunction const *> statics;
-    std::unordered_map<util::StringView, ir::ScriptFunction const *> instances;
-    auto entriesFor = [&](ir::ScriptFunction const *function) -> auto &
-    {
-        return function->Signature()->HasSignatureFlag(checker::SignatureFlags::STATIC) ? statics : instances;
-    };
-    for (auto *scope : context->parserProgram->Binder()->FunctionScopes()) {
-        auto *function = scope->Node()->AsScriptFunction();
-        if (!context->ShouldEmit(function)) {
-            continue;
-        }
-        auto it = context->bodies.find(function);
-        if (it == context->bodies.end() || it->second == nullptr) {
-            return reject(function, "missing typed function body");
-        }
-        if (scope != function->Scope() || !it->second->MatchesEntry(context, function)) {
-            return reject(function, "incompatible typed entry");
-        }
-        if (!entriesFor(function).emplace(scope->InternalName(), function).second) {
-            return reject(function, "duplicate typed entry");
-        }
-    }
-    if (statics.size() + instances.size() != context->bodies.size()) {
-        for (auto const &[function, body] : context->bodies) {
-            auto const &entries = entriesFor(function);
-            auto it = entries.find(function->Scope()->InternalName());
-            if (context->ShouldEmit(function) && (it == entries.end() || it->second != function)) {
-                return reject(function, "unscheduled typed entry");
-            }
-        }
-    }
-    return true;
-}
-
-bool CompileQueue::CompileFunctions(public_lib::Context *context)
-{
-    if (!VerifyEntries(context)) {
-        return false;
-    }
-    auto *emitter = context->emitter;
-    uint32_t index = 0;
-    for (const auto &buffer : context->contextLiterals) {
-        emitter->AddLiteralBuffer(buffer, index++);
-    }
-    emitter->LiteralBufferIndex() += index;
-
     ES2PANDA_ASSERT(jobs_.empty());
-    for (auto *scope : context->parserProgram->Binder()->FunctionScopes()) {
-        auto *function = scope->Node()->AsScriptFunction();
-        if (!context->ShouldEmit(function)) {
-            continue;
-        }
-        jobs_.emplace_back(context, scope, context->bodies.at(function));
+    for (const auto &function : functions) {
+        jobs_.emplace_back(emitter, function.scope, function.body);
         // Keep at most one instruction arena per encoder, including the caller.
         if (jobs_.size() == threads_.size() + 1U) {
             EncodeBatch(emitter);
@@ -124,17 +56,17 @@ bool CompileQueue::CompileFunctions(public_lib::Context *context)
     if (!jobs_.empty()) {
         EncodeBatch(emitter);
     }
-    return true;
 }
 
-void CompileQueue::EncodeBatch(Emitter *emitter)
+void CompileQueue::EncodeBatch(Emitter &emitter)
 {
     if (jobs_.size() == 1U) {
         jobs_.front().Run();
-        emitter->AddProgramElement(jobs_.front().GetProgramElement());
+        emitter.AddProgramElement(jobs_.front().GetProgramElement());
         jobs_.clear();
         return;
     }
+
     std::unique_lock<std::mutex> lock(m_);
     jobsCount_ = jobs_.size();
     lock.unlock();
@@ -146,7 +78,7 @@ void CompileQueue::EncodeBatch(Emitter *emitter)
 
     // Merge in declaration order regardless of which worker finished first.
     for (auto &job : jobs_) {
-        emitter->AddProgramElement(job.GetProgramElement());
+        emitter.AddProgramElement(job.GetProgramElement());
     }
     jobs_.clear();
 }

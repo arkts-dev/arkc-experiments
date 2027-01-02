@@ -16,40 +16,39 @@
 #ifndef ES2PANDA_COMPILER_CORE_PROGRAM_ELEMENT_H
 #define ES2PANDA_COMPILER_CORE_PROGRAM_ELEMENT_H
 
-#include "compiler/base/literals.h"
 #include "util/es2pandaMacros.h"
 
+#include <memory>
+#include <set>
+#include <string>
+
 namespace ark::pandasm {
-class Ins;
 class Function;
 }  // namespace ark::pandasm
-
-namespace ark::es2panda::ir {
-class ScriptFunction;
-}
 
 namespace ark::es2panda::compiler {
 class ProgramElement final {
 public:
-    explicit ProgramElement() = default;
+    ProgramElement();
     ~ProgramElement();
     NO_COPY_SEMANTIC(ProgramElement);
     NO_MOVE_SEMANTIC(ProgramElement);
 
-    std::set<std::string> &Strings();
+    std::set<std::string> &Strings()
+    {
+        return strings_;
+    }
 
-    std::vector<LiteralBuffer> &BuffStorage();
-    pandasm::Function *Function();
-    ir::ScriptFunction const *SrcFunction() const;
-    void SetFunction(pandasm::Function *func);
-    void SetSrcFunction(ir::ScriptFunction const *func);
+    pandasm::Function *Function()
+    {
+        return function_.get();
+    }
+
+    pandasm::Function *SetFunction(pandasm::Function function);
 
 private:
     std::set<std::string> strings_;
-
-    std::vector<LiteralBuffer> buffStorage_;
-    pandasm::Function *asmFunc_ {};
-    ir::ScriptFunction const *srcFunc_ {};
+    std::unique_ptr<pandasm::Function> function_;
 };
 }  // namespace ark::es2panda::compiler
 #endif

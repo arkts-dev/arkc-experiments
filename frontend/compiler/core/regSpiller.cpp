@@ -18,6 +18,8 @@
 #include "compiler/core/codeGen.h"
 #include "checker/types/type.h"
 
+#include "compiler/core/emissionBoundary.h"
+
 namespace ark::es2panda::compiler {
 
 CodeGen *RegSpiller::GetCodeGen() const noexcept

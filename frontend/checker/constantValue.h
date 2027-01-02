@@ -22,6 +22,7 @@
 #include "util/ustring.h"
 
 #include <optional>
+#include <unordered_map>
 #include <variant>
 #include <vector>
 
@@ -34,7 +35,10 @@ class AstNode;
 class Expression;
 }
 
-namespace ark::es2panda::checker::constant {
+namespace ark::es2panda::checker {
+class Checker;
+
+namespace constant {
 
 struct Null {};
 struct Undefined {};
@@ -43,6 +47,17 @@ struct BigInt {
 };
 
 using Value = std::variant<Null, Undefined, bool, char16_t, lexer::Number, util::StringView, BigInt>;
+
+// The checker writes derived constants. Literals carry their own value.
+class Facts final {
+public:
+    std::optional<Value> Get(const ir::Expression *expr) const;
+    std::optional<Value> Annotation(const ir::Expression *expr) const;
+
+private:
+    friend class checker::Checker;
+    std::unordered_map<const ir::Expression *, Value> values_;
+};
 
 struct Evaluation {
     std::optional<Value> value {};
@@ -61,6 +76,7 @@ bool Truthy(const Value &value);
 // Eager operations only. The caller selects operands and owns conversions and diagnostics.
 Evaluation Evaluate(ArenaAllocator *allocator, const ir::Expression *expr, Span<const Value> operands);
 
-}  // namespace ark::es2panda::checker::constant
+}  // namespace constant
+}  // namespace ark::es2panda::checker
 
 #endif

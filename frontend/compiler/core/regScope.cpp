@@ -18,6 +18,8 @@
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
+#include "compiler/core/emissionBoundary.h"
+
 namespace ark::es2panda::compiler {
 // RegScope
 
@@ -49,7 +51,7 @@ void RegScope::DebuggerCloseScope()
 
 // LocalRegScope
 
-LocalRegScope::LocalRegScope(CodeGen *cg, varbinder::Scope *scope) : RegScope(cg)
+LocalRegScope::LocalRegScope(CodeGen *cg, const varbinder::Scope *scope) : RegScope(cg)
 {
     prevScope_ = cg_->scope_;
     // Structural wrappers can retain the active lexical scope. Entering it

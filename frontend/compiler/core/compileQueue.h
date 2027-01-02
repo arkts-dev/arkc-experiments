@@ -17,7 +17,6 @@
 #define ES2PANDA_COMPILER_CORE_COMPILE_QUEUE_H
 
 #include "compiler/core/compileJob.h"
-#include "es2panda.h"
 #include "libarkbase/os/thread.h"
 #include "util/es2pandaMacros.h"
 
@@ -25,10 +24,6 @@
 #include <deque>
 #include <mutex>
 #include <vector>
-
-namespace ark::es2panda::public_lib {
-struct Context;
-}  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::compiler {
 
@@ -41,10 +36,15 @@ public:
     NO_MOVE_SEMANTIC(CompileQueue);
     ~CompileQueue();
 
-    bool CompileFunctions(public_lib::Context *context);
+    struct Function {
+        const varbinder::FunctionScope *scope;
+        const tir::Body *body;
+    };
+
+    void CompileFunctions(Emitter &emitter, const std::vector<Function> &functions);
 
 private:
-    void EncodeBatch(Emitter *emitter);
+    void EncodeBatch(Emitter &emitter);
     void Consume();
     static void Worker(CompileQueue *queue);
 

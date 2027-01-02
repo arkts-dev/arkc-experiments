@@ -1449,7 +1449,12 @@ TEST_F(GlobalObjectTypeTest, ReadOnlyHeapRejectsAllocationsAndWrites)
     {
         EHeap::ReadOnlyScope readOnly;
         EXPECT_TRUE(EHeap::IsReadOnly());
-        EXPECT_DEATH((void)EHeap::Alloc(1), "read-only frontend heap");
+        EXPECT_DEATH((void)Allocator()->New<int>(1), "read-only frontend heap");
+        EXPECT_DEATH((void)ArenaVector<int>(1), "read-only frontend heap");
+#ifndef NDEBUG
+        EXPECT_DEATH((void)Checker()->Relation(), "");
+        EXPECT_DEATH((void)checker::RuntimeTypeQuery(Checker()->Types()), "");
+#endif
 #if !defined(NDEBUG) || defined(PANDA_FAST_VERIFY)
         EXPECT_DEATH(*static_cast<volatile int *>(slot) = 2, "");
 #endif

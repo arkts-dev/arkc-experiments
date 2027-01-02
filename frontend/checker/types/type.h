@@ -106,6 +106,8 @@ public:
     bool IsPrimitiveType() const;
     bool IsReferenceType() const;
     bool IsUnboxableObject() const;
+    const Type *Unboxed() const;
+    [[nodiscard]] TypeFlag Kind() const noexcept;
 
     ResizableArrayType *AsResizableArrayType()
     {
