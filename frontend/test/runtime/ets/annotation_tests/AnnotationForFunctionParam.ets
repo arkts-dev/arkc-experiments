@@ -15,10 +15,7 @@
 
 // Annotation declaration:
 @Retention("SOURCE")
-@interface Anno {
-    name: string = "Jim"
-    id: int = 1
-}
+@interface Anno {}
 
 @Retention("SOURCE")
 @interface Anno2 {

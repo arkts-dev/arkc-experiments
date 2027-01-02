@@ -16,11 +16,11 @@
 {% for c in cases %}
 /*---
 desc: >-
-    Constant expression with arithmetic operation as annotation initializer.
+    Constant arithmetic operation in positional and named annotation arguments.
 ---*/
 
 @interface MyAnno {
-    id: {{c.type}} = {{c.value}} {{c.sign}} {{c.operand}}
+    id: {{c.type}}
 }
 
 @MyAnno({{c.value}} {{c.sign}} {{c.operand}})

@@ -18,5 +18,5 @@ tags: [not-a-test]
 ---*/
 
 export @interface ClassAuthor {
-   authorName: string = ""
+   authorName: string
 }

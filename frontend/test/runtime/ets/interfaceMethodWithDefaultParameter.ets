@@ -14,9 +14,9 @@
  */
 
 interface Composer {
-    getCompositions(count: int = 100): string[]
-    getIdentification(includeAge: boolean = true, prefix: string = "He is "): string
-    getChildren(count: int, excludeLast: boolean = false): string[]
+    getCompositions(count?: int): string[]
+    getIdentification(includeAge?: boolean, prefix?: string): string
+    getChildren(count: int, excludeLast?: boolean): string[]
 }
 
 class JohannSebastianBach implements Composer {

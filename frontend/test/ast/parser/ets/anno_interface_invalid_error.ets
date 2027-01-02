@@ -26,10 +26,10 @@ const enum E1 {
 
 @interface Anno {
 	a: number
-	b = [(10 + 3), E.A]
+	b
 	c: string
 	d: boolean
-	e: E[] = [E.A, E.B, E.C]
+	e: E[]
 	f: number[]
 	g: number[]
 	h: E
@@ -39,9 +39,9 @@ const enum E1 {
 }
 
 
-@Anno({a: E.A + 10, c: "a" + "b", d: (1 === 1), f: [], g: [0], h: E.A, i: [], j: E1.B, k: []})
+@Anno({a: E.A + 10, b: [(10 + 3), E.A], e: [E.A, E.B, E.C], c: "a" + "b", d: (1 === 1), f: [], g: [0], h: E.A, i: [], j: E1.B, k: []})
 class C{
-	@Anno({a: 10, b: [1, 2, 3], c: "cde", d: true, f: [1], g:[0, 1], h: E.A, i: [E.A, E.B], j: E1.B, k: [E1.A, E1.B]})
+	@Anno({a: 10, b: [1, 2, 3], c: "cde", d: true, e: [E.A, E.B, E.C], f: [1], g:[0, 1], h: E.A, i: [E.A, E.B], j: E1.B, k: [E1.A, E1.B]})
 	public foo() {}
 }
 

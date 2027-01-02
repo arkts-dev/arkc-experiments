@@ -14,8 +14,8 @@
  */
 
 @interface Anno1 {
-    name : string = "Tom";
-    id : int = 1;
+    name: string;
+    id: int;
 }
 
 @interface Anno2 {
@@ -23,7 +23,7 @@
     id : int;
 }
 
-@Anno1
+@Anno1({name: "Tom", id: 1})
 @Anno2({name: "", id: 0})
 struct A {
     a : string;

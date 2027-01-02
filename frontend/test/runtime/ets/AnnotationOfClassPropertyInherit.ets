@@ -14,7 +14,7 @@
  */
 
 @interface JSONRenameTest {
-    name:string = ""
+    name: string
 }
 
 class A {

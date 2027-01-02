@@ -68,7 +68,7 @@ cases:
       let z = x.bar
       let y = x.bar<int>
     out: |
-      Semantic error ESE655063: Generic function 'bar' requires explicit type arguments when used as a value.\n
+      Semantic error ESE0087: Property 'bar' does not exist on type 'Int'.\n
       Semantic error ESE0087: Property 'bar' does not exist on type 'Int'.\n
       Semantic error ESE0087: Property 'bar' does not exist on type 'Int'.\n
       Semantic error ESE0087: Property 'bar' does not exist on type 'Int'.\n

@@ -13,19 +13,11 @@
  * limitations under the License.
  */
 
-// Step 1: Define an enum with a numeric constant
-enum MyEnum {
-  EnumField = 42
-}
+enum MyEnum { EnumField = 42 }
 
-// Step 2: Define an annotation with a field initialized using the enum value
-@interface ClassAnnotation {
-  field: number = /* @@ member */MyEnum.EnumField;
-}
+@interface ClassAnnotation { field: number }
 
-// Step 3: Apply the annotation to a class
-@ClassAnnotation
-class MyClass {
-}
+@ClassAnnotation({field: /* @@ member */MyEnum.EnumField})
+class MyClass {}
 
 /* @@@ member Error Semantic error ESE0012: An annotation value must be a compile-time constant. */

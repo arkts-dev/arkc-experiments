@@ -15,16 +15,17 @@
 
 // Annotation declaration:
 @interface ClassAuthor {
-   authorName: string = "Jim"
-   authorAge: number = 35
-   testBool: boolean = false
-   reviewers: string[] = ["Bob", "Jim", "Tom"]
-   reviewersAge: number[] = [18, 21, -32]
-   testBools: boolean[] = [false, true, false]
+   authorName: string
+   authorAge: number
+   testBool: boolean
+   reviewers: string[]
+   reviewersAge: number[]
+   testBools: boolean[]
 }
 
 // Annotation use:
-@ClassAuthor({authorName: "Bob"})
+@ClassAuthor({authorName: "Bob", authorAge: 35, testBool: false,
+              reviewers: ["Bob", "Jim", "Tom"], reviewersAge: [18, 21, -32], testBools: [false, true, false]})
 class MyClass {}
 
 function main(): void {

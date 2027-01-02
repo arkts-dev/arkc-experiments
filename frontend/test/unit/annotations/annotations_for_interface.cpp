@@ -39,15 +39,7 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "dummy.Anno";
-        const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
-            {
-                {"authorName", ""},
-                {"authorAge", "0"},
-                {"testBool", "0"},
-            },
-        };
-        AnnotationEmitTest::CheckAnnoDecl(program, annoName, expectedAnnotations);
+        CheckAnnoDecl(program, "dummy.Anno", {"authorName", "authorAge", "testBool"});
     }
 
     void CheckInterfaceAnnotations(pandasm::Program *program)
@@ -99,9 +91,9 @@ TEST_F(AnnotationsforInterface, annotations_for_interface)
 {
     std::string_view text = R"(
     @interface Anno {
-        authorName: string = ""
-        authorAge: int = 0
-        testBool: boolean = false
+        authorName: string
+        authorAge: int
+        testBool: boolean
     }
 
     @Anno({
@@ -110,7 +102,7 @@ TEST_F(AnnotationsforInterface, annotations_for_interface)
         testBool: true
     })
     interface A {
-        @Anno
+        @Anno({authorName: "", authorAge: 0, testBool: false})
         x:int
 
         @Anno({

@@ -16,7 +16,7 @@
 class A{}
 
 @interface MyAnno {
-    /* @@ label */testProperty1 = 1
+    /* @@ label */testProperty1
 }
 
 

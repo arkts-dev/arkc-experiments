@@ -14,12 +14,10 @@
  */
 
 @interface MyAnno {
-    testProperty1: string = 
-    testProperty2: number
+    testProperty1: string /* @@ default */=
+    testProperty2/* @@ colon */: /* @@ number */number
 }
 
-
-/* @@? 18:5 Error Semantic error ESE0143: Cannot resolve name 'testProperty2'. */
-/* @@? 18:5 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
-/* @@? 18:18 Error Syntax error ESY0224: Expected an identifier, got ':'. */
-/* @@? 18:20 Error Syntax error ESY1111: Missing type annotation for 'number'. */
+/* @@@ default Error Syntax error ESY0411: Annotation field 'testProperty1' cannot have a default value. */
+/* @@@ colon Error Syntax error ESY0224: Expected an identifier, got ':'. */
+/* @@@ number Error Syntax error ESY1111: Missing type annotation for 'number'. */

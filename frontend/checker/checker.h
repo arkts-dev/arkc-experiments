@@ -421,9 +421,7 @@ public:
 
     void CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::AnnotationDeclaration *annoDecl);
     void CheckAnnotationPropertyType(ir::ClassProperty *property);
-    void CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::AnnotationDeclaration *annoDecl);
-    void CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::StringView const &baseName,
-                                           ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap);
+    void CheckAnnotationArguments(ir::AnnotationUsage *st, ir::AnnotationDeclaration *annoDecl);
     Type *ApplyUnaryOperatorPromotion(Type *type, bool isCondExpr);
 
     checker::Type *FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags);

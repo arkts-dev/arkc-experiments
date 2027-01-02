@@ -20,13 +20,9 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/brokenTypeNode.h"
-#include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
-#include "ir/ets/nullishTypes.h"
 #include "ir/ets/structDeclaration.h"
-#include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
@@ -37,7 +33,6 @@
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
-#include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
@@ -184,8 +179,7 @@ ArenaVector<ir::AstNode *> Parser::ParseAnnotationProperties(ir::ModifierFlags m
         }
         auto *fieldName = ExpectIdentifier();
         ES2PANDA_ASSERT(fieldName != nullptr);
-        bool needTypeAnnotation = (memberModifiers & ir::ModifierFlags::ANNOTATION_USAGE) == 0U;
-        properties.emplace_back(ParseAnnotationProperty(fieldName, memberModifiers, needTypeAnnotation));
+        properties.emplace_back(ParseAnnotationProperty(fieldName, memberModifiers));
 
         if ((memberModifiers & ir::ModifierFlags::ANNOTATION_USAGE) != 0U &&
             Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
@@ -212,8 +206,7 @@ bool Parser::ValidAnnotationValue(ir::Expression *initializer)
            initializer->IsConditionalExpression() || initializer->IsIdentifier() || initializer->IsTSAsExpression();
 }
 
-ir::AstNode *Parser::ParseAnnotationProperty(ir::Identifier *fieldName, ir::ModifierFlags memberModifiers,
-                                             bool needTypeAnnotation)
+ir::AstNode *Parser::ParseAnnotationProperty(ir::Identifier *fieldName, ir::ModifierFlags memberModifiers)
 {
     lexer::SourcePosition endLoc = fieldName->End();
     // check no methods
@@ -222,42 +215,40 @@ ir::AstNode *Parser::ParseAnnotationProperty(ir::Identifier *fieldName, ir::Modi
         LogError(diagnostic::ANNOTATION_METHOD, {}, Lexer()->GetToken().Start());
     }
 
+    const bool declaration = (memberModifiers & ir::ModifierFlags::ANNOTATION_DECLARATION) != 0U;
     ir::TypeNode *typeAnnotation = nullptr;
-    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
-    if (needTypeAnnotation && Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
-        Lexer()->NextToken();  // eat ':'
-        typeAnnotation = ParseTypeAnnotation(&options);
-    }
-
-    if (typeAnnotation == nullptr && (memberModifiers & ir::ModifierFlags::ANNOTATION_DECLARATION) != 0 &&
-        !fieldName->IsErrorPlaceHolder()) {
-        LogError(diagnostic::MISSING_TYPE_ANNOTATION, {fieldName->Name()}, fieldName->Start());
-        typeAnnotation = AllocNode<ir::BrokenTypeNode>(Allocator());
-        typeAnnotation->SetRange({endLoc, endLoc});
-    }
-
-    if (typeAnnotation != nullptr) {
-        endLoc = typeAnnotation->End();
+    if (declaration) {
+        if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
+            TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
+            typeAnnotation = ParseTypeAnnotation(&options);
+        }
+        if (typeAnnotation != nullptr) {
+            endLoc = typeAnnotation->End();
+        } else if (!fieldName->IsErrorPlaceHolder()) {
+            LogError(diagnostic::MISSING_TYPE_ANNOTATION, {fieldName->Name()}, fieldName->Start());
+            typeAnnotation = AllocNode<ir::BrokenTypeNode>(Allocator());
+            typeAnnotation->SetRange({endLoc, endLoc});
+        }
     }
 
     ir::Expression *initializer = nullptr;
-    lexer::SourcePosition savePos;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION ||
-        (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON)) {
-        Lexer()->NextToken();  // eat '=' or ':'
-        savePos = Lexer()->GetToken().Start();
-        initializer = ParseExpression();
-    }
-
-    if (initializer == nullptr && (memberModifiers & ir::ModifierFlags::ANNOTATION_USAGE) != 0 &&
-        !fieldName->IsErrorPlaceHolder()) {
+        Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
+        auto separator = Lexer()->GetToken().Start();
+        Lexer()->NextToken();
+        auto start = Lexer()->GetToken().Start();
+        auto *value = ParseExpression();
+        if (declaration) {
+            LogError(diagnostic::ANNOTATION_FIELD_DEFAULT, {fieldName->Name()}, separator);
+        } else if (value != nullptr && !ValidAnnotationValue(value)) {
+            LogError(diagnostic::INVALID_ANNOTATION_VALUE_SYNTAX, {}, start);
+            initializer = AllocBrokenExpression(start);
+        } else {
+            initializer = value;
+        }
+    } else if (!declaration && !fieldName->IsErrorPlaceHolder()) {
         LogError(diagnostic::MISSING_ANNOTATION_ARGUMENT_VALUE, {fieldName->Name().Mutf8()},
                  Lexer()->GetToken().Start());
-    }
-
-    if (initializer != nullptr && !ValidAnnotationValue(initializer)) {
-        LogError(diagnostic::INVALID_ANNOTATION_VALUE_SYNTAX, {}, savePos);
-        initializer = AllocBrokenExpression(savePos);
     }
 
     memberModifiers |= ir::ModifierFlags::PUBLIC;

@@ -23,9 +23,9 @@ export enum MyEnum { EnumField1, EnumField2 }
 
 {% for case in cases %}
 
-export declare @interface SomeAnnotation{{ loop.index }} {
-   field1: {{ case.type1 }} = {{ case.value1 }}
-   field2: {{ case.type2 }} = {{ case.value2 }}
+export @interface SomeAnnotation{{ loop.index }} {
+   field1: {{ case.type1 }}
+   field2: {{ case.type2 }}
 }
 
 {% endfor %}

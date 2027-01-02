@@ -2218,7 +2218,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     (root / "model.ets").write_text("module model\nexport class Data { n: int = 42 }")
     source.write_text("""module library
 import { Data as D } from "./model"
-export @interface Info { n: int = 7 }
+export @interface Info { n: int }
 export interface Readable { readonly n: int }
 export enum Index { FIRST = 1 + 2, NEXT = FIRST + 1 }
 export type Rows<T extends D> = T[]
@@ -2245,7 +2245,7 @@ function main(): void { console.log(a() + b()) }
 import { Data as Record } from "./model"
 export function b(): int;
 export function a(): int;
-export @interface Info { n: int = 7 }
+export @interface Info { n: int }
 export enum Index { FIRST = 3, NEXT = FIRST + 1 }
 export type Rows<U extends Record> = U[]
 export interface Readable { get n(): int; }
@@ -2268,7 +2268,7 @@ export class Item<V> {
         ("Item", "@Info({n: 9})", ""),
         ("Item", "@Info({n: 9})", "@Info({n: 10})"),
         ("Index", "FIRST = 3", "FIRST = 4"),
-        ("Info", "n: int = 7", "n: int = 8"),
+        ("Info", "@interface Info { n: int }", "@interface Info { n: long }"),
         ("Readable", "get n(): int;", "get n(): string;"),
         ("Rows", "extends Record", "extends Object"),
     ):
@@ -2412,17 +2412,19 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     source, abc, listing = root / "fields.ets", root / "fields.abc", root / "fields.pa"
     source.write_text("""module fields
 export @interface Fields {
-    longs: ValueArray<long> = [4294967297, -4294967297]
-    fractions: ValueArray<float> = [1.25f, -0.5f]
+    longs: ValueArray<long>
+    fractions: ValueArray<float>
 }
-@Fields
+@Fields({longs: [4294967297, -4294967297], fractions: [1.25f, -0.5f]})
 export class Owner {}
 """)
     run(compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}", source, f"--output={abc}")
     run(runtime.with_name("ark_disasm"), abc, listing)
     text = listing.read_text()
-    assert "i64[] longs = [4294967297, -4294967297]" in text, text
-    assert "f32[] fractions = [1.25, -0.5]" in text, text
+    assert "i64[] longs <" in text and "f32[] fractions <" in text, text
+    assert "i64 4294967297\n\ti64 -4294967297" in text, text
+    assert "f32 1.25\n\tf32 -0.5" in text, text
+    assert "ets.annotation.element.name=longs" in text and "ets.annotation.element.name=fractions" in text, text
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
@@ -2763,7 +2765,7 @@ function main(): void { console.log(render(), greet()); }
     entry.write_text("module app\nfunction count(): int { return false ? 3 : 1; }")
     output = run(*args)
     assert output.count("W0026") == 1, output
-    entry.write_text("module app\n@interface Tag { value: int = 1 / 0 }\n@Tag class Box {}")
+    entry.write_text("module app\n@interface Tag { value: int }\n@Tag(1 / 0) class Box {}")
     output = run(*args, error="ESE0012")
     assert output.count("ESE0012") == 1, output
 

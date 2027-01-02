@@ -14,7 +14,7 @@
  */
 
 @interface ClassAuthor {
-    au`horName: string = "1"
+    au`horName: string
 }
 
 class A{
@@ -31,8 +31,10 @@ class A{
 /* @@? 17:5 Error Syntax error ESY1111: Missing type annotation for 'au'. */
 /* @@? 17:7 Error Syntax error ESY0224: Expected an identifier, got '`'. */
 /* @@? 21:6 Error Semantic error ESE0044: Missing required annotation field 'au'. */
+/* @@? 21:6 Error Semantic error ESE0044: Missing required annotation field 'horName'. */
 /* @@? 24:6 Error Semantic error ESE0043: Annotation 'ClassAuthor' requires values for multiple fields. */
 /* @@? 27:6 Error Semantic error ESE0044: Missing required annotation field 'au'. */
+/* @@? 27:6 Error Semantic error ESE0044: Missing required annotation field 'horName'. */
 /* @@? 27:19 Error Semantic error ESE0045: Field 'authorName' is not declared in annotation 'ClassAuthor'. */
 /* @@? 28:9 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 38:77 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
+/* @@? 41:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

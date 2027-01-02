@@ -16,17 +16,17 @@
 {% for c in cases %}
 /*---
 desc: >-
-    Not a constant expression with bitwise operation on byte/short as annotation field initializer.
+    A bitwise expression on a constant binding is invalid as a positional annotation argument.
 tags: [compile-only, negative]
 expected_out: "Semantic error ESE0012: An annotation value must be a compile-time constant."
 ---*/
 
 @interface MyAnno {
-    id: int = value {{c.operation}}
+    id: int
 }
 
 const value: int = {{c.value}}
 
-@MyAnno
+@MyAnno(value {{c.operation}})
 class NewClass {}
 {%- endfor %}

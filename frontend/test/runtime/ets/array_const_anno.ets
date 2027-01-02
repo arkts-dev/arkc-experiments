@@ -15,7 +15,7 @@
 
 
 @interface Monitor {
-    a : string[] = ['a']
+    a: string[]
 }
 
 // Just make sure there is no CTE here.

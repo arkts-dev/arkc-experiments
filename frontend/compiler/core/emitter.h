@@ -162,11 +162,9 @@ private:
                                                               const std::string &baseName);
     pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, const std::string &baseName);
     pandasm::AnnotationData GenCustomAnnotation(const ir::AnnotationUsage *anno, const std::string &baseName);
-    std::string EmitAnnotationArray(const std::string &baseName, const ir::ClassProperty *prop,
-                                    const ir::Expression *value);
-    void GenCustomAnnotationProp(const ir::ClassProperty *prop, const std::string &baseName, pandasm::Record &record,
-                                 bool external);
-    void GenCustomAnnotationRecord(const ir::AnnotationDeclaration *decl, const std::string &baseName, bool external);
+    std::string EmitAnnotationArray(const std::string &baseName, const ir::ClassProperty *prop);
+    void GenCustomAnnotationProp(const ir::ClassProperty *prop, pandasm::Record &record, bool external);
+    void GenCustomAnnotationRecord(const ir::AnnotationDeclaration *decl, bool external);
     pandasm::AnnotationData GenAnnotationFunctionalReference(const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationAsync(const ir::ScriptFunction *function);
 

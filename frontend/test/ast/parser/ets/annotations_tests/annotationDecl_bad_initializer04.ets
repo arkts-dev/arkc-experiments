@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-@interface MyAnno {
-    testProperty1: string = /* @@ label */{s:A}
-}
+@interface MyAnno { testProperty1: string }
 
+@MyAnno({testProperty1: /* @@ label */{s:A}})
+class Target {}
 
 /* @@@ label Error Syntax error ESY0027: This expression is not allowed as an annotation value. */

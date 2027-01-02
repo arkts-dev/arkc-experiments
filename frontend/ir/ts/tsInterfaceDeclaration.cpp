@@ -111,8 +111,7 @@ void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
     if (ir::IsExported(id_->Parent())) {
         dumper->Add("export ");
     } else if (ir::IsDefaultExported(id_->Parent())) {
-        dumper->Add("export default ");
-        dumper->SetDefaultExport();
+        dumper->DumpDefaultExport();
     }
 
     dumper->Add("interface ");

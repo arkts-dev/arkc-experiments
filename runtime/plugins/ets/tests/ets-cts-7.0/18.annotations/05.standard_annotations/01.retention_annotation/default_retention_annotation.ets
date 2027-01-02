@@ -18,7 +18,7 @@ desc: Default retention annotation syntax - 'BYTECODE' is used by default
 ---*/
 
 @interface ClassAnnotation {
-  f: string = "check"
+  f: string
 }
 
 @ClassAnnotation( {f: "Test"} )

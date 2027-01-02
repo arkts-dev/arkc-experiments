@@ -308,7 +308,7 @@ function reviverComputeProduct(): void {
     const parsed: jsonx.JsonElement = JSON.parseJsonElement(json, (k: string, v: jsonx.JsonElement) => {
         if (k === '') {
             let p = 1
-            v['numbers'].asArray().forEach((n: jsonx.JsonElement): void => p *= n.asDouble())
+            v['numbers'].asArray().forEach((n: jsonx.JsonElement): void => { p *= n.asDouble() })
             const original = new jsonx.JsonElement({})
             original.setElement('numbers', v['numbers'])
             original.setElement('product', jsonx.JsonElement.createDouble(p))
@@ -376,8 +376,9 @@ function reviverCubeRoot(): void {
         if (k === '') {
             const r: jsonx.JsonElement[] = []
             v['numbers'].asArray()
-                .forEach((n: jsonx.JsonElement): void => r.push(
-                    jsonx.JsonElement.createDouble(Math.cbrt(n.asDouble()))))
+                .forEach((n: jsonx.JsonElement): void => {
+                    r.push(jsonx.JsonElement.createDouble(Math.cbrt(n.asDouble())))
+                })
             const original = new jsonx.JsonElement({})
             original.setElement('numbers', v['numbers'])
             original.setElement('roots', jsonx.JsonElement.createArray(r))

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 @interface MyAnno {
-    a:string = "1"
+    a: string
 }
 
 let a = 1 instanceof MyAnno

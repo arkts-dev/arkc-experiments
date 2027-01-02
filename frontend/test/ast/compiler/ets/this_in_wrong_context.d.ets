@@ -14,11 +14,12 @@
  */
 
 export @interface ClassAuthor {
-    color: Color[] = [this.listener !== undefined]
+    color: /* @@ type */Color[]
 }
 
-/* @@? 17:12 Error Semantic error ESE0371: Cannot find type 'Color'. */
-/* @@? 17:22 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
-/* @@? 17:23 Error Semantic error ESE0203: Cannot use 'this' here. */
+@ClassAuthor({color: /* @@ arg */[/* @@ bad */this.listener !== undefined]})
+export function example(): void;
 
-/* @@? 17:23 Warning Warning W0010: The field initializer uses 'this' before construction is complete. */
+/* @@@ type Error Semantic error ESE0371: Cannot find type 'Color'. */
+/* @@@ arg Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@@ bad Error Semantic error ESE0203: Cannot use 'this' here. */

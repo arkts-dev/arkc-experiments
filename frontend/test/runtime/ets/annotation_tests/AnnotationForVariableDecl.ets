@@ -15,23 +15,23 @@
 
 @Retention("SOURCE")
 @interface Anno {
-   name: string = "Jim"
-   id: int = 1
+   name: string
+   id: int
 }
 
-@Anno()
+@Anno({name: "Jim", id: 1})
 let x6 = 1, y6 = 10
 
 function main(): void {
-   @Anno
+   @Anno({name: "Jim", id: 1})
    let x0 = 1
-   @Anno
+   @Anno({id: 1, name: "Jim"})
    let x1 = 1, y1 = 2
-   @Anno()
+   @Anno({name: "Jim", id: 1})
    let x2 = 1, y2 = 2
-   @Anno({name : "1"})
+   @Anno({name: "1", id: 1})
    let x3 = 1, y3 = 2
-   @Anno({id : 2})
+   @Anno({id: 2, name: "Jim"})
    let x4 = 1, y4 = 2
    @Anno({name : "1", id : 2})
    let x5 = 1, y5 = 2

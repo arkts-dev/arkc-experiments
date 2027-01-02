@@ -15,16 +15,16 @@
 
 @Retention("SOURCE")
 @interface Anno {
-   name: string = "Jim"
-   id: int = 1
+   name: string
+   id: int
 }
 
 class A {
-    @Anno
+    @Anno({name: "Jim", id: 1})
     x0 : int
-    @Anno()
+    @Anno({id: 1, name: "Jim"})
     x1 : string = ""
-    @Anno({name : "2"})
+    @Anno({name: "2", id: 1})
     x2 : int = 2
     @Anno({name : "2", id : 1})
     x3 : boolean = true

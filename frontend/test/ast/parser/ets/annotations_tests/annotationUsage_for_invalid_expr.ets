@@ -14,7 +14,7 @@
  */
 
 @interface Log{
-    msg:string = ""
+    msg: string
 }
 
 const invalidUsage1 = @AddMetadata("value") 42;

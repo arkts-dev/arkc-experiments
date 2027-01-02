@@ -21,11 +21,11 @@ namespace MyNamespace {
 }
 
 @interface ClassAnnotation {
-    field1: MyNamespace.MyEnum = MyNamespace.MyEnum.EnumField1;
+    field1: MyNamespace.MyEnum;
 }
 
 
-@ClassAnnotation
+@ClassAnnotation({field1: MyNamespace.MyEnum.EnumField1})
 class MyClass {
     field2: MyNamespace.MyEnum = MyNamespace.MyEnum.EnumField2;
 }

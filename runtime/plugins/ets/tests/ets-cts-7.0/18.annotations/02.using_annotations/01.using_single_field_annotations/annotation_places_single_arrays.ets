@@ -25,7 +25,7 @@ tags: [compile-only]
 
 @Retention("SOURCE")
 @interface SomeAnnotation {
-   field1: {{ case.type }} = {{ case.value }}
+   field1: {{ case.type }}
 }
 
 let var_name1: @SomeAnnotation({{ case.value }}) ({{ case.type }})
@@ -44,7 +44,7 @@ const t: SomeType<number> = [100, 200]
 let x = @SomeAnnotation({{ case.value }}) () => { return 1 }
 
 @SomeAnnotation({{ case.value }})
-function foo(@SomeAnnotation a: int, @SomeAnnotation b?: string) {
+function foo(@SomeAnnotation({{ case.value }}) a: int, @SomeAnnotation({{ case.value }}) b?: string) {
     return a;
 }
 
@@ -55,7 +55,7 @@ class MyClass {
     field: int = 1
 
     @SomeAnnotation({{ case.value }})
-    bar(@SomeAnnotation({{ case.value }}) a: int, @SomeAnnotation b?: string) {
+    bar(@SomeAnnotation({{ case.value }}) a: int, @SomeAnnotation({{ case.value }}) b?: string) {
         return a
     }
 }

@@ -28,8 +28,7 @@ void Module::Dump(ir::SrcDumper *dumper) const
         }
 
         if (ir::IsDefaultExported(this)) {
-            dumper->Add("export default ");
-            dumper->SetDefaultExport();
+            dumper->DumpDefaultExport();
         }
 
         dumper->Add("namespace ");

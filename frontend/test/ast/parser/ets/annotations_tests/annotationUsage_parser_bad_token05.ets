@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 @interface Log{
-    msg:string = ""
+    msg: string
 }
 
 const invalidUsage1 = @@Log("value") ()=>{}

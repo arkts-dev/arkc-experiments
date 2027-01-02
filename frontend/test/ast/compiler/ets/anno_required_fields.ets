@@ -14,16 +14,15 @@
  */
 
 @interface AnnoSrc.ClassAuthor {
-    mutilArray:number[][] = [
-        [...(()=>{})]
-    ]
+    mutilArray: number[][]
 }
 
-@ClassAuthor
+@ClassAuthor({mutilArray: /* @@ spread */[[...(()=>{})]]})
 function main() {}
 
 /* @@? 16:19 Error Syntax error ESY0230: Expected '{', got '.'. */
 /* @@? 16:20 Error Syntax error ESY1111: Missing type annotation for 'ClassAuthor'. */
 /* @@? 16:32 Error Syntax error ESY0224: Expected an identifier, got '{'. */
-/* @@? 17:29 Error Syntax error ESY0027: This expression is not allowed as an annotation value. */
-/* @@? 22:2 Error Semantic error ESE0371: Cannot find type 'ClassAuthor'. */
+/* @@? 17:5 Error Semantic error ESE0042: Type 'FixedArray<Array<Double>>' cannot be used for an annotation field. */
+/* @@@ spread Error Syntax error ESY0027: This expression is not allowed as an annotation value. */
+/* @@? 20:2 Error Semantic error ESE0371: Cannot find type 'ClassAuthor'. */

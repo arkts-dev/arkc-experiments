@@ -15,12 +15,12 @@
 
 // Annotation declaration:
 @interface ClassAuthor {
-   authorName: string = "Jim"
-   authorAge: number = 35
-   testBool: boolean = false
-   reviewers: string[] = ["Bob", "Jim", "Tom"]
-   reviewersAge: number[] = [18, 21, 32]
-   testBools: boolean[] = [false, true, false]
+   authorName: string
+   authorAge: number
+   testBool: boolean
+   reviewers: string[]
+   reviewersAge: number[]
+   testBools: boolean[]
 }
 
 @interface MyAnno {

@@ -52,11 +52,8 @@
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/booleanLiteral.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/expressions/unaryExpression.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/ts/tsEnumMember.h"
@@ -83,8 +80,6 @@
 namespace ark::es2panda::checker {
 
 static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAnnotation);
-static bool CheckAmbientAnnotationFieldInitializerValue(Checker *checker, ir::Expression *init,
-                                                        ir::Expression *expected);
 
 void Checker::CheckTruthinessOfType(ir::Expression *expr)
 {
@@ -520,88 +515,6 @@ Type const *Checker::GetNormalizedType(Type const *tsType)
     return normalize(normalize, tsType);
 }
 
-static bool CheckAmbientAnnotationFieldInitializer(Checker *checker, ir::Expression *init, ir::Expression *expected)
-{
-    if (init->Type() != expected->Type()) {
-        return false;
-    }
-
-    switch (init->Type()) {
-        case ir::AstNodeType::NUMBER_LITERAL:
-        case ir::AstNodeType::BOOLEAN_LITERAL:
-        case ir::AstNodeType::STRING_LITERAL:
-        case ir::AstNodeType::ARRAY_EXPRESSION:
-        case ir::AstNodeType::MEMBER_EXPRESSION:
-        case ir::AstNodeType::UNARY_EXPRESSION: {
-            if (CheckAmbientAnnotationFieldInitializerValue(checker, init, expected)) {
-                break;
-            }
-            checker->LogError(diagnostic::AMBIENT_ANNOTATION_INITIALIZER_MISMATCH, {}, init->Start());
-            return false;
-        }
-        default:
-            ES2PANDA_UNREACHABLE_POS(checker->GetPositionForDiagnostic());
-    }
-
-    return true;
-}
-
-static bool IsValidateUnaryExpression(lexer::TokenType operatorType)
-{
-    return operatorType == lexer::TokenType::PUNCTUATOR_PLUS || operatorType == lexer::TokenType::PUNCTUATOR_MINUS;
-}
-
-static bool CheckAmbientAnnotationFieldInitializerValue(Checker *checker, ir::Expression *init,
-                                                        ir::Expression *expected)
-{
-    switch (init->Type()) {
-        case ir::AstNodeType::NUMBER_LITERAL: {
-            return init->AsNumberLiteral()->Number().GetDouble() == expected->AsNumberLiteral()->Number().GetDouble();
-        }
-        case ir::AstNodeType::BOOLEAN_LITERAL: {
-            return init->AsBooleanLiteral()->Value() == expected->AsBooleanLiteral()->Value();
-        }
-        case ir::AstNodeType::STRING_LITERAL: {
-            return init->AsStringLiteral()->Str() == expected->AsStringLiteral()->Str();
-        }
-        case ir::AstNodeType::ARRAY_EXPRESSION: {
-            const auto &elements = init->AsArrayExpression()->Elements();
-            const auto &expectedElements = expected->AsArrayExpression()->Elements();
-            if (elements.size() != expectedElements.size()) {
-                return false;
-            }
-            for (size_t i = 0; i < elements.size(); ++i) {
-                if (!CheckAmbientAnnotationFieldInitializer(checker, elements[i], expectedElements[i])) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        case ir::AstNodeType::MEMBER_EXPRESSION: {
-            if (!checker->Relation()->IsIdenticalTo(init->TsType(), expected->TsType())) {
-                return false;
-            }
-            auto elem = init->AsMemberExpression()->Property()->AsIdentifier()->Name();
-            auto expectedElem = expected->AsMemberExpression()->Property()->AsIdentifier()->Name();
-            return elem == expectedElem;
-        }
-        case ir::AstNodeType::UNARY_EXPRESSION: {
-            if (!IsValidateUnaryExpression(init->AsUnaryExpression()->OperatorType()) ||
-                !IsValidateUnaryExpression(expected->AsUnaryExpression()->OperatorType())) {
-                checker->LogError(diagnostic::INVALID_UNARY_OPERATOR, {}, init->Start());
-                return false;
-            }
-            if (init->AsUnaryExpression()->OperatorType() != expected->AsUnaryExpression()->OperatorType()) {
-                return false;
-            }
-            return CheckAmbientAnnotationFieldInitializer(checker, init->AsUnaryExpression()->Argument(),
-                                                          expected->AsUnaryExpression()->Argument());
-        }
-        default:
-            ES2PANDA_UNREACHABLE_POS(checker->GetPositionForDiagnostic());
-    }
-}
-
 void Checker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::AnnotationDeclaration *annoDecl)
 {
     std::unordered_map<util::StringView, ir::ClassProperty *> fieldMap;
@@ -631,13 +544,6 @@ void Checker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::An
                      field->TypeAnnotation()->Start());
         }
 
-        bool hasValueMismatch = (field->Value() == nullptr) != (fieldDecl->Value() == nullptr);
-        bool initializerInvalid = field->Value() != nullptr && fieldDecl->Value() != nullptr &&
-                                  !CheckAmbientAnnotationFieldInitializer(this, field->Value(), fieldDecl->Value());
-        if (hasValueMismatch || initializerInvalid) {
-            LogError(diagnostic::AMBIENT_ANNOTATION_FIELD_INITIALIZER_MISMATCH,
-                     {fieldName, annoDecl->GetBaseName()->Name()}, field->Start());
-        }
         fieldMap.erase(fieldDeclIter);
     }
 
@@ -1059,7 +965,7 @@ std::optional<constant::Value> constant::Facts::Annotation(const ir::Expression 
     return value;
 }
 
-static bool IsValidAnnotationPropInitializer(Checker *checker, ir::Expression *init, Type *target)
+static bool IsValidAnnotationArgument(Checker *checker, ir::Expression *init, Type *target)
 {
     if (init == nullptr) {
         return true;
@@ -1067,10 +973,9 @@ static bool IsValidAnnotationPropInitializer(Checker *checker, ir::Expression *i
     if (init->IsArrayExpression()) {
         auto const &elements = init->AsArrayExpression()->Elements();
         auto *element = target != nullptr && target->IsArrayType() ? target->AsArrayType()->ElementType() : nullptr;
-        return std::all_of(elements.begin(), elements.end(),
-                           [checker, element](auto *value) {
-                               return IsValidAnnotationPropInitializer(checker, value, element);
-                           });
+        return std::all_of(elements.begin(), elements.end(), [checker, element](auto *value) {
+            return IsValidAnnotationArgument(checker, value, element);
+        });
     }
     auto *type = init->TsType();
     if (type != nullptr && type->IsTypeError() && init->IsBinaryExpression()) {
@@ -1106,32 +1011,22 @@ static bool IsAnnotationFieldType(Checker *checker, Type *type)
            checker->MaybeUnboxType(type)->HasTypeFlag(TypeFlag::NUMERIC | TypeFlag::BOOLEAN);
 }
 
-static void CheckAnnotationValue(Checker *checker, ir::ClassProperty *property)
-{
-    auto *value = property->Value();
-    if (!IsValidAnnotationPropInitializer(checker, value, property->TsType()) && !value->IsBrokenExpression()) {
-        checker->LogError(diagnostic::NON_CONSTANT_ANNOTATION_VALUE, {}, value->Start());
-    }
-}
-
 void Checker::CheckAnnotationPropertyType(ir::ClassProperty *property)
 {
     auto *type = property->TsType();
     if (type != nullptr && !type->IsTypeError() && !IsAnnotationFieldType(this, type) && !ContainsTypeError(type)) {
         LogError(diagnostic::INVALID_ANNOTATION_FIELD_TYPE, {type}, property->Start());
     }
-    CheckAnnotationValue(this, property);
 }
 
-static void ValidateAnnotationArgumentProperty(Checker *checker, ir::ClassProperty *param,
-                                               ir::ClassProperty *declaredProperty)
+static void CheckAnnotationArgument(Checker *checker, ir::ClassProperty *param, ir::ClassProperty *field)
 {
     auto *value = param->Value();
-    if (value == nullptr || declaredProperty == nullptr) {
+    if (value == nullptr) {
         return;
     }
 
-    auto *declaredType = declaredProperty->TsType();
+    auto *declaredType = field->TsType();
     if (declaredType != nullptr) {
         checker->Expect(value, declaredType);
     }
@@ -1144,27 +1039,43 @@ static void ValidateAnnotationArgumentProperty(Checker *checker, ir::ClassProper
     }
 
     param->SetTsType(declaredType);
-    if (declaredType != nullptr) {
-        CheckAnnotationValue(checker, param);
+    if (declaredType != nullptr && !value->IsBrokenExpression() &&
+        !IsValidAnnotationArgument(checker, value, declaredType)) {
+        checker->LogError(diagnostic::NON_CONSTANT_ANNOTATION_VALUE, {}, value->Start());
     }
 }
 
-void Checker::CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::AnnotationDeclaration *annoDecl)
+void Checker::CheckAnnotationArguments(ir::AnnotationUsage *st, ir::AnnotationDeclaration *annoDecl)
 {
-    auto *param = st->Properties().at(0)->AsClassProperty();
-    if (annoDecl->Properties().size() > 1) {
-        LogError(diagnostic::MULTIPLE_REQUIRED_ANNOTATION_FIELDS, {st->GetBaseName()->Name()}, st->Start());
+    const auto &fields = annoDecl->Properties();
+    const auto &args = st->Properties();
+    if (args.size() > fields.size()) {
+        LogError(diagnostic::TOO_MANY_ANNOTATION_ARGUMENTS, {}, st->Start());
+        return;
     }
 
-    auto *declaredProperty =
-        annoDecl->Properties().empty() ? nullptr : annoDecl->Properties().front()->AsClassProperty();
-    ValidateAnnotationArgumentProperty(this, param, declaredProperty);
-}
+    auto baseName = st->GetBaseName()->Name();
+    if (args.size() == 1) {
+        auto *param = args.front()->AsClassProperty();
+        if (param->Id() != nullptr && param->Id()->Name() == compiler::Signatures::ANNOTATION_KEY_VALUE) {
+            if (fields.size() > 1) {
+                LogError(diagnostic::MULTIPLE_REQUIRED_ANNOTATION_FIELDS, {baseName}, st->Start());
+                return;
+            }
+            CheckAnnotationArgument(this, param, fields.front()->AsClassProperty());
+            return;
+        }
+    }
 
-void Checker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::StringView const &baseName,
-                                                ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap)
-{
-    for (auto *it : st->Properties()) {
+    std::unordered_map<util::StringView, ir::ClassProperty *> fieldMap;
+    for (auto *it : fields) {
+        auto *field = it->AsClassProperty();
+        ES2PANDA_ASSERT(field->Id() != nullptr);
+        if (!field->Id()->IsErrorPlaceHolder()) {
+            fieldMap.emplace(field->Id()->Name(), field);
+        }
+    }
+    for (auto *it : args) {
         auto *param = it->AsClassProperty();
         auto *id = param->Id();
         ES2PANDA_ASSERT(id != nullptr);
@@ -1177,8 +1088,11 @@ void Checker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::S
             continue;
         }
 
-        ValidateAnnotationArgumentProperty(this, param, result->second);
+        CheckAnnotationArgument(this, param, result->second);
         fieldMap.erase(result);
+    }
+    for (const auto &entry : fieldMap) {
+        LogError(diagnostic::MISSING_REQUIRED_ANNOTATION_FIELD, {entry.first}, st->Start());
     }
 }
 

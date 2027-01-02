@@ -16,17 +16,17 @@
 {% for c in cases %}
 /*---
 desc:
-    Not a constant expression with number conversion as annotation initializer.
+    A unary expression on a constant binding is invalid as a positional annotation argument.
 tags: [compile-only, negative]
 expected_out: "Semantic error ESE0012: An annotation value must be a compile-time constant."
 ---*/
 
 @interface MyAnno {
-    id: int = {{c.sign}}value
+    id: int
 }
 
 const value: {{c.type}} = {{c.value}}
 
-@MyAnno()
+@MyAnno({{c.sign}}value)
 class NewClass {}
 {%- endfor %}

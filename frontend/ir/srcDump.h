@@ -108,7 +108,7 @@ public:
     uint32_t Offset();
     void IndexBindings(uint32_t start, Span<AstNode *const> names);
 
-    void SetDefaultExport() noexcept;
+    void DumpDefaultExport();
     [[nodiscard]] bool HasDefaultExport() const noexcept;
 
 private:

@@ -13,22 +13,30 @@
  * limitations under the License.
  */
 
-enum Color{GREEN, RED, BLUE}
-enum Size{S, M, L, XL, XXL}
+enum Color { GREEN, RED, BLUE }
+enum Size { S, M, L, XL, XXL }
 
 @interface MyAnno {
-    testProperty1: string = 1
-    testProperty2: boolean = "false"
-    testProperty3: ValueArray<int> = [1.1, 3.14]
-    testProperty4: Color = Size.L
-    testProperty5: FixedArray<Size | undefined> = [Color.GREEN, Color.BLUE]
+    testProperty1: string
+    testProperty2: boolean
+    testProperty3: ValueArray<int>
+    testProperty4: Color
+    testProperty5: FixedArray<Size | undefined>
 }
 
+@MyAnno({
+    testProperty1: /* @@ text */1,
+    testProperty2: /* @@ flag */"false",
+    testProperty3: [/* @@ one */1.1, /* @@ pi */3.14],
+    testProperty4: /* @@ color */Size.L,
+    testProperty5: [/* @@ green */Color.GREEN, /* @@ blue */Color.BLUE]
+})
+class Target {}
 
-/* @@? 20:29 Error Semantic error ESE0318: Type 'Int' is not assignable to type 'String'. */
-/* @@? 21:30 Error Semantic error ESE0318: Type 'String' is not assignable to type 'Boolean'. */
-/* @@? 22:39 Error Semantic error ESE0227: Array element at index 0 has type 'Double'. Expected 'Int'. */
-/* @@? 22:44 Error Semantic error ESE0227: Array element at index 1 has type 'Double'. Expected 'Int'. */
-/* @@? 23:28 Error Semantic error ESE0318: Type 'Size' is not assignable to type 'Color'. */
-/* @@? 24:52 Error Semantic error ESE0227: Array element at index 0 has type 'Color'. Expected 'Size|undefined'. */
-/* @@? 24:65 Error Semantic error ESE0227: Array element at index 1 has type 'Color'. Expected 'Size|undefined'. */
+/* @@@ text Error Semantic error ESE0318: Type 'Int' is not assignable to type 'String'. */
+/* @@@ flag Error Semantic error ESE0318: Type 'String' is not assignable to type 'Boolean'. */
+/* @@@ one Error Semantic error ESE0227: Array element at index 0 has type 'Double'. Expected 'Int'. */
+/* @@@ pi Error Semantic error ESE0227: Array element at index 1 has type 'Double'. Expected 'Int'. */
+/* @@@ color Error Semantic error ESE0318: Type 'Size' is not assignable to type 'Color'. */
+/* @@@ green Error Semantic error ESE0227: Array element at index 0 has type 'Color'. Expected 'Size|undefined'. */
+/* @@@ blue Error Semantic error ESE0227: Array element at index 1 has type 'Color'. Expected 'Size|undefined'. */

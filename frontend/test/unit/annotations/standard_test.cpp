@@ -30,31 +30,18 @@ using namespace ::test::utils::literals;  // NOLINT
 // which you need to copy and paste to update the variable value.
 // NOLINTNEXTLINE (cert-err58-cpp)
 pandasm::Program::LiteralArrayTableT const EXPECTED_LITERAL_ARRAY = {
-    {"dummy%%annotation-ClassAuthor-color-5",
+    {"dummy.MyClass%%annotation-ClassAuthor-color-5",
      LA({{0x0_LT, 2_U8}, {0x2_LT, 0_U32}, {0x0_LT, 2_U8}, {0x2_LT, 1_U32}})},
-    {"dummy%%annotation-ClassAuthor-wide-9", LA({{0x0_LT, 6_U8}, {0x6_LT, 4294967297_U64}})},
-    {"dummy%%annotation-ClassAuthor-reviewers-6",
+    {"dummy.MyClass%%annotation-ClassAuthor-wide-9", LA({{0x0_LT, 6_U8}, {0x6_LT, 4294967297_U64}})},
+    {"dummy.MyClass%%annotation-ClassAuthor-reviewers-6",
      LA({{0x0_LT, 5_U8}, {0x5_LT, "Bob"}, {0x0_LT, 5_U8}, {0x5_LT, "Jim"}, {0x0_LT, 5_U8}, {0x5_LT, "Tom"}})},
-    {"dummy%%annotation-ClassAuthor-reviewersAge-7", LA({{0x0_LT, 4_U8},
-                                                              {0x4_LT, 18.000000},
-                                                              {0x0_LT, 4_U8},
-                                                              {0x4_LT, 21.000000},
-                                                              {0x0_LT, 4_U8},
-                                                              {0x4_LT, 32.000000}})},
-    {"dummy%%annotation-ClassAuthor-testBools-8",
-     LA({{0x0_LT, 1_U8}, {0x1_LT, false}, {0x0_LT, 1_U8}, {0x1_LT, true}, {0x0_LT, 1_U8}, {0x1_LT, false}})},
-    {"dummy.MyClass%%annotation-ClassAuthor-color-10",
-     LA({{0x0_LT, 2_U8}, {0x2_LT, 0_U32}, {0x0_LT, 2_U8}, {0x2_LT, 1_U32}})},
-    {"dummy.MyClass%%annotation-ClassAuthor-wide-14", LA({{0x0_LT, 6_U8}, {0x6_LT, 4294967297_U64}})},
-    {"dummy.MyClass%%annotation-ClassAuthor-reviewers-11",
-     LA({{0x0_LT, 5_U8}, {0x5_LT, "Bob"}, {0x0_LT, 5_U8}, {0x5_LT, "Jim"}, {0x0_LT, 5_U8}, {0x5_LT, "Tom"}})},
-    {"dummy.MyClass%%annotation-ClassAuthor-reviewersAge-12", LA({{0x0_LT, 4_U8},
-                                                            {0x4_LT, 18.000000},
-                                                            {0x0_LT, 4_U8},
-                                                            {0x4_LT, 21.000000},
-                                                            {0x0_LT, 4_U8},
-                                                            {0x4_LT, 32.000000}})},
-    {"dummy.MyClass%%annotation-ClassAuthor-testBools-13",
+    {"dummy.MyClass%%annotation-ClassAuthor-reviewersAge-7", LA({{0x0_LT, 4_U8},
+                                                                 {0x4_LT, 18.000000},
+                                                                 {0x0_LT, 4_U8},
+                                                                 {0x4_LT, 21.000000},
+                                                                 {0x0_LT, 4_U8},
+                                                                 {0x4_LT, 32.000000}})},
+    {"dummy.MyClass%%annotation-ClassAuthor-testBools-8",
      LA({{0x0_LT, 1_U8}, {0x1_LT, false}, {0x0_LT, 1_U8}, {0x1_LT, true}, {0x0_LT, 1_U8}, {0x1_LT, false}})},
     {"dummy.MyClass.foo:void;%%annotation-ClassAuthor-color-0",
      LA({{0x0_LT, 2_U8}, {0x2_LT, 0_U32}, {0x0_LT, 2_U8}, {0x2_LT, 1_U32}})},
@@ -62,11 +49,11 @@ pandasm::Program::LiteralArrayTableT const EXPECTED_LITERAL_ARRAY = {
     {"dummy.MyClass.foo:void;%%annotation-ClassAuthor-reviewers-1",
      LA({{0x0_LT, 5_U8}, {0x5_LT, "Bob"}, {0x0_LT, 5_U8}, {0x5_LT, "Jim"}, {0x0_LT, 5_U8}, {0x5_LT, "Tom"}})},
     {"dummy.MyClass.foo:void;%%annotation-ClassAuthor-reviewersAge-2", LA({{0x0_LT, 4_U8},
-                                                                     {0x4_LT, 18.000000},
-                                                                     {0x0_LT, 4_U8},
-                                                                     {0x4_LT, 21.000000},
-                                                                     {0x0_LT, 4_U8},
-                                                                     {0x4_LT, 32.000000}})},
+                                                                           {0x4_LT, 18.000000},
+                                                                           {0x0_LT, 4_U8},
+                                                                           {0x4_LT, 21.000000},
+                                                                           {0x0_LT, 4_U8},
+                                                                           {0x4_LT, 32.000000}})},
     {"dummy.MyClass.foo:void;%%annotation-ClassAuthor-testBools-3",
      LA({{0x0_LT, 1_U8}, {0x1_LT, false}, {0x0_LT, 1_U8}, {0x1_LT, true}, {0x0_LT, 1_U8}, {0x1_LT, false}})},
 };
@@ -93,19 +80,9 @@ public:
     void CheckAnnotations(pandasm::Program *program)
     {
         ASSERT_NE(program, nullptr);
-        const std::string annoName = "dummy.ClassAuthor";
-        const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
-            {"authorName", "Jim"},
-            {"authorAge", "35.000000"},
-            {"testBool", "0"},
-            {"favorColor", "1"},
-            {"color", "dummy%%annotation-ClassAuthor-color-5"},
-            {"reviewers", "dummy%%annotation-ClassAuthor-reviewers-6"},
-            {"reviewersAge", "dummy%%annotation-ClassAuthor-reviewersAge-7"},
-            {"testBools", "dummy%%annotation-ClassAuthor-testBools-8"},
-            {"wide", "dummy%%annotation-ClassAuthor-wide-9"},
-        };
-        AnnotationEmitTest::CheckAnnoDecl(program, annoName, expectedAnnotations);
+        CheckAnnoDecl(program, "dummy.ClassAuthor",
+                      {"authorName", "authorAge", "testBool", "favorColor", "color", "reviewers", "reviewersAge",
+                       "testBools", "wide"});
     }
 
     void CheckClassAnnotations(pandasm::Program *program)
@@ -119,11 +96,11 @@ public:
                  {"authorAge", "35.000000"},
                  {"testBool", "0"},
                  {"favorColor", "1"},
-                 {"color", "dummy.MyClass%%annotation-ClassAuthor-color-10"},
-                 {"reviewers", "dummy.MyClass%%annotation-ClassAuthor-reviewers-11"},
-                 {"reviewersAge", "dummy.MyClass%%annotation-ClassAuthor-reviewersAge-12"},
-                 {"testBools", "dummy.MyClass%%annotation-ClassAuthor-testBools-13"},
-                 {"wide", "dummy.MyClass%%annotation-ClassAuthor-wide-14"},
+                 {"color", "dummy.MyClass%%annotation-ClassAuthor-color-5"},
+                 {"reviewers", "dummy.MyClass%%annotation-ClassAuthor-reviewers-6"},
+                 {"reviewersAge", "dummy.MyClass%%annotation-ClassAuthor-reviewersAge-7"},
+                 {"testBools", "dummy.MyClass%%annotation-ClassAuthor-testBools-8"},
+                 {"wide", "dummy.MyClass%%annotation-ClassAuthor-wide-9"},
              }},
         };
         AnnotationEmitTest::CheckRecordAnnotations(program, recordName, expectedClassAnnotations);
@@ -164,25 +141,31 @@ private:
 TEST_F(StandardEmitTest, standard_test)
 {
     std::string_view text = R"(
-        enum Color{RED, BLUE, GREEN}
-
-        @interface ClassAuthor {
-        authorName: string = "Jim"
-        authorAge: number = 35
-        testBool: boolean = false
-        favorColor: Color = Color.BLUE
-        color: Color[] = [Color.RED, Color.BLUE]
-        reviewers: string[] = ["Bob", "Jim", "Tom"]
-        reviewersAge: number[] = [18, 21, 32]
-        testBools: boolean[] = [false, true, false]
-        wide: long[] = [4294967297]
+    enum Color { RED, BLUE, GREEN }
+    @interface ClassAuthor {
+        authorName: string
+        authorAge: number
+        testBool: boolean
+        favorColor: Color
+        color: Color[]
+        reviewers: string[]
+        reviewersAge: number[]
+        testBools: boolean[]
+        wide: long[]
     }
-    @ClassAuthor()
+    @ClassAuthor({
+        authorName: "Jim", authorAge: 35, testBool: false, favorColor: Color.BLUE,
+        color: [Color.RED, Color.BLUE], reviewers: ["Bob", "Jim", "Tom"], reviewersAge: [18, 21, 32],
+        testBools: [false, true, false], wide: [4294967297]
+    })
     class MyClass {
-        @ClassAuthor()
+        @ClassAuthor({
+            color: [Color.RED, Color.BLUE], reviewers: ["Bob", "Jim", "Tom"], reviewersAge: [18, 21, 32],
+            testBools: [false, true, false], wide: [4294967297], favorColor: Color.BLUE,
+            testBool: false, authorAge: 35, authorName: "Jim"
+        })
         foo() {}
     })";
-
     RunAnnotationEmitTest(text);
 }
 

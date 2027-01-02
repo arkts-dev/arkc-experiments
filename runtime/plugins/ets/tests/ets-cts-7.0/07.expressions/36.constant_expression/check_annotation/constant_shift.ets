@@ -16,11 +16,11 @@
 {% for c in cases %}
 /*---
 desc: >-
-    Constant expression with shift operation as annotation initializer.
+    Constant shift operation in positional and named annotation arguments.
 ---*/
 
 @interface MyAnno {
-    id: {{c.type}} = {{c.value}} {{c.operation}}
+    id: {{c.type}}
 }
 
 @MyAnno({{c.value}} {{c.operation}})

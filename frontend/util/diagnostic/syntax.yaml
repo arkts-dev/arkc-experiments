@@ -21,6 +21,10 @@ syntax:
   id: 4
   message: "A class declaration in a declaration file requires a body."
 
+- name: AMBIENT_DEFAULT_EXPRESSION
+  id: 410
+  message: "A declaration file cannot export an expression as its default value."
+
 - name: AMBIENT_DESTRUCTURING
   id: 183369
   message: "A declaration file cannot use destructuring."
@@ -52,6 +56,10 @@ syntax:
 - name: ANNOTATION_DECLARATION_ACCESS_MODIFIER
   id: 210
   message: "An annotation declaration cannot have an access modifier."
+
+- name: ANNOTATION_FIELD_DEFAULT
+  id: 411
+  message: "Annotation field '{}' cannot have a default value."
 
 - name: ANNOTATION_METHOD
   id: 25

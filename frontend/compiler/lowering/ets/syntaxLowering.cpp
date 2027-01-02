@@ -39,7 +39,6 @@
 #include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/returnStatement.h"
@@ -89,7 +88,6 @@ static void LowerArrowBody(public_lib::Context *ctx, ir::ScriptFunction *functio
         return;
     }
     auto *value = function->Body()->AsExpression();
-    // Whether the result is discarded depends on the binding of the return type.
     ArenaVector<ir::Statement *> statements(ctx->Allocator()->Adapter());
     statements.push_back(ctx->AllocNode<ir::ReturnStatement>(value));
     function->AddFlag(ir::ScriptFunctionFlags::HAS_RETURN);

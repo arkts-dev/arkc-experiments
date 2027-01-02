@@ -29,17 +29,17 @@ import { Severity, Logger } from '@panda/lib/lib_meta'
 
 @Retention({policy: 'RUNTIME'})
 @interface Config {
-    severity: Severity = Severity.LOW
+    severity: Severity
 }
 
 @Retention({policy: 'RUNTIME'})
 @interface Tags {
-    names: string[] = ["default"]
+    names: string[]
 }
 
 @Retention({policy: 'RUNTIME'})
 @interface Levels {
-    items: Severity[] = [Severity.LOW]
+    items: Severity[]
 }
 
 @Config({severity: Severity.HIGH})

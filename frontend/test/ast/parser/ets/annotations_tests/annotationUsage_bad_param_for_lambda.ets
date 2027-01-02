@@ -14,7 +14,7 @@
  */
 
 @interface Log{
-    msg:string = ""
+    msg: string
 }
 
 @ClassAuthor (x: 1) => x * 2;

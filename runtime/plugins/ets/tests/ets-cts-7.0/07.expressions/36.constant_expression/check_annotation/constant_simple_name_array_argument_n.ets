@@ -24,7 +24,7 @@ expected_out: "Semantic error ESE0012: An annotation value must be a compile-tim
 const text: string = 'a'
 
 @interface A {
-    values: string[] = ['b']
+    values: string[]
 }
 
 @A([text])

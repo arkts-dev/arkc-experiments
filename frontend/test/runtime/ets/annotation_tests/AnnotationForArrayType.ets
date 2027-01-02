@@ -14,10 +14,7 @@
 */
 
 @Retention("SOURCE")
-@interface Message{
-   msg: string = ""
-   id: int = 0
-}
+@interface Message {}
 
 @Retention("SOURCE")
 @interface Anno{

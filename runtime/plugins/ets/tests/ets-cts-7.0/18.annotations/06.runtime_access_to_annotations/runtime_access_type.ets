@@ -26,12 +26,13 @@ import { Type } from "arkruntime";
 
 @Retention({{ p.decl }})
 @interface ClassAnnotation {
-    name: string = "Bob"
+    name: string
 } 
 
 @ClassAnnotation({name: "Odenkirk"})
 class C {}
 
+@ClassAnnotation({name: "Bob"})
 type t = Type.from<ClassAnnotation>
 
 @ClassAnnotation({name: "Test"})

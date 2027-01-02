@@ -17,9 +17,13 @@
   files: [AnnotationsSrc.ets]
 ---*/
 
-import {ClassAuthor, C, MyAnno} from './AnnotationsSrc'
+import {ClassAuthor, C, MyAnno, Color} from './AnnotationsSrc'
 
-@ClassAuthor()
+@ClassAuthor({
+    authorName: "Jim", authorAge: 35, testBool: false, favorColor: Color.BLUE,
+    color: [Color.RED, Color.BLUE], reviewers: ["Bob", "Jim", "Tom"], reviewersAge: [18, 21, 32],
+    testBools: [false, true, false], numbers: [1, 2, 3, 4, +5, 6, 7, 8, -9]
+})
 class MyClass {
    @MyAnno(1)
    foo() {}

@@ -14,10 +14,10 @@
  */
 
 @interface Author {
-    authorName: string = "1"
+    authorName: string
 }
 
-@Author
+@Author("1")
 function foo1(){}
 
 @Author("-11")

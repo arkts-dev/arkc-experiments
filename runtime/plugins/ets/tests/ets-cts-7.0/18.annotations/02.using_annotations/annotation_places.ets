@@ -32,18 +32,18 @@ tags: [compile-only]
 
 @Retention("SOURCE")
 @interface SomeAnnotation {
-   field1: {{ case.type1 }} = {{ case.value1 }}
-   field2: {{ case.type2 }} = {{ case.value2 }}
+   field1: {{ case.type1 }}
+   field2: {{ case.type2 }}
 }
 
 @Retention("SOURCE")
 @interface Optional {
 }
 
-@SomeAnnotation({ field2: {{ case.value2 }} })
+@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}})
 const c: string = "some_string"
 
-@SomeAnnotation({field1: {{ case.value1 }} })
+@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}})
 let l: number = 1
 
 type SomeType<T> = FixedArray<T>
@@ -59,7 +59,7 @@ class Receiver implements IReceiver {}
 let lrc = @SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }} }) (this: Receiver) => { return 1 }
 
 @SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }} })
-function foo(@SomeAnnotation a: int, @Optional b?: string) {
+function foo(@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}}) a: int, @Optional b?: string) {
     return a;
 }
 
@@ -90,7 +90,7 @@ function goo(@Optional b: string = "Optional value") {
     let lvar: String = "Local variable with annotation in function"
 }
 
-@SomeAnnotation
+@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}})
 class MyClass {
 
     @SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }} })
@@ -110,7 +110,7 @@ class MyClass {
     }
 }
 
-@SomeAnnotation
+@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}})
 abstract class MyAbstractClass {
 }
 

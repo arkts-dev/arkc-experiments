@@ -16,10 +16,10 @@
 enum Tag { FIRST, SECOND }
 type Count = int;
 @interface Valid {
-    counts: Count[] = [1, 2]
-    switches: ValueArray<boolean> = [true, false]
-    words: FixedArray<string | undefined> = ["yes"]
-    tags: FixedArray<Tag | undefined> = [Tag.FIRST]
+    counts: Count[]
+    switches: ValueArray<boolean>
+    words: FixedArray<string | undefined>
+    tags: FixedArray<Tag | undefined>
 }
 
 @interface Invalid {
@@ -33,10 +33,16 @@ type Count = int;
 }
 
 @interface Names {
-    words: FixedArray<string | undefined> = /* @@ noWord */[undefined]
+    words: FixedArray<string | undefined>
 }
 
-@Valid({tags: /* @@ noTag */[undefined]})
+@Names({words: /* @@ noWord */[undefined]})
+class MissingWord {}
+
+@Valid({counts: [1, 2], switches: [true, false], words: ["yes"], tags: [Tag.FIRST]})
+class Complete {}
+
+@Valid({counts: [1, 2], switches: [true, false], words: ["yes"], tags: /* @@ noTag */[undefined]})
 class MissingTag {}
 
 /* @@@ boxed Error Semantic error ESE0042: Type 'FixedArray<(Int|undefined)>' cannot be used for an annotation field. */

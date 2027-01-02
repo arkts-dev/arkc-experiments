@@ -26,7 +26,7 @@ class Holder {
 }
 
 @interface A {
-    x: int = 0
+    x: int
 }
 
 @A({x = Holder.VALUE})

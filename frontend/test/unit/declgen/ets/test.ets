@@ -16,7 +16,7 @@
 import * as f from './export'
 
 export @interface Anno {
-  prop: Number = 1
+  prop: Number
 }
 
 export class C {

@@ -17,14 +17,14 @@
   files: [AnnotationsSrc.ets]
 ---*/
 
-import {ClassAuthor} from './AnnotationsSrc'
+import {MyAnno} from './AnnotationsSrc'
 
-@ClassAuthor()
+@MyAnno(1)
 class MyClass {
-   @ClassAuthor
+   @MyAnno({value: 2})
    foo() {}
 }
 
-@ClassAuthor
+@MyAnno(3)
 function main() {}
 

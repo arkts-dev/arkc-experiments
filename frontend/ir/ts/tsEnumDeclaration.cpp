@@ -22,7 +22,6 @@
 #include "tsEnumDeclaration.h"
 #include <cstddef>
 
-#include "util/helpers.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -82,8 +81,7 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
     if (ir::IsExported(key_->Parent()) && dumper->IsDeclgen()) {
         dumper->Add("export ");
     } else if (ir::IsDefaultExported(key_->Parent()) && dumper->IsDeclgen()) {
-        dumper->Add("export default ");
-        dumper->SetDefaultExport();
+        dumper->DumpDefaultExport();
     }
     dumper->Add("enum ");
     Key()->Dump(dumper);

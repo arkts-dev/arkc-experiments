@@ -38,15 +38,7 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "dummy.Anno";
-        const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
-            {
-                {"authorName", ""},
-                {"authorAge", "0"},
-                {"testBool", "0"},
-            },
-        };
-        AnnotationEmitTest::CheckAnnoDecl(program, annoName, expectedAnnotations);
+        CheckAnnoDecl(program, "dummy.Anno", {"authorName", "authorAge", "testBool"});
     }
 
     void CheckNamespaceAnnotations(pandasm::Program *program)
@@ -82,9 +74,9 @@ TEST_F(AnnotationsforNamespace, annotations_for_namespace)
 {
     std::string_view text = R"(
     @interface Anno {
-        authorName: string = ""
-        authorAge: int = 0
-        testBool: boolean = false
+        authorName: string
+        authorAge: int
+        testBool: boolean
     }
 
     @Anno({
@@ -93,7 +85,7 @@ TEST_F(AnnotationsforNamespace, annotations_for_namespace)
         testBool: true
     })
     namespace A {
-        @Anno()
+        @Anno({authorName: "", authorAge: 0, testBool: false})
         namespace B {}
     })";
 

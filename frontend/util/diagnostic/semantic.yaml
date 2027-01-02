@@ -29,17 +29,9 @@ semantic:
   id: 45073
   message: "Field '{}' in '{}' cannot be overridden by an accessor in '{}'."
 
-- name: AMBIENT_ANNOTATION_FIELD_INITIALIZER_MISMATCH
-  id: 39
-  message: "The initializer for field '{}' differs from the one declared in annotation '{}'."
-
 - name: AMBIENT_ANNOTATION_FIELD_TYPE_MISMATCH
   id: 38
   message: "Field '{}' has a different type in the declaration of annotation '{}'."
-
-- name: AMBIENT_ANNOTATION_INITIALIZER_MISMATCH
-  id: 36
-  message: "The annotation initializer differs from its declared value."
 
 - name: AMBIGUOUS_ARRAY_LITERAL_TYPE
   id: 146473
@@ -654,10 +646,6 @@ semantic:
 - name: INVALID_UNARY_CONSTANT_OPERAND
   id: 347
   message: "Invalid operand in a unary constant expression."
-
-- name: INVALID_UNARY_OPERATOR
-  id: 11
-  message: "Invalid unary operator."
 
 - name: INVALID_UNION_MEMBER_RECEIVER
   id: 245

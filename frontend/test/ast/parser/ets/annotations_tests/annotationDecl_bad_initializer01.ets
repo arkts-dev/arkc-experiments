@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
-class A{}
+class A {}
 
-@interface MyAnno {
-    testProperty1: string = /* @@ label */A
-}
+@interface MyAnno { testProperty1: string }
 
-/* @@@ label Error Semantic error ESE395839: A class cannot be used as a value. */
-/* @@@ label Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+@MyAnno({testProperty1: /* @@ bad */A})
+class Target {}
+
+/* @@@ bad Error Semantic error ESE395839: A class cannot be used as a value. */
+/* @@@ bad Error Semantic error ESE0012: An annotation value must be a compile-time constant. */

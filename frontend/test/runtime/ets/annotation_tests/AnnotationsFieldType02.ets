@@ -15,13 +15,13 @@
 
 // Annotation declaration:
 @interface ClassAuthor {
-   authorName: string = "Jim"
-   authorAge: number = 35
-   testBool: boolean = false
+   authorName: string
+   authorAge: number
+   testBool: boolean
 }
 
 // Annotation use:
-@ClassAuthor({authorName: "Bob"})
+@ClassAuthor({authorName: "Bob", authorAge: 35, testBool: false})
 class MyClass {}
 
 function main(): void {

@@ -14,12 +14,6 @@
 */
 
 @Retention("SOURCE")
-@interface Message{
-   msg: string = ""
-   id: int
-}
-
-@Retention("SOURCE")
 @interface Anno{}
 
 // annotations for elementType of array

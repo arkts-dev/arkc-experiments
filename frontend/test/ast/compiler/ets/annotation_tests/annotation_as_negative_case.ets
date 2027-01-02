@@ -12,16 +12,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 class A {}
 
-@interface Anno{
-    a : string = 1 as string
-    b : int = 1 as A;
+@interface Anno {
+    a: string
+    b: int
 }
 
+@Anno({a: /* @@ first */1 as string, b: /* @@ second */1 as A})
+class Target {}
 
-/* @@? 18:18 Error Semantic error ESE0326: Cannot cast type 'Int' to 'String' */
-/* @@? 18:18 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
-/* @@? 19:15 Error Semantic error ESE0326: Cannot cast type 'Int' to 'A' */
-/* @@? 19:15 Error Semantic error ESE0318: Type 'A' is not assignable to type 'Int'. */
-/* @@? 19:15 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@@ first Error Semantic error ESE0326: Cannot cast type 'Int' to 'String' */
+/* @@@ first Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@@ second Error Semantic error ESE0326: Cannot cast type 'Int' to 'A' */
+/* @@@ second Error Semantic error ESE0318: Type 'A' is not assignable to type 'Int'. */
+/* @@@ second Error Semantic error ESE0012: An annotation value must be a compile-time constant. */

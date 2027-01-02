@@ -13,18 +13,18 @@
  * limitations under the License.
  */
 
-export enum Color{RED = "1", BLUE = "2", GREEN = "3"}
+export enum Color { RED, BLUE, GREEN }
 
 export @interface ClassAuthor {
-    authorName: string = "Jim"
-    authorAge: number = -35
-    testBool: boolean = false
-    favorColor: Color = Color.BLUE
-    color: FixedArray<Color | undefined> = [Color.RED, Color.BLUE]
-    reviewers: FixedArray<string | undefined> = ["Bob", "Jim", "Tom"]
-    reviewersAge: ValueArray<number> = [18, 21, 32]
-    testBools: ValueArray<boolean> = [false, true, false]
-    values: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
+    authorName: string
+    authorAge: number
+    testBool: boolean
+    favorColor: Color
+    color: FixedArray<Color | undefined>
+    reviewers: FixedArray<string | undefined>
+    reviewersAge: ValueArray<number>
+    testBools: ValueArray<boolean>
+    values: number[]
 }
 
 

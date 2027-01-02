@@ -14,11 +14,9 @@
 
 cases:
   - decl: |-
-      @SomeAnnotation({field2: "Some string"})
-      @SomeAnnotation({field2: "Some string"})
+      @SomeAnnotation({field1: 100, field2: "Some string"})
+      @SomeAnnotation({field1: 100, field2: "Some string"})
       class SomeClass {}
-    value: |-
-       = 100
   - decl: |-
       @SomeAnnotation({field2: "Some_string"})
       class SomeClass {}
@@ -42,5 +40,3 @@ cases:
   - decl: |-
       @ArrayFieldAnnotation({field: [...bsa]})
       class SomeClass {}
-    value: |-
-      = 100

@@ -16,7 +16,7 @@
 {% for case in cases %}
 
 /*---
-desc: The default value of an annotation field can be specified by using initializer as constant expression
+desc: Explicit annotation arguments accept constant expressions.
 tags: [compile-only]
 params: "{{ case.type }}"
 ---*/
@@ -25,11 +25,11 @@ enum MyEnum { EnumField1 = 1 + 1, EnumField2 = 1 - 1 }
 
 // Annotation declaration:
 @interface ClassAnnotation {
-   field: {{ case.type }} = {{ case.value }}
+   field: {{ case.type }}
 }
 
 // Annotation use:
-@ClassAnnotation
+@ClassAnnotation({field: {{ case.value }}})
 class MyClass {}
 
 {% endfor %}

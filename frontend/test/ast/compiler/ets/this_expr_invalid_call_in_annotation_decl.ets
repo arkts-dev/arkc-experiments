@@ -13,11 +13,9 @@
  * limitations under the License.
  */
 
-@interface Anno {
-    testBools: boolean[] = [
-        this.barAttr = 0,
-    ]
-}
+@interface Anno { testBools: boolean[] }
 
+@Anno({testBools: /* @@ invalid */[this.barAttr = 0]})
+class Target {}
 
-/* @@? 17:28 Error Syntax error ESY0027: This expression is not allowed as an annotation value. */
+/* @@@ invalid Error Syntax error ESY0027: This expression is not allowed as an annotation value. */

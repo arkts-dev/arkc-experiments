@@ -309,8 +309,7 @@ void ClassDefinition::DumpPrefix(ir::SrcDumper *dumper) const
     if (ir::IsExported(this)) {
         dumper->Add("export ");
     } else if (ir::IsDefaultExported(this)) {
-        dumper->Add("export default ");
-        dumper->SetDefaultExport();
+        dumper->DumpDefaultExport();
     }
 
     if (HasAnyModifier(ir::ModifierFlags::FINAL)) {

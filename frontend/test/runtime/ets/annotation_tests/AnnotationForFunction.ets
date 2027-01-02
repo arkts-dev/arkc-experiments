@@ -15,11 +15,11 @@
 
 // Annotation declaration:
 @interface FuncAuthor {
-   authorName: string = "Jim"
+   authorName: string
 }
 
 // Annotation use:
-@FuncAuthor()
+@FuncAuthor("Jim")
 function foo():void {}
 function main(): void {
    

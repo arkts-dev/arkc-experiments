@@ -30,14 +30,14 @@ tags: [compile-only]
 
 @Retention("SOURCE")
 @interface SomeAnnotation {
-   field1: {{ case.type1 }} = {{ case.value1 }}
-   field2: {{ case.type2 }} = {{ case.value2 }}
+   field1: {{ case.type1 }}
+   field2: {{ case.type2 }}
 }
 
-@SomeAnnotation({ field2: {{ case.value2 }} })
+@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}})
 const c: string = "some_string"
 
-@SomeAnnotation({field1: {{ case.value1 }} })
+@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}})
 let l: number = 1
 
 type SomeType<T> = FixedArray<T>
@@ -48,7 +48,8 @@ const t: SomeType<number> = [100, 200]
 let x = @SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }} }) () => { return 1 }
 
 @SomeAnnotation({field2: {{ case.value2 }}, field1: {{ case.value1 }} })
-function foo(@SomeAnnotation a: int, @SomeAnnotation b?: string) {
+function foo(@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}}) a: int,
+             @SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}}) b?: string) {
     return a;
 }
 
@@ -59,7 +60,8 @@ class MyClass {
     field: int = 1
 
     @SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }} })
-    bar(@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }} }) a: int, @SomeAnnotation b?: string) {
+    bar(@SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }} }) a: int,
+        @SomeAnnotation({field1: {{ case.value1 }}, field2: {{ case.value2 }}}) b?: string) {
         return a
     }
 }

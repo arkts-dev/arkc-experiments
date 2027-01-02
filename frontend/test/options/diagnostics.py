@@ -848,6 +848,42 @@ def check_diagnostic_wording(root):
            "ESE0046", "Array length has type 'String'. Expected 'Int'.")
     reject("initializer.ets", "function f(x: int = , y: int = 0): int {return y}",
            "ESY0128", "Expected a default value after '='.")
+    for i, body in enumerate(("42", "{ return 42 }", "value()", "{ return value() }")):
+        reject(f"void{i}.ets", f"function value(): int {{ return 42 }}\nlet f = (): void => {body}",
+               "ESE0091", "Cannot return a value of type 'Int' where 'undefined' is required.")
+    for name, signature in (
+        ("interface.ets", "interface I { f(x: int = 1): int }"),
+        ("abstract.ets", "abstract class A { abstract f(x: int = 1): int }"),
+        ("native.ets", "native function f(x: int = 1): int"),
+        ("interface.d.ets", "interface I { f(x: int = missing()): int }"),
+        ("default.d.ets", "interface I { default f(x: int = 1): int }"),
+    ):
+        reject(name, signature, "ESY0328", "Only a function or constructor implementation can specify default parameter values.")
+    for i, clause in enumerate(("export default 42", "export default (x)", "export { (42) as default }",
+                                "export default ((): int => 42)()")):
+        reject(f"expression{i}.d.ets", f"const x: int; {clause}",
+               "ESY0410", "A declaration file cannot export an expression as its default value.")
+    for suffix in ("ets", "d.ets"):
+        for separator in ("=", ":"):
+            reject(f"annotation.{suffix}", f"@interface A {{ n: int {separator} 1 }}",
+                   "ESY0411", "Annotation field 'n' cannot have a default value.")
+    reject("required.ets", "@interface A { n: int }\n@A class C {}",
+           "ESE0044", "Missing required annotation field 'n'.")
+    reject("positional.ets", '@interface A { n: int; b: boolean }\n@A("x") class C {}',
+           "ESE0043", "Annotation 'A' requires values for multiple fields.")
+    output = compile_source(root / "annotation_receiver.d.ets", """
+@interface A { n: int }
+@A({n: this.x})
+function f(): void;
+""")
+    assert "ESE0203" in codes(output) and "W0010" not in codes(output), output
+    extension = "function bar<T>(this: T): T { return this }\n"
+    reject("unbound.ets", extension + "function main() { let f = bar }",
+           "ESE655063", "Generic function 'bar' requires explicit type arguments when used as a value.")
+    compile_source(root / "specialized.ets", extension + "function main() { let f = bar<int> }", succeeds=True)
+    reject("extension_argument.ets", extension + "function take(f: Any) {}\n"
+           "function main() { let x: int = 5; take(x.bar<int>) }",
+           "ESE0087", "Property 'bar' does not exist on type 'Int'.")
     for kind, params in (
         ("self", "y: int = y"),
         ("defaulted", "x: int = y, y: int = 1"),
@@ -1004,7 +1040,7 @@ function create(): N.{word} {{ return new N.{word}() }}
         assert codes(output) == ["ESY0316", "ESY0316"], (members, output)
 
     for keyword, tail, expected in (("declare", " class C {}", "ESY0104"),
-                                    ("readonly", " value: int = 0 }", "ESY0024")):
+                                    ("readonly", " value: int }", "ESY0024")):
         prefix = "@interface Marker { " if keyword == "readonly" else ""
         for spelling in (keyword, f"\\u{ord(keyword[0]):04x}{keyword[1:]}"):
             source = prefix + spelling + tail
@@ -1099,7 +1135,7 @@ def check_parser_recovery(root):
             output = compile_source(root / "decl.d.ets", source + "\nlet marker", *options)
             assert codes(output) == [error, "ESY1111"], (source, output)
     compile_source(root / "valid.d.ets", """class C { x?: int }
-@interface A { x: int = 1 }
+@interface A { x: int }
 enum E { X = 1 }
 """, succeeds=True)
 

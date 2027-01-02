@@ -20,16 +20,16 @@ tags: [not-a-test, compile-only]
 files: ['./annotation_ambient_declaration.ets']
 ---*/
 
-export declare enum MyEnum { EnumField1, EnumField2 }
+export enum MyEnum { EnumField1, EnumField2 }
 
 {% for case in cases %}
 
-export declare @interface SomeAnnotation{{ loop.index }} {
-   field1: {{ case.type1 }} = {{ case.value1 }}
-   field2: {{ case.type2 }} = {{ case.value2 }}
+export @interface SomeAnnotation{{ loop.index }} {
+   field1: {{ case.type1 }}
+   field2: {{ case.type2 }}
 }
 
-@SomeAnnotation{{ loop.index }}
-export declare class SomeClass{{ loop.index }} { }
+@SomeAnnotation{{ loop.index }}({field1: {{ case.value1 }}, field2: {{ case.value2 }}})
+export class SomeClass{{ loop.index }} { constructor() }
 
 {% endfor %}

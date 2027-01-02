@@ -14,15 +14,16 @@
 */
 
 @interface MyAnno {
-    a : int = 49
-    b : byte = 1
-    c : short = 99
-    d : int = 12
-    e : long = 123
-    f : float = 99
-    g : double = 99
+    a: int
+    b: byte
+    c: short
+    d: int
+    e: long
+    f: float
+    g: double
 }
 
+@MyAnno({a: 49, b: 1, c: 99, d: 12, e: 123, f: 99, g: 99})
 function main() {
     arktest.assertTrue(true)
 }

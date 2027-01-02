@@ -35,19 +35,13 @@ public:
         CheckAnnotations(program.get());
         CheckClassAnnotations(program.get());
         CheckFunctionAnnotations(program.get());
+        CheckClassPropertyAnnotations(program.get());
         CheckLiteralArrayTable(program.get());
     }
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "dummy.Anno";
-        const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
-            {{"authorName", ""},
-             {"authorAge", "0"},
-             {"testBool", "0"},
-             {"annoStrArr", "dummy%%annotation-Anno-annoStrArr-1"}},
-        };
-        AnnotationEmitTest::CheckAnnoDecl(program, annoName, expectedAnnotations);
+        CheckAnnoDecl(program, "dummy.Anno", {"authorName", "authorAge", "testBool", "annoStrArr"});
     }
 
     void CheckClassAnnotations(pandasm::Program *program)
@@ -59,7 +53,7 @@ public:
                  {"authorName", "Mike"},
                  {"authorAge", "18"},
                  {"testBool", "1"},
-                 {"annoStrArr", "dummy.A%%annotation-Anno-annoStrArr-3"},
+                 {"annoStrArr", "dummy.A%%annotation-Anno-annoStrArr-2"},
              }},
         };
         AnnotationEmitTest::CheckRecordAnnotations(program, recordName, expectedClassAnnotations);
@@ -90,7 +84,7 @@ public:
                  {"authorName", ""},
                  {"authorAge", "0"},
                  {"testBool", "0"},
-                 {"annoStrArr", "x%%annotation-Anno-annoStrArr-2"},
+                 {"annoStrArr", "x%%annotation-Anno-annoStrArr-1"},
              }},
         };
         AnnotationEmitTest::CheckClassFieldAnnotations(program, record, fieldName, expectedFuncAnnotations);
@@ -100,9 +94,8 @@ public:
     {
         ExpectedLiteralArrayTable const expectedLiteralArrayTable = {
             {"dummy.A.foo:void;%%annotation-Anno-annoStrArr-0", {"Anno-foo"}},
-            {"dummy%%annotation-Anno-annoStrArr-1", {"Anno"}},
-            {"x%%annotation-Anno-annoStrArr-2", {"Anno"}},
-            {"dummy.A%%annotation-Anno-annoStrArr-3", {"Anno-Klass"}},
+            {"x%%annotation-Anno-annoStrArr-1", {"Anno"}},
+            {"dummy.A%%annotation-Anno-annoStrArr-2", {"Anno-Klass"}},
         };
         AnnotationEmitTest::CheckLiteralArrayTable(program, expectedLiteralArrayTable);
     }
@@ -116,10 +109,10 @@ TEST_F(AnnotationsforClass, annotations_for_class)
 {
     std::string_view text = R"(
     @interface Anno {
-        authorName: string = ""
-        authorAge: int = 0
-        testBool: boolean = false
-        annoStrArr: string[] = ['Anno']
+        authorName: string
+        authorAge: int
+        testBool: boolean
+        annoStrArr: string[]
     }
 
     @Anno({
@@ -129,7 +122,7 @@ TEST_F(AnnotationsforClass, annotations_for_class)
         annoStrArr: ['Anno' + '-Klass']
     })
     class A {
-        @Anno
+        @Anno({authorName: "", authorAge: 0, testBool: false, annoStrArr: ["Anno"]})
         x:int = 1
 
         @Anno({
@@ -150,21 +143,24 @@ TEST_F(AnnotationsforClass, EnumPayloadWidth)
         enum Large: long { LIMIT = 4294967296 + 1 }
         enum Fraction: double { HALF = 1.0 / 2.0 }
         @interface Mark {
-            limit: Large = Large.LIMIT
-            ratio: Fraction = Fraction.HALF
+            limit: Large
+            ratio: Fraction
         }
-        @Mark
-        class Defaults {}
+        @Mark({ratio: Fraction.HALF, limit: Large.LIMIT})
+        class Reordered {}
         @Mark({limit: Large.LIMIT, ratio: Fraction.HALF})
         class Explicit {}
     )");
     ASSERT_NE(program, nullptr);
-    auto record = program->recordTable.find("dummy.Mark");
+    CheckAnnoDecl(program.get(), "dummy.Mark", {"limit", "ratio"});
+    auto record = program->recordTable.find("dummy.Explicit");
     ASSERT_NE(record, program->recordTable.end());
-    const auto &fields = record->second.fieldList;
-    ASSERT_EQ(fields.size(), 2U);
-    auto limit = fields[0].metadata->GetValue();
-    auto ratio = fields[1].metadata->GetValue();
+    const auto &annotations = record->second.metadata->GetAnnotations();
+    ASSERT_EQ(annotations.size(), 1U);
+    const auto &args = annotations.front().GetElements();
+    ASSERT_EQ(args.size(), 2U);
+    auto *limit = args[0].GetValue()->GetAsScalar();
+    auto *ratio = args[1].GetValue()->GetAsScalar();
     ASSERT_TRUE(limit && ratio);
     ASSERT_EQ(limit->GetType(), pandasm::Value::Type::I64);
     ASSERT_EQ(ratio->GetType(), pandasm::Value::Type::F64);
@@ -172,7 +168,7 @@ TEST_F(AnnotationsforClass, EnumPayloadWidth)
     EXPECT_EQ(ratio->GetValue<double>(), 0.5);
 
     const AnnotationMap expected = {{"dummy.Mark", {{"limit", "4294967297"}, {"ratio", "0.500000"}}}};
-    CheckRecordAnnotations(program.get(), "dummy.Defaults", expected);
+    CheckRecordAnnotations(program.get(), "dummy.Reordered", expected);
     CheckRecordAnnotations(program.get(), "dummy.Explicit", expected);
 }
 

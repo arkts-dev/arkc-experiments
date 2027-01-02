@@ -14,11 +14,11 @@
  */
 
 export @interface SomeAnnotation {
-   field1: int = 1
+   field1: int
 }
 
-@SomeAnnotation()
+@SomeAnnotation({field1: 1})
 export class MyClass {
-    @SomeAnnotation()
+    @SomeAnnotation({field1: 1})
     field: int = 1
 }

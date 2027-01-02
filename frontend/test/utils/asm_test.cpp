@@ -160,21 +160,18 @@ void AsmTest::CompareActualWithExpected(const std::string &expectedValue, ark::p
 }
 
 void AsmTest::CheckAnnoDecl(ark::pandasm::Program *program, const std::string &annoName,
-                            const std::vector<std::pair<std::string, std::string>> &expectedAnnotations)
+                            const std::vector<std::string> &fieldNames)
 {
     const auto &recordTable = program->recordTable;
     ASSERT_FALSE(recordTable.empty()) << "No records found in the program.";
     auto found = recordTable.find(annoName);
     ASSERT_NE(found, recordTable.end());
 
-    for (size_t i = 0; i < expectedAnnotations.size(); i++) {
-        ASSERT_EQ(expectedAnnotations[i].first, found->second.fieldList[i].name)
-            << "missing expected annotation name: " << found->second.fieldList[i].name;
-        ;
-        auto scalarValue = found->second.fieldList[i].metadata->GetValue();
-        if (scalarValue) {
-            CompareActualWithExpected(expectedAnnotations[i].second, &*scalarValue, found->second.fieldList[i].name);
-        }
+    const auto &fields = found->second.fieldList;
+    ASSERT_EQ(fieldNames.size(), fields.size());
+    for (size_t i = 0; i < fields.size(); i++) {
+        ASSERT_EQ(fieldNames[i], fields[i].name);
+        ASSERT_FALSE(fields[i].metadata->GetValue().has_value()) << fields[i].name;
     }
 }
 

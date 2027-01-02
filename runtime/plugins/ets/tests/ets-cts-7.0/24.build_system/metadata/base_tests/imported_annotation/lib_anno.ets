@@ -22,7 +22,7 @@ es2panda_options: ['emit-declaration']
 
 @Retention({policy: 'RUNTIME'})
 export @interface Priority {
-    level: int = 0
+    level: int
 }
 
 export class Service {

@@ -18,7 +18,6 @@
 #include "compiler/lowering/util.h"
 #include "generated/tokenType.h"
 #include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -60,18 +59,12 @@ static ir::VariableDeclaration *TransformInitializer(public_lib::Context *ctx, i
 static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunction *function,
                                        const std::vector<ir::ParameterExpression *> &params)
 {
-    auto validateDefaultParamInDeclare = [ctx, function, &params]() {
-        for (auto param : params) {
+    if (!function->HasBody()) {
+        for (auto *param : params) {
             ES2PANDA_ASSERT(param->Initializer() != nullptr);
+            ctx->GetChecker()->LogError(diagnostic::PARAMETER_INITIALIZER_WITHOUT_BODY, param->Start());
             param->SetInitializer(nullptr);
-            if ((function->Flags() & ir::ScriptFunctionFlags::EXTERNAL) != 0U) {
-                ctx->GetChecker()->LogError(diagnostic::PARAMETER_INITIALIZER_WITHOUT_BODY, param->Start());
-            }
         }
-    };
-
-    if (!function->HasBody()) {  // #23134
-        validateDefaultParamInDeclare();
         return;
     }
 

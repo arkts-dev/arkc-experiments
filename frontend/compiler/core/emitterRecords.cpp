@@ -57,8 +57,6 @@
 #include <utility>
 #include <vector>
 
-#include "compiler/core/emissionBoundary.h"
-
 namespace ark::es2panda::compiler {
 static constexpr auto EXTENSION = panda_file::SourceLang::ETS;
 
@@ -405,9 +403,7 @@ void Emitter::EmitRecordTable(const parser::Program *owner, bool programIsExtern
         if (external != traverseExternals) {  // #28197
             continue;
         }
-        std::string newBaseName = util::NameMangler::CreateMangledNameForAnnotation(
-            util::StringView(owner->ModuleName()).Mutf8(), annoDecl->GetBaseName()->Name().Mutf8());
-        GenCustomAnnotationRecord(annoDecl, newBaseName, external);
+        GenCustomAnnotationRecord(annoDecl, external);
     }
 
     for (const auto *classDecl : records.ClassDefinitions()) {
@@ -475,7 +471,7 @@ void Emitter::EmitDefaultFieldValue(pandasm::Field &field, const ir::Expression 
     if (init == nullptr) {
         return;
     }
-    auto value = type->IsEnumType() ? constants_.Annotation(init) : constants_.Get(init);
+    auto value = constants_.Get(init);
     if (value) {
         field.metadata->SetFieldType(field.type);
         field.metadata->SetValue(CreateScalarValue(*value, ScalarType(type)));
@@ -730,10 +726,9 @@ static void EmitAnnotationArrayElement(const checker::constant::Facts &constants
     }
 }
 
-std::string Emitter::EmitAnnotationArray(const std::string &baseName, const ir::ClassProperty *prop,
-                                         const ir::Expression *value)
+std::string Emitter::EmitAnnotationArray(const std::string &baseName, const ir::ClassProperty *prop)
 {
-    auto const &elements = value->AsArrayExpression()->Elements();
+    auto const &elements = prop->Value()->AsArrayExpression()->Elements();
     std::vector<pandasm::LiteralArray::Literal> literals;
     literals.reserve(elements.size() * 2U);
     auto *elementType = prop->TsType()->AsArrayType()->ElementType();
@@ -746,8 +741,7 @@ std::string Emitter::EmitAnnotationArray(const std::string &baseName, const ir::
     return name;
 }
 
-void Emitter::GenCustomAnnotationProp(const ir::ClassProperty *prop, const std::string &baseName,
-                                      pandasm::Record &record, bool external)
+void Emitter::GenCustomAnnotationProp(const ir::ClassProperty *prop, pandasm::Record &record, bool external)
 {
     auto field = pandasm::Field(prog_->lang);
     auto *type = prop->TsType();
@@ -758,22 +752,13 @@ void Emitter::GenCustomAnnotationProp(const ir::ClassProperty *prop, const std::
 
     if (external) {
         field.metadata->SetAttribute(Signatures::EXTERNAL);
-    } else if (type->IsPrimitiveType() || type->IsStringType() || type->IsEnumType()) {
-        EmitDefaultFieldValue(field, prop->Value(), type);
     } else if (type->IsArrayType()) {
         AddDependence(field.type.GetName());
-        if (prop->Value() != nullptr) {
-            auto name = EmitAnnotationArray(baseName, prop, prop->Value());
-            field.metadata->SetValue(pandasm::ScalarValue::Create<pandasm::Value::Type::LITERALARRAY>(name));
-        }
-    } else {
-        ES2PANDA_UNREACHABLE();
     }
     record.fieldList.emplace_back(std::move(field));
 }
 
-void Emitter::GenCustomAnnotationRecord(const ir::AnnotationDeclaration *annoDecl, const std::string &baseName,
-                                        bool external)
+void Emitter::GenCustomAnnotationRecord(const ir::AnnotationDeclaration *annoDecl, bool external)
 {
     if (IsNotRequired(ToAssemblerType(annoDecl), external)) {
         return;
@@ -792,7 +777,7 @@ void Emitter::GenCustomAnnotationRecord(const ir::AnnotationDeclaration *annoDec
         // An external annotation reference needs its record identity. Its
         // producer owns the fields, which may never be checked in this input.
         if (!external || field->TsType() != nullptr) {
-            GenCustomAnnotationProp(field, baseName, annoRecord, external);
+            GenCustomAnnotationProp(field, annoRecord, external);
         }
     }
 
@@ -804,7 +789,7 @@ pandasm::AnnotationElement Emitter::GenCustomAnnotationElement(const ir::ClassPr
     const auto *init = prop->Value();
     const auto *type = init->TsType();
     if (type->IsArrayType()) {
-        auto name = EmitAnnotationArray(baseName, prop, init);
+        auto name = EmitAnnotationArray(baseName, prop);
         return {prop->Id()->Name().Mutf8(), std::make_unique<pandasm::ScalarValue>(
                                                pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(name))};
     }
@@ -831,23 +816,8 @@ pandasm::AnnotationData Emitter::GenCustomAnnotation(const ir::AnnotationUsage *
         prog_->AddToRecordTable(std::move(annoRecord));
     }
 
-    auto const &arguments = anno->Properties();
-    for (auto *prop : arguments) {
+    for (auto *prop : anno->Properties()) {
         annotation.AddElement(GenCustomAnnotationElement(prop->AsClassProperty(), baseName));
-    }
-    if (arguments.size() == 1 &&
-        arguments.front()->AsClassProperty()->Id()->Name() == Signatures::ANNOTATION_KEY_VALUE) {
-        return annotation;
-    }
-
-    for (auto *property : annoDecl->Properties()) {
-        auto *field = property->AsClassProperty();
-        auto name = field->Id()->Name();
-        if (field->Value() != nullptr && std::none_of(arguments.begin(), arguments.end(), [name](auto *argument) {
-                return argument->AsClassProperty()->Id()->Name() == name;
-            })) {
-            annotation.AddElement(GenCustomAnnotationElement(field, baseName));
-        }
     }
     return annotation;
 }

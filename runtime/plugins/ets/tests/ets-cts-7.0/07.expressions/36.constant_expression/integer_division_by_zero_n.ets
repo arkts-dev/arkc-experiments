@@ -21,8 +21,8 @@ expected_out: "Semantic error ESE0012: An annotation value must be a compile-tim
 ---*/
 
 @interface DivZeroAnn {
-    value: int = 1 / 0
+    value: int
 }
 
-@DivZeroAnn()
+@DivZeroAnn(1 / 0)
 class DivZeroHolder {}

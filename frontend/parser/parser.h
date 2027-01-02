@@ -657,10 +657,8 @@ private:
     ir::Expression *ParseAnnotationName();
     ir::AnnotationDeclaration *ParseAnnotationDeclaration(
         [[maybe_unused]] ir::ModifierFlags flags = ir::ModifierFlags::NONE);
-    ir::AstNode *ParseAnnotationProperty(ir::Identifier *fieldName,
-                                         ir::ModifierFlags memberModifiers = ir::ModifierFlags::NONE,
-                                         bool needTypeAnnotation = true);
-    ArenaVector<ir::AstNode *> ParseAnnotationProperties(ir::ModifierFlags memberModifiers = ir::ModifierFlags::NONE);
+    ir::AstNode *ParseAnnotationProperty(ir::Identifier *fieldName, ir::ModifierFlags memberModifiers);
+    ArenaVector<ir::AstNode *> ParseAnnotationProperties(ir::ModifierFlags memberModifiers);
     ir::AnnotationUsage *ParseAnnotationUsage();
     bool TryParseAnnotations();
     void TryParseAnnotationsParams();

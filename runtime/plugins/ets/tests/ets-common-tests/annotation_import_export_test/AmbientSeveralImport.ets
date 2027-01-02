@@ -20,23 +20,35 @@
 import {ClassAuthor, Color} from "./AmbientAnnotationsSrc"
 
 @interface ClassAuthor {
-   authorName: string = "Jim"
-   authorAge: number = -35
-   testBool: boolean = false
-   favorColor: Color = Color.BLUE
-   color: Color[] = [Color.RED, Color.BLUE]
-   reviewers: string[] = ["Bob", "Jim", "Tom"]
-   reviewersAge: double[] = [18, 21, 32]
-   testBools: boolean[] = [false, true, false]
-   numbers: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
+   authorName: string
+   authorAge: number
+   testBool: boolean
+   favorColor: Color
+   color: Color[]
+   reviewers: string[]
+   reviewersAge: double[]
+   testBools: boolean[]
+   numbers: number[]
 }
 
-@ClassAuthor()
+@ClassAuthor({
+    authorName: "Jim", authorAge: -35, testBool: false, favorColor: Color.BLUE,
+    color: [Color.RED, Color.BLUE], reviewers: ["Bob", "Jim", "Tom"], reviewersAge: [18, 21, 32],
+    testBools: [false, true, false], numbers: [1, 2, 3, 4, +5, 6, 7, 8, -9]
+})
 class MyClass {
-   @ClassAuthor()
+   @ClassAuthor({
+       authorName: "Jim", authorAge: -35, testBool: false, favorColor: Color.BLUE,
+       color: [Color.RED, Color.BLUE], reviewers: ["Bob", "Jim", "Tom"], reviewersAge: [18, 21, 32],
+       testBools: [false, true, false], numbers: [1, 2, 3, 4, +5, 6, 7, 8, -9]
+   })
    foo(){}
 }
 
-@ClassAuthor()
+@ClassAuthor({
+    authorName: "Jim", authorAge: -35, testBool: false, favorColor: Color.BLUE,
+    color: [Color.RED, Color.BLUE], reviewers: ["Bob", "Jim", "Tom"], reviewersAge: [18, 21, 32],
+    testBools: [false, true, false], numbers: [1, 2, 3, 4, +5, 6, 7, 8, -9]
+})
 function main(){}
 

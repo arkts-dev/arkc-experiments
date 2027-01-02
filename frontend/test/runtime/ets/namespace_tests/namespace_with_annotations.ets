@@ -13,23 +13,11 @@
  * limitations under the License.
  */
 
-enum Color{RED, BLUE, GREEN}
+@Retention("SOURCE")
+@interface Anno {}
 
 @Retention("SOURCE")
-@interface Anno{}
-
-@Retention("SOURCE")
-@interface ClassAuthor {
-    authorName: string = "Jim"
-    authorAge: number = -35
-    testBool: boolean = false
-    favorColor: Color = Color.BLUE
-    color: FixedArray<Color | undefined> = [Color.RED, Color.BLUE]
-    reviewers: FixedArray<string | undefined> = ["Bob", "Jim", "Tom"]
-    reviewersAge: ValueArray<number> = [18, 21, 32]
-    testBools: ValueArray<boolean> = [false, true, false]
-    values: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
-}
+@interface ClassAuthor {}
 
 @Anno
 @ClassAuthor

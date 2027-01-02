@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-@interface MyAnno {
-    testProperty1: string = /* @@ label */a
-}
+@interface MyAnno { testProperty1: string }
 
+@MyAnno({testProperty1: /* @@ bad */a})
+class Target {}
 
-
-/* @@@ label Error Semantic error ESE0143: Cannot resolve name 'a'. */
-/* @@@ label Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@@ bad Error Semantic error ESE0143: Cannot resolve name 'a'. */
+/* @@@ bad Error Semantic error ESE0012: An annotation value must be a compile-time constant. */

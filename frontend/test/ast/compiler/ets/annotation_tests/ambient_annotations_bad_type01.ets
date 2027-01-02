@@ -16,22 +16,17 @@
 import {ClassAuthor, Color} from "./annotation_src"
 
 @interface ClassAuthor {
-    authorName: string = "Jim"
-    /* @@ label */authorAge: /* @@ label1 */int = /* @@ label2 */32
-    /* @@ label3 */testBool: /* @@ label4 */string = "false"
-    /* @@ label5 */favorColor: Color
-    /* @@ label6 */color: Color[]
-    reviewers: string[] = ["Bob", "Jim", "Tom"]
-    reviewersAge: /* @@ label7 */int[] = [18, 21, 32]
-    testBools: boolean[] = [false, true, false]
-    values: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
+    authorName: string
+    authorAge: /* @@ age */int
+    testBool: /* @@ bool */string
+    favorColor: Color
+    color: Color[]
+    reviewers: string[]
+    reviewersAge: /* @@ ages */int[]
+    testBools: boolean[]
+    values: number[]
 }
 
-/* @@@ label Error Semantic error ESE0039: The initializer for field 'authorAge' differs from the one declared in annotation 'ClassAuthor'. */
-/* @@@ label1 Error Semantic error ESE0038: Field 'authorAge' has a different type in the declaration of annotation 'ClassAuthor'. */
-/* @@@ label2 Error Semantic error ESE0036: The annotation initializer differs from its declared value. */
-/* @@@ label3 Error Semantic error ESE0039: The initializer for field 'testBool' differs from the one declared in annotation 'ClassAuthor'. */
-/* @@@ label4 Error Semantic error ESE0038: Field 'testBool' has a different type in the declaration of annotation 'ClassAuthor'. */
-/* @@@ label5 Error Semantic error ESE0039: The initializer for field 'favorColor' differs from the one declared in annotation 'ClassAuthor'. */
-/* @@@ label6 Error Semantic error ESE0039: The initializer for field 'color' differs from the one declared in annotation 'ClassAuthor'. */
-/* @@@ label7 Error Semantic error ESE0038: Field 'reviewersAge' has a different type in the declaration of annotation 'ClassAuthor'. */
+/* @@@ age Error Semantic error ESE0038: Field 'authorAge' has a different type in the declaration of annotation 'ClassAuthor'. */
+/* @@@ bool Error Semantic error ESE0038: Field 'testBool' has a different type in the declaration of annotation 'ClassAuthor'. */
+/* @@@ ages Error Semantic error ESE0038: Field 'reviewersAge' has a different type in the declaration of annotation 'ClassAuthor'. */

@@ -20,8 +20,8 @@ tags: [compile-only]
 ---*/
 
 interface Interface1 {
-    method1<A>(x: string = "fff"): void;
-    method1<B>(y: number = 9): void;
+    method1<A>(x?: string): void;
+    method1<B>(y?: number): void;
 }
 
 function main(): void {}

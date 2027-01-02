@@ -2352,3 +2352,75 @@ on `import type`. The compiler still accepts `import type { make }` when
 `make` is a function. Annotations require an ordinary import. Should we
 require a type declaration for every marked import as well? This would
 leave construction and static access through imported classes intact.
+
+## 102. Can an annotation declaration supply a default value?
+
+**Decision.** Every field is required. Write the value at the use site.
+The same rule applies in implementation source and handwritten declarations.
+
+```ets
+@interface Priority { level: int }
+@Priority({level: 2})
+class Task {}
+```
+
+The compiler rejects a field initializer with `ESY0411` and an omitted
+argument with `ESE0044`. The annotation record contains the field name
+and type. The annotated entity carries the argument. This supersedes the
+optional initializer in the bundled [annotation rules](runtime/plugins/ets/doc/spec/18_annotations.rst)
+and [grammar](runtime/plugins/ets/doc/spec/22_grammar.rst).
+
+## 103. Where can a parameter have a default expression?
+
+**Decision.** Only a function, method or constructor with a body can
+evaluate a default. A signature can mark the position optional.
+
+```ets
+interface Reader { read(count?: int): int }
+class Input implements Reader {
+    read(count: int = 8): int { return count }
+}
+```
+
+The selected implementation supplies the value when the caller omits the
+argument or passes `undefined`. This applies the [ambient function rule](runtime/plugins/ets/doc/spec/14_ambients.rst)
+to bodyless interface, abstract and native signatures too. A method with
+a body in an interface can still supply its own defaults. The old compiler
+silently discarded expressions in some bodyless signatures.
+
+An ambient default export can name a binding or declare a typed value.
+An expression such as `export default make()` requires implementation
+source. Its declaration exposes the resulting type.
+
+## 104. Can a lambda returning `void` discard an integer result?
+
+**Decision.** Both `(): void => 42` and `(): void => { return 42 }` are
+errors. An expression body follows the same return check as a block.
+For a call that returns an integer, write `(): void => { effect() }`
+to discard it. A call returning `void` remains valid in either form.
+This follows the [lambda body rule](runtime/plugins/ets/doc/spec/7_expressions.rst)
+and also applies through a type alias. An ordinary type named `void`
+keeps its lexical meaning.
+
+## 105. Can an extension function be taken as a bound value?
+
+```ets
+function bar<T>(this: T): T { return this }
+function take(f: Any) {}
+function main() {
+    let x: int = 5
+    let a = x.bar
+    take(x.bar)
+}
+```
+
+**Current behavior.** Both value uses fail with `ESE0087`. In `x.bar()`
+the extension is the callee and the receiver supplies its first argument.
+Previously `take(x.bar)` could suggest type arguments that would not fix
+the program. With a non-generic extension the compiler could abort.
+The unbound function `bar<int>` is already available by its lexical name.
+
+**Open.** Should `x.bar<int>` also produce a callable that saves `x` once
+and takes no arguments? If so, apply the rule to assignments, arguments
+and returns together. Keep ordinary member precedence and overload selection
+consistent with calls.

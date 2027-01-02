@@ -16,7 +16,7 @@
 {% for case in cases %}
 
 /*---
-desc: annotation compile-time errors 
+desc: An annotation with two explicit fields on an abstract class or its method.
 tags: [compile-only]
 ---*/
 
@@ -25,7 +25,7 @@ let l: number = 100
 const c: number = 200 + l
 
 @interface SomeAnnotation {
-   field1: number {{ case.value }}
+   field1: number
    field2: string
 }
 

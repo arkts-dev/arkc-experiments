@@ -23,15 +23,15 @@ export enum Color{RED, BLUE, GREEN}
 class C{}
 
 @interface ClassAuthor {
-    authorName: string = "Jim"
-    authorAge: number = 35
-    testBool: boolean = false
-    favorColor: Color = Color.BLUE
-    color: Color[] = [Color.RED, Color.BLUE]
-    reviewers: string[] = ["Bob", "Jim", "Tom"]
-    reviewersAge: number[] = [18, 21, 32]
-    testBools: boolean[] = [false, true, false]
-    numbers: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
+    authorName: string
+    authorAge: number
+    testBool: boolean
+    favorColor: Color
+    color: Color[]
+    reviewers: string[]
+    reviewersAge: number[]
+    testBools: boolean[]
+    numbers: number[]
 }
 
 @interface MyAnno {

@@ -16,7 +16,7 @@
 /*---
 desc: Issue 31060. [FE] es2panda crash. Critical issue when accessing extension functions as properties without invocation.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE655063: Generic function 'bar' requires explicit type arguments when used as a value."
+expected_out: "Semantic error ESE0087: Property 'bar' does not exist on type 'Int'."
 ---*/
 
 function foo<T>(this: T, functor: (this: T)=>this): void {

@@ -15,14 +15,14 @@
 
 @Retention("SOURCE")
 @interface Message{
-   msg: string = ""
+   msg: string
    id: int
 }
 
 // annotations for annotation field type
 @Retention("SOURCE")
 @interface TestAnno{
-   a: @Message({id:1}) @Message({id:1}) @TestAnno string = "1"
+   a: @Message({msg: "", id: 1}) @/* @@ duplicate */Message({msg: "", id: 1}) @TestAnno("1") string
 }
 
-/* @@? 25:25 Error Semantic error ESE0041: Annotation 'Message' is already present here. */
+/* @@@ duplicate Error Semantic error ESE0041: Annotation 'Message' is already present here. */

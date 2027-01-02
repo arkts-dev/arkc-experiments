@@ -14,9 +14,9 @@
  */
 
 @interface ClassAuthor {
-    authorName: string = "1"
+    authorName: string
 }
-@ClassAuthor
+@ClassAuthor("1")
 class A{}
 
 @ClassAuthor("11")

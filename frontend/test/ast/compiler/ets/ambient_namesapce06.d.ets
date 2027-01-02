@@ -15,12 +15,12 @@
 
 namespace MySpace{
     export @interface ClassAuthor {
-        authorName: string = "Jim"
+        authorName: string
     }
 }
 
 @interface MySpace.ClassAuthor {
-    authorName: string = "Jima"
+    authorName: string
 }
 
 /* @@? 16:11 Error Semantic error ESE0369: Identifier 'MySpace' has already been declared. */

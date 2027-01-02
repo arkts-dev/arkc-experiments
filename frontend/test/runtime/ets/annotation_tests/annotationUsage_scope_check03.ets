@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 @interface ClassAuthor {
-    authorName: string = "1"
+    authorName: string
 }
 
 class A{
-    @ClassAuthor
+    @ClassAuthor("1")
     foo1(){}
 
     @ClassAuthor("11")

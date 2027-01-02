@@ -14,11 +14,9 @@
  */
 
 @interface Anno {
-  e: @ring[][] = [["a", (c +ue)]]
+  e: @ring[][] /* @@ default */= [["a", (c +ue)]]
 }
-
 
 /* @@? 17:3 Error Semantic error ESE0042: Type 'FixedArray<[]>' cannot be used for an annotation field. */
 /* @@? 17:7 Error Semantic error ESE0371: Cannot find type 'ring'. */
-/* @@? 17:18 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
-/* @@? 17:19 Error Semantic error ESE0231: The initializer has 2 elements. The tuple requires 0. */
+/* @@@ default Error Syntax error ESY0411: Annotation field 'e' cannot have a default value. */

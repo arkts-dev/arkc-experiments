@@ -18,27 +18,20 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
-#include "ir/ets/functionType.h"
 #include "ir/ets/genericInstantiatedNode.h"
 #include "ir/ets/module.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
-#include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
-#include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
-#include "ir/expressions/memberExpression.h"
 #include "ir/expressions/thisExpression.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
@@ -55,12 +48,10 @@
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
-#include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/indexSignature.h"
-#include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
@@ -75,7 +66,6 @@
 #include "util/errorRecovery.h"
 #include "program/program.h"
 #include "public/public.h"
-#include "util/arktsconfig.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
@@ -1151,6 +1141,9 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExport(ir::ModifierFlags modifier
         if (token.Type() == lexer::TokenType::LITERAL_IDENT && value->IsIdentifier()) {
             spec = AllocNode<ir::ExportSpecifier>(value->AsIdentifier());
         } else {
+            if (InAmbientContext() && !value->IsBrokenExpression()) {
+                LogError(diagnostic::AMBIENT_DEFAULT_EXPRESSION, {}, value->Start());
+            }
             spec = AllocNode<ir::ExportSpecifier>(value);
         }
         spec->SetRange(value->Range());
@@ -1217,6 +1210,9 @@ bool Parser::ParseExportSpecifier(ExportSpecifiers &result, std::optional<lexer:
             LogError(diagnostic::EXPECTED_TOKEN, {"default"});
             Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
             return false;
+        }
+        if (InAmbientContext()) {
+            LogError(diagnostic::AMBIENT_DEFAULT_EXPRESSION, {}, expression->Start());
         }
         auto *spec = AllocNode<ir::ExportSpecifier>(expression);
         SetSpecifierRange(spec, {expression->Start(), Lexer()->GetToken().End()}, typeStart);

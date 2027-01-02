@@ -14,37 +14,37 @@
 */
 
 @interface Anno {
-   name: string = ""
-   id: int = 1
+   name: string
+   id: int
 }
 
-@Anno
+@Anno({id: 1, name: ""})
 interface itf0 {
-    @Anno
+    @Anno({name: "", id: 1})
     x1 : int
 
-    @Anno()
+    @Anno({id: 1, name: ""})
     x2 : string
 
-    @Anno({name : "2"})
+    @Anno({name: "2", id: 1})
     x3 : double
 
-    @Anno({id : 1})
+    @Anno({id: 1, name: ""})
     x4 : boolean
 
     @Anno({name : "2", id : 1})
     x5 : int[]
 }
 
-@Anno()
+@Anno({name: "", id: 1})
 interface itf1 {
 }
 
-@Anno({name : "2"})
+@Anno({name: "2", id: 1})
 interface itf2 {
 }
 
-@Anno({id : 1})
+@Anno({id: 1, name: ""})
 interface itf3 {
 }
 

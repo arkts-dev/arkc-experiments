@@ -20,21 +20,29 @@
 import * as AnnoSrc from "./AmbientAnnotationsSrc"
 
 @interface AnnoSrc.ClassAuthor {
-    authorName: string = "Jim"
-    authorAge: number = -35
-    testBool: boolean = false
-    favorColor: AnnoSrc.Color = AnnoSrc.Color.BLUE
-    color: AnnoSrc.Color[] = [AnnoSrc.Color.RED, AnnoSrc.Color.BLUE]
-    reviewers: string[] = ["Bob", "Jim", "Tom"]
-    reviewersAge: double[] = [18, 21, 32]
-    testBools: boolean[] = [false, true, false]
-    numbers: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
+    authorName: string
+    authorAge: number
+    testBool: boolean
+    favorColor: AnnoSrc.Color
+    color: AnnoSrc.Color[]
+    reviewers: string[]
+    reviewersAge: double[]
+    testBools: boolean[]
+    numbers: number[]
 }
 
-@ClassAuthor()
+@ClassAuthor({
+    authorName: "Jim", authorAge: -35, testBool: false, favorColor: AnnoSrc.Color.BLUE,
+    color: [AnnoSrc.Color.RED, AnnoSrc.Color.BLUE], reviewers: ["Bob", "Jim", "Tom"], reviewersAge: [18, 21, 32],
+    testBools: [false, true, false], numbers: [1, 2, 3, 4, +5, 6, 7, 8, -9]
+})
 class A{}
 
 
-@ClassAuthor
+@ClassAuthor({
+    authorName: "Jim", authorAge: -35, testBool: false, favorColor: AnnoSrc.Color.BLUE,
+    color: [AnnoSrc.Color.RED, AnnoSrc.Color.BLUE], reviewers: ["Bob", "Jim", "Tom"], reviewersAge: [18, 21, 32],
+    testBools: [false, true, false], numbers: [1, 2, 3, 4, +5, 6, 7, 8, -9]
+})
 function main(){}
 

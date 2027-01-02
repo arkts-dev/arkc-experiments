@@ -57,6 +57,59 @@ def syntax_counts(report):
     return counts
 
 
+# Preserve the declaration kind through the generated header and both ETSD paths.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory).resolve()
+    cfg = root / "config.json"
+
+    def publish_api(source):
+        (root / "api.ets").write_text("module api\n" + source)
+        run(*configure(["api.ets"]), "api.ets", "--output=api.abc", "--declaration-output=api.etsd",
+            "--generate-decl:enabled", "--generate-decl:path=api.d.ets")
+        run(*configure(["api.d.ets"]), "--declarations-only", "--declaration-output=copy.etsd")
+
+    def consume_api(client, expected="42", error=None):
+        (root / "app.ets").write_text("module app\n" + client)
+        for files, deps in ((["api.ets"], {}), (["api.d.ets"], {}),
+                            ([], {"api": "api.etsd"}), ([], {"api": "copy.etsd"})):
+            run(*configure(["app.ets", *files], deps), "app.ets", "--output=app.abc", error=error)
+            if error is None:
+                execute("api.abc", expected=expected)
+
+    for declaration, use in (
+        ("const x: int = 42; export default x", "x"),
+        ("let x: int = 42; export { x as default }", "x"),
+        ("export default const x: int = 42", "x"),
+        ("export default 42", "x"),
+        ("export default class X { n: int = 42 }", "new x().n"),
+        ("export function f(): int { return 42 }; export default f", "x()"),
+        ("export class X { n: int = 42 }; export { X as default }", "new x().n"),
+    ):
+        publish_api(declaration)
+        consume_api(f"import x from api\nfunction main() {{ console.log({use}) }}")
+
+    getter = "export get x(this: B): int { return this.n }"
+    setter = "export set x(this: B, v: int) { this.n = v }"
+    for operations in ([getter], [setter], [getter, setter], [setter, getter]):
+        publish_api("export class B { n: int = 42 }\n" + "\n".join(operations))
+        prefix = "import { B, x } from api\nfunction main() { let b = new B(); "
+        write = "b.x = 11; " if setter in operations else ""
+        read = "b.x" if getter in operations else "b.n"
+        consume_api(prefix + write + f"console.log({read}) }}", "11" if write else "42")
+        if operations == [getter]:
+            consume_api(prefix + "b.x() }", error="ESE0059")
+        if operations == [setter]:
+            consume_api(prefix + "b.x(11) }", error="ESE0211")
+
+    publish_api("export class B { n: int = 42 }\nexport function x(this: B): int { return this.n }")
+    imports = "import { B, x } from api\n"
+    consume_api(imports + "function main() { console.log(new B().x()) }")
+    consume_api(imports + "function main() { let f = new B().x }", error="ESE0087")
+    for parameter in ("Any", "(b: B) => int", "() => int"):
+        consume_api(imports + f"function take(f: {parameter}) {{}}\nfunction main() {{ take(new B().x) }}",
+                    error="ESE0087")
+
+
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory).resolve()
     cfg = root / "config.json"

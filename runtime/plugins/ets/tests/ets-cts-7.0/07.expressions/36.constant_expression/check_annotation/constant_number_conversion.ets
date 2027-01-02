@@ -16,11 +16,11 @@
 {% for c in cases %}
 /*---
 desc:
-    Constant expression with number conversion as annotation initializer.
+    Constant number conversion in positional and named annotation arguments.
 ---*/
 
 @interface MyAnno {
-    id: {{c.type}} = {{c.value}}
+    id: {{c.type}}
 }
 
 @MyAnno({{c.value}})

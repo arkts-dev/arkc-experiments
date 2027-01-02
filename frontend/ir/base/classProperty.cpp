@@ -178,10 +178,10 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
     if (dumper->IsDeclgen() && compiler::HasGlobalClassParent(this) &&
         Id()->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
         // Publish the type without exposing the initializer or its private dependencies.
-        dumper->Add("export default const");
+        dumper->DumpDefaultExport();
+        dumper->Add("const");
         DumpCheckerTypeForDeclGen(dumper);
         dumper->Add(";");
-        dumper->SetDefaultExport();
         return;
     }
     ForceDump(dumper);
@@ -217,7 +217,7 @@ void ClassProperty::ForceDump(ir::SrcDumper *dumper) const
         (value_ != nullptr && dumper->IsDeclgen() && !HasAnyModifier(ModifierFlags::STATIC) &&
          Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsLiteralClass())) {
         dumper->Add(" = ...");
-    } else if (value_ != nullptr && (!dumper->IsDeclgen() || Parent()->IsAnnotationDeclaration())) {
+    } else if (value_ != nullptr && !dumper->IsDeclgen()) {
         dumper->Add(" = ");
         Value()->Dump(dumper);
     }

@@ -21,20 +21,22 @@ enum Large: long { LIMIT = 4294967296 + 1 }
 type Count = int;
 
 @interface Fields {
-    counts: Count[] = [1, 1 + 1]
-    limit: Large = Large.LIMIT
-    ratio: Fraction = Fraction.HALF
-    longs: ValueArray<long> = [4294967297]
-    chars: ValueArray<char> = [c'A']
-    words: string[] = ["default"]
-    tags: FixedArray<Tag | undefined> = [Tag.FIRST]
-    fractions: Fraction[] = [Fraction.HALF]
+    counts: Count[]
+    limit: Large
+    ratio: Fraction
+    longs: ValueArray<long>
+    chars: ValueArray<char>
+    words: string[]
+    tags: FixedArray<Tag | undefined>
+    fractions: Fraction[]
 }
 
-@Fields({counts: [1 + 2, 4], tags: [Tag.SECOND], limit: Large.LIMIT, ratio: Fraction.HALF})
+@Fields({counts: [1 + 2, 4], tags: [Tag.SECOND], limit: Large.LIMIT, ratio: Fraction.HALF,
+         longs: [4294967297], chars: [c'A'], words: ["explicit"], fractions: [Fraction.HALF]})
 class Explicit {}
-@Fields
-class Defaulted {}
+@Fields({counts: [1, 1 + 1], limit: Large.LIMIT, ratio: Fraction.HALF, longs: [4294967297],
+         chars: [c'A'], words: ["default"], tags: [Tag.FIRST], fractions: [Fraction.HALF]})
+class InDeclarationOrder {}
 
 function main(): void {
     const owner = Type.from<Explicit>();

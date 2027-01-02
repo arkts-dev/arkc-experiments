@@ -12,36 +12,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
 */
-enum Color{RED, GREEN, BLUE}
+@Retention("SOURCE")
+@interface ClassAuthor {}
 
 @Retention("SOURCE")
-@interface ClassAuthor{
-    authorName: string = "Jim"
-    authorAge: number = 35
-    testBool: boolean = false
-    favorColor: Color = Color.BLUE
-    color: Color[] = [Color.RED, Color.BLUE]
-    reviewers: string[] = ["Bob", "Jim", "Tom"]
-    reviewersAge: number[] = [18, 21, 32]
-    testBools: boolean[] = [false, true, false]
-    values: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
-}
-
-@Retention("SOURCE")
-@interface Log{
-    msg:string = ""
-}
+@interface Log { msg: string }
 
 @Retention("SOURCE")
 @interface Anno{}
  
 const base = @ClassAuthor (x: number) => x * 2;
 
-const multipleAnno = @ClassAuthor @Log() @Anno (x: number) => x + 1;
+const multipleAnno = @ClassAuthor @Log("multiple") @Anno (x: number) => x + 1;
 
 const withArg = @Log("msg") (x: number) => x + 2;
 
-const nested1 = @Log (x: number) => {
+const nested1 = @Log("outer") (x: number) => {
     const inner = @Anno (y: number) => y * 2;
     return inner(x) + 1;
 };
@@ -50,9 +36,9 @@ const nested2 = @Log("nested") ((x: number) => {
     return inner(x);
 });
 
-const deeplyNested = @ClassAuthor() @Anno @Log() (x: number) => {
-    const level1 = @ClassAuthor @Anno @Log (y: number) => {
-        const level2 = @ClassAuthor() @Anno() @Log() (z: number) => z * 2;
+const deeplyNested = @ClassAuthor() @Anno @Log("level 0") (x: number) => {
+    const level1 = @ClassAuthor @Anno @Log("level 1") (y: number) => {
+        const level2 = @ClassAuthor() @Anno() @Log("level 2") (z: number) => z * 2;
         return level2(y) + 1;
     };
     return level1(x);
@@ -63,7 +49,7 @@ const deeplyNested = @ClassAuthor() @Anno @Log() (x: number) => {
 function foo(a:()=>number){}
  
 function main(){
-    foo(@Log ()=>1)
+    foo(@Log("arg") ()=>1)
 }
 
 class A { name = "Bob" }

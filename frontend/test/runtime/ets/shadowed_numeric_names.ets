@@ -41,7 +41,7 @@ function main() {
     const a = new int[1](new int())
     arktest.assertEQ(a[0].value, 42)
     let evaluations = 0
-    const discard = (): void => ++evaluations
+    const discard = (): void => { ++evaluations }
     discard()
     arktest.assertEQ(evaluations, 1)
 }

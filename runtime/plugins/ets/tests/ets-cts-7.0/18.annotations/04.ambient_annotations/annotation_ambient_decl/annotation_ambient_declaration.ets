@@ -24,11 +24,11 @@ export enum MyEnum { EnumField1, EnumField2 }
 {% for case in cases %}
 
 export @interface SomeAnnotation{{ loop.index }} {
-   field1: {{ case.type1 }} = {{ case.value1 }}
-   field2: {{ case.type2 }} = {{ case.value2 }}
+   field1: {{ case.type1 }}
+   field2: {{ case.type2 }}
 }
 
-@SomeAnnotation{{ loop.index }}
+@SomeAnnotation{{ loop.index }}({field1: {{ case.value1 }}, field2: {{ case.value2 }}})
 export class SomeClass{{ loop.index }} { }
 
 {% endfor %}

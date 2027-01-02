@@ -15,7 +15,7 @@
 
 module contextual;
 
-@interface Names { readonly: int = 0 }
+@interface Names { readonly: int }
 @Names({ readonly: 1 })
 class readonly { value: int = 1 }
 type namespace = readonly

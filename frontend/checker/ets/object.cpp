@@ -72,7 +72,6 @@
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsNonNullExpression.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
@@ -1905,11 +1904,16 @@ static bool IsNotInStruct(ir::AstNode const *node)
     return true;
 }
 
-static bool IsExpressionInClassProperty(ir::Expression const *expr)
+static bool IsInFieldInitializer(const ir::Expression *expr)
 {
-    for (ir::AstNode const *node = expr; node != nullptr && !node->IsClassDefinition(); node = node->Parent()) {
-        if (node->IsClassProperty() && IsNotInStruct(node)) {
-            return true;
+    for (const ir::AstNode *node = expr; node->Parent() != nullptr; node = node->Parent()) {
+        const auto *parent = node->Parent();
+        if (parent->IsClassDefinition() || parent->IsAnnotationUsage()) {
+            return false;
+        }
+        if (parent->IsClassProperty()) {
+            return parent->AsClassProperty()->Value() == node && parent->Parent() != nullptr &&
+                   parent->Parent()->IsClassDefinition() && IsNotInStruct(parent);
         }
     }
     return false;
@@ -2037,12 +2041,8 @@ Type *Checker::CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classTyp
     // This warning describes source field initializers. Ordinary checking of
     // lowered closure captures must still validate constructor access, but a
     // generated capture is not another source use to warn about.
-    if (IsCheckingSource() && node->IsThisExpression() && IsExpressionInClassProperty(node)) {
-        LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"this"}, node->Start());
-    }
-
-    if (IsCheckingSource() && node->IsSuperExpression() && IsExpressionInClassProperty(node)) {
-        LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"super"}, node->Start());
+    if (IsCheckingSource() && IsInFieldInitializer(node)) {
+        LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {msg}, node->Start());
     }
 
     if (!CheckThisBeforeCtorCall(node, this)) {

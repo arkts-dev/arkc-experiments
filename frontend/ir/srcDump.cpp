@@ -168,8 +168,15 @@ Declgen *SrcDumper::GetDeclgen() const
     return dg_;
 }
 
-void SrcDumper::SetDefaultExport() noexcept
+void SrcDumper::DumpDefaultExport()
 {
+    Add("export default ");
+    // The modifier on a local binding can also come from a separate export
+    // list. Only a default written on this declaration belongs in its range.
+    if (index_ != nullptr) {
+        ES2PANDA_ASSERT(!index_->members.empty());
+        index_->members.back().defaultExport = true;
+    }
     hasDefaultExport_ = true;
 }
 
@@ -280,7 +287,7 @@ void SrcDumper::DumpExports(parser::Program &program)
                 spec->Dump(this);
             }
             if (isDefault) {
-                SetDefaultExport();
+                hasDefaultExport_ = true;
             }
         }
         if (!first) {
@@ -359,8 +366,7 @@ void SrcDumper::DumpDeclaration(const AstNode *node)
                   node->IsTSEnumDeclaration() || node->IsAnnotationDeclaration();
     auto &members = index_->members;
     const auto index = members.size();
-    members.push_back({std::move(name), static_cast<uint32_t>(ss_.tellp()), 0, 0,
-                       ir::IsExported(node), record, isDefault});
+    members.push_back({std::move(name), static_cast<uint32_t>(ss_.tellp()), 0, 0, ir::IsExported(node), record, false});
     node->Dump(this);
     auto &entry = members[index];
     entry.end = static_cast<uint32_t>(ss_.tellp());

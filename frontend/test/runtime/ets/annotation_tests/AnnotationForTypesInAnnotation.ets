@@ -14,15 +14,12 @@
 */
 
 @Retention("SOURCE")
-@interface Message{
-   msg: string = ""
-   id: int
-}
+@interface Message { id: int }
 
 // annotations for annotation field type
 @Retention("SOURCE")
 @interface TestAnno{
-   a: @Message({id:1}) @TestAnno string = "1"
+   a: @Message({id:1}) @TestAnno({a:"1"}) string
 }
 
 function main(){}

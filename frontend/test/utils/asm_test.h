@@ -123,7 +123,7 @@ public:
                                    const std::string &field);
 
     void CheckAnnoDecl(ark::pandasm::Program *program, const std::string &annoName,
-                       const std::vector<std::pair<std::string, std::string>> &expectedAnnotations);
+                       const std::vector<std::string> &fieldNames);
 
     void ExpectLiteralArrayTable(ark::pandasm::Program *program,
                                  const ::ark::pandasm::Program::LiteralArrayTableT &expectedLiteralArrayTable) const;

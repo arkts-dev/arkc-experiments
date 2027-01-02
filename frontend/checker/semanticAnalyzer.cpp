@@ -343,26 +343,6 @@ static ObjectType *GetObjectLiteralMethodThisType(Checker *checker, const ir::As
     return preferredType != nullptr && preferredType->IsObjectType() ? preferredType->AsObjectType() : nullptr;
 }
 
-static bool IsNotInStructFieldInitializer(const ir::AstNode *node)
-{
-    for (const ir::AstNode *current = node; current != nullptr; current = current->Parent()) {
-        if (current->IsClassDefinition() && current->AsClassDefinition()->IsFromStruct()) {
-            return false;
-        }
-    }
-    return true;
-}
-
-static bool IsExpressionInClassPropertyInitializer(const ir::Expression *expr)
-{
-    for (const ir::AstNode *node = expr; node != nullptr && !node->IsClassDefinition(); node = node->Parent()) {
-        if (node->IsClassProperty() && IsNotInStructFieldInitializer(node)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 static Type *CheckCatchParameter(Checker *checker, ir::CatchClause *st)
 {
     if (st->TsType() != nullptr) {
@@ -2384,9 +2364,7 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
             checker->LogError(diagnostic::EXTENSION_ACCESSOR_AS_CALL, {}, memberExpr->Start());
             return resolveRes;
         }
-        // LEGACY: without a declared member, f(x.ext) considers the extension function as a value,
-        // but a standalone x.ext is rejected. Preserve the applied receiver in that diagnostic.
-        if (resolvedKind == ResolvedKind::EXTENSION_FUNCTION && !memberExpr->Parent()->IsCallExpression()) {
+        if (resolvedKind == ResolvedKind::EXTENSION_FUNCTION && !IsUsedAsCall(memberExpr)) {
             checker->LogError(diagnostic::PROPERTY_NOT_FOUND, {memberExpr->Property()->AsIdentifier()->Name(), target},
                               memberExpr->Property()->Start());
             return resolveRes;
@@ -4388,10 +4366,6 @@ checker::Type *NodeChecker::CheckMember(ir::MemberExpression *expr, Type *extrac
     ES2PANDA_ASSERT(!expr->IsOptional());
     expr->ClearResolution();
     Checker *checker = GetChecker();
-    if (checker->IsCheckingSource() && expr->Object()->IsSuperExpression() &&
-        IsExpressionInClassPropertyInitializer(expr)) {
-        checker->LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"super"}, expr->Object()->Start());
-    }
     Type *sourceType = checker->Analyzer().CheckNode(expr->Object());
     auto *baseType = checker->GetMemberLookupType(sourceType);
     //  Note: don't use possible smart cast to null-like types.
@@ -4925,17 +4899,6 @@ checker::Type *NodeChecker::Check(ir::AnnotationDeclaration *st)
     return nullptr;
 }
 
-static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap,
-                                  ir::AnnotationUsage *st, Checker *checker)
-{
-    for (const auto &entry : fieldMap) {
-        if (entry.second->Value() == nullptr) {
-            checker->LogError(diagnostic::MISSING_REQUIRED_ANNOTATION_FIELD, {entry.first}, st->Start());
-            continue;
-        }
-    }
-}
-
 checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
 {
     if (st->Expr()->TsType() != nullptr) {
@@ -4962,29 +4925,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
 
     checker->Analyzer().CheckNode(annoDecl);
 
-    ArenaUnorderedMap<util::StringView, ir::ClassProperty *> fieldMap {checker->Allocator()->Adapter()};
-    for (auto *it : annoDecl->Properties()) {
-        auto *field = it->AsClassProperty();
-        ES2PANDA_ASSERT(field->Id() != nullptr);
-        if (!field->Id()->IsErrorPlaceHolder()) {
-            fieldMap.emplace(field->Id()->Name(), field);
-        }
-    }
-
-    if (annoDecl->Properties().size() < st->Properties().size()) {
-        checker->LogError(diagnostic::TOO_MANY_ANNOTATION_ARGUMENTS, {}, st->Start());
-        return nullptr;
-    }
-
-    if (st->Properties().size() == 1 && st->Properties().at(0)->AsClassProperty()->Id() != nullptr &&
-        st->Properties().at(0)->AsClassProperty()->Id()->Name() == compiler::Signatures::ANNOTATION_KEY_VALUE) {
-        checker->CheckSinglePropertyAnnotation(st, annoDecl);
-        fieldMap.clear();
-    } else {
-        checker->CheckMultiplePropertiesAnnotation(st, baseName->Name(), fieldMap);
-    }
-
-    ProcessRequiredFields(fieldMap, st, checker);
+    checker->CheckAnnotationArguments(st, annoDecl);
     return nullptr;
 }
 
@@ -5362,10 +5303,6 @@ static Type *CheckReturnOperand(Checker *checker, ir::ScriptFunction *function, 
     auto *annotation = function->ReturnTypeAnnotation();
     auto *expected = function->GetPreferredReturnType();
     auto *argument = statement->Argument();
-    if (function->DiscardsArrowResult()) {
-        checker->Analyzer().CheckNode(argument);
-        return checker->GlobalUndefinedType();
-    }
     if (annotation == nullptr && expected == nullptr) {
         return argument != nullptr ? static_cast<Type *>(checker->Analyzer().CheckNode(argument))
                                    : checker->GlobalUndefinedType();

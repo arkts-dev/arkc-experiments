@@ -16,8 +16,8 @@
 // Annotation declaration:
 @Retention("SOURCE")
 @interface Anno {
-    name: string = "Jim"
-    id: int = 1
+    name: string
+    id: int
 }
 
 @Retention("SOURCE")
@@ -25,16 +25,16 @@
     name: string
 }
 
-@Anno
+@Anno({name: "Jim", id: 1})
 type t1 = int
 
-@Anno()
+@Anno({id: 1, name: "Jim"})
 type t2 = int[]
 
-@Anno({name : "2"})
+@Anno({name: "2", id: 2})
 type t3 = string
 
-@Anno({id : 1})
+@Anno({id: 1, name: "2"})
 type t4 = boolean
 
 @Anno({name : "2", id : 1})
@@ -43,16 +43,16 @@ type t5 = double
 
 // Annotation use:
 function main(): void {
-    @Anno
+    @Anno({name: "Jim", id: 1})
     type t6 = int[]
 
-    @Anno()
+    @Anno({id: 1, name: "Jim"})
     type t7 = int
 
-    @Anno({name : "2"})
+    @Anno({name: "2", id: 2})
     type t8 = Array<int>
 
-    @Anno({id : 1})
+    @Anno({id: 1, name: "2"})
     type t9<T> = Array<T>
 
     @Anno({name : "2", id : 1})

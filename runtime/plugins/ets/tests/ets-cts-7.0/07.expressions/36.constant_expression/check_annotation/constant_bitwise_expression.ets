@@ -16,11 +16,11 @@
 {% for c in cases %}
 /*---
 desc: >-
-    Constant expression with bitwise operation as annotation initializer.
+    Constant bitwise operation in positional and named annotation arguments.
 ---*/
 
 @interface MyAnno {
-    id: {{c.type}} = {{c.value}} {{c.operation}}
+    id: {{c.type}}
 }
 
 @MyAnno({{c.value}} {{c.operation}})

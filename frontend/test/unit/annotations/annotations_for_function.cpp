@@ -40,11 +40,7 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "dummy.Anno";
-        const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
-            {{"a", "1.000000"}},
-        };
-        AnnotationEmitTest::CheckAnnoDecl(program, annoName, expectedAnnotations);
+        CheckAnnoDecl(program, "dummy.Anno", {"a"});
     }
 
     void CheckFunctionAnnotations(pandasm::Program *program)
@@ -99,11 +95,11 @@ TEST_F(AnnotationsforFunction, DISABLED_annotations_for_function)
 {
     std::string_view text = R"(
     @interface Anno {
-        a:number = 1
+        a: number
     }
 
-    @Anno
-    function foo(@Anno a ?: number) {}
+    @Anno({a: 1})
+    function foo(@Anno({a: 1}) a ?: number) {}
 
     class A {
         bar(@Anno(2) a : number, @Anno(3) ...rest : number[]) {}

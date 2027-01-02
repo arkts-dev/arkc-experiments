@@ -20,11 +20,12 @@
 }
 
 @interface Anno {
-    a: ValueArray<boolean> = [true & false, false ^ true, true | false]
-    b: ValueArray<int> = [1 + 1 + 1 ^ 11, 48 ? 10 : 20]
-    c: string = "a" + "b"
+    a: ValueArray<boolean>
+    b: ValueArray<int>
+    c: string
 }
 
+@Anno({a: [true & false, false ^ true, true | false], b: [1 + 1 + 1 ^ 11, 48 ? 10 : 20], c: "a" + "b"})
 @MyAnno({a = 1 + -1, b = 1554 ^ 10, c = 12 >= 10})
 function foo() {}
 

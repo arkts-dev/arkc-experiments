@@ -16,11 +16,11 @@
 {% for c in cases %}
 /*---
 desc: >-
-    Constant expression with relational/equality operator as annotation initializer.
+    Constant relational/equality operator in positional and named annotation arguments.
 ---*/
 
 @interface MyAnno {
-    id: boolean = {{c.left}} {{c.op}} {{c.right}}
+    id: boolean
 }
 
 @MyAnno({{c.left}} {{c.op}} {{c.right}})

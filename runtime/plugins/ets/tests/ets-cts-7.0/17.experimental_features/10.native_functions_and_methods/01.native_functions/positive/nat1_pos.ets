@@ -14,12 +14,12 @@
  */
 
 /*---
-desc: A compile-time error occurs if a native function has a body.
+desc: Native signatures can use optional, generic and function parameters.
 tags: [compile-only]
 ---*/
 
 native function foo(a: Object, b?: string, ): int|float; // native with optional parameter
-export native function foo2(b: string, a: int = 1): int; // native with default parameter and export directive
+export native function foo2(b: string, a?: int): int; // exported native with optional parameter
 native function foo3(func: (i: int) => int): string // native with lambda parameter
 native function foo4<T>(param: T): string // native generic
 

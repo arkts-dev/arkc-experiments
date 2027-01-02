@@ -17,7 +17,6 @@
 #include "ir/astNodeHelpers.h"
 #include "functionDeclaration.h"
 
-#include "varbinder/variable.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -61,8 +60,7 @@ void FunctionDeclaration::Dump(ir::SrcDumper *dumper) const
     if (ir::IsExported(this)) {
         dumper->Add("export ");
     } else if (ir::IsDefaultExported(this)) {
-        dumper->Add("export default ");
-        dumper->SetDefaultExport();
+        dumper->DumpDefaultExport();
     }
     if (func->IsAsyncFunc()) {
         dumper->Add("async ");

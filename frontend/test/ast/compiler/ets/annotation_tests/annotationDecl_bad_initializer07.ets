@@ -13,16 +13,18 @@
  * limitations under the License.
  */
 
-class A{
-    a:string = ""
-    static b:string = ""
+class A {
+    a: string = ""
+    static b: string = ""
 }
 
 @interface MyAnno {
-    testProperty1: string = /* @@ label */new A().a
-    testProperty2: string = /* @@ label1 */A.b
+    testProperty1: string
+    testProperty2: string
 }
 
+@MyAnno({testProperty1: /* @@ instance */new A().a, testProperty2: /* @@ static */A.b})
+class Target {}
 
-/* @@@ label Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
-/* @@@ label1 Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@@ instance Error Semantic error ESE0012: An annotation value must be a compile-time constant. */
+/* @@@ static Error Semantic error ESE0012: An annotation value must be a compile-time constant. */

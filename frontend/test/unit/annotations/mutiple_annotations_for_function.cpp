@@ -39,29 +39,9 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName0 = "dummy.Anno1";
-        const std::vector<std::pair<std::string, std::string>> expectedAnnotation0 = {
-            {
-                {"param", "1"},
-            },
-        };
-        AnnotationEmitTest::CheckAnnoDecl(program, annoName0, expectedAnnotation0);
-
-        const std::string annoName1 = "dummy.Anno2";
-        const std::vector<std::pair<std::string, std::string>> expectedAnnotation1 = {
-            {
-                {"param", "dummy%%annotation-Anno2-param-2"},
-            },
-        };
-        AnnotationEmitTest::CheckAnnoDecl(program, annoName1, expectedAnnotation1);
-
-        const std::string annoName2 = "dummy.Anno3";
-        const std::vector<std::pair<std::string, std::string>> expectedAnnotation2 = {
-            {
-                {"param", "dummy%%annotation-Anno3-param-3"},
-            },
-        };
-        AnnotationEmitTest::CheckAnnoDecl(program, annoName2, expectedAnnotation2);
+        CheckAnnoDecl(program, "dummy.Anno1", {"param"});
+        CheckAnnoDecl(program, "dummy.Anno2", {"param"});
+        CheckAnnoDecl(program, "dummy.Anno3", {"param"});
     }
 
     void CheckFunctionAnnotations(pandasm::Program *program)
@@ -92,8 +72,6 @@ public:
     void CheckLiteralArrayTable(pandasm::Program *program)
     {
         ExpectedLiteralArrayTable expectedLiteralArrayTable = {
-            {"dummy%%annotation-Anno2-param-2", {1U, 2U, 3U, 4U}},
-            {"dummy%%annotation-Anno3-param-3", {1U, 2U}},
             {"dummy.foo:void;%%annotation-Anno2-value-0", {4U, 5U, 6U, 7U}},
             {"dummy.foo:void;%%annotation-Anno3-param-1", {1U, 2U}},
         };
@@ -109,20 +87,20 @@ TEST_F(MutipleAnnotationsforFunction, multiple_annotations_for_function)
 {
     std::string_view text = R"(
         @interface Anno1 {
-            param: int = 1
+            param: int
         }
 
         @interface Anno2 {
-            param: int[] = [1, 2, 3, 4]
+            param: int[]
         }
 
         @interface Anno3 {
-            param: int[] = [1, 2]
+            param: int[]
         }
 
         @Anno1(2)
         @Anno2([4, 5, 6, 7])
-        @Anno3
+        @Anno3({param: [1, 2]})
         function foo() {}
         @Anno1(2)
         native function foo1(): void
