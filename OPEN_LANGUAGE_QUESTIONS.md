@@ -1931,22 +1931,30 @@ function unused(): void {
 }
 ```
 
-**Current behavior.** The first two errors wait until compilation of the
-producer. The last four can fail the import. Duplicate declarations are a
-separate check during scope construction. The [module tests](frontend/test/options/modules.py)
-cover the distinction.
+**Decision.** The producer checks implementation bodies. A client importing
+`read` must not fail because of a semantic error in the unused body above.
+This applies equally to name lookup, type checking and constant evaluation.
+When the dependency is itself an input to the build, check its bodies in
+full, regardless of which input first caused the module to be loaded.
 
-**Decision on zero divisors.** A precise compile-time error is optional.
-With two known integers the evaluator currently reports ESY0273. With a
+Source still has to parse. The importer validates declarations and checks
+expressions needed to establish the types it consumes. For example, an
+error that prevents inference of a required return type can block an
+import. An independent expression in an unrelated body cannot.
+
+**Zero divisors.** A precise compile-time error is optional. With a
 runtime numerator, `f() / 0` and `f() % 0` each call `f` once before
 raising `ArithmeticError`. See the [runtime test](frontend/test/runtime/ets/typed_constants.ets).
 
-**Open.** Should ordinary function body errors belong to the producer?
-A trial that kept declaration and module initialization checks deferred
-all six examples. On the Preso demo it examined 4,131 declaration initializers
-and 50 module assignments in place of 28,009 candidate expressions.
-The demo ABC matched. The implementation retains the checks because the
-trial also changed acceptance of invalid operands, ranges and array sizes.
+**Implementation pending.** In the example, `missing()` and the invalid
+assignment to `a` fail only in the producer. The subtraction and the
+out-of-range byte still fail the import. The dependency constant evaluator
+can even request a body scope solely for this check. See the
+[module tests](frontend/test/options/modules.py).
+
+An earlier Preso demo trial examined 4,131 declaration initializers and
+50 module assignments in place of 28,009 candidate expressions. The
+demo ABC matched.
 
 ## 91. Can adding a supertype change a union descriptor?
 
@@ -2087,13 +2095,12 @@ the syntax that introduced them. The examples illustrate the bindings.
 | `import module graphics.geometry` | `graphics.geometry` | The same public namespace |
 
 A member may itself be a namespace or an ordered overload family.
-A default import selects the default export. Preserve type-only access
-restrictions on a binding.
+A default import selects the default export. The same binding rules
+apply to types and values (Q101).
 
-In `import type from M`, the default binding is named `type`. In
-`import type from from M`, it is named `from`. Within braces,
-`{ type as T }` selects the name `type`, and `{ type C as T }` selects
-`C` with the modifier. These rules also apply to quoted requests.
+In `import type from M`, the default binding is named `type`. Within
+braces, `{ type as T }` selects the name `type`. The same rules apply to
+quoted requests.
 
 The dotted operand requests the module declared under exactly that name.
 It is independent of lexical variables. A quoted operand locates a
@@ -2350,25 +2357,26 @@ temporary and reject annotations on patterns. Either way, exported
 variables currently require individual declared types. Write separate
 declarations for them.
 
-## 101. Which declarations can the modifier `type` select?
+## 101. Do imports or exports take a `type` modifier?
+
+**Decision.** Remove the modifier from import and export clauses and
+individual specifiers. An ordinary import or export preserves the identity
+of the declaration and its permitted uses. A class can still be constructed
+and its static members accessed through an import.
 
 ```ets
-import type { C } from library
-let item = new C()
-function make(): C { return item }
-export type { make }
+import { Box, make } from library
+export { Box as Container, make }
+export type Boxes = Box[]
 ```
 
-**Implemented for exports.** The [module specification](runtime/plugins/ets/doc/spec/13_modules.rst)
-permits construction through the imported class. The last line is an
-error because `make` names a function. To export it, write `export { make }`.
-The rule applies to each marked name, including aliases and re-exports.
+The last line declares a type alias. The keyword introducing an alias
+remains part of that declaration. A binding can still be named `type`
+(Q96).
 
-**Open for imports.** The specification imposes no general target check
-on `import type`. The compiler still accepts `import type { make }` when
-`make` is a function. Annotations require an ordinary import. Should we
-require a type declaration for every marked import as well? This would
-leave construction and static access through imported classes intact.
+**Implementation pending.** The compiler accepts `import type { make }`
+for a function but rejects `export type { make }`. Remove the modifier
+from both forms, including namespace imports such as `import type * as M`.
 
 ## 102. Can an annotation declaration supply a default value?
 
@@ -2500,3 +2508,50 @@ omitted keys in object literals (Q63).
 accessors as `INTERFACE_PROPERTY`. For a required property it can accept
 an annotation and then reject the explicit accessors in its own generated
 declaration.
+
+## 108. Which field receives a positional annotation argument?
+
+```ets
+@interface Info { tag: int }
+
+@Info(12)
+class A {}
+
+@Info({tag: 12})
+class B {}
+
+@Info({value: 12})
+class C {}
+```
+
+**Decision.** A positional argument binds the sole declared field.
+An explicitly named argument must name a declared field. The spelling
+`value` has no special meaning. The annotations on A and B both supply
+`tag`. Reject the annotation on C because Info has no field named `value`.
+
+Preserve the declared field name in generated declarations, ETSD and
+retained ABC annotations. This also applies to the standard annotations.
+For example, `@Retention("RUNTIME")` supplies `policy`, and `@Target([])`
+supplies `targets`.
+
+**Implementation pending.** The parser gives positional arguments a
+synthetic key named `value`. The compiler currently accepts all three
+examples and emits different keys for A and B.
+
+## 109. What does an empty annotation target list allow?
+
+```ets
+@Target([])
+@interface Internal {}
+
+@Internal
+class C {}
+```
+
+**Decision.** A written `@Target` permits exactly the listed targets.
+The empty list permits none. Declaring Internal is valid. Applying it
+to C is an error. Omitting `@Target` leaves the annotation unrestricted.
+
+**Implementation pending.** The checker treats an empty list and an
+absent restriction alike. The distinction must survive publication and
+import.
